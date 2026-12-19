@@ -1,0 +1,283 @@
+/* Darcula theme, inspired by JetBrains products, contributed by user kcudnik */
+
+@importtheme "_base";
+
+@def darcula_highlight_color rgba(80, 80, 00, 0.80);
+
+/* Selection colors shared by xref_tree and the Jump Anywhere result list. */
+@def list_bg                       black;
+@def list_selected_bg              #404040;
+@def list_selected_fg              #ffd200;
+
+/* Pressed (:checked) fill for the Jump Anywhere view-picker buttons. */
+@def view_button_checked_bg        #5a5a5a;
+
+CustomIDAMemo
+{
+    qproperty-line-fg-default: yellow;
+    qproperty-line-fg-regular-comment: #0080C0;
+    qproperty-line-fg-repeatable-comment: silver;
+    qproperty-line-fg-automatic-comment: #0080C0;
+    qproperty-line-fg-insn: silver;
+    qproperty-line-fg-dummy-data-name: silver;
+    qproperty-line-fg-regular-data-name: #FFFF7F;
+    qproperty-line-fg-demangled-name: #0080C0;
+    qproperty-line-fg-punctuation: silver;
+    qproperty-line-fg-charlit-in-insn: lime;
+    qproperty-line-fg-numlit-in-insn: #55FFFF;
+    qproperty-line-fg-void-opnd: red;
+    qproperty-line-fg-code-xref: lime;
+    qproperty-line-fg-data-xref: #55FFFF;
+    qproperty-line-fg-error: red;
+    qproperty-line-fg-opcode-byte: white;
+    qproperty-line-fg-extra-line: yellow;
+    qproperty-line-fg-alt-opnd: white;
+    qproperty-line-fg-hidden: silver;
+    qproperty-line-fg-libfunc: #55FFFF;
+    qproperty-line-fg-locvar: lime;
+    qproperty-line-fg-dummy-code-name: teal;
+    qproperty-line-fg-asm-directive: yellow;
+    qproperty-line-fg-macro: #8080FF;
+    qproperty-line-fg-strlit-in-data: lime;
+    qproperty-line-fg-charlit-in-data: lime;
+    qproperty-line-fg-numlit-in-data: #55FFFF;
+    qproperty-line-fg-keyword: silver;
+    qproperty-line-fg-register-name: #8080C0;
+    qproperty-line-fg-import-name: #FF0080;
+    qproperty-line-fg-segment-name: yellow;
+    qproperty-line-fg-dummy-unknown-name: silver;
+    qproperty-line-fg-code-name: #FF0080;
+    qproperty-line-fg-unknown-name: yellow;
+    qproperty-line-fg-collapsed-line: yellow;
+    qproperty-line-fg-addr-expr: #666666;
+    qproperty-line-bg-default: black;
+    qproperty-line-bg-selected: silver;
+    qproperty-caret: white;
+    qproperty-line-bg-highlight: ${darcula_highlight_color};
+    qproperty-line-bg-highlight-2: rgba(100, 60, 0, 0.80);
+    qproperty-line-bg-highlight-3: rgba(120, 0, 120, 0.80);
+    qproperty-line-bg-highlight-4: rgba(0, 120, 120, 0.80);
+    qproperty-line-bg-highlight-5: rgba(120, 0, 0, 0.80);
+    qproperty-line-bg-highlight-6: rgba(0, 80, 0, 0.80);
+    qproperty-line-bg-highlight-7: rgba(0, 40, 120, 0.80);
+    qproperty-line-bg-highlight-8: rgba(100, 100, 100, 0.80);
+    qproperty-line-pfx-func: silver;
+    qproperty-line-pfx-insn: gray;
+    qproperty-line-pfx-data: silver;
+    qproperty-line-pfx-unexplored: gray;
+    qproperty-line-bgovl-current-line: rgba(0, 0, 0, 0.149020);
+    qproperty-line-pfx-current-line: #FFFF00;
+    qproperty-line-pfx-current-item: #FFCC00;
+    qproperty-line-bgovl-bookmark: rgba(0, 255, 128, 0.211);
+    qproperty-bookmark-star-outline: white;
+}
+
+CustomIDAMemo[debugging="true"]
+{
+    qproperty-line-fg-default: yellow;
+    qproperty-line-fg-regular-comment: #0080C0;
+    qproperty-line-fg-repeatable-comment: silver;
+    qproperty-line-fg-automatic-comment: #0080C0;
+    qproperty-line-fg-insn: silver;
+    qproperty-line-fg-dummy-data-name: silver;
+    qproperty-line-fg-regular-data-name: #FFFF7F;
+    qproperty-line-fg-demangled-name: #0080C0;
+    qproperty-line-fg-punctuation: silver;
+    qproperty-line-fg-charlit-in-insn: lime;
+    qproperty-line-fg-numlit-in-insn: #55FFFF;
+    qproperty-line-fg-void-opnd: red;
+    qproperty-line-fg-code-xref: lime;
+    qproperty-line-fg-data-xref: #55FFFF;
+    qproperty-line-fg-error: red;
+    qproperty-line-fg-opcode-byte: white;
+    qproperty-line-fg-extra-line: yellow;
+    qproperty-line-fg-alt-opnd: white;
+    qproperty-line-fg-hidden: silver;
+    qproperty-line-fg-libfunc: #55FFFF;
+    qproperty-line-fg-locvar: lime;
+    qproperty-line-fg-dummy-code-name: teal;
+    qproperty-line-fg-asm-directive: yellow;
+    qproperty-line-fg-macro: #8080FF;
+    qproperty-line-fg-strlit-in-data: lime;
+    qproperty-line-fg-charlit-in-data: lime;
+    qproperty-line-fg-numlit-in-data: #55FFFF;
+    qproperty-line-fg-keyword: silver;
+    qproperty-line-fg-register-name: #8080C0;
+    qproperty-line-fg-import-name: #FF0080;
+    qproperty-line-fg-segment-name: yellow;
+    qproperty-line-fg-dummy-unknown-name: silver;
+    qproperty-line-fg-code-name: #FF0080;
+    qproperty-line-fg-unknown-name: yellow;
+    qproperty-line-fg-collapsed-line: yellow;
+    qproperty-line-bg-default: black;
+    qproperty-line-bg-selected: silver;
+    qproperty-line-pfx-func: silver;
+    qproperty-line-pfx-insn: gray;
+    qproperty-line-pfx-data: silver;
+    qproperty-line-pfx-unexplored: gray;
+    qproperty-line-bgovl-current-line: rgba(0, 0, 0, 0.149020);
+    qproperty-line-pfx-current-line: #FFFF00;
+}
+
+CustomIDAMemo[hints="true"]
+{
+    qproperty-line-fg-default: yellow;
+    qproperty-line-fg-regular-comment: #0080C0;
+    qproperty-line-fg-repeatable-comment: silver;
+    qproperty-line-fg-automatic-comment: #0080C0;
+    qproperty-line-fg-insn: silver;
+    qproperty-line-fg-dummy-data-name: silver;
+    qproperty-line-fg-regular-data-name: #FFFF7F;
+    qproperty-line-fg-demangled-name: #0080C0;
+    qproperty-line-fg-punctuation: silver;
+    qproperty-line-fg-charlit-in-insn: lime;
+    qproperty-line-fg-numlit-in-insn: #55FFFF;
+    qproperty-line-fg-void-opnd: red;
+    qproperty-line-fg-code-xref: lime;
+    qproperty-line-fg-data-xref: #55FFFF;
+    qproperty-line-fg-error: red;
+    qproperty-line-fg-opcode-byte: white;
+    qproperty-line-fg-extra-line: yellow;
+    qproperty-line-fg-alt-opnd: white;
+    qproperty-line-fg-hidden: silver;
+    qproperty-line-fg-libfunc: #55FFFF;
+    qproperty-line-fg-locvar: lime;
+    qproperty-line-fg-dummy-code-name: teal;
+    qproperty-line-fg-asm-directive: yellow;
+    qproperty-line-fg-macro: #8080FF;
+    qproperty-line-fg-strlit-in-data: lime;
+    qproperty-line-fg-charlit-in-data: lime;
+    qproperty-line-fg-numlit-in-data: #55FFFF;
+    qproperty-line-fg-keyword: silver;
+    qproperty-line-fg-register-name: #8080C0;
+    qproperty-line-fg-import-name: #FF0080;
+    qproperty-line-fg-segment-name: yellow;
+    qproperty-line-fg-dummy-unknown-name: silver;
+    qproperty-line-fg-code-name: #FF0080;
+    qproperty-line-fg-unknown-name: yellow;
+    qproperty-line-fg-collapsed-line: yellow;
+    qproperty-line-bg-default: #2C0E16;
+    qproperty-line-bg-selected: silver;
+    qproperty-line-pfx-func: silver;
+    qproperty-line-pfx-insn: gray;
+    qproperty-line-pfx-data: silver;
+    qproperty-line-pfx-unexplored: gray;
+    qproperty-line-bgovl-current-line: rgba(0, 0, 0, 0.149020);
+    qproperty-line-pfx-current-line: #FFFF00;
+    qproperty-hint-caption-bg: #4A1F2A;  /* caption strip, lighter shade of the hint body */
+    qproperty-hint-caption-fg: silver;
+}
+
+navband_t
+{
+    qproperty-extern: fuchsia;
+}
+
+TCpuRegs ui_label_t
+{
+    color: #ffff00;
+}
+
+TCpuRegs
+{
+    color: #FFFF00;
+    /* text: #FFFF00; */
+    /* text-color: #FFFF00; */
+    background-color: #000000;
+    qproperty-register-defined: #7A7A7A;
+    qproperty-register-changed: #8080FF;
+    qproperty-register-edited: #ffff00;
+    qproperty-register-unavailable: #7A7A7A;
+   /* qproperty-register-unavailable: #ff0000; */
+}
+
+syntax_color_t
+{
+    qproperty-function-name-color:        #FF0080;     /* code-name darcula */
+    qproperty-library-function-color:     #55FFFF;     /* libfunc darcula */
+    qproperty-imported-function-color:    #FF0080;     /* import-name darcula */
+    qproperty-data-name-color:            #FFFF7F;     /* regular-data-name darcula */
+    qproperty-regular-data-name-color:    #FFFF7F;     /* regular-data-name darcula */
+    qproperty-string-literal-color:       lime;        /* strlit-in-insn darcula */
+    qproperty-data-string-color:          lime;        /* strlit-in-data darcula */
+    qproperty-numeric-constant-color:     #55FFFF;     /* numlit-in-insn darcula */
+    qproperty-data-numeric-color:         #55FFFF;     /* numlit-in-data darcula */
+    qproperty-keyword-color:              silver;      /* keyword darcula */
+    qproperty-symbol-color:               silver;      /* punctuation darcula */
+    qproperty-register-color:             #8080C0;     /* register-name darcula */
+    qproperty-local-name-color:           lime;        /* locvar darcula */
+    qproperty-code-reference-color:       lime;        /* code-xref darcula */
+    qproperty-data-reference-color:       #55FFFF;     /* data-xref darcula */
+    qproperty-prefix-color:               silver;      /* line-prefix darcula */
+}
+
+xref_tree_t
+{
+    qproperty-tree-background-color:      ${list_bg};
+    qproperty-search-match-color:         rgba(80, 80, 0, 0.80);      /* Search match highlight (dim yellow) */
+}
+
+JumpAnywhereDialog QListView
+{
+    background-color: ${list_bg};
+    /* selection-* instead of ::item:selected: a drawable ::item background
+       makes QStyleSheetStyle bypass the match-highlight style proxy */
+    selection-background-color: ${list_selected_bg};
+    selection-color: ${list_selected_fg};
+}
+
+/* Waypoint/exclude lists render inline-HTML syntax-colored names
+   (HtmlItemDelegate); keep the selection background muted so they stay
+   readable rather than clashing with a solid Highlight. */
+pathfinder_list_t
+{
+    selection-background-color: ${list_selected_bg};
+    selection-color: ${list_selected_fg};
+}
+
+JumpAnywhereDialog QToolButton:checked
+{
+    background: ${view_button_checked_bg};
+}
+
+/* Dark theme: use light chevrons unconditionally for the xref tree branches
+   and the CollapsibleWidget toggle (os-dark-theme is only set in OS dark mode,
+   not by IDA themes). */
+xref_tree_t QTreeView::branch:has-children:!has-siblings:closed,
+xref_tree_t QTreeView::branch:closed:has-children:has-siblings {
+    border-image: none;
+    image: url(:/IDAG/resources/collapsible/closed_dark.svg);
+}
+
+xref_tree_t QTreeView::branch:open:has-children:!has-siblings,
+xref_tree_t QTreeView::branch:open:has-children:has-siblings {
+    border-image: none;
+    image: url(:/IDAG/resources/collapsible/open_dark.svg);
+}
+
+buddy_label_t#collapse_toggle
+{
+    image: url(:/IDAG/resources/collapsible/closed_dark.svg);
+}
+buddy_label_t#collapse_toggle:hover
+{
+    image: url(:/IDAG/resources/collapsible/closed_dark_hover.svg);
+}
+buddy_label_t#collapse_toggle[collapsed="false"]
+{
+    image: url(:/IDAG/resources/collapsible/open_dark.svg);
+}
+buddy_label_t#collapse_toggle[collapsed="false"]:hover
+{
+    image: url(:/IDAG/resources/collapsible/open_dark_hover.svg);
+}
+
+/* In-app release notes. Accents default to the disassembly listing hues. */
+RelNotesView
+{
+    qproperty-accent-color: #FF0080;
+    qproperty-code-color: #55FFFF;
+    qproperty-hint-color: silver;
+    qproperty-highlight-color: #FF0080;
+    qproperty-page-color: #E0F8FF;
+}
