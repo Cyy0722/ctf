@@ -1,0 +1,37 @@
+id = "one_gadget"
+name = "one_gadget"
+version = "2.1.1"
+dir = "one_gadget"
+backend = "wsl"
+desc = "在 libc 里找\"一跳拿 shell\"的 gadget，并给出触发约束（约束等级越高候选越少）。"
+tags = ["libc", "gadget", "exploit"]
+
+[tools]
+one_gadget = { launcher = "one_gadget.sh", desc = "one_gadget 2.1.1（内置 ruby 3.3.8）" }
+
+[checks]
+one_gadget = ["{launcher:one_gadget}", "--version"]
+
+[[actions]]
+id = "list"
+desc = "列出 libc 里的 one_gadget；level 越大约束越严、结果越干净。"
+usage = "pwnkit run one_gadget:list -p libc=/lib/x86_64-linux-gnu/libc.so.6 -p level=2"
+cmd = ["{launcher:one_gadget}", "{libc}", "-l", "{level}"]
+params = [
+  { name = "libc", type = "path", required = true, desc = "目标 libc.so.6" },
+  { name = "level", type = "int", default = "1", choices = ["0", "1", "2"], desc = "约束等级 0/1/2" },
+]
+
+[[actions]]
+id = "raw"
+desc = "完整输出（含约束条件、寄存器状态），额外参数透传（--base / --raw / --near 等）。"
+usage = "pwnkit run one_gadget:raw -p libc=./libc.so.6 -- --near printf"
+cmd = ["{launcher:one_gadget}", "{libc}", "{@}"]
+params = [
+  { name = "libc", type = "path", required = true, desc = "目标 libc.so.6" },
+]
+
+[[actions]]
+id = "version"
+desc = "打印版本（自检用）。"
+cmd = ["{launcher:one_gadget}", "--version"]

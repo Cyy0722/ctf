@@ -1,0 +1,77 @@
+id = "gdb"
+name = "GDB"
+version = "17.1"
+dir = "GDB"
+backend = "wsl"
+desc = "GNU 调试器 17.1 + gdbserver，内置 pwndbg / gef / peda 三套插件，用于动态调试、断点、内存与栈布局分析。"
+tags = ["debug", "dynamic", "heap", "stack"]
+
+[tools]
+gdb = { launcher = "gdb.sh", desc = "纯净 gdb 17.1（插件由 PWN_GDB_PLUGIN 决定）" }
+pwndbg = { launcher = "gdb-pwndbg.sh", desc = "gdb + pwndbg 2026.10.28" }
+gef = { launcher = "gdb-gef.sh", desc = "gdb + gef main" }
+peda = { launcher = "gdb-peda.sh", desc = "gdb + peda master" }
+gdbserver = { launcher = "gdbserver.sh", desc = "gdbserver 17.1，远程调试" }
+
+[checks]
+gdb = ["{launcher:gdb}", "--version"]
+gdbserver = ["{launcher:gdbserver}", "--version"]
+
+[[actions]]
+id = "debug"
+dangerous = true
+desc = "交互式调试（默认加载 pwndbg）。Ctrl-C 中断，quit 退出。"
+usage = 'pwnkit run gdb:debug -b ./chall -- -ex "b main"'
+interactive = true
+timeout = 0
+env = { PWN_GDB_PLUGIN = "{plugin}" }
+cmd = ["{launcher:gdb}", "-q", "--args", "{binary}", "{@}"]
+params = [
+  { name = "binary", type = "path", required = true, desc = "要调试的程序" },
+  { name = "plugin", default = "pwndbg", choices = ["pwndbg", "gef", "peda", "none"], desc = "使用哪套插件" },
+]
+
+[[actions]]
+id = "batch"
+dangerous = true
+desc = "非交互批量执行 gdb 命令，适合脚本化：-ex 一条条给命令。"
+usage = 'pwnkit run gdb:batch -b ./chall -- -ex "set pagination off" -ex "b *main+0x20" -ex run -ex "bt"'
+timeout = 120
+env = { PWN_GDB_PLUGIN = "{plugin}" }
+cmd = ["{launcher:gdb}", "-q", "-batch", "{@}", "--args", "{binary}"]
+params = [
+  { name = "binary", type = "path", required = true, desc = "要调试的程序" },
+  { name = "plugin", default = "pwndbg", choices = ["pwndbg", "gef", "peda", "none"], desc = "使用哪套插件" },
+]
+
+[[actions]]
+id = "attach"
+dangerous = true
+desc = "附加到正在运行的进程（本地调试 fork 出来的子进程）。"
+usage = "pwnkit run gdb:attach -p pid=12345"
+interactive = true
+timeout = 0
+env = { PWN_GDB_PLUGIN = "{plugin}" }
+cmd = ["{launcher:gdb}", "-q", "-p", "{pid}"]
+params = [
+  { name = "pid", type = "int", required = true, desc = "目标进程 pid" },
+  { name = "plugin", default = "pwndbg", choices = ["pwndbg", "gef", "peda", "none"], desc = "使用哪套插件" },
+]
+
+[[actions]]
+id = "server"
+dangerous = true
+desc = "启动 gdbserver 远程调试端口，本地用 gdb 的 target remote 连上来（适合 pwntools 交互）。"
+usage = "pwnkit run gdb:server -b ./chall -p listen=:1234"
+interactive = true
+timeout = 0
+cmd = ["{launcher:gdbserver}", "{listen}", "{binary}", "{@}"]
+params = [
+  { name = "binary", type = "path", required = true, desc = "要调试的程序" },
+  { name = "listen", default = ":1234", desc = "监听地址，如 :1234 或 127.0.0.1:1234" },
+]
+
+[[actions]]
+id = "version"
+desc = "打印 gdb 版本（用于自检）。"
+cmd = ["{launcher:gdb}", "--version"]

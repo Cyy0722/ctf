@@ -1,0 +1,32 @@
+# pwnkit 全局配置
+# 优先级：环境变量 > 本文件 > 内置默认值
+#   PWNKIT_ROOT             覆盖 [paths].root
+#   PWNKIT_ALLOW_MUTATING   覆盖 [run].allow_mutating
+#   PWNKIT_HOME             覆盖项目根目录（一般不用设）
+
+[paths]
+# D:\pwn 工具包根目录（只读使用，pwnkit 不会往里面写任何东西）
+# 工具包根目录。auto = 优先用包内 vendor/pwn，找不到再退回 D:\pwn
+# 便携包就是把工具复制进 vendor/pwn，整包搬到任何机器都不用改这里
+root = "auto"
+# 模块配置目录（相对项目根）
+modules = "modules"
+# pwnkit 自带的辅助脚本目录（会被挂进 pwntools / IDA 的 PYTHONPATH 调用）
+tools = "tools"
+
+[backend]
+# Linux 工具都跑在 WSL2 里
+wsl_exe = "wsl.exe"
+# 留空 = 使用默认发行版；多发行版时填名字，例如 "Ubuntu-22.04"
+wsl_distro = ""
+
+[run]
+# 普通动作的默认超时（秒）
+default_timeout = 180
+# 是否允许执行会写入 D:\pwn 的动作（libcdb 的 add/get）
+# 强烈建议保持 false，用 --allow-write 单次放行
+allow_mutating = false
+
+[api]
+host = "127.0.0.1"
+port = 8765

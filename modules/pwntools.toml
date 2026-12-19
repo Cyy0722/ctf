@@ -1,0 +1,143 @@
+id = "pwntools"
+name = "pwntools"
+version = "4.15.1"
+dir = "pwntools"
+backend = "wsl"
+desc = "pwn 脚本主力库：ELF 解析、checksec、cyclic、asm/disasm、shellcraft、远程交互，带完整 cpp 工具链。"
+tags = ["script", "exploit", "mitigation", "asm"]
+
+[tools]
+pwn = { launcher = "pwn.sh", desc = "带 pwntools + 工具链的 python3" }
+
+[checks]
+pwntools = ["{launcher:pwn}", "-c", "import pwnlib;print('pwntools', pwnlib.version)"]
+
+[[actions]]
+id = "checksec"
+desc = "检查二进制保护：Canary / NX / PIE / RELRO / 架构 / 动态链接。"
+usage = "pwnkit run pwntools:checksec -b ./chall"
+cmd = ["{launcher:pwn}", "{tools}/checksec.py", "{binary}", "{@}"]
+params = [
+  { name = "binary", type = "path", required = true, desc = "目标二进制" },
+]
+
+[[actions]]
+id = "elf"
+desc = "输出 ELF 结构：入口、段、PLT/GOT、符号表（可按名字过滤）。"
+usage = "pwnkit run pwntools:elf -b ./chall -- --symbol system --plt"
+cmd = ["{launcher:pwn}", "{tools}/elf_info.py", "{binary}", "{@}"]
+params = [
+  { name = "binary", type = "path", required = true, desc = "目标二进制" },
+]
+
+[[actions]]
+id = "cyclic"
+desc = "生成 De Bruijn 序列，用来定位栈溢出偏移。"
+usage = "pwnkit run pwntools:cyclic -p length=200"
+cmd = ["{launcher:pwn}", "{tools}/cyclic_offset.py", "gen", "{length}"]
+params = [
+  { name = "length", type = "int", default = "100", desc = "序列长度" },
+]
+
+[[actions]]
+id = "offset"
+desc = "由崩溃时的返回值反查偏移（cyclic_find）。"
+usage = 'pwnkit run pwntools:offset -p pattern=0x6161616c6161616b'
+cmd = ["{launcher:pwn}", "{tools}/cyclic_offset.py", "find", "{pattern}"]
+params = [
+  { name = "pattern", required = true, desc = "崩溃处的值，如 0x6161616c6161616b 或 aaab" },
+]
+
+[[actions]]
+id = "asm"
+desc = "汇编机器码（默认 amd64），输出十六进制，可直接塞进 payload。"
+usage = "pwnkit run pwntools:asm -p code=\"xor rsi,rsi; push 0x3b\""
+cmd = ["{launcher:pwn}", "{tools}/asm.py", "{code}", "--arch", "{arch}"]
+params = [
+  { name = "code", required = true, desc = "汇编语句，用 ; 分隔" },
+  { name = "arch", default = "amd64", choices = ["amd64", "i386", "arm", "aarch64"], desc = "目标架构" },
+]
+
+[[actions]]
+id = "asm-batch"
+dangerous = true
+desc = "批量汇编：一个进程内处理整个文件（每行一条，; 分隔语句），带磁盘缓存，避免每条 0.8s 的 as+ld 启动。"
+usage = "pwnkit run pwntools:asm-batch -p file=./snippets.txt"
+cmd = ["{launcher:pwn}", "{tools}/asm.py", "--batch", "{file}", "--arch", "{arch}"]
+params = [
+  { name = "file", type = "path", required = true, desc = "每行一条汇编的文件" },
+  { name = "arch", default = "amd64", choices = ["amd64", "i386", "arm", "aarch64"], desc = "目标架构" },
+]
+
+[[actions]]
+id = "disasm"
+desc = "反汇编十六进制字节串。"
+usage = "pwnkit run pwntools:disasm -p data=4831f6"
+cmd = ["{launcher:pwn}", "{tools}/disasm.py", "{data}", "--arch", "{arch}"]
+params = [
+  { name = "data", required = true, desc = "十六进制字节串" },
+  { name = "arch", default = "amd64", choices = ["amd64", "i386", "arm", "aarch64"], desc = "目标架构" },
+]
+
+[[actions]]
+id = "shellcraft"
+desc = "生成 shellcode 汇编（execve / cat flag 等），配合 asm 出字节。"
+usage = 'pwnkit run pwntools:shellcraft -p template=sh'
+cmd = ["{launcher:pwn}", "{tools}/shellcraft.py", "{template}", "--arch", "{arch}"]
+params = [
+  { name = "template", default = "sh", desc = "shellcraft 模板名（属性），如 sh、execve、open、read、write" },
+  { name = "arch", default = "amd64", choices = ["amd64", "i386", "arm", "aarch64"], desc = "目标架构" },
+]
+
+[[actions]]
+id = "exec"
+dangerous = true
+desc = "直接执行一段 python 代码（pwntools 已导入），适合一次性试探。"
+usage = 'pwnkit run pwntools:exec -p code="from pwn import *; print(hex(ELF(./chall).plt[system]))"'
+cmd = ["{launcher:pwn}", "-c", "{code}"]
+params = [
+  { name = "code", required = true, desc = "python 代码" },
+]
+
+[[actions]]
+id = "script"
+dangerous = true
+desc = "运行完整 exp 脚本（在脚本所在目录执行，超时 10 分钟）。"
+usage = "pwnkit run pwntools:script -p script=./exp.py"
+cwd = "script"
+timeout = 600
+cmd = ["{launcher:pwn}", "{script}", "{@}"]
+params = [
+  { name = "script", type = "path", required = true, desc = "exp.py 路径" },
+]
+
+[[actions]]
+id = "bind-libc"
+dangerous = true
+desc = "把目标 libc 绑定到二进制（patchelf 改 interpreter + rpath），产物写到 work/libc-deploy/。ld 必须与 libc 同源。"
+usage = "pwnkit run pwntools:bind-libc -b ./chall -p libc=/path/libc.so.6"
+timeout = 120
+cmd = ["{launcher:pwn}", "{tools}/libc_deploy.py", "{binary}", "--libc", "{libc}", "{@}"]
+params = [
+  { name = "binary", type = "path", required = true, desc = "要绑定的二进制" },
+  { name = "libc", type = "path", required = true, desc = "目标 libc.so.6（同目录放 ld-*.so）" },
+  { name = "ld", type = "path", desc = "可选：显式指定配套 ld.so" },
+]
+
+[[actions]]
+id = "which-libc"
+desc = "查看二进制当前解析到的 libc（ldd），确认绑定是否生效。"
+usage = "pwnkit run pwntools:which-libc -b ./chall_deployed"
+timeout = 60
+cmd = ["{launcher:pwn}", "{tools}/libc_deploy.py", "{binary}", "--check"]
+params = [
+  { name = "binary", type = "path", required = true, desc = "目标二进制" },
+]
+
+[[actions]]
+id = "repl"
+dangerous = true
+desc = "进入带 pwntools 的 python 交互环境。"
+interactive = true
+timeout = 0
+cmd = ["{launcher:pwn}", "-i"]

@@ -1,0 +1,63 @@
+id = "ida"
+name = "IDA Professional"
+version = "9.4"
+dir = "IDA Professional 9.4"
+backend = "native"
+desc = "IDA 9.4 逆向：idalib 无头分析（函数/字符串/导入/xref）与 Hex-Rays 反编译，二进制先复制到临时沙箱再分析，绝不污染原目录。"
+tags = ["reverse", "static", "decompile"]
+
+[tools]
+idat = { launcher = "idat.exe", desc = "IDA 无头命令行版" }
+python = { launcher = "python311/python.exe", desc = "IDA 自带 python 3.11 + idalib" }
+gui = { launcher = "ida.exe", desc = "IDA 图形界面" }
+
+[env]
+# IDA 的 Python 需要 IDADIR 才能加载 idalib；这是模块级环境，action 和 checks 都继承
+IDADIR = "{dir}"
+
+[checks]
+idalib = ["{launcher:python}", "-c", 'import idapro;print("idalib", idapro.get_library_version())']
+
+# ---- 动作 ----
+[[actions]]
+id = "analyze"
+desc = "无头分析：架构/位数/入口、保护、函数列表、字符串、导入表、危险函数 xref。"
+usage = "pwnkit run ida:analyze -b ./chall -- --top 40"
+isolate = true
+cwd = "scratch"
+timeout = 600
+cmd = ["{launcher:python}", "{tools}/ida_analyze.py", "{binary}", "{@}"]
+params = [
+  { name = "binary", type = "path", required = true, desc = "要分析的二进制（ELF/PE 均可）" },
+]
+
+[[actions]]
+id = "decompile"
+desc = "对单个函数做 Hex-Rays 反编译，函数名或地址均可。"
+usage = "pwnkit run ida:decompile -b ./chall -p func=main"
+isolate = true
+cwd = "scratch"
+timeout = 600
+cmd = ["{launcher:python}", "{tools}/ida_analyze.py", "{binary}", "--decompile", "{func}"]
+params = [
+  { name = "binary", type = "path", required = true, desc = "要分析的二进制" },
+  { name = "func", required = true, desc = "函数名（main / sub_4011A0）或地址（0x4011a0）" },
+]
+
+[[actions]]
+id = "gui"
+isolate = true
+dangerous = true
+desc = "用 IDA 图形界面打开目标（交互式，分析产物在同目录）。"
+usage = "pwnkit run ida:gui -b ./chall"
+interactive = true
+timeout = 0
+cmd = ["{launcher:gui}", "{binary}"]
+params = [
+  { name = "binary", type = "path", required = true, desc = "要打开的文件" },
+]
+
+[[actions]]
+id = "version"
+desc = "打印 IDA / idalib 版本（自检用）。"
+cmd = ["{launcher:python}", "-c", 'import idapro;print("IDALIB", idapro.get_library_version())']

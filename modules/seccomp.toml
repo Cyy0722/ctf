@@ -1,0 +1,34 @@
+id = "seccomp"
+name = "seccomp-tools"
+version = "1.7.1"
+dir = "seccomp"
+backend = "wsl"
+desc = "seccomp 沙箱分析：dump 运行时过滤器（seccomp-tools），或 static 静态解码 BPF 得到允许的 syscall 集合。"
+tags = ["seccomp", "sandbox", "bpf"]
+
+[tools]
+seccomp = { launcher = "seccomp-tools.sh", desc = "seccomp-tools（Ruby 版，dump 用）" }
+
+[checks]
+ver = ["{launcher:seccomp}", "--version"]
+
+[[actions]]
+id = "dump"
+dangerous = true
+desc = "运行程序并 dump 它的 seccomp 过滤器（seccomp-tools dump），适合过滤器在运行期安装的情况。"
+usage = "pwnkit run seccomp:dump -b ./chal"
+timeout = 60
+cmd = ["{launcher:seccomp}", "dump", "{binary}", "{@}"]
+params = [
+  { name = "binary", type = "path", required = true, desc = "目标二进制" },
+]
+
+[[actions]]
+id = "static"
+desc = "不运行程序，静态解码二进制里的 seccomp BPF（支持 rodata 数组和栈上 movabs 现拼两种形态），输出允许的 syscall 集合。"
+usage = "pwnkit run seccomp:static -b ./chal"
+timeout = 60
+cmd = ["python3", "{tools}/seccomp_static.py", "{binary}"]
+params = [
+  { name = "binary", type = "path", required = true, desc = "目标二进制" },
+]

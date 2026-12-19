@@ -1,0 +1,61 @@
+id = "ropgadget"
+name = "ROPgadget"
+version = "7.7"
+dir = "ROPgadget"
+backend = "wsl"
+desc = "从二进制里挖 ROP gadget：pop rdi; ret、syscall、leave; ret 等，支持过滤、深度控制和自动 ropchain 生成。"
+tags = ["rop", "gadget", "static"]
+
+[tools]
+ropgadget = { launcher = "ROPgadget.sh", desc = "ROPgadget 7.7（内置 capstone 5.0.9）" }
+
+[checks]
+ropgadget = ["{launcher:ropgadget}", "--version"]
+
+[[actions]]
+id = "gadgets"
+desc = "列出全部 gadget；额外参数直接透传（--only / --depth / --nojop / --multibr 等）。"
+usage = 'pwnkit run ropgadget:gadgets -b ./chall -- --only "pop|ret" --depth 6'
+timeout = 300
+cmd = ["{launcher:ropgadget}", "--binary", "{binary}", "{@}"]
+params = [
+  { name = "binary", type = "path", required = true, desc = "目标二进制" },
+]
+
+[[actions]]
+id = "search"
+desc = "按【助记符】过滤 gadget（ROPgadget --only 的语义：只匹配指令首词，不匹配整条指令）。常用：pop|ret、leave|ret、syscall。"
+usage = 'pwnkit run ropgadget:search -b ./chall -p only="pop|ret"'
+timeout = 300
+cmd = ["{launcher:ropgadget}", "--binary", "{binary}", "--only", "{only}", "--depth", "{depth}"]
+params = [
+  { name = "binary", type = "path", required = true, desc = "目标二进制" },
+  { name = "only", required = true, desc = "助记符列表，用 | 分隔（不是正则），如 pop|ret" },
+  { name = "depth", type = "int", default = "10", desc = "gadget 最大指令数" },
+]
+
+[[actions]]
+id = "find"
+desc = "按【整条指令子串】搜索 gadget（pop rdi / leave ; ret 这种），内部用 grep 过滤，比 --only 精确。"
+usage = 'pwnkit run ropgadget:find -b ./chall -p pattern="pop rdi"'
+timeout = 300
+cmd = ["bash", "{tools}/ropgrep.sh", "{launcher:ropgadget}", "{binary}", "{pattern}"]
+params = [
+  { name = "binary", type = "path", required = true, desc = "目标二进制" },
+  { name = "pattern", required = true, desc = "整条指令里的子串，如 pop rdi、leave ; ret、syscall" },
+]
+
+[[actions]]
+id = "ropchain"
+desc = "自动生成 execve(/bin/sh) 的 ROP 链（寄存器多时会很长）。"
+usage = "pwnkit run ropgadget:ropchain -b ./chall"
+timeout = 300
+cmd = ["{launcher:ropgadget}", "--binary", "{binary}", "--ropchain"]
+params = [
+  { name = "binary", type = "path", required = true, desc = "目标二进制" },
+]
+
+[[actions]]
+id = "version"
+desc = "打印版本（自检用）。"
+cmd = ["{launcher:ropgadget}", "--version"]

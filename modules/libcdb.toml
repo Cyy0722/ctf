@@ -1,0 +1,107 @@
+id = "libcdb"
+name = "libc-database"
+version = "git master (5 个 libc)"
+dir = "libc search"
+backend = "wsl"
+desc = "由泄漏的函数地址反查 libc 版本，或直接导出该 libc 的 system//bin/sh 偏移；离线本地库，不发网络请求（get 除外）。"
+tags = ["libc", "identify", "offset"]
+
+[tools]
+libcdb = { launcher = "libcdb.sh", desc = "libc-database 调度器（自动带上 GDB 依赖）" }
+
+[checks]
+find = ["{launcher:libcdb}", "find", "printf", "0x64e10"]
+
+[[actions]]
+id = "find"
+desc = "已知\"函数名 + 泄漏偏移\"查 libc（无本地 libc 时的标准打法）。"
+usage = "pwnkit run libcdb:find -p symbol=printf -p offset=0x64e10"
+timeout = 120
+cmd = ["{launcher:libcdb}", "find", "{symbol}", "{offset}"]
+params = [
+  { name = "symbol", required = true, desc = "泄漏的函数名，如 printf / puts / read" },
+  { name = "offset", required = true, desc = "泄漏地址的低 12 位（通常 0x???，3 位十六进制）" },
+]
+
+[[actions]]
+id = "resolve"
+desc = "有 libc 时：把泄漏值换算成基址，再给出 system//bin/sh/hook 的绝对地址。多个 --leak 会互相校验基址一致性。"
+usage = 'pwnkit run libcdb:resolve -p libc=./libc.so.6 -p leak=puts=0x7f2a3c480970'
+timeout = 120
+cmd = ["python3", "{tools}/libc_resolve.py", "--libc", "{libc}", "--leak", "{leak}", "--db", "{dir}", "{@}"]
+params = [
+  { name = "libc", type = "path", required = true, desc = "目标 libc" },
+  { name = "leak", required = true, desc = "泄漏，形如 符号=地址；可重复传多个" },
+]
+
+[[actions]]
+id = "resolve-auto"
+desc = "只有泄漏值时：按「符号+低12位」在本地库反查版本，逐个算基址并按页对齐优先排序。"
+usage = 'pwnkit run libcdb:resolve-auto -p leak=puts=0x7f2a3c480970'
+timeout = 180
+cmd = ["python3", "{tools}/libc_resolve.py", "--leak", "{leak}", "--identify", "--db", "{dir}", "{@}"]
+params = [
+  { name = "leak", required = true, desc = "泄漏，形如 符号=地址" },
+]
+
+[[actions]]
+id = "tcache"
+desc = "tcache poisoning 规划：算出 fd 该写什么（含 safe-linking）、目标对齐修正、操作顺序与 exp 骨架。"
+usage = 'pwnkit run libcdb:tcache -p size=0x20 -- --symbol __free_hook --libc ./libc.so.6 --leak puts=0x7f...'
+timeout = 120
+cmd = ["python3", "{tools}/tcache_plan.py", "--size", "{size}", "{@}"]
+params = [
+  { name = "size", required = true, desc = "malloc 请求大小，如 0x20" },
+]
+
+[[actions]]
+id = "identify"
+desc = "按 build-id 反查版本与发行版（离线）：给出库内 id、来源路径、完整 release 串。"
+usage = "pwnkit run libcdb:identify -p libc=./libc.so.6"
+timeout = 120
+cmd = ["python3", "{tools}/libc_db.py", "--db", "{dir}", "identify", "{libc}"]
+params = [
+  { name = "libc", required = true, desc = "题目附带的 libc.so.6（路径）" },
+]
+
+[[actions]]
+id = "dump"
+desc = "导出 pwntools 能用的偏移（system / /bin/sh / hook ...）。libc 可以给路径，也可以给库里的 id。"
+usage = "pwnkit run libcdb:dump -p libc=./libc.so.6 -p symbol=system"
+timeout = 120
+cmd = ["python3", "{tools}/libc_db.py", "--db", "{dir}", "dump", "{libc}", "--symbol", "{symbol}"]
+params = [
+  { name = "libc", required = true, desc = "libc 路径，或数据库 id（local-xxxx）" },
+  { name = "symbol", default = "system", desc = "要高亮的符号；也接受 0x 开头的偏移" },
+]
+
+[[actions]]
+id = "list"
+desc = "列出本地库里所有 libc（版本 / 发行版 / 来源），挑靶子前先看一眼有没有合适时代。"
+usage = "pwnkit run libcdb:list"
+timeout = 60
+cmd = ["python3", "{tools}/libc_db.py", "--db", "{dir}", "list"]
+params = []
+
+[[actions]]
+id = "get"
+desc = "从远端拉取某发行版的 libc 到本地库。会写入工具目录，需 --allow-write。"
+usage = "pwnkit run libcdb:get -p distro=ubuntu --allow-write"
+mutating = true
+interactive = true
+timeout = 0
+cmd = ["{launcher:libcdb}", "get", "{distro}"]
+params = [
+  { name = "distro", required = true, desc = "发行版，如 ubuntu / debian / alpine" },
+]
+
+[[actions]]
+id = "add"
+desc = "把题目给的 libc 加进本地数据库。会写入工具目录，需 --allow-write。"
+usage = "pwnkit run libcdb:add -p libc=./libc.so.6 --allow-write"
+mutating = true
+timeout = 120
+cmd = ["{launcher:libcdb}", "add", "{libc}"]
+params = [
+  { name = "libc", type = "path", required = true, desc = "要入库的 libc.so.6" },
+]
