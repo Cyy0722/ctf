@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EditFunction · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="editfunction">EditFunction</h1>
+<h2 id="description">Description</h2>
+<p>Edit function attributes - change function properties, including bounds, name, flags, and stack frame parameters. This command opens an Edit Function dialog, and allows you to modify function characteristics and stack frame structure. If the current address does not belong to any function, IDA will beep.</p>
+<p><img alt="Edit function dialog" src="../gitbook/assets/edit-function.png" /></p>
+<p>To change only the function end address, use the <code>FunctionEnd</code> command instead. This command allows you to change the function frame parameters too. You can change sizes of some parts of frame structure.</p>
+<h3 id="stack-frame-structure">Stack Frame Structure</h3>
+<p>IDA represents the stack using the following structure:</p>
+<table>
+<thead>
+<tr>
+<th>Stack Section</th>
+<th>Pointer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>function arguments</td>
+<td>-</td>
+</tr>
+<tr>
+<td>return address</td>
+<td>-</td>
+</tr>
+<tr>
+<td>saved registers (SI, DI, etc)</td>
+<td>← BP</td>
+</tr>
+<tr>
+<td>local variables</td>
+<td>← SP</td>
+</tr>
+</tbody>
+</table>
+<div class="hint hint-info"><p>For some processors or functions, BP may equal SP, meaning it points to the bottom of the stack frame.</p></div>
+<p>You may specify the number of bytes in each part of the stack frame. The size of the return address is calculated by IDA (possibly depending on the far function flag).</p>
+<div class="codehilite"><pre><span></span><code>           push    ebp
+           lea     ebp, [esp-78h]
+           sub     esp, 588h
+           push    ebx
+           push    esi
+           lea     eax, [ebp+74h]
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>      +------------------------------+
+      | function arguments           |
+      +------------------------------+
+      | return address               |
+      +------------------------------+
+      | saved registers (SI,DI,etc)  |
+      +------------------------------+  &lt;- typical BP
+      |                              |
+      |                              |
+      |                              |  &lt;- actual BP
+      | local variables              |
+      |                              |
+      |                              |
+      |                              |
+      +------------------------------+  &lt;- SP
+</code></pre></div>
+
+<p>In our example, the saved registers area is empty (since EBP has been initialized before saving EBX and ESI). The difference between the 'typical BP' and 'actual BP' is 0x78 and this is the value of FPD.</p>
+<p>After specifying FPD=0x78 the last instruction of the example becomes</p>
+<div class="codehilite"><pre><span></span><code>           lea     eax, [ebp+78h+var_4]
+</code></pre></div>
+
+<p>where <code>var_4 = -4</code></p>
+<p>Most of the time, IDA calculates the FPD value automatically. If it fails, the user can specify the value manually.</p>
+<p>If the value of the stack pointer is modified in an unpredictable way, (e.g. "and esp, -16"), then IDA marks the function as "fuzzy-sp".</p>
+<p>If this command is invoked for an imported function, then a simplified dialog box will appear on the screen.</p>
+<p>See also:</p>
+<ul>
+<li><a href="https://hex-rays.com/blog/igors-tip-of-the-week-126-non-returning-functions">Igor’s Tip of the Week #126: Non-returning functions</a></li>
+<li><a href="https://hex-rays.com/blog/igors-tip-of-the-week-106-outlined-functions">Igor’s tip of the week #106: Outlined functions</a></li>
+</ul>
+<h3 id="configurable-parameters">Configurable Parameters</h3>
+<ul>
+<li><strong>Stack Frame Sizes</strong>: You can specify the number of bytes in each part of the stack frame. The return address size is calculated automatically by IDA (may depend on the far function flag).</li>
+<li><strong>Purged Bytes</strong>: Specifies the number of bytes added to SP upon function return. This value calculates SP changes at call sites (used in calling conventions such as <code>__stdcall</code> in Windows 32-bit programs).</li>
+<li><strong>BP Based Frame</strong>: Enables IDA to automatically convert [BP+xxx] operands to stack variables.</li>
+<li><strong>BP Equal to SP</strong>: Indicates that the frame pointer points to the bottom of the stack. Commonly used for processors that set up the stack frame with EBP and ESP both pointing to the bottom (e.g., MC6816, M32R).</li>
+<li><strong>Reanalysis</strong>: Pressing Enter without changing any parameter will cause IDA to reanalyze the function.</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/EditCopy.html"><span>Previous</span>EditCopy</a><a class="pager-next" href="../ida-actions/EditSegment.html"><span>Next</span>EditSegment</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/EditFunction.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

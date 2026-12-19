@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MakeArray · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="array">Array...</h1>
+<h2 id="description">Description</h2>
+<p>Convert to array.
+This command allows you to create arrays and change their sizes.</p>
+<p>The arrays are created in 2 simple steps:</p>
+<ol>
+<li>
+<p>Create the first element of array using the data definition commands (data, string, structs)</p>
+</li>
+<li>
+<p>Apply the array command to the created data item. Enter array size in current array elements (not bytes). The suggested array size is the minimum of the following values:
+- the address of the next item with a cross reference
+- the address of the next user-defined name
+For string literals, you can use this command to change the length of the string.</p>
+</li>
+</ol>
+<p>The dialog box contains the following fields:
+- <strong>Items on a line</strong> (meaningless for string literals):
+    - <strong>0</strong> - place maximal number of items on a line
+    - <strong>other value</strong> - number of items on a line
+Please note that the margin parameter affects the number of items on a line too.</p>
+<ul>
+<li>
+<p><strong>Alignment</strong> (meaningless for string literals):</p>
+<ul>
+<li><strong>-1</strong> - do not align items</li>
+<li><strong>0</strong> - align automatically</li>
+<li><strong>other value</strong> - width of each item</li>
+</ul>
+</li>
+<li>
+<p><strong>Signed elements</strong>: if checked, IDA treats all elements as signed numbers. Only meaningful for numbers (not for offsets and segments and strings)</p>
+</li>
+<li>
+<p><strong>Display indexes</strong>: if checked, IDA will display the indexes of array elements in the form of comments (0,1,2...)</p>
+</li>
+<li>
+<p><strong>Create as array</strong>: if not checked, IDA will create a separate item for each array element. Useful for creating huge arrays. If the box is unchecked when this command is applied to string literals, IDA will create many string literals instead of one big string.</p>
+</li>
+</ul>
+<p>If applied to a variable-sized structure, this command is used to specify the overall size of the structure. You cannot create arrays of variable-sized structures. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/MakeAlignment.html"><span>Previous</span>MakeAlignment</a><a class="pager-next" href="../ida-actions/MakeCode.html"><span>Next</span>MakeCode</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/MakeArray.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Window frame -->
+<path d="M30.5 1.5H1.5V30.5H30.5V1.5Z" fill="#F0F0F0"/>
+<path d="M30.5 1.5H1.5V7.1H30.5V1.5Z" fill="#13D1FF"/>
+<path d="M30.5 1H1.5C1.2 1 1 1.2 1 1.5V7.1V30.5C1 30.8 1.2 31 1.5 31H30.5C30.8 31 31 30.8 31 30.5V7.1V1.5C31 1.2 30.8 1 30.5 1ZM2 2H30V6.6H2V2ZM2 30V7.6H30V30H2Z" fill="#212121"/>
+<!-- Three-node call chain -->
+<circle cx="7" cy="25" r="2" fill="#212121" opacity="0.6"/>
+<line x1="8.5" y1="23.5" x2="12" y2="20.5" stroke="#212121" stroke-width="1.1" opacity="0.5"/>
+<circle cx="14" cy="18.5" r="2" fill="#212121" opacity="0.6"/>
+<line x1="15.5" y1="16.5" x2="20" y2="13" stroke="#212121" stroke-width="1.1" opacity="0.5"/>
+<circle cx="22" cy="11" r="2" fill="#212121" opacity="0.6"/>
+<!-- Magnifier lens -->
+<circle cx="14" cy="18.5" r="6.5" fill="none" stroke="#212121" stroke-width="1.7"/>
+<!-- Magnifier handle -->
+<line x1="18.6" y1="23.1" x2="23.5" y2="28" stroke="#212121" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JumpAnywhere · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="jumpanywhere">JumpAnywhere</h1>
+<h2 id="description">Description</h2>
+<p>Jump to any location in the database. Jump Anywhere simplifies navigating and quick jumps to any location within the IDB. The Jump Anywhere is designed as a fast, unified entry point to navigate "everywhere" - the dialog accept names, expressions, segment-relative addresses, and script identifiers.</p>
+<p><img alt="Jump Anywhere dialog" src="../gitbook/assets/jumpanywhere_search.png" /></p>
+<div class="hint hint-success"><p>See the <a href="../core/user-interface/concepts/jump-anywhere.html">full reference</a> for acceptable inputs in the Jump Anywhere dialog.</p></div>
+<p><strong>Jump Anywhere key functionalities</strong>:</p>
+<ul>
+<li>Fast, case-insensitive and asynchronous search across functions, local types, names, and segments, with results ranked by type and similarity score.</li>
+<li>Supports searches for both mangled and demangled versions of functions and names.</li>
+<li>Allows searching by address or simple expression, as in "Jump to address...".</li>
+<li>Inline preview of matching results, showing the target location.</li>
+<li>The Jump Anywhere dialog supports jumping to a field offset in the Local Types view, acting as replacement for the “Jump to file offset” dialog.</li>
+</ul>
+<h2 id="how-jump-anywhere-works">How Jump Anywhere Works</h2>
+<p>The Jump Anywhere performs a case-insensitive search across functions, local types, names, and segments. Matching results are presented in a list along with a preview (disabled under <strong>Options → Feature Flags</strong>), and can be navigated using the keyboard cursor keys.</p>
+<p>If the input can be interpreted as an address expression, an entry for the corresponding destination is automatically added to the top of the results list.</p>
+<h2 id="how-to-open-jump-anywhere">How to open Jump Anywhere</h2>
+<ul>
+<li>Press <kbd>G</kbd> to open the Jump Anywhere dialog (default).</li>
+<li>Press <kbd>G</kbd> <kbd>↓</kbd> <kbd>↵</kbd> to jump again to the last location visited through Jump Anywhere. </li>
+</ul>
+<h2 id="settings-and-behavior">Settings and behavior</h2>
+<p>The related settings (preview pane) can be configured under <strong><em>*Options → Feature Flags</em></strong>*.
+If you prefer the legacy <kbd>G</kbd> shortcut behavior bound with <a href="JumpAsk.html">Jump to address</a>, you can enable it there as well.</p>
+<h2 id="adjusting-additional-parameters-in-idaguicfg">Adjusting Additional Parameters in idagui.cfg</h2>
+<p>The behavior of the Jump Anywhere dialog can be customized by editing <code>idagui.cfg</code>.</p>
+<div class="codehilite"><pre><span></span><code>//-------------------------------------------------------------------------
+//      Jump anywhere parameters
+//-------------------------------------------------------------------------
+
+#ifdef __QT__
+JUMP_ANYWHERE_MAX_HISTORY = 25     // maximum number of history entries in the jump anywhere dialog
+JUMP_ANYWHERE_MAX_RESULTS = 10000  // maximum number of search results (0 = no limit)
+#endif
+</code></pre></div>
+
+<p>The Jump Anywhere works even when the indexer is disabled (<code>ENABLE_INDEXER = NO</code> in <code>ida.cfg</code>).
+This can be useful when running IDA in headless mode, as it avoids the overhead of building and maintaining the index.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/index.html"><span>Previous</span>index</a><a class="pager-next" href="../ida-actions/JumpAsk.html"><span>Next</span>JumpAsk</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/JumpAnywhere.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

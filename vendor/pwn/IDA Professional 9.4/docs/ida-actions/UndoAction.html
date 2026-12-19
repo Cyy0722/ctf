@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UndoAction · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="undo-process-options">Undo Process options...</h1>
+<h2 id="description">Description</h2>
+<p>This command reverts the database to the state before executing the last user action.
+It is possible to apply Undo multiple times, in this case multiple user actions will be reverted.</p>
+<p>Please note the entire database is reverted, including all modifications that were made to the database after executing the user action and including the ones that are not connected to the user action. For example, if a third party plugin modified the database during or after the user action, this modification will be reverted. In theory it is possible to go back in time to the very beginning and revert the database to the state that was present immediately after performing the very first user action. However, in practice the undo buffers overflow because of the changes made by autoanalysis. </p>
+<p>Autoanalysis (Options → General... → Analysis) generates copious amounts of undo data. Also, please note that maintaining undo data during autoanalysis slows it down a bit. In practice, it is not a big deal because the limit on the undo data is reached quite quickly (in a matter of minutes). Therefore, if during analysis the user does not perform any actions that modify the database, the undo feature will turn itself off temporarily.</p>
+<p>However, if you prefer not to collect undo data at all during the initial autoanalysis, just turn off the UNDO_DURING_AA parameter in ida.cfg.</p>
+<p>The configuration file ida.cfg has 2 more undo-related parameters:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UNDO_MAXSIZE</td>
+<td>Max size of undo buffers. Once this limit is reached, the undo info about the oldest user action will be forgotten.</td>
+<td>128MB</td>
+</tr>
+<tr>
+<td>UNDO_DEPTH</td>
+<td>Max number of user actions to remember. If set to 0, the undo feature will be unavailable.</td>
+<td>1000000</td>
+</tr>
+</tbody>
+</table>
+<p>Since there is a limit on the size of undo buffers, any action, even the tiniest, may become non-undoable after some time. This is true because the analysis or plugins may continue to modify the database and overflow the buffers. Some massive actions, like deleting a segment, may be non-undoable just because of the sheer amount of undo data they generate.</p>
+<p>Please note that Undo does not affect the state of IDC or Python scripts. Script variables will not change their values because of Undo. Also nothing external to the database can be changed: created files will not be deleted, etc.</p>
+<p>Some actions cannot be undone. For example, launching a debugger or resuming from a breakpoint cannot be undone.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/uiswitch_SpecSwitchIdiom.html"><span>Previous</span>uiswitch\_SpecSwitchIdiom</a><a class="pager-next" href="../ida-actions/UndoReturn.html"><span>Next</span>UndoReturn</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/UndoAction.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

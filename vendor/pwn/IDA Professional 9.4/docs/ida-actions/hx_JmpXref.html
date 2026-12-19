@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_JmpXref · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="jump-to-xref">Jump to xref...</h1>
+<h2 id="description">Description</h2>
+<p>Open the standard dialog box with the cross references to the current item.
+The user may select a cross reference and jump to it. If the cross-reference address belongs to a function, it will be decompiled. Otherwise, IDA will switch to the disassembly view.</p>
+<p>For local variables, the following cross reference types are defined:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r</code></td>
+<td>Read</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>Write</td>
+</tr>
+<tr>
+<td><code>rw</code></td>
+<td>Read/Write</td>
+</tr>
+<tr>
+<td><code>o</code></td>
+<td>Reference</td>
+</tr>
+</tbody>
+</table>
+<p>It is also possible to jump to structure fields. All local references to a field of a structure type will be displayed.</p>
+<p>If the item under the cursor is a label, a list of all references to the label will be displayed.</p>
+<p>Finally, xrefs to statment types are possible too. For example, a list of all return statements of the current function can be obtained by pressing X on a return statment. All statements with keywords are supported.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_JmpStrucDef.html"><span>Previous</span>hx\_JmpStrucDef</a><a class="pager-next" href="../ida-actions/hx_JumpGlobalXref.html"><span>Next</span>hx\_JumpGlobalXref</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_JmpXref.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

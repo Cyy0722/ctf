@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SetupProcess · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="setupprocess">SetupProcess</h1>
+<h2 id="description">Description</h2>
+<p>Open the Process options dialog. It allows to specify different settings related to the process being debugged.</p>
+<table><thead><tr><th width="256"></th><th></th></tr></thead><tbody><tr><td>Application</td><td>Host application to launch. When the debugging target (== 'input file') is an executable file, this field is equal to the 'input file'. If this field is wrong, IDA will not be able to launch the program. For remoting debugging, this field denotes a remote file.</td></tr><tr><td>Input file</td><td>The input file used to create the database. For remoting debugging, this field denotes a remote file.</td></tr><tr><td>Directory</td><td>Directory to start the application. If empty, then the current directory will be used. For remoting debugging, this field denotes a remote directory.</td></tr><tr><td>Parameters</td><td>Optional parameters to pass to the debugged application (or the host application) when it starts. This field may be empty. The standard input/output/error channels can be redirected using the bash shell notations. For example: >output 2>&#x26;1</td></tr><tr><td>Hostname</td><td>If entered, denotes the name of the remote host with the application to debug. In this case, a remote IDA server on this host must be launched. <a href="../core/debugger/concepts/remote-debugging/">Click here</a> to see the list of remote servers.</td></tr><tr><td>Port</td><td>The port number of the remote server</td></tr><tr><td>Password</td><td>Optional password to protect your server from strangers connecting to it and running arbitrary commands. The same password switch must be specified on the remote server.</td></tr></tbody></table>
+
+<p>The hostname, port, and password are not available for debuggers connected locally to the computer.</p>
+<p>See also: <a href="../core/debugger/concepts/remote-debugging/">How to launch remote debugging</a>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/SetupHidden.html"><span>Previous</span>SetupHidden</a><a class="pager-next" href="../ida-actions/SetupSrcPaths.html"><span>Next</span>SetupSrcPaths</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/SetupProcess.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ToggleTraceBasicBlocks · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="basic-block-tracing">Basic block tracing</h1>
+<h2 id="description">Description</h2>
+<p>Toggle basic block tracing.
+This command starts basic block tracing. You can then use all debugger commands as usual: the debugger will save all addresses where a temporary basic block breakpoint was reached.</p>
+<p>Internally, the debugger runs the current thread normally, setting temporary breakpoints in the last instruction of every basic block of every function referenced from the current function and also at any call instruction in the middle of the traced basic blocks.</p>
+<p>Basic block tracing is slower than normal execution but faster than instruction or function tracing. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/ToggleStatusBarAnalysisIndicator.html"><span>Previous</span>ToggleStatusBarAnalysisIndicator</a><a class="pager-next" href="../ida-actions/ToggleTraceFunctions.html"><span>Next</span>ToggleTraceFunctions</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/ToggleTraceBasicBlocks.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_ForceCallType · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="force-call-type">Force call type</h1>
+<h2 id="description">Description</h2>
+<p>Tell the decompiler to skip analyzing the call arguments and instead use the type of the called object as-is.
+In some cases, especially for indirect calls, the decompiler cannot correctly detect call arguments. For a call like:</p>
+<div class="codehilite"><pre><span></span><code>        push something
+        mov  eax, [ecx]
+        call [eax+8]
+</code></pre></div>
+
+<p>it is very difficult to determine where are the input arguments. For example, it is unclear if ECX is used by the call or not.</p>
+<p>However, the number of arguments and their types can become available at later stages of decompilation. For example, the decompiler may determine that ECX points to a class with a table of virtual functions. If the user specifies the vtable layout, the output may become similar to:</p>
+<div class="codehilite"><pre><span></span><code>        ((int (*__stdcall)(DWORD))ptr-vftable-somefunc)(v1);
+</code></pre></div>
+
+<p>If the user declares somefunc as a pointer to a function like this:</p>
+<div class="codehilite"><pre><span></span><code>        int __thiscall (*somefunc)(myclass *obj, int arg);
+</code></pre></div>
+
+<p>then the code is incorrect. The decompiler detected only one argument and missed the one in ECX.</p>
+<p>The <em>Force call type</em> command instructs the decompiler not to perform the call argument analysis but just use the type of the call object. 
+For the above example, the call will be transformed into something like:</p>
+<div class="codehilite"><pre><span></span><code>        ptr-vftable-somefunc(obj, v1);  // obj is in ECX
+</code></pre></div>
+
+<p>In other words, this command <strong>copies the call type from the call object to the call instruction</strong>. The call object may be any expression, the only requirement is that it must be a pointer to a function.</p>
+<p>There is a more general command <em>Set call type...</em> (Action name: <code>hx:SetCallType</code>) that allows the user to set any type for a call instruction.</p>
+<div class="hint hint-info"><p>Behind the scenes, the 'force call' command copies the desired type to the operand of the call instruction. To revert the effects of 'force call' or to fine tune the forced type please use the <strong>Edit, Operand type, Set operand type</strong> in the disassembly view while staying on the call instruction.</p></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_ExtractFunc.html"><span>Previous</span>hx\_ExtractFunc</a><a class="pager-next" href="../ida-actions/hx_GenHtml.html"><span>Next</span>hx\_GenHtml</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_ForceCallType.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

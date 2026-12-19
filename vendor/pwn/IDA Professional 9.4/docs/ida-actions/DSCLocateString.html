@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSCLocateString · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="string">String</h1>
+<h2 id="description">Description</h2>
+<p>Search the cache's bytes for a string literal. Choosing the action opens a small <strong>query prompt</strong>: enter a substring — the field keeps a history of past queries — and confirm. The <strong>Options</strong> group, collapsed by default, controls case-insensitive matching, the search scope (per-image vs entire files) and what is scanned (code sections, <code>.symbols</code> sidecar, other adjacent files).</p>
+<p>Available from the DSC Index context menu, under <strong>Locate</strong>.</p>
+<figure><img src="../gitbook/assets/dsc_locate_string_menu.png" alt="Locate > String"><figcaption><p>The "Locate > String" entry in the DSC Index context menu</p></figcaption></figure>
+
+<figure><img src="../gitbook/assets/dsc_locate_string_prompt.png" alt="DSC strings query prompt"><figcaption><p>The query prompt, with the Options group expanded</p></figcaption></figure>
+
+<p>Confirming runs the search and opens the <strong>DSC strings</strong> panel with the matches. The panel keeps the same query field and Options, so you can refine the search in place — edit the text and press Enter, or click the <strong>Search</strong> button.</p>
+<h3 id="result-tree">Result tree</h3>
+<p>Hits are grouped by their containing image (or file, when scoped to entire files); unlike the <a href="OpenDSCIndex.html">DSC Index</a>, this tree exposes one extra level of grouping — the <strong>section</strong> the literal lives in (<code>__cstring</code>, <code>__oslogstring</code>, etc.) — useful when filtering log strings out of regular ones.</p>
+<p>Each leaf shows the matched literal <strong>in context</strong>: not just the matched substring, but a few neighbouring bytes on either side, so the hit can be read as part of a broader literal at a glance (e.g. searching <code>nil completion</code> shows up as <code>%{public}@nil completion handler</code>). The leaf also carries its address; double-clicking jumps to the address — and triggers an on-demand load of the owning image if it isn't loaded yet.</p>
+<figure><img src="../gitbook/assets/dsc_locate_string.png" alt="DSC strings panel"><figcaption><p>The DSC strings search panel</p></figcaption></figure>
+
+<p>See <a href="../core/disassembler/concepts/dsc/dsc-workflow.html">DSC Workflow</a>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/DSCLocateAddress.html"><span>Previous</span>DSCLocateAddress</a><a class="pager-next" href="../ida-actions/DSCLocateSymbol.html"><span>Next</span>DSCLocateSymbol</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/DSCLocateString.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDA 9.3sp2 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="ida-93sp2">IDA 9.3sp2</h1>
+<p><strong>IDA 9.3.260421</strong></p>
+<p>This Service Pack of IDA 9.3 is a focused security release, addressing a set of externally reported vulnerabilities in the loaders, the command-line tools, and the Clang-based type parser. Following up on these reports, we also audited the surrounding code and fixed 10 additional internally discovered issues, listed below as general security and stability updates. You can download the latest IDA installer from <a href="https://my.hex-rays.com/dashboard/download-center/">My Hex-Rays portal</a>.</p>
+<p>We'd like to thank the researchers who reported these issues through responsible disclosure. See our bug bounty program at <a href="https://hex-rays.com/bug-bounty">hex-rays.com/bug-bounty</a>.</p>
+<h2 id="complete-list-of-bugfixes">Complete list of bugfixes:</h2>
+<ul>
+<li>BUGFIX: wasm: heap buffer overflow in the wasm loader when reading malformed LEB128 values in the function/import sections (reported by Milánek, Gen)</li>
+<li>BUGFIX: tools: multiple heap corruption and out-of-bounds bugs in <code>zipids</code>, <code>pcf</code> and <code>ptmobj</code> when parsing crafted input files (reported by Dell Security Assurance)</li>
+<li>BUGFIX: idaclang: argument injection in <code>CLANG_ARGV</code> could lead to arbitrary code execution when opening a malicious database (reported by Lam Jun Rong of Calif.io)</li>
+<li>BUGFIX: various security and stability updates (10 additional issues found during follow-up investigation)</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../release-notes.html"><span>Previous</span>Release Notes</a><a class="pager-next" href="../../../release-notes/9/9_3sp1/9_3sp1.html"><span>Next</span>IDA 9.3sp1</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="release-notes/9/9_3sp2/9_3sp2.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

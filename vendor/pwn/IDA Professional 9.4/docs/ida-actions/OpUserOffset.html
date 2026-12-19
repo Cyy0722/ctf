@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpUserOffset · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="offset-user-defined">Offset (user-defined)...</h1>
+<h2 id="description">Description</h2>
+<p>Convert the current operand to an offset with any base.
+If the cursor is on the first operand (the cursor is before ',') then the first operand will be affected; otherwise, all other operands will be affected.
+If the offset base is specified as 0xFFFFFFFF, then IDA will create "an automatic offset". Automatic offsets mean that the actual value of the base will be calculated by IDA. </p>
+<p>The following offset attributes are available:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Treat the base address as a plain number</td>
+<td>if checked, IDA will treat the base address as a number. In this case, IDA will not create a cross-reference to it and the base address will be printed as a number, not as an offset expression.</td>
+</tr>
+<tr>
+<td>Offset points past the main object</td>
+<td>Offsets of this type point past an object end. They do not cause an object created/deletion.</td>
+</tr>
+<tr>
+<td>Use image base as offset base</td>
+<td>These offsets are based on the image base. There is no need to explicitly specify the offset base. These offsets are displayed in a concise form: <code>rva func</code> instead of <code>offset func - imagebase</code>. If you intend to reassemble the output file, execute the following IDC statement: <code>set_inf_attr(INF_GENFLAGS, get_inf_attr(INF_GENFLAGS) &amp; ~INFFL_ALLASM);</code></td>
+</tr>
+<tr>
+<td>Subtract operand value</td>
+<td>Use this option when the operand value should be substracted from the base to get the target address. In this case the displayed expression will be displayed as <code>offset base - target</code> instead of the usual <code>offset target - base</code></td>
+</tr>
+<tr>
+<td>Signed operand</td>
+<td>Use this option if the operand should be interpreted as a signed value. This option is only available for OFF_REF8, OFF_REF16, OFF_REF32 and OFF_REF64 offset types.</td>
+</tr>
+<tr>
+<td>Operand value of 0 is invalid</td>
+<td>If the operand value is 0, the value will be highlighted in red.</td>
+</tr>
+<tr>
+<td>Operand value of NOT 0 is invalid</td>
+<td>If the operand value is zero's complement (i.e. all bits are set), the value will be highlighted in red. For example a OFF_REF16 with an operand value of 0xFFFF would be invalid.</td>
+</tr>
+<tr>
+<td>Use the current address as the offset base</td>
+<td>The offset base is dynamically calculated and is equal to the address of the current element: - for standalone items: their start address - for arrays: the start of the array element - for structures: the start of the structure field</td>
+</tr>
+</tbody>
+</table>
+<p>The offset expression is displayed in the following concise form: offset target - $ where "$" denotes the start of the element (and is assembler-dependent). </p>
+<p>To create offsets to structure members use the Offset (struct)... command (action <code>OpStructOffset</code>). </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/Options.html"><span>Previous</span>Options</a><a class="pager-next" href="../ida-actions/OutputClearContents.html"><span>Next</span>OutputClearContents</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/OpUserOffset.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

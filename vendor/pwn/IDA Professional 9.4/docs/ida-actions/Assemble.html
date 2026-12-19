@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assemble · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="assemble">Assemble...</h1>
+<h2 id="description">Description</h2>
+<p>This command allows you to assemble instructions. Currently, only the IBM PC processors provide an assembler, nonetheless, plugin writers can extend or totally replace the built-in assembler by writing their own.</p>
+<p>The assembler requires to enclose all memory references into square brackets. For example:</p>
+<div class="codehilite"><pre><span></span><code>        mov ax, [counter]
+</code></pre></div>
+
+<p>Also, the keyword 'offset' must not be used. Instead of</p>
+<div class="codehilite"><pre><span></span><code>        mov eax, offset name
+</code></pre></div>
+
+<p>you must write</p>
+<div class="codehilite"><pre><span></span><code>        mov eax, name
+</code></pre></div>
+
+<p>See also <a href="../core/user-interface/reference/input-reference.html#how-to-enter-a-number">How to Enter a Number</a>. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/AskNextText.html"><span>Previous</span>AskNextText</a><a class="pager-next" href="../ida-actions/BitwiseNegate.html"><span>Next</span>BitwiseNegate</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/Assemble.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

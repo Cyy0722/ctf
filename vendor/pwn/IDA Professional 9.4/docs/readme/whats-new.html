@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What&#x27;s new? · IDA Help</title>
+<meta name="description" content="Check the latest changes in the Hex-Rays documentation, including new tutorials and manuals, along with significant revisions to existing content.">
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="whats-new">What's new?</h1>
+<h2 id="may-2026">May 2026</h2>
+<h3 id="reworked-dyld-shared-cache-workflow-ida-94">Reworked Dyld Shared Cache workflow (IDA 9.4)</h3>
+<p>IDA 9.4 ships a redesigned workflow for analysing Apple Dyld Shared Caches. Opening a DSC no longer eagerly loads images: a new <strong>DSC Index</strong> subview lets you browse the cache's images, branch islands, branch mappings, GOTs and gaps, and pick what to load on demand. Three locator actions — by <strong>address</strong>, <strong>symbol</strong> or <strong>string</strong> — work across the entire cache, even on parts that have not been loaded yet. The whole workflow is exposed through a public scripting API (<code>&lt;dscu.h&gt;</code> / <code>ida_dscu</code>).</p>
+<p>See <a href="../core/disassembler/concepts/dsc/dsc-workflow.html"><strong>DSC Workflow</strong></a>.</p>
+<h3 id="new-clang-parser-tutorial">New clang parser tutorial</h3>
+<p>Added a <a href="../core/types/how-tos/creating-type-libraries/clang/">clang parser</a> tutorial covering how to parse C/C++/Objective-C headers and build type libraries. The clang parser is now the recommended replacement for IDAClang.</p>
+<h3 id="server-installation-checklists">Server installation checklists</h3>
+<p>Published step-by-step installation checklists for servers:</p>
+<ul>
+<li><a href="../add-ons/teams/admin/teams-server/teams-server-checklist.html">Teams</a></li>
+<li><a href="../add-ons/lumina/admin/lumina-server/lumina-server-checklist.html">Private Lumina</a></li>
+<li><a href="../add-ons/floating-license/admin/license-server/license-server-checklist.html">Floating License Server</a></li>
+</ul>
+<h2 id="march-2026">March 2026</h2>
+<h3 id="documentation-updates-for-the-93-release">Documentation Updates for the 9.3 release</h3>
+<p>Along with the <a href="../release-notes/9/9_3/9_3.html"><strong>9.3 release</strong></a> and several new and updated features, we also revised the relevant parts of the documentation to improve consistency. The most significant updates affect the following sections:</p>
+<ul>
+<li><a href="../add-ons/teams/"><strong>Teams</strong></a> – The Teams functionality is now fully integrated into IDA. The HVUI has been deprecated.</li>
+<li><a href="../add-ons/floating-license/admin/license-server/"><strong>Floating License Server Administration</strong></a> – updated to cover new License Server features, including:</li>
+<li>JSON Configuration,</li>
+<li>Access Control Lists (ACL)</li>
+<li>Access Logging, and</li>
+<li>Enhanced lsadm</li>
+</ul>
+<h2 id="december-2025">December 2025</h2>
+<h3 id="revamped-menu-bar-action-reference">Revamped Menu Bar Action Reference</h3>
+<p>We <strong>rewrote the reference documentation for all</strong> <a href="../core/user-interface/reference/menu-bar-actions.html"><strong>menu bar actions</strong></a>. Because the list of available actions in some menus are often context-sensitive, the documentation now allows you to explore available options and understand the change depending on the view you are working in.</p>
+<h2 id="november-2025">November 2025</h2>
+<h3 id="introducing-ida-plugin-manager-and-enhanced-plugin-ecosystem">Introducing IDA Plugin Manager and Enhanced Plugin Ecosystem</h3>
+<p>With the rollout of the <a href="https://hcli.docs.hex-rays.com/user-guide/plugin-manager/">IDA Plugin Manager</a> and a refined plugin ecosystem for discovering, installing and maintaining plugins we’re entering a new era of plugin management; for both plugin users and plugin authors.</p>
+<p><strong>For Plugin Users</strong>:</p>
+<p>Plugin Manager transforms how you discover and install plugins. Browse available plugins via HCLI and install them in IDA with just a few clicks. Read the <a href="https://hcli.docs.hex-rays.com/user-guide/plugin-manager/">Plugin Manager docs</a> for more.</p>
+<p><strong>For Plugin Developers</strong>:</p>
+<p>Manual submissions via My Hex-Rays portal are a thing of the past. Publishing your plugin into new <a href="https://github.com/HexRaysSA/plugin-repository">IDA Plugin Repository</a> now follows a transparent, automated process that gets plugins into users' hands faster. Ensure your plugin is compatible with HCLI and Plugin Manager, and it's ready to be listed!</p>
+<p>To ease the adoption, we've prepared a set of documents to <strong>make your plugin compatible with HCLI and Plugin Manager</strong>:</p>
+<p><a href="../developer/publishing-plugins/concepts/plugin-repository-architecture.html">Repository Architecture</a> | <a href="../developer/publishing-plugins/concepts/plugin-packaging-and-format.html">Packaging Format</a> | <a href="../developer/publishing-plugins/how-tos/plugin-publishing.html">Publishing guidelines</a> | <a href="../developer/publishing-plugins/how-tos/test-plugin-before-publishing.html">Testing checklist</a> |</p>
+<p><strong>What's Changed</strong> in a nutshell:</p>
+<ul>
+<li><code>ida.plugin.json</code> file has <a href="../developer/publishing-plugins/how-tos/plugin-publishing.html#1-update-or-create-ida-pluginjson">new required and optional</a> fields.</li>
+<li>Plugins need to be packed into ZIP Archive</li>
+<li>You should publish releases on GitHub</li>
+</ul>
+<p><strong>Migrating your existing plugins</strong></p>
+<p>Already submitted a plugin under the <a href="https://plugins.hex-rays.com/">plugins.hex-rays.com</a>? Check our <a href="../developer/publishing-plugins/how-tos/plugin-publishing.html#faq">FAQ</a> for guidance on updating to the new ecosystem.</p>
+<h2 id="october-2025">October 2025</h2>
+<h3 id="introducing-hcli-commands-and-documentation-resources">Introducing HCLI Commands and Documentation Resources</h3>
+<p>With the release of <a href="https://github.com/HexRaysSA/ida-hcli">HCLI</a> - <strong>an extendable command-line interface for managing licenses, downloads, and more</strong> - the docs now include hint boxes showing <strong>HCLI commands</strong> as faster alternatives to certain actions. This is especially worth taking a glimpse at for admins who manage multiple license environments or plugin authors looking to automate their workflows.</p>
+<p><strong>Getting started</strong>:</p>
+<ul>
+<li>Check out the <a href="https://hcli.docs.hex-rays.com/">HCLI documentation</a> for installation steps, usage examples, and guidance on creating extensions.</li>
+</ul>
+<p><strong>Automation workflow</strong>:</p>
+<ul>
+<li>Are you a plugin developer who wants to automate plugin testing and workflows? Take a look at the <a href="https://github.com/HexRaysSA/ida-hcli-actions">HCLI IDA GitHub Action</a> for CI/CD integration that automatically installs IDA Pro and allows you to run tests across multiple platforms.</li>
+</ul>
+<h2 id="august-2025">August 2025</h2>
+<h3 id="domain-api-documentation-resources">Domain API Documentation Resources</h3>
+<p>The easy-to-use <a href="https://ida-domain.docs.hex-rays.com/">Domain API</a> is our newly released, Pythonic interface for developing IDA plugins and scripts. To help you get up and running quickly with this open-source API, we’ve prepared a set of documentation resources:</p>
+<ul>
+<li><a href="https://ida-domain.docs.hex-rays.com/getting_started/">Getting Started Guide</a>, including installation and first steps</li>
+<li><a href="https://ida-domain.docs.hex-rays.com/examples/">Real-life Code Examples</a></li>
+<li><a href="https://ida-domain.docs.hex-rays.com/usage/">Domain API Reference</a></li>
+</ul>
+<h4 id="not-sure-if-the-domain-api-is-right-for-you">Not sure if the Domain API is right for you?</h4>
+<p>If you're new to the Domain API, start with our <a href="../developer/domain-api.html">FAQ</a> to see how it compares with existing approaches and whether it suits your needs.</p>
+<h2 id="june-2025">June 2025</h2>
+<h3 id="revamped-subviews-overview">Revamped Subviews Overview</h3>
+<p>We refreshed and updated the <a href="../core/user-interface/concepts/subviews.html">Subviews</a> listing and overview.</p>
+<h2 id="march-2025">March 2025</h2>
+<h3 id="improved-idc-reference">Improved IDC Reference</h3>
+<p>We've refined the experience for the <a href="https://idc.docs.hex-rays.com">IDC Reference</a> documentation. Starting now, you can explore it just like the IDAPython and C++ SDK references. To improve searchability and usability, we've moved the IDC function lists to a dedicated site. Meanwhile, conceptual documentation, such as core concepts, remains under the Developer Guide.</p>
+<h3 id="license-server-on-wsl-new-guide">License Server on WSL – New Guide</h3>
+<p>We updated our Admin Guide with a step-by-step tutorial on how to <a href="../add-ons/floating-license/admin/license-server-on-wsl.html">configure the license server on WSL</a>, making it easier for Windows users to set up and manage the Hex-Rays server for floating licenses.</p>
+<h2 id="february-2025">February 2025</h2>
+<h3 id="debugger-tutorials-revamped-and-expanded">Debugger Tutorials – revamped and expanded</h3>
+<ul>
+<li>The local <a href="../core/debugger/concepts/local-debugging/linux-debugger.html">Linux Debugger</a> and <a href="../core/debugger/concepts/local-debugging/windbg-debugger.html">WinDbg Debugger</a> tutorials have been revamped for clarity and updated.</li>
+<li>A brand-new <a href="../core/debugger/concepts/local-debugging/windbg-ttd.html">WinDbg Time Travel Debugging (TTD)</a> tutorial has been added, covering installation, setup and essential commands.</li>
+</ul>
+<h3 id="license-management-command-line-options">License management command line options</h3>
+<p>The <code>-Olicense</code> command line switch is now documented as a part of the <a href="../ida-actions/LicenseManager.html">license manager</a>.</p>
+<h2 id="january-2025">January 2025</h2>
+<h3 id="new-floating-licenses-user-guide">New Floating Licenses User Guide</h3>
+<p>We've introduced a <a href="../add-ons/floating-license/getting-started.html">Floating Licenses User Guide</a>, that explains core concepts such as <strong>seats allocation, checking out, and borrowing licenses</strong>.</p>
+<h2 id="december-2024">December 2024</h2>
+<h3 id="updated-porting-guides">Updated Porting Guides</h3>
+<p>With the recent changes to our API that came into life with SP1 for IDA 9.0, we updated Porting Guides for <a href="../developer/idapython/how-tos/idapython-porting-guide-ida-9.html">IDAPython</a> and <a href="../developer/cpp-sdk/how-tos/cpp-sdk-porting-guide-ida-9.html">C++ SDK</a>.</p>
+<h3 id="new-idapython-examples">New IDAPython examples</h3>
+<p>With the new or reworked IDAPython examples that were added to our <a href="../developer/idapython/idapython-examples.html">examples library</a>, we revamped the examples categories to make the navigation among them more intuitive. Take a look at the new <a href="../developer/idapython/idapython-examples.html#types">Working with types</a> category for samples that utilize our updated Types endpoints.</p>
+<h3 id="revamped-idapython-reference">Revamped IDAPython reference</h3>
+<p>We updated the UI layout of <a href="https://python.docs.hex-rays.com/">IDAPython Reference Documentation</a> and improve cross-referencing.</p>
+<h2 id="november-2024">November 2024</h2>
+<h3 id="other-updates">Other updates</h3>
+<ul>
+<li>To reflect the current state of Local Types window as a one hub to all types-related operations, we updated the <a href="#" class="unavailable" title="Not included in this offline build">Subviews</a>.</li>
+</ul>
+<h2 id="october-2024">October 2024</h2>
+<p>With IDA 9.0, we changed how the Hex-Rays documentation is organized and added new guides and tutorials to kickstart your IDA journey and ease the migration from previous IDA versions.</p>
+<h3 id="new-structure">New Structure</h3>
+<p>Our docs are divided into three main categories:</p>
+<ul>
+<li><strong>User Guide</strong>, dedicated to individual users and covering whole IDA products (including add-ons, like Teams and Lumina). Most of the documentation regarding IDA, like manuals or tutorials, is currently accessible under the User Guide.</li>
+<li><strong>Developer Guide</strong>, which focuses on developer's needs, covers the reference and contextual documentation for <strong>IDAPython API</strong> and <strong>C++ SDK</strong>, as well as native <strong>IDC</strong> language. This part is mainly dedicated to plugin authors and devs interested in enhancing basic IDA capabilities with our development kit or scripting.</li>
+<li><strong>Admin Guide</strong> mainly focuses on administrators installing and managing servers for Teams and Lumina or floating licenses.</li>
+</ul>
+<p>In <a href="#" class="unavailable" title="Not included in this offline build"><strong>Archive</strong></a>, we gathered docs with rather historical value that some of you may still find interesting but focused on previous versions of IDA.</p>
+<h3 id="new-getting-started-guides">New Getting Started Guides</h3>
+<p>We prepared a <a href="/broken/pages/nQp9YpjxWg2SLA6NBljQ">Getting Started</a> section for IDA newbies and also gathered additional materials to help you find your way around our <a href="../developer/idapython/idapython-getting-started.html">IDAPython API</a> or <a href="../developer/cpp-sdk/cpp-sdk-getting-started.html">IDA SDK</a>.</p>
+<h3 id="migration-and-porting-guides">Migration and Porting Guides</h3>
+<p>For those familiar with previous versions of IDA, we prepared Porting Guides for <a href="../developer/idapython/how-tos/idapython-porting-guide-ida-9.html">IDAPython</a> and <a href="../developer/cpp-sdk/how-tos/cpp-sdk-porting-guide-ida-9.html">C++ SDK</a>. If you use the Flexera server for floating licenses, check our <a href="../add-ons/floating-license/admin/hex-rays-license-server-migration-guide.html">Migration Guide for new Hex-Rays license server</a>.</p>
+<h3 id="new-features-described">New features described</h3>
+<p>We added installation and setup guides for <a href="../add-ons/plugins/concepts/plugins-shipped-with-ida/ida-feeds/">IDA Feeds</a> plugin and <a href="../core/idalib/">idalib</a>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../index.html"><span>Previous</span>Welcome to Hex-Rays docs</a><a class="pager-next" href="../getting-started/install-ida.html"><span>Next</span>IDA Installation</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="readme/whats-new.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

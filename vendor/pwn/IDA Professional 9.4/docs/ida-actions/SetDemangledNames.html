@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SetDemangledNames · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="demangled-names">Demangled names...</h1>
+<h2 id="description">Description</h2>
+<p>Setup C++ demangled name representation.
+IDA can demangle mangled C++ names of the most popular C++ compilers:</p>
+<ul>
+<li>Microsoft</li>
+<li>Borland</li>
+<li>Watcom</li>
+<li>Visual Age</li>
+<li>GNU</li>
+</ul>
+<p>The demangled names are represented in two forms: short and long form. The short form is used when a name is used as a reference, the long form is used at the declaration.</p>
+<p>You can set how demangled C++ names must be represented:</p>
+<ul>
+<li>as comments: this representation allows you to obtain
+recompilable source text</li>
+<li>instead of mangled names: this representation makes the output more readable (the disadvantage is that you cannot recompile the output)</li>
+<li>don't display demangled names.</li>
+</ul>
+<p>You can setup short and long forms of demangled names. Short form is used when a reference to the name is made; long form is used at the declaration.</p>
+<p>To make demangled names more readable, we introduce the possibility to suppress pointer modifiers (near/far/huge).</p>
+<p>To demangle GNU C v3.x names, the "Assume GCC v3.x names" checkbox should be set, otherwise such names might not be demangled. Furthermore, to make the demangled name more compact, unsigned types may be displayed as uchar, uint, ushort, ulong. The same with signed basic types.</p>
+<p>If the "Override type info" checkbox is set, the demangled name overrides the type information if both are present.</p>
+<p>See also <a href="#customize-demangled-names">How to customize demangled names</a> </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/SetColors.html"><span>Previous</span>SetColors</a><a class="pager-next" href="../ida-actions/SetDirection.html"><span>Next</span>SetDirection</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/SetDemangledNames.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

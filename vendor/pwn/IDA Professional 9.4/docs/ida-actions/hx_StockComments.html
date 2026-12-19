@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_StockComments · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="stock-comments">Stock Comments</h1>
+<h2 id="description">Description</h2>
+<p>Manage the "stock comments" (creating, deleting, and editing), and apply them to the listing.</p>
+<p>Hotkey: <kbd>A</kbd></p>
+<h2 id="what-are-stock-comments">What are Stock Comments?</h2>
+<p><strong>Stock comments</strong> are repetitive comments that the user wishes to apply multiple times without re-typing them every time. For example, when
+reverse engineering C++ binaries, one expects to see the same inlined functions repeatedly: C++ binaries frequently create, destroy, and perform operations on <code>std::string</code> objects, and these operations are often inlined. It is useful to set comments on these inlined blocks to document their functionality and remind oneself that they have seen that code in the past, but the tedium of setting the same comments repeatedly can naturally dissuade the user from entering them. The Stock Comments feature is designed to address this tedium.</p>
+<h2 id="stock-comments-dialog">Stock Comments dialog</h2>
+<p>When the user brings up the Stock Comments dialog in the pseudocode (either via its hotkey, or its right-click menu item), they are initially presented with an empty dialog. They can use the <code>Insert</code> shortcut (or right-click menu item) to create a new comment. They can also use the <code>Edit</code> shortcut to change existing entries, or the <code>Delete</code> shortcut to remove unwanted entries. </p>
+<div class="hint hint-info"><p>Editing a comment, and then deleting the contents and saving, is treated the same as deleting the comment.</p></div>
+<p>The user can use the arrow keys to select a stock comment, and press either <code>Enter</code> or <code>OK</code> to choose it. Once chosen, it will be applied as
+a block comment above the current construct in the pseudocode.</p>
+<p>Upon choosing a selection, the comment will be moved to the top of the chooser dialog, such that it will be easy to select the next time they open the dialog. The most recently-used comments are always at the top, saving the user time in navigating to them, and adapting to their usage over time.</p>
+<p>This functionality attempts to respond intelligently if it detects that the database storage for the stock comments has become corrupted. In that case, it will display a warning message, and then attempt to recover any existing stock comments, so the user should not lose many of their existing comments. (Hopefully, this will never happen.)</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_SplitVar.html"><span>Previous</span>hx\_SplitVar</a><a class="pager-next" href="../ida-actions/hx_StrucOffset.html"><span>Next</span>hx\_StrucOffset</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_StockComments.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

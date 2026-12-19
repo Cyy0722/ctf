@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_EditBlockCmt · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="edit-block-comment">Edit block comment...</h1>
+<h2 id="description">Description</h2>
+<p>Edits the block comment for the current line. The entered comment will be displayed before the current line.</p>
+<p>Please note that due to the highly dynamic nature of the output, the decompiler uses a rather complex <a href="http://hexblog.com/2007/08/coordinate_system_for_hexrays.html">coordinate system</a> to attach comments. Some output lines will not have a coordinate in this system. You cannot edit comments for these lines. Also, some lines have the same coordinate. In this case, the comment will be attached to the first line with the internal coordinate. We will try to overcome this limitation in the future but it might take some time and currently we do not have a clear idea how to improve the existing coordinate system.</p>
+<p>Each time the output text changes the decompiler will rearrange the entered comments so they are displayed close to their original locations. However, if the output changes too much, the decompiler could fail to display some comments. Such comments are called "<strong>orphan comments</strong>". All orphan comments are printed at the very end of the output text.</p>
+<p>If applied to the function declaration line, this command edits the function comment. This comment is shared with IDA: it is the same as the function comment in IDA.</p>
+<p>You can cut and paste them to the correct locations or you can delete them with the "<strong>Delete orphan comments</strong>" command using the right-click menu.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_DelVarArg.html"><span>Previous</span>hx\_DelVarArg</a><a class="pager-next" href="../ida-actions/hx_EditCmt.html"><span>Next</span>hx\_EditCmt</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_EditBlockCmt.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hide · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="hide">Hide</h1>
+<h2 id="description">Description</h2>
+<p>Hide the current function, segment, structure, enumeration or create a hidden range.
+This command allows you to hide a part of disassembly. You can hide a function, a segment, or create a special hidden range.</p>
+<p>If a range is specified, a special hidden range is created on this range.</p>
+<p>If the cursor is on the segment name at the start of the segment, the segment will be hidden. IDA will display only the header of the hidden segment.</p>
+<p>If the cursor is on a structure variable and if the target assembler has the 'can display terse structures or the <a href="https://idc.docs.hex-rays.com/inf_attr.html">INFFL_ALLASM</a>' bit on, then the structure will be collapsed into one line and displayed in the terse form.</p>
+<p>Otherwise, the current function will be hidden. IDA will display only the header of the hidden function.</p>
+<p>If there is no current function then IDA will beep.</p>
+<p>If you want to see hidden items on the screen, you may use Unhide command or Setup hidden items... (action <code>SetupHidden</code>) command to display the hidden items. If you want to delete a previously created hidden range, you may use the Delete hidden range command (action <code>DelHiddenRange</code>). </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/HexColNavRight.html"><span>Previous</span>HexColNavRight</a><a class="pager-next" href="../ida-actions/HideAll.html"><span>Next</span>HideAll</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/Hide.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

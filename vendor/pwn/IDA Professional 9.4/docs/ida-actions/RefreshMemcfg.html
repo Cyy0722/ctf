@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RefreshMemcfg · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="refresh-memory">Refresh memory</h1>
+<h2 id="description">Description</h2>
+<p>Refresh memory.
+This command refreshes the segments and memory contents in IDA. It is available only during a debugging session. 
+NOTE: this command is currently hidden from the user interface because IDA does synchronize with the process memory automatically.</p>
+<p>Please note that IDA itself tries to keep the program segments in sync with the debugged process. However, in order to accelerate the debugger, the synchronization is done only at major events, for example when dynamic library gets loaded or unloaded or a thread is created or deleted. If the memory configuration is changed because of a simple system call (think of VirtualAlloc), IDA might miss it. Use the "refresh memory" command in these cases.</p>
+<div class="hint hint-info"><p>When IDA detects a discrepancy in the segments, it will automatically synchronize with the process.</p></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/RedoAction.html"><span>Previous</span>RedoAction</a><a class="pager-next" href="../ida-actions/ReloadFile.html"><span>Next</span>ReloadFile</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/RefreshMemcfg.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSCLocateSymbol · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="symbol">Symbol</h1>
+<h2 id="description">Description</h2>
+<p>Search the cache for a symbol by name, walking its local symbol table and every image's export table. Choosing the action opens a small <strong>query prompt</strong>: enter a substring — the field keeps a history of past queries — and confirm. The only knob behind the <strong>Options</strong> group (collapsed by default) is case-insensitive matching.</p>
+<p>Available from the DSC Index context menu, under <strong>Locate</strong>.</p>
+<figure><img src="../gitbook/assets/dsc_locate_symbol_menu.png" alt="Locate > Symbol"><figcaption><p>The "Locate > Symbol" entry in the DSC Index context menu</p></figcaption></figure>
+
+<figure><img src="../gitbook/assets/dsc_locate_symbol_prompt.png" alt="DSC symbols query prompt"><figcaption><p>The query prompt, with the Options group expanded</p></figcaption></figure>
+
+<p>Confirming runs the search and opens the <strong>DSC symbols</strong> panel with the matches. The panel keeps the same query field and Options, so you can refine the search in place — edit the text and press Enter, or click the <strong>Search</strong> button.</p>
+<figure><img src="../gitbook/assets/dsc_locate_symbol.png" alt="DSC symbols panel"><figcaption><p>The DSC symbols panel after a search</p></figcaption></figure>
+
+<h3 id="result-tree">Result tree</h3>
+<p>Hits are grouped by their containing image; the cache's local symbol table appears as a top-level <code>.symbols</code> group. Unlike the <a href="OpenDSCIndex.html">DSC Index</a>, this tree exposes one extra level of grouping: the <strong>section</strong> in which each symbol sits (<code>__objc_data</code>, <code>__data</code>, etc.) — useful when triaging hits that span both code and metadata.</p>
+<p>Each leaf shows the matched name and its address. Double-clicking a leaf jumps to the symbol, triggering an on-demand load of the owning image if it isn't loaded yet.</p>
+<p>See <a href="../core/disassembler/concepts/dsc/dsc-workflow.html">DSC Workflow</a>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/DSCLocateString.html"><span>Previous</span>DSCLocateString</a><a class="pager-next" href="../ida-actions/DumpDatabase.html"><span>Next</span>DumpDatabase</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/DSCLocateSymbol.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

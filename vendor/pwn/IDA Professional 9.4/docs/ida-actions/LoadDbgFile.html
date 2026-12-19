@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoadDbgFile · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="dbg-file">DBG file...</h1>
+<h2 id="description">Description</h2>
+<p>Load a debug information file (DBG).
+This command loads a DBG file.
+If the program being disassembled has a companion DBG file, then this command may be used to load information from a DBG file into the database. IDA loads DBG files automatically if it can find them in the directory with the input file.
+The built-in debug information loader cannot load NB10 format files and PDB files. To load those files, please use a special plugin, PDB.DLL, which can be run manually using Edit → Plugins submenu. This plugin uses MS Windows DLLs to load the debug information and therefore has the following limitations:
+- it works only under MS Windows
+- it will load only PDBs compatible with the currently installed IMAGEHLP.DLL</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/LicenseManagerReturn.html"><span>Previous</span>LicenseManagerReturn</a><a class="pager-next" href="../ida-actions/LoadDesktop.html"><span>Next</span>LoadDesktop</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/LoadDbgFile.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

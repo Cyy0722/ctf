@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LicenseManager · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="licensemanager">LicenseManager</h1>
+<h2 id="description">Description</h2>
+<p>Open license manager. The license manager dialog (<strong>Help -&gt; License manager...</strong>) lets you pick a license to use IDA with.</p>
+<p><img alt="" src="../gitbook/assets/license-manager.png" /></p>
+<p>Depending on your licensing plan (e.g., floating), you may have the possibility to switch between various licenses located on the same license server (but having different sets of add-ons &amp; decompilers, for example).</p>
+<p>The active license is represented in <strong>bold</strong> in the list. Double-clicking on a line in the list, will make that license active, and make it the <a href="LicenseManager.html#preferred-license">preferred license</a>.</p>
+<h3 id="preferred-license">Preferred license</h3>
+<p>Doing so will also make it the "preferred" license -- that is, it will be remembered for later sessions as being the default license to use.</p>
+<h3 id="borrowing-returning-licenses">Borrowing &amp; returning licenses</h3>
+<p>When using floating licenses from a server, it is possible to borrow the license for an extended period of time, thereby allowing offline work. Please use the context menu to achieve that.</p>
+<h3 id="license-management-command-line-options">License management command line options</h3>
+<p>IDA recognizes the <code>-Olicense</code> command-line switch, with the following format:</p>
+<ol>
+<li><code>-Olicense:keyfile=&lt;path-to-.hexlic-file&gt;[:setpref]</code></li>
+<li><code>-Olicense:server[:host=&lt;hostname&gt;][:port=&lt;port&gt;][:lid=&lt;xx-xxxx-xxxx-xx&gt;][:setpref]</code></li>
+</ol>
+<p>Where the optional bits are:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>keyfile</code></td>
+<td>Path to the license file</td>
+</tr>
+<tr>
+<td><code>host</code></td>
+<td>The license server host name</td>
+</tr>
+<tr>
+<td><code>port</code></td>
+<td>The license server port</td>
+</tr>
+<tr>
+<td><code>lid</code></td>
+<td>The license ID to use</td>
+</tr>
+<tr>
+<td><code>setpref</code></td>
+<td>Whether the selected license should be remembered as the preferred license</td>
+</tr>
+</tbody>
+</table>
+<p>The command-line switch <code>-Olicense</code> takes precedence over both:</p>
+<ol>
+<li>the preferred license information possibly stored in the registry, and</li>
+<li>the <a href="LicenseManager.html#license-management-environment-variable"><code>IDA_LICENSE</code> environment variable</a></li>
+</ol>
+<p>NOTE: The <code>-Olicense</code> switch (or <a href="LicenseManager.html#license-management-environment-variable"><code>IDA_LICENSE</code></a>) will not, by default, overwrite the "preferred" license information in the registry. Specify <code>setpref</code> to achieve that.</p>
+<p>NOTE: On Windows, the <code>&lt;DriveLetter&gt;:</code> scheme is recognized. Therefore <code>-Olicense:keyfile=C:/tmp/my.hexlic:setpref</code> will work as expected.</p>
+<h3 id="license-management-environment-variable">License management environment variable</h3>
+<p>Alternatively, the <code>IDA_LICENSE</code> environment variable can be used to specify licensing information, and accepts the same format as <a href="LicenseManager.html#license-management-command-line-options">the <code>-Olicense</code> option</a></p>
+<p>E.g., <code>IDA_LICENSE=server:host=&lt;hostname&gt;:…</code></p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/KillSegment.html"><span>Previous</span>KillSegment</a><a class="pager-next" href="../ida-actions/LicenseManagerAutoSwitchDecompiler.html"><span>Next</span>LicenseManagerAutoSwitchDecompiler</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/LicenseManager.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

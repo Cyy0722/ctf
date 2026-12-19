@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_SelUnionField · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="select-union-field">Select union field...</h1>
+<h2 id="description">Description</h2>
+<p>Select the desired union field. </p>
+<p>Hotkey: <kbd>Alt</kbd> + <kbd>Y</kbd></p>
+<p>In the presence of unions, the decompiler cannot always detect the correct union field.</p>
+<p>The decompiler tries to reuse the union selection information from the disassembly listing. If there is no information in the disassembly listing, the decompiler uses an heuristic rule to choose the most probable union field based on the field types. However, it may easily fail in the presence of multiple union fields with the same type or when there is no information how the union field is used.</p>
+<p>If both the above methods of selecting the union field fail, then this command can be used to specify the desired field. It is especially useful for analyzing device drivers (<a href="http://msdn.microsoft.com/en-us/library/ff550694(v=vs.85).aspx">I/O request packets</a> are represented with a long union), or COM+ code that uses <a href="http://msdn.microsoft.com/en-us/library/ms221627.aspx">VARIANT</a> data types.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_ResTypeInfo.html"><span>Previous</span>hx\_ResTypeInfo</a><a class="pager-next" href="../ida-actions/hx_SendIDB.html"><span>Next</span>hx\_SendIDB</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_SelUnionField.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SelectUnionMember · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="select-union-member">Select union member...</h1>
+<h2 id="description">Description</h2>
+<p>Choose the representation of a union member.
+This command tells IDA how to display references to a union from the current cursor location.</p>
+<p>Example: Suppose we have the following union:</p>
+<div class="codehilite"><pre><span></span><code>        xxx     union
+        a       db ?
+        b       dw ?
+        c       dd ?
+        ends   xxx
+        dloc    xxx ?
+</code></pre></div>
+
+<p>Normally, IDA displays references to "dloc" like this:</p>
+<div class="codehilite"><pre><span></span><code>        mov     al,  byte ptr dloc
+        mov     eax, word ptr dloc
+</code></pre></div>
+
+<p>After using this command, IDA can display the union members:</p>
+<div class="codehilite"><pre><span></span><code>        mov     al,  dloc.b
+        mov     eax, dloc.d 
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/SelectIdentifier.html"><span>Previous</span>SelectIdentifier</a><a class="pager-next" href="../ida-actions/SetColors.html"><span>Next</span>SetColors</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/SelectUnionMember.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

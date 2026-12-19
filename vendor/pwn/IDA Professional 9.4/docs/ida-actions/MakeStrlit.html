@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MakeStrlit · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="string">String</h1>
+<h2 id="description">Description</h2>
+<p>Convert to string.
+This command converts the current unexplored bytes to a string.
+The set of allowed characters is specified in the <a href="../core/user-interface/concepts/configuration-files.html">configuration file</a>, parameter <code>StrlitChars</code>. Character '\0' is not allowed in any case. If the current assembler (Options → General → Analysis → Target assembler) does not allow characters above 0x7F, characters with high bit set are not allowed.
+If the anchor has been dropped, IDA will take for the string all characters between the current cursor position and the anchor.
+Use the anchor if the string starts a disallowed character.</p>
+<p>This command also generates a <a href="../core/user-interface/reference/input-reference.html#how-to-enter-an-identifier">name</a> for the string. In the <a href="../core/user-interface/concepts/configuration-files.html">configuration file</a>, you can specify the characters allowed in names (NameChars).
+You can change the literal string length using Array... command (action <code>MakeArray</code>).
+The GUI version allows you to assign a special hotkey to create Unicode strings. To do so, change the value of the StringUnicode parameter in the IDAGUI.CFG file. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/makesig_create_signature.html"><span>Previous</span>makesig\_create\_signature</a><a class="pager-next" href="../ida-actions/MakeUnknown.html"><span>Next</span>MakeUnknown</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/MakeStrlit.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

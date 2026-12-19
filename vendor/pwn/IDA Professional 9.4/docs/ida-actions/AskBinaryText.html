@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AskBinaryText · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="sequence-of-bytes">Sequence of bytes...</h1>
+<h2 id="description">Description</h2>
+<p>This command searches for the specified substring in the file being disassembled. 
+This command can be used for fast lookups of text strings in the executable file or even to find references to a data. You can interrupt it pressing <kbd>Ctrl</kbd> + <kbd>Break</kbd>.</p>
+<p>If a range is selected using anchor (<code>Anchor</code> action), IDA will search for the specified substring in the range.</p>
+<p>The substring is specified like this:</p>
+<div class="codehilite"><pre><span></span><code>        &quot;This is substring to search&quot;
+</code></pre></div>
+
+<p>i.e., in the double quotes. Also you can specify individual byte values as numbers:</p>
+<div class="codehilite"><pre><span></span><code>        6A 10
+</code></pre></div>
+
+<p>Follow this link to learn more about the format of the input string.</p>
+<p>For example, if you want to find a reference to the following string:</p>
+<div class="codehilite"><pre><span></span><code> 35F2:106A      db &#39;Hello&#39;,0
+</code></pre></div>
+
+<p>you could search for number 106A in the file.</p>
+<p>See also:
+- <a href="../core/disassembler/concepts/binary-string-format.html">Binary string format</a></p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/AppPreferNiceNames.html"><span>Previous</span>AppPreferNiceNames</a><a class="pager-next" href="../ida-actions/AskNextImmediate.html"><span>Next</span>AskNextImmediate</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/AskBinaryText.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

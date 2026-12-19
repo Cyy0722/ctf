@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSCLoadDeps · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="selection-with-dependencies">Selection with dependencies...</h1>
+<h2 id="description">Description</h2>
+<p>Open a picker dialog that loads the selected images <strong>plus</strong> their dependencies. The dialog lets you cap the recursion depth and individually include or exclude specific dependencies.</p>
+<p>Available from the DSC Index context menu, under <strong>Load</strong>.</p>
+<figure><img src="../gitbook/assets/dsc_load_deps_menu.png" alt="Load > Selection with dependencies..."><figcaption><p>The "Load > Selection with dependencies..." entry in the DSC Index context menu</p></figcaption></figure>
+
+<h3 id="the-dependencies-picker-dialog">The dependencies picker dialog</h3>
+<p>The dialog is split into two lists:</p>
+<ul>
+<li><strong>Source images</strong> (top) — the images selected from the <a href="OpenDSCIndex.html">DSC Index</a> when the action was triggered. They feed the dependency computation; on their own they do not drive what gets loaded.</li>
+<li><strong>Full list of images to load</strong> (bottom) — the source images plus their dependencies, computed at the depth set by the <strong>Dependency depth</strong> spin box. Each row shows the image's address (where it will be loaded in the database), its size, and its current state (<code>Loaded</code> if it is already in the database).</li>
+</ul>
+<p><strong>What ultimately gets loaded is the set of checked entries in this bottom list.</strong> Use the top list to seed; tweak the bottom list — depth, individual checkboxes — to fine-tune what lands in the database.</p>
+<p>The same dialog is used by <a href="DSCLoadDepsExternal.html">From external Mach-O...</a>, where the source images come from the load commands of an off-cache Mach-O instead of from the DSC Index selection.</p>
+<figure><img src="../gitbook/assets/dsc_load_deps_dialog.png" alt="Load with dependencies dialog"><figcaption><p>The dependencies picker dialog</p></figcaption></figure>
+
+<p>See <a href="../core/disassembler/concepts/dsc/dsc-workflow.html">DSC Workflow</a>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/DisableUndo.html"><span>Previous</span>DisableUndo</a><a class="pager-next" href="../ida-actions/DSCLoadDepsExternal.html"><span>Next</span>DSCLoadDepsExternal</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/DSCLoadDeps.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_RemoveArg · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="remove-function-argumentretval">Remove function argument/retval</h1>
+<h2 id="description">Description</h2>
+<p>Remove an argument or the return type from a function prototype. </p>
+<p>Hotkey: <kbd>Shift</kbd> + <kbd>Del</kbd></p>
+<p>It can be applied to the prototype of the current function as well as to any called function.</p>
+<p>It is available only when the cursor is on a function argument or on the return type. As a result of this command, the function prototype is modified: the selected argument is removed from the argument list. If necessary, the calling convention is replaced by a new one.</p>
+<p>Please note that other register arguments do not change their locations. This logic ensures that a stray argument in the argument list can be deleted with a keypress.</p>
+<p>When applied to the function return type, it will convert it to "void".</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_QuickRename.html"><span>Previous</span>hx\_QuickRename</a><a class="pager-next" href="../ida-actions/hx_Rename.html"><span>Next</span>hx\_Rename</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_RemoveArg.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

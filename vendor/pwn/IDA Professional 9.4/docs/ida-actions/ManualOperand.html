@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ManualOperand · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="manual">Manual...</h1>
+<h2 id="description">Description</h2>
+<p>Enter the current operand manually.
+You may specify any string instead of an operand if IDA does not represent the operand in the desired form. In this case, IDA will simply display the specified string in the instruction instead of the default operand.</p>
+<p>The current operand (under the cursor) will be affected.</p>
+<p>You can use this command not only with instructions but with data items too.</p>
+<p>IDA proposes the previous manual operand as the default value in the input form.</p>
+<p>To delete the manual operand and revert back to the default text, specify an empty string.</p>
+<p>IDA automatically deletes manually entered operands when you change operand representation using Edit → Operand types submenu.</p>
+<div class="hint hint-info"><p>A text offset reference is generated if you use a label in the program as the operand string. In other cases no cross-references are generated.</p></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/ManualInstruction.html"><span>Previous</span>ManualInstruction</a><a class="pager-next" href="../ida-actions/map_to_other_filesystem.html"><span>Next</span>map\_to\_other\_filesystem</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/ManualOperand.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

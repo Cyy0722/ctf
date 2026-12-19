@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_UserDefinedCall · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="decompile-as-call">Decompile as call...</h1>
+<h2 id="description">Description</h2>
+<p>Decompile as call.
+This commands configures a function call the current instruction should be replaced by in the pseudocode output.</p>
+<p>Special names can be used to access operands of the current instructions: __OP1, __OP2, ... for first, second, etc. operands. Each function argument having a name like that will be replaced in the call by the value of the corresponding operand of the instruction. Also if the function name has this format, a call to the location pointed by the corresponding operand will be generated. Other arguments and the return value will be placed into locations derived from the function prototype according to the current compiler, calling convention, argument and return types. You can use IDA-specific <em>__usercall</em> calling convention to specify arbitrary locations independently of platform and argument/return types (read IDA help pages about the user defined calling conventions for more info).</p>
+<p><strong>Examples</strong></p>
+<ul>
+<li>We could ask to replace the following instruction:
+<code>out 2b, ax</code>
+by specifying the following prototype:
+<code>void OUT(unsigned int8 __OP1, int16 __OP2)</code>
+which would lead to the following decompiler output:
+<code>OUT(0x2b, v1);</code>
+where v1 is mapped to ax.</li>
+<li>The following prototype:
+<code>int __usercall syscall@&lt;R0;&gt;(int code@&lt;R12;&gt;, void *a1@&lt;R0;&gt;, void *a2@&lt;R1;&gt;)</code>
+applied to the second instruction in the following piece of code:
+<code>mov r12, #0x148</code>
+ <code>svc 0x801</code>
+will generate the following pseudocode:
+<code>v3 = syscall(328, v1, v2);</code>
+where v1, v2, v3 are mapped to R0, R1, R2 respectively.</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_UnsplitVar.html"><span>Previous</span>hx\_UnsplitVar</a><a class="pager-next" href="../ida-actions/hx_XrefDecomp.html"><span>Next</span>hx\_XrefDecomp</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_UserDefinedCall.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

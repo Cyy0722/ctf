@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SetupData · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="setup-data-types">Setup data types...</h1>
+<h2 id="description">Description</h2>
+<p>Setup data types.
+This command allows you to select the data types used in the round-robin carousel in the Data (action <code>MakeData</code>) command.</p>
+<p>Valid data types are:</p>
+<table>
+<thead>
+<tr>
+<th>Data Type</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>byte</td>
+<td></td>
+</tr>
+<tr>
+<td>word</td>
+<td>2 bytes</td>
+</tr>
+<tr>
+<td>double word</td>
+<td>4 bytes</td>
+</tr>
+<tr>
+<td>float</td>
+<td>4 bytes</td>
+</tr>
+<tr>
+<td>quadro word</td>
+<td>8 bytes</td>
+</tr>
+<tr>
+<td>double</td>
+<td>8 bytes</td>
+</tr>
+<tr>
+<td>long double</td>
+<td>10 or 12 bytes</td>
+</tr>
+<tr>
+<td>packed real</td>
+<td>10 or 12 bytes</td>
+</tr>
+<tr>
+<td>octa word</td>
+<td>16 bytes</td>
+</tr>
+</tbody>
+</table>
+<p>Naturally, not all data types are usable for all processors. For example, Intel 8051 processor doesn't have the 'double word' type.
+Furthermore, this command allows you to select a data type for the current undefined item and convert it to data.
+Please note that if the current processor does not support a data type, you cannot assign it even if you have selected it. If you unselect all data types, IDA will use the 'byte' type. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/SetupCompiler.html"><span>Previous</span>SetupCompiler</a><a class="pager-next" href="../ida-actions/SetupDebugger.html"><span>Next</span>SetupDebugger</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/SetupData.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

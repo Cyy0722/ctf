@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SetupTracing · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="setuptracing">SetupTracing</h1>
+<h2 id="description">Description</h2>
+<p>This command opens a dialog box that allows you to specify different settings related to the tracing features.</p>
+<p><img alt="Tracing options dialog" src="../gitbook/assets/SetupTracing-options-dialog.png" /></p>
+<ul>
+<li><strong>Trace buffer size</strong>: This setting indicates how many tracing events can fit in the trace buffer. If the debugger must insert a new event and the buffer is full, the oldest tracing event will be removed. However, if you specify a size of 0, the buffer size isn't limited. Notice that, for example, in the case of an instructions trace, all executed instructions could be logged, which would quickly fill up the memory!</li>
+<li><strong>Trace file</strong>: If a filename is specified, all future traced events will be appended to it.</li>
+<li><strong>Trace directory</strong>: The directory were trace files for the current database will be saved. If not specified, the IDB directory will be used.</li>
+<li><strong>Stop condition</strong>: This <a href="https://idc.docs.hex-rays.com/TraceFileFunctions.html">IDC</a> expression will be evaluated before the execution of each instruction. If the expression returns true, the debugger will suspend the execution. Please note that you can use register names in the condition.</li>
+</ul>
+<p><strong>Tracing</strong>:</p>
+<ul>
+<li><strong>Trace over debugger segments</strong>: If selected, the debugger will not go step by step in debugger segments (segments not available in the database).</li>
+<li><strong>Trace over library functions</strong>: If selected, the debugger will not go step by step in library functions.</li>
+</ul>
+<div class="hint hint-info"><p>Enabling these options will speed up the execution, as many instructions (from debugger segments and/or library functions) will not be traced. Disabling these options can quickly fill the Tracing window, as all instructions in DLLs and system functions will be executed step by step. Notice that both options influence the way instruction and function tracings will work.</p></div>
+<p>Internally, the debugger proceeds like this:</p>
+<ul>
+<li>Memorize the return address associated with the last executed call instruction in database segments (the previously saved one is overwritten).</li>
+<li>Setup a temporary breakpoint on this address once the IP is in a debugger segment or library function, disable step by step, and run the thread.</li>
+<li>Reenable step by step once this temporary breakpoint is reached.</li>
+<li><strong>Do not log already logged IP</strong>: If selected, already executed instructions will not be logged if they are executed again.</li>
+<li><strong>Skip loops</strong>: If selected, tracing will be temporarily disabled for some loops constructs.</li>
+</ul>
+<p><strong>Highlight</strong>:</p>
+<ul>
+<li><strong>Highlight instructions in IDA views</strong>: If selected, recorded instructions will be displayed in IDA views (disassembly views) with a different background color.</li>
+</ul>
+<p><strong>Instruction tracing</strong>:</p>
+<ul>
+<li><strong>Log if same IP</strong>: If selected, the debugger will also log all register modifications occurring during the execution of prefixed instructions like REP MOVSB, ...</li>
+</ul>
+<p><strong>Function tracing</strong>:</p>
+<ul>
+<li><strong>Log return instructions</strong>: If selected, the debugger will also log function returns. If disabled, only function calls are logged.</li>
+</ul>
+<p><strong>Basic block and function tracing</strong>:</p>
+<ul>
+<li><strong>Log internal instructions</strong>: If selected, all instructions from the current basic block will be logged and displayed in the 'Tracing' window, instead of only the last instruction of the basic block.</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/SetupStrings.html"><span>Previous</span>SetupStrings</a><a class="pager-next" href="../ida-actions/ShortcutEditor.html"><span>Next</span>ShortcutEditor</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/SetupTracing.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

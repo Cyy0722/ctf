@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDA 9.0 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="ida-90">IDA 9.0</h1>
+<p><strong>IDA 9.0.240925</strong> September 30, 2024</p>
+<div class="hint hint-info"><p>Looking to try IDA 9.0? Find out <a href="https://hex-rays.com/faqs/how-do-i-upgrade-to-ida-9">how to upgrade</a> now and request your IDA 9.0 trial.</p></div>
+<h2 id="ida-90-highlights">IDA 9.0 Highlights</h2>
+<h3 id="licensing-changes">Licensing changes</h3>
+<ul>
+<li>Licenses are no longer bound to a specific platform. After buying one IDA license, it can be used on all supported platforms (Windows/Linux/macOS).</li>
+<li>License packs with various decompilers are available</li>
+<li>IDA Home 68K is retired and replaced by the new IDA Home RISCV (with cloud decompiler!)</li>
+<li>IDA Teams and Private Lumina functionality are available as options and can be used with standard IDA Pro</li>
+<li>IDA Teams users count is no longer limited by the seat count — only the concurrent usage is enforced according to IDA's license type</li>
+<li>A custom Hex-Rays licensing server replaces the FlexNet licensing server for floating licenses</li>
+</ul>
+<p><img alt="Customer portal - licenses view" src="../../../gitbook/assets/customer-portal-licenses%20(1).png" /></p>
+<h3 id="headless-processing-with-idalib">Headless processing with idalib</h3>
+<ul>
+<li>With idalib, both the C++ and Python APIs can be used from outside IDA to form standalone applications. The resulting program or script doesn’t have to be loaded inside IDA, but rather IDA's engine is used inside your application.</li>
+<li>This makes developing against the IDA API much easier — if configured correctly, you get auto-completion and debugging in your favorite C++/Python IDE</li>
+<li>NO RPC or IPC to an external IDA process means you get a native speed of execution</li>
+<li>Almost any Python can be used: official CPython, Anaconda, Homebrew, etc.</li>
+</ul>
+<p><img alt="Screenshot of idalib" src="../../../gitbook/assets/idalib.png" /></p>
+<h2 id="new-risc-v-decompiler-and-disassembler-extensions">New RISC-V Decompiler and Disassembler Extensions</h2>
+<ul>
+<li>New decompilers targeting 32- and 64-bit RISC-V code (HEXRV and HEXRV64) are now available</li>
+<li>We extended the RISC-V processor module to support T-Head extension instructions (used in Xuantie and Allwinner processors)</li>
+</ul>
+<p><img alt="Screenshot of RISC-V disassembly" src="../../../gitbook/assets/riscv_th.png" /></p>
+<p><img alt="Screenshot of RISC-V decompilation" src="../../../gitbook/assets/riscv_dec.png" /></p>
+<h3 id="wasm-disassembler-and-file-format-loader">WASM Disassembler and File Format Loader</h3>
+<ul>
+<li>With many apps shifting to client-side browser applications, we saw the need for a new disassembler for Web Assembly (WASM)</li>
+<li>WASM code is embedded into its own binary file format hence we also ship a file loader that decodes the WASM file format</li>
+</ul>
+<p><img alt="Screenshot of WASM disassembly" src="../../../gitbook/assets/wasm.png" /></p>
+<h3 id="nanomips-support">nanoMIPS support</h3>
+<ul>
+<li>Both the MIPS disassembler and decompiler now support nanoMIPS instructions</li>
+<li>Despite the name, it's not a simple extension of the MIPS ISA but a completely new encoding of the existing MIPS instructions and addition of new ones, as well as a brand new calling convenion</li>
+<li>nanoMIPS support is included in the MIPS decompiler (HEXMIPS), there is no need for an extra license</li>
+<li>Firmware compiled for nanoMIPS often ships in md1rom format, which is why we added md1rom file loader to IDA (including parsing and applying of debug symbols, if available)</li>
+</ul>
+<p><img alt="Screenshot of nanoMIPS disassembly/decompilation" src="../../../gitbook/assets/nanomips.png" /></p>
+<h3 id="c-exceptions-support-in-the-decompiler">C++ Exceptions Support in the Decompiler</h3>
+<ul>
+<li>The decompiler can now emit try/catch blocks. As the first step, we implemented support for the C++ exception scheme in binaries compiled for x64 using Microsoft VC++.</li>
+</ul>
+<p><img alt="Screenshot of C++ try/catch blocks in pseudocode" src="../../../gitbook/assets/eh34.png" /></p>
+<h3 id="idapython-improvements">IDAPython Improvements</h3>
+<ul>
+<li>Most IDAPython APIs now have type annotations, making the API less obstructive to use.</li>
+<li>Python virtual environments (venvs) are now supported - simply run IDA from an activated virtual environment and it will pick up locally installed modules</li>
+<li>Objects returned in the Python API are properly zero-initialized.</li>
+<li><code>idapyswitch</code> can now be used with read-only IDA installations (nothing is changed in the installation directory when picking a different Python version/install)</li>
+<li>Auto-completion in IDA's CLI now disregards <code>__magic_methods__</code> and auto-generated SWIG methods, reducing noise and helping to find a particular function faster</li>
+<li>Auto-completing a method call shows its prototype with type annotaions and docstring (if available) in a pop-up hint</li>
+</ul>
+<p><img alt="Screenshot of IDA run from venv" src="../../../gitbook/assets/pyvenv.png" /></p>
+<p><img alt="Screenshot of IDAPython completion hint" src="../../../gitbook/assets/pyhint.png" /></p>
+<h3 id="no-more-ida32">No more IDA32</h3>
+<ul>
+<li>We deprecated IDA32 a few versions ago. With IDA 9.0, just one IDA binary handles both 32- and 64-bit code.</li>
+<li>The number of installed executable files is cut in half</li>
+<li>An easier life for native plugin maintainers since only one version (<code>__EA64__=1</code>) needs to be maintained</li>
+<li>The conversion of legacy IDB into the I64 file format is transparent and automatically performed by IDA</li>
+</ul>
+<p><img alt="Screenshot of idb conversion prompt" src="../../../gitbook/assets/idbconv.png" /></p>
+<h3 id="ui-improvements">UI Improvements</h3>
+<ul>
+<li>The legacy Enums and Structures views are removed entirely and replaced by the Local Types.</li>
+<li>This also means that <code>struct.hpp</code> and <code>enum.hpp</code> and their Python counterparts <code>ida_struct</code> and <code>ida_enum</code> disappear from the API. Replacement functionality for both headers/modules is now located (mostly) in <code>typeinf.hpp</code> / <code>ida_typeinf</code>. A porting guide <a href="https://docs.hex-rays.com/developer-guide">is available</a>.</li>
+<li>It is now possible to specify fixed size for structures and to enable field packing easily</li>
+<li>The function prototype editor (aka <code>Y</code> shortcut on a function name) now can toggle between the classic free-text one-line editor and a new multi-line editor featuring the usual shortcuts and controls.</li>
+<li>At the same time, we added basic support for UI-based editing of argument locations, to make our custom <code>__usercall</code> syntax less of a hassle to remember.</li>
+</ul>
+<p><img alt="Screenshot of new prototype editor" src="../../../gitbook/assets/fpe.png" /></p>
+<ul>
+<li>The basic function prototype editor now indicates invalid prototypes via a red rectangle while typing</li>
+</ul>
+<p><img alt="Screenshot of new prototype editor" src="../../../gitbook/assets/brokenproto.png" /></p>
+<ul>
+<li>A refreshed set of shortcuts that better matches the modern OS conventions can now be selected instead of the traditional shortcuts</li>
+</ul>
+<p><img alt="Screenshot of new shortcuts" src="../../../gitbook/assets/shortcuts%20(1).png" /></p>
+<h3 id="flirt-updates">FLIRT Updates</h3>
+<ul>
+<li>We massively updated, modernized and extended the number of FLIRT signatures available for use with IDA</li>
+<li>Signatures for modern languages like Golang and Rust, as well as updates for classic compilers (MSVC for Windows, GCC for Linux) are made available as a separate download due to their size</li>
+<li>These signatures are generated and updated automatically with every new release of the compiler/language/library</li>
+<li>A new plugin (FLIRT Manager) allows easy application of multiple signatures to the database and lets you see which one gives the best results</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>- Golang:
+  - Versions: stable versions from 1.10.0 to 1.23
+  - Operating Systems: Linux, Windows, MacOS
+  - Architectures: arm64 (Windows, Linux, MacOS), arm (Windows, Linux, MacOS), x86 (Windows, Linux) , x86-64 (Windows, Linux)
+- C/C++
+  - Windows (MSVC):
+    - Architectures: arm, arm64, i386, amd64
+    - Packages: ATL, CRT, MFC, Windows SDK 10, Windows SDK 11
+  - Linux:
+    - Distribution: Ubuntu &amp; Debian
+    - Architectures: i386, amd64, arm64, armhf, armel, arm, s390x, mips64el, mipsel, mips, ppc64el
+    - Packages: libc6, libselinux1, libpcre2, libidn2, libssl, zlib1g, lib32z1, libunistring, libcurl4-gnutls, libcurl4-nss, libcurl4-openssl, libnghttp2, libidn2, librtmp, libssh, libssh-gcrypt, libpsl, libldap, libzstd, libbrotli, libgnutls28, nettle, libgmp, comerr, libsasl2, libbrotli, libtasn1-6, libkeyutils, libffi, uuid, libprotobuf, heimdal-multidev, musl, libplib, libsdl1.2-bundle (libsdl-console, libsdl-sge, libsdl1.2, libsdl-ocaml, libsdl-image1.2, libsdl-kitchensink, libsdl-mixer1.2, libsdl-net1.2, libsdl-sound1.2, libsdl-ttf2.0, libsdl1.2-compat, libsdl-gfx1.2, libsdl-pango), libsdl2-bundle (libsdl2, libsdl2-gfx, libsdl2-image, libsdl2-mixer, libsdl2-net, libsdl2-ttf)
+- Rust
+  - Versions: 1.77 to 1.81
+  - Architectures: arm64, arm, x86, x86-64
+  - Operating Systems: Linux, Windows, MacOS
+  - Compilers: GCC, LLVM, MSVC
+</code></pre></div>
+
+<p><img alt="Screenshot of FLIRT Manager" src="../../../gitbook/assets/flirtmgr.png" /></p>
+<h3 id="metadata-descriptors-for-plugins">Metadata Descriptors for Plugins</h3>
+<ul>
+<li>
+<p><code>ida-plugin.json</code> now offers a standardized entrypoint for plugins. This enables plugin authors to follow their own plugin directory structure, all they need to do is point IDA to the main plugin entry point. To maintain backward compatibility, IDA will keep loading plugins in the legacy way for a couple of releases.</p>
+<p>With the following directory structure:</p>
+</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>plugins
+└── ida_greeter
+    ├── ida-plugin.json
+    └── main.py
+</code></pre></div>
+
+<p>A possible <code>ida-plugin.json</code> could look as follows:</p>
+<div class="codehilite"><pre><span></span><code>{
+  &quot;IDAMetadataDescriptorVersion&quot;: 1,
+  &quot;plugin&quot; :
+  {
+    &quot;name&quot; : &quot;greeter&quot;,
+    &quot;entryPoint&quot; : &quot;main.py&quot;
+  }
+}
+</code></pre></div>
+
+<ul>
+<li>This approach allows for easy management of plugin's resources and bundled dependencies</li>
+</ul>
+<h2 id="watch-whats-new-in-ida-90">Watch what's new in IDA 9.0</h2>
+<p>Curious about the new IDA? Watch the feature overview on the All Things IDA channel.</p>
+<p class="embed"><a href="https://www.youtube.com/embed/c9ehQfLY-d4?si=OoiXX9ahFUzT-GYK" target="_blank" rel="noopener">▶ Watch video: https://www.youtube.com/embed/c9ehQfLY-d4?si=OoiXX9ahFUzT-GYK</a></p>
+<p>Courtesy of Elias Bachaalany (<a href="https://www.youtube.com/@allthingsida">@allthingsida</a>)</p>
+<h2 id="full-list-of-changes-and-new-features">Full list of changes and new features:</h2>
+<h3 id="processor-modules">Processor modules</h3>
+<ul>
+<li>68K: added typical code start sequences</li>
+<li>ARM: improved detection of targets of indirect jump instructions</li>
+<li>ARM: improved prolog analysis to recognize and mark calls to <code>chkstk_darwin</code></li>
+<li>AVR: updated missing bit definitions for ATmega640</li>
+<li>MIPS: support for NanoMIPS instruction set</li>
+<li>RISCV: added support for legacy instruction sfence.vm</li>
+<li>RISCV: added support for T-Head custom instructions</li>
+<li>RISCV: fixed the frame analysis when s0 (FP) is saved</li>
+<li>wasm: new processor module (Web Assembly)</li>
+<li>RH850: added new instructions supported by RH850G4MH core (SIMD, FXU, etc.)</li>
+<li>V850/RH850: convert two-instruction loads and stores into one macroinstruction</li>
+</ul>
+<h3 id="file-formats">File formats</h3>
+<ul>
+<li>ELF: added support for nanoMIPS</li>
+<li>ELF: ARM64: added support for <code>R_AARCH64_P32_TLS_TPREL</code> relocation type, used by ILP32</li>
+<li>ELF: RISCV: added suport for R_RISCV_ALIGN relocation type</li>
+<li>md1img: loader for Mediatek modem firmware images (nanoMIPS and MIPS16e2)</li>
+<li>MACHO: support <code>__chain_starts</code> format 5 (<code>DYLD_CHAINED_PTR_32_FIRMWARE</code>)</li>
+<li>MACHO: handle iOS18 DSC with zero-sized <code>__OBJC_RO</code> segment in libobjc</li>
+<li>wasm: new file loader for Web Asembly modules</li>
+</ul>
+<h3 id="flirt-tils-ids">FLIRT / TILS / IDS</h3>
+<ul>
+<li>FLAIR: PCF: added support for ARM64 COFF files</li>
+<li>FLAIR: PELF: proper handling of ELF32 for AArch64 (ILP32)</li>
+<li>FLAIR: PELF: added support for most common relocation types for MIPS, MIPS64, ARM, AARCH64, PPC, PPC64, PARISC, SPARC, M86K</li>
+</ul>
+<h3 id="standard-plugins">Standard plugins</h3>
+<ul>
+<li>eh_parse: skip leading and trailing zero entries in x64 <code>.pdata</code> for PE files (real binaries have them); improve recognition of exception dispatcher functions in debug builds</li>
+<li>eh_parse: x64 exception handlers are now proper standalone functions and not function chunks</li>
+<li>eh34: new plugin to handle c++ exceptions for the binaries built by msvc x64</li>
+<li>ida_feeds: new plugin and standalone script for mass application of FLIRT signatures</li>
+<li>makesig: add run() method which can be used to generate .sig (or just pat) from the database in batch mode</li>
+<li>pdb: added an option to only load names (useful with large PDBs when you don't need types)</li>
+<li>pdb: allow user to choose what to load for a module (types and/or names) during debugging</li>
+</ul>
+<h3 id="kernelmisc">Kernel/Misc</h3>
+<ul>
+<li>goodname.cfg: improve simplification of MSVC STL classes</li>
+<li>kernel: c/c++ keywords are now forbidden as struct fields</li>
+<li>kernel: support for ida-plugin.json</li>
+<li>kernel: improved strlit detection (short ones were converted to data items)</li>
+<li>kernel: improved recognition of noret functions which call other noret functions indirectly</li>
+<li>noret.cfg: added terminate, std_terminate to the list of non-returning functions</li>
+<li>installer: macOS: install all contents into a single <code>.app</code> bundle</li>
+<li>licensing: replaced FlexNet licensing server by custom Hex-Rays licensing server (floating licenses only)</li>
+</ul>
+<h3 id="scripting-sdk">Scripting &amp; SDK</h3>
+<ul>
+<li>IDAPython: added <code>find_binary</code> and <code>find_string</code></li>
+<li>IDAPython: added detection of virtual environments (venv)</li>
+<li>IDAPython: added more pointer wrappers for integer types defined in pro.h</li>
+<li>IDAPython: added <code>cli_t.OnFindCompletions</code> replacing <code>cli_t.OnCompleteLine</code></li>
+<li>IDAPython: idapyswitch can now be used with read-only IDA installations</li>
+<li>IDAPython: idapyswitch can now detect recent homebrew versions on macOS</li>
+<li>IDAPython: Removed <code>__magic_methods__</code> from CLI auto completion</li>
+<li>IDAPython: zero-initialize C++ objects exposed in the Python API</li>
+<li>IDAPython: simplify directory structure (got rid of '3', and 'ida_32|64' became 'lib-dynload')</li>
+<li>IDAPython: <code>loader_input_t.read()</code> should return an empty <code>bytes</code> object upon read error, not <code>None</code></li>
+<li>SDK: added Visual Studio templates for plugins and loaders</li>
+<li>SDK: added <code>get_last_widget(mask)</code></li>
+<li>SDK: added <code>FUNC_UNWIND</code>/<code>FUNC_CATCH</code> function flags to mark exception handlers, they will be ignored in decompilation</li>
+<li>SDK: added <code>pipe_process()</code> to launch a process and establish a 2-way communication with it</li>
+<li>SDK: added <code>qlist::splice()</code></li>
+<li>sdk: extended <code>cli_t</code> interface to allow retrieving function prototypes and docstrings on auto completion</li>
+<li>sdk: introduced flags <code>IRI_...</code> to be used in <code>is_ret_insn()</code>, <code>ev_is_ret_insn</code> instead of <code>bool strict</code></li>
+<li>SDK: moved <code>node_ordering_t</code> to <code>gdl.hpp</code></li>
+<li>SDK: package decompiler's interface (hexrays.hpp) and samples as part of the SDK instead of inside IDA</li>
+<li>SDK: published basic undo interface (create undo point, undo, redo)</li>
+<li>SDK: renamed <code>abstract_graph_t</code> -&gt; <code>drawable_graph_t</code>; <code>mutable_graph_t</code> -&gt; <code>interactive_graph_t</code></li>
+</ul>
+<h3 id="ui">UI</h3>
+<ul>
+<li>UI: added an option to retain structure size (Fixed size structs)</li>
+<li>UI: added "pack fields" checkbox to control gaps between fields for structs</li>
+<li>UI: added syntax highlighting for user-defined types in the freetext editor</li>
+<li>UI: command palette: fix wrong reports about "command failed"</li>
+<li>ui: graphs: do not display a prompt when there's only one choice for jumping to a parent/child node</li>
+<li>UI: handle export/import of Local types to IDC is in a more flexible way. User is able to select the different policies, for example: load the types and skip the equal.</li>
+<li>UI: if IDA already has a file open, File &gt; Open or dropping a file on its window opens it in a new IDA instance (configurable via <code>OPEN_IDB_IN_NEW_WINDOW</code> in <code>idagui.cfg</code>)</li>
+<li>UI: it is now possible to inspect contents of base type libraries, by double-clicking on them in the "Type libraries" view</li>
+<li>UI: introduced a new set of keyboard shortcuts better aligned with modern OS conventions</li>
+<li>UI: got rid of "Structs" and "Enums" widgets</li>
+<li>UI: new shortcuts: Alt- (and CMD-) to jump to a window</li>
+<li>UI: enabled Wayland support on Linux</li>
+<li>HVUI: added a new action "Convert IDB"; it converts the idb and replaces it with i64. bulk operation is also possible</li>
+</ul>
+<h3 id="decompilers">Decompilers</h3>
+<ul>
+<li>decompiler: riscv: added RV32 and RV64 decompilers</li>
+<li>decompiler: added try/catch ctree statement</li>
+<li>decompiler: improved detection of variadic arg types</li>
+<li>decompiler: introduced a new event: <code>hxe_inlining_func</code></li>
+<li>decompiler: published a few graph algorthims (pre/port ordering and dominator calculation)</li>
+<li>decompiler: arm: added support for VSEL instruction (ARMv8-M)</li>
+<li>decompiler: impoved structure copy recognition</li>
+<li>decompiler: improved cfunc_t cache by introducing "saved_to_idb"; otherwise we were saving all decompiled functions upon each "save_database", again and again</li>
+<li>decompiler: improved constant representation in comparisons with binary operators</li>
+<li>decompiler: improved hexrays history to support c++ exception handlers</li>
+<li>decompiler: improved the error message about the missing license: tell the user what license is missing</li>
+<li>decompiler: mips: added support for movtz and movtn (MIPS16e2)</li>
+<li>decompiler: ui: added "Jump to matching brace" action to the context menu</li>
+<li>decompiler: removed welcome form, renamed menu entry to "Hex-Rays Decompiler Options"</li>
+</ul>
+<h3 id="bugfixes">Bugfixes</h3>
+<ul>
+<li>BUGFIX: ARM: analysis speed could be slow on large 32-bit firmware binaries</li>
+<li>BUGFIX: ARM: comment for UBFIZ instruction was wrong</li>
+<li>BUGFIX: ARM: fixed endless loop which could happen when analysing function chunk before main function entry</li>
+<li>BUGFIX: ARM: fixed CF_JUMP/CALL flags for some instructions (e.g. BLR)</li>
+<li>BUGFIX: ARM: stop decoding undefined MOV Wx, #imm variants (imm not fitting in 32 bits)</li>
+<li>BUGFIX: cvt64: converting an old .idb to .i64 would fail if its path contained a space</li>
+<li>BUGFIX: debugger: win32_remote.exe was unnecessarily requiring an API instroduced in Windows Vista and would not run on XP anymore</li>
+<li>BUGFIX: debugger: win32: IDA's debugger could be detected by a file lock on the modules being loaded into the process</li>
+<li>BUGFIX: debugger: bochs: added support for Bochs 2.8.0</li>
+<li>BUGFIX: decompiler: decompilation of different syscalls in close sequence could be wrong</li>
+<li>BUGFIX: decompiler: expressions with variable sized structures could be mishandled</li>
+<li>BUGFIX: decompiler: IDA could complain "Could not find a matching license for product" when multiple decompilers were installed</li>
+<li>BUGFIX: decompiler: internal errors triggered by UI-related code (e.g. generaing tooltips) could result in "Unknown C++ exception" fatal error</li>
+<li>BUGFIX: decompiler: pressing F5 was not refreshing the pseudocode window in some cases; we were discarding the decompilation result</li>
+<li>BUGFIX: decompiler: value range optimization could lead to code being wrongly removed</li>
+<li>BUGFIX: DSCU: a GAP spanning multiple subcache files would fail to load</li>
+<li>BUGFIX: kernel: IDA on Linux had an unnecessary hard dependency on libsecret and would refuse to run without it.</li>
+<li>BUGFIX: IDA would not mark typical code sequences in raw binary files even if the processor module supported it</li>
+<li>BUGFIX: navigating to a global name which matched a known type name would fail</li>
+<li>BUGFIX: objc: NS*Block reference detection error would end up creating incoherent block structures over unrelated data</li>
+<li>BUGFIX: PC: <code>alloca_probe</code> / <code>chkstk_ms</code> does not modify rsp or rax in x64 code, unlike x86</li>
+<li>BUGFIX: PC: REX prefix could be incorrectly applied to 32-bit instructions</li>
+<li>BUGFIX: PC: vmovw instruction was decoded as if using 16-bit registers (it actually uses 32-bit ones)</li>
+<li>BUGFIX: PDB: importing types from some large PDBs would fail with "the maximum recursion level was reached"</li>
+<li>BUGFIX: PDB: improved algorithm to extract anonymous(embedded) unions: gap members could be mis-ordered</li>
+<li>BUGFIX: RISCV: fence.i instruction was not decoded</li>
+<li>BUGFIX: SDK: fixed a debug/opt build incompatibility in <code>reg_finder_t</code> (due to embedded <code>std::map</code> member)</li>
+<li>BUGFIX: SDK: <code>set_all_bits()</code> and <code>clear_all_bits()</code> would behave wrongly on bitmaps with size not a multiple of 8</li>
+<li>BUGFIX: sometimes information about newly created range-like entities (segments/functions/...) could be lost during UNDO</li>
+<li>BUGFIX: tinfo: xrefs to a deleted enum were not removed</li>
+<li>BUGFIX: UI: default buttons in the 'dark' theme wouldn't stand out</li>
+<li>BUGFIX: UI: editing type of items inside current function was not possible</li>
+<li>BUGFIX: UI: fixed missing scrollbars in the "Output" window when long text was printed</li>
+<li>BUGFIX: UI: large amounts of lines in the "Output" window could cause slowdowns</li>
+<li>BUGFIX: UI: long strings could be truncated when using "Export data"</li>
+<li>BUGFIX: UI: when using <code>COLOR_INV</code> color code (e.g. in a custom viewer), IDA would use default color for the text instead of the previous background color</li>
+<li>BUGFIX: UI: quick filters would apply to hidden columns</li>
+</ul>
+<div class="hint hint-info"><p>Looking to try IDA 9.0? Find out <a href="https://hex-rays.com/faqs/how-do-i-upgrade-to-ida-9">how to upgrade</a> now and request your IDA 9.0 trial.</p></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../release-notes/9/9_0sp1/9_0sp1.html"><span>Previous</span>IDA 9.0sp1</a><a class="pager-next" href="../../../core/user-interface/reference/ida-actions.html"><span>Next</span>IDA Actions</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="release-notes/9/9_0/9_0.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

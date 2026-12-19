@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AskNextText · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="text">Text...</h1>
+<h2 id="description">Description</h2>
+<p>This command searches for the specified substring in the text representation of the disassembly. 
+This command is a slow command, because it disassembles each instruction to get the text representation. IDA will show its progress on the indicator (Options → General → Analysis). You can interrupt this command pressing Ctrl-Break.</p>
+<p>You may search for regular expressions too.</p>
+<p>If a range is selected using anchor (action <code>Anchor</code>), IDA will search for the specified substring in the range.</p>
+<p>Note that this command searches the same as what you see on your screen (and not in binary image).</p>
+<p>For binary search, look at <code>AskBinaryText</code> action.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/AskNextImmediate.html"><span>Previous</span>AskNextImmediate</a><a class="pager-next" href="../ida-actions/Assemble.html"><span>Next</span>Assemble</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/AskNextText.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

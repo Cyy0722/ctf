@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TracingWindow · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="tracingwindow">TracingWindow</h1>
+<h2 id="description">Description</h2>
+<p>Open tracing window. In this window, you can view some information related to all traced events. The tracing events are the information saved during the execution of a program. Different type of trace events are available:</p>
+<ul>
+<li><a href="ToggleTraceInstructions.html">instruction tracing events</a>,</li>
+<li><a href="ToggleTraceFunctions.html">function tracing events</a> and</li>
+<li><a href="WriteTraceAdd.html">write</a>,</li>
+<li><a href="ReadWriteTraceAdd.html">read/write</a>, or</li>
+<li><a href="ExecTraceAdd.html">execution tracing events</a>.</li>
+</ul>
+<p><img alt="Tracing window" src="../gitbook/assets/tracing_window.png" /></p>
+<p>During the execution, the list of traced events is disabled, as it couldn't be continuously synchronized with the execution without rendering the whole tracing very slow. If a '=' character is displayed in the 'Thread' and 'Address' columns, it indicates that the trace event occurred in the same thread and at the same address as the previous trace event.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/TracingShowTraceCallGraph.html"><span>Previous</span>TracingShowTraceCallGraph</a><a class="pager-next" href="../ida-actions/ugraph_ChangeLayout.html"><span>Next</span>ugraph\_ChangeLayout</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/TracingWindow.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

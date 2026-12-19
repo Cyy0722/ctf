@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MakeRptCmt · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="enter-repeatable-comment">Enter repeatable comment...</h1>
+<h2 id="description">Description</h2>
+<p>Enter repeatable comment.
+A repeatable comment will appear attached to the current item and all other items referencing it.
+If you stand at the function start, IDA will ask you to enter a function comment.
+If this command is issued in the Local types window, it allows you to change the comment of a structure/enum, or structure/enum member. If the cursor is on the structure/enum name, the structure/enum comment will be changed, otherwise the member comment will be changed.
+Otherwise, this command allows you to enter a repeatable comment for the current item.</p>
+<div class="hint hint-info"><p>You cannot enter repeatable segment comments.</p></div>
+<p>All items that refer to the current item will have this comment by default.
+Note that if you have defined both comment types (regular and repeatable), the regular comment will be displayed for the current item and the repeatable comment will be displayed for all items that refer to the current item, if they do not have their own comments.
+The repeatable comments may be used to describe subroutines, data items, etc., because all calls to the subroutine will have the repeatable comment.
+You can show/hide all comments in Options → General → Disassembly → Display disassembly line parts: Comments. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/MakeName.html"><span>Previous</span>MakeName</a><a class="pager-next" href="../ida-actions/makesig_create_signature.html"><span>Next</span>makesig\_create\_signature</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/MakeRptCmt.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

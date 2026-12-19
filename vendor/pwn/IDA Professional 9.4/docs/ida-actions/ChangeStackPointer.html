@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChangeStackPointer · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="change-stack-pointer">Change stack pointer...</h1>
+<h2 id="description">Description</h2>
+<p>Change stack pointer. This command allows you to specify how the stack pointer (SP) is modified by the current instruction.</p>
+<p>You cannot use this command if the current instruction does not belong to any function.</p>
+<p>You will need to use this command only if IDA was not able to trace the value of the SP register. Usually IDA can handle it but in some special cases it fails. An example of such a situation is an indirect call of a function that purges its parameters from the stack. In this case, IDA has no information about the function and cannot properly trace the value of SP.</p>
+<p>Please note that you need to specify the <strong>difference</strong> between the old and new values of SP.</p>
+<p>The value of SP is used if the current function accesses local variables by [ESP+xxx] notation.</p>
+<p>See also how to convert to stack variable (Action <code>OpStackVariable</code>). </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/ChangeSign.html"><span>Previous</span>ChangeSign</a><a class="pager-next" href="../ida-actions/CheckFreeUpdate.html"><span>Next</span>CheckFreeUpdate</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/ChangeStackPointer.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

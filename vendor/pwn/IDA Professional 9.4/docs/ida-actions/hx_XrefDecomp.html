@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_XrefDecomp · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="show-all-xref-decompilations">Show all xref decompilations...</h1>
+<h2 id="description">Description</h2>
+<p>Decompile all functions that reference the selected global variable and display the relevant code snippets in a separate window.
+This command will appear on the right-click menu when the cursor is over a global data item. (If the cursor is over a direct call, <em>Show
+all call decompilations</em> will appear instead.) </p>
+<p>When selected, it will prompt the user whether they would like to decompile all functions that reference the highlighted global variable.
+If the user selects "Yes", IDA will decompile those functions, extract the decompilation nearby the reference to that global variable, and show the results in a new window. The user can navigate through this window by double-clicking (or pressing <kbd>Enter</kbd>) on any of the
+lines.</p>
+<p>The following cross reference types are defined:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r</code></td>
+<td>Read</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>Write</td>
+</tr>
+<tr>
+<td><code>rw</code></td>
+<td>Read/Write</td>
+</tr>
+<tr>
+<td><code>o</code></td>
+<td>Reference</td>
+</tr>
+</tbody>
+</table>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_UserDefinedCall.html"><span>Previous</span>hx\_UserDefinedCall</a><a class="pager-next" href="../ida-actions/index.html"><span>Next</span>index</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_XrefDecomp.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

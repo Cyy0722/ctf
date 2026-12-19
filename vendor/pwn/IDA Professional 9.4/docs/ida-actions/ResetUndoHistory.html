@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResetUndoHistory · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="reset-undo-history">Reset undo history</h1>
+<h2 id="description">Description</h2>
+<p>Reset undo history.
+This command clears the undo history. After it the Undo and Redo commands become unavailable. However, once the user performs a new action, IDA will again start journaling all database modifications.</p>
+<p>A side effect of this command is fast autoanalysis: since there is no user action to revert yet, IDA does not maintain undo buffers and this speeds up the analysis. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/ResetHiddenMessages.html"><span>Previous</span>ResetHiddenMessages</a><a class="pager-next" href="../ida-actions/resolve_auto.html"><span>Next</span>resolve\_auto</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/ResetUndoHistory.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

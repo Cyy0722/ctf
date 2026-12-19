@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_SetType · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="set-type">Set type</h1>
+<p>Set the type of the current item.</p>
+<p>Hotkey: <kbd>Y</kbd></p>
+<p>It can be applied to the following things:</p>
+<ul>
+<li>Function</li>
+<li>Local variable</li>
+<li>Global item (function or data)</li>
+</ul>
+<p>If the command is applied to the very first line of the output text, the decompiler will try to detect the current function argument. If the cursor is on an argument declaration, then the argument type will be modified. Otherwise, the current function type will be modified.</p>
+<p>In all other cases the item under the cursor will be modified.</p>
+<p>When modifying the prototype of the current function you may add or remove function arguments, change the return type, and change the calling convention. If you see that the decompiler wrongly created too many function arguments, you can remove them.</p>
+<p>The item type must be specified as a C type declaration. All types defined in the loaded type libraries, all structures in the local types window, all enum definitions in the local types window can be used.</p>
+<p>This is a very powerful command. It can change the output dramatically. Use it to remove cast operations from the output and to make it more readable. In some cases, you will need to define structure types in the local types window and only after that use them in the pseudocode window.</p>
+<div class="hint hint-info"><p>Since the arguments of indirect calls are collected before defining variables, specifying the type of the function pointer may not be enough. Read <a href="../core/decompiler/concepts/tricks.html">these rules</a> for more info.</p></div>
+<p>Since variables and function types are essential, the decompiler uses colors to display them. By default, definite types (set by the user, for example) are displayed in blue while guessed types are displayed in gray. Please note that the guessed types may change if the circumstances change. For example, if the prototype of a called function is changed, the variable that holds its return value may change automatically, unless its type was set by the user.</p>
+<p>This command does not rename the operated item, even if you specify the name in the declaration. Use the <em>Rename label...</em> command for that.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_SetCallType.html"><span>Previous</span>hx\_SetCallType</a><a class="pager-next" href="../ida-actions/hx_SplitExpr.html"><span>Next</span>hx\_SplitExpr</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_SetType.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

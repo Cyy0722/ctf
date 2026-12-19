@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_AddVarArg · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="add-variadic-argument">Add variadic argument</h1>
+<h2 id="description">Description</h2>
+<p>Add an argument of a variadic call. </p>
+<p>It is impossible to detect the correct number of variadic arguments in all cases, so the decompiler may detect too few arguments. This command allows you to correct such cases by increasing the number of arguments.</p>
+<p>It is available only when the cursor is located on a call to a variadic function (like <code>printf</code>). The decompiler automatically detects the argument locations, the user can only increase or decrease their number.</p>
+<p><strong>Hotkeys</strong>:
+- <kbd>Numpad+<kbd/> Add variadic argument</p>
+<p>This command is useful if the decompiler determines the number of arguments incorrectly. </p>
+<p>For example:</p>
+<div class="codehilite"><pre><span></span><code>        printf(&quot;This is a test call: %d\n&quot;);
+</code></pre></div>
+
+<p>apparently lacks an argument. Pressing <kbd>Numpad+<kbd> modifies it:</p>
+<div class="codehilite"><pre><span></span><code>        printf(&quot;This is a test call: %d\n&quot;, v1);
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_AddRemoveReturn.html"><span>Previous</span>hx\_AddRemoveReturn</a><a class="pager-next" href="../ida-actions/hx_BitwiseNegate.html"><span>Next</span>hx\_BitwiseNegate</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_AddVarArg.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

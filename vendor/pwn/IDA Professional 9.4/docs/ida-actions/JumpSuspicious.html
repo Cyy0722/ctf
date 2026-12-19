@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JumpSuspicious · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="next-void">Next void</h1>
+<h2 id="description">Description</h2>
+<p>Search for the next instruction with void operand.
+Suspicious operands are the operands that need your attention because they contain an immediate value that could be a number or an offset. IDA does not know about it, so it marks these instructions as 'suspicious'. You can change the suspiciousness of the operands using set lower limit of suspicious operands and set upper limit of suspicious operands commands (Options → General → Disassembly).
+Data arrays are considered to be suspicious if the first element of the data array is within the lower and upper suspicious limits. Values of other elements are not examined.</p>
+<div class="hint hint-info"><p>We strongly recommend that before producing an ASM file you go through all 'suspicious' marks and get rid of them. After this, you have a certain level of confidence that the file has been disassembled correctly.</p></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/JumpSegmentRegister.html"><span>Previous</span>JumpSegmentRegister</a><a class="pager-next" href="../ida-actions/JumpText.html"><span>Next</span>JumpText</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/JumpSuspicious.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

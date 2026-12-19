@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDA 9.2 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="ida-92">IDA 9.2</h1>
+<p>Welcome to the IDA 9.2 release highlights. You can get your 9.2 installers in the <a href="https://my.hex-rays.com/dashboard/download-center/installers/release">Download Center</a> of My Hex-Rays portal. Prefer a quick summary? Check out the <a href="9_2.html#video">IDA 9.2 Highlights</a> video.</p>
+<h2 id="major-golang-analysis-improvements">Major Golang Analysis Improvements</h2>
+<p>The decompiler now fully supports golang's stack-based ABI for return values and handles stack-register-scattered data items passed to and from functions much better. We also added recognition of object copy operations and golang compiler idioms (<code>runtime.convTnoptr</code>, <code>runtime.convT</code>, <code>runtime.growslice</code>, <code>runtime.makeslicecopy</code>, <code>runtime.duffcopy</code>, <code>runtime.duffzero</code>) and improved the algorithm dissecting the string pool. With these changes, decompiled golang code becomes <em>much</em> more readable!</p>
+<p>For example, this crackme from <a href="https://services.google.com/fh/files/misc/flare-on11-challenge2-checksum.pdf">Flare-On 11, Challenge 2</a> looks as follows in older IDA versions:</p>
+<p><img alt="Flare-On Golang Crackme Broken Old 9.1" src="../../../gitbook/assets/golang_flareon_checksum_91.png" /></p>
+<p>With the new decompiler, the cases of (seemingly) uninitialized stack variables (which are in reality values passed from and to callees), get remedied completely:</p>
+<p><img alt="Flare-On Golang Crackme Readable 9.2" src="../../../gitbook/assets/golang_flareon_checksum_92.png" /></p>
+<p>From this release on, disassembler and decompiler understand two different golang calling conventions:</p>
+<ul>
+<li><code>__gostk</code> (<code>CM_CC_GOSTK</code>) - stack abi: default for old apps (golang version &lt; 1.17)</li>
+<li><code>__golang</code> (<code>CM_CC_GOLANG</code>) - regabi: default for newer apps</li>
+</ul>
+<p>More information about these changes (and the <code>__tuple</code> concept freshly added to our type system) can be found on <a href="https://hex-rays.com/blog/stop-guessing-and-start-going">our blog</a>.</p>
+<h2 id="ui">UI</h2>
+<h3 id="qt6">Qt6</h3>
+<p>We migrated IDA from (the now-EOL) Qt version <code>5.15</code> to Qt version <code>6.8</code> LTS (specifically 6.8.2). For our users, this surfaces as a lot of bugfixes, especially for those running IDA on Wayland Linux.</p>
+<p>This has an impact on plugins relying on PyQt5 (as this has been replaced with PySide6). We came up with <a href="../../../developer/publishing-plugins/how-tos/migrating-pyqt5-code-to-pyside6.html">a PyQt5 compatibility layer</a>, that should let those plugins run properly in IDA 9.2.</p>
+<h3 id="bye-bye-terminal-interface">Bye-Bye, Terminal Interface</h3>
+<p>As of this release, <code>idat</code> does not support interactive mode anymore (read: the TUI is gone (for now)!). Batch mode processing is still available (and will stay), so infrastructure relying on batch processing still works as expected. Non-interactive <code>idat</code> is now based on <a href="../../../core/idalib/">idalib</a>.</p>
+<h3 id="jump-anywhere">Jump Anywhere</h3>
+<p>Jump Anywhere is a new dialog created to simplify quick jumps to locations anywhere in the IDB. It is envisioned to become the successor of the <code>JumpAsk</code> ("Jump to address...", bound to the <code>G</code> key) dialog.</p>
+<p><img alt="Jump Anywhere" src="../../../gitbook/assets/jumpanywhere_92.png" /></p>
+<p>Simply press <code>Ctrl-Alt-G</code> (<code>CMD-Alt-G</code> on macOS) to fire up the dialog and start typing. The Jump Anywhere widget performs a case-insensitive search across <strong>functions</strong>, <strong>local types</strong>, <strong>names</strong>, and <strong>segments</strong> and displays the results and a preview in a list that the user can select from via the cursor arrows on the keyboard. We added a checkbox to the (new) Feature Flags dialog (<code>Options</code> → <code>Feature Flags...</code>) to quickly map/unmap the Jump Anywhere dialog to the <code>G</code> key (where it eventually will land by default, once we added all envisioned features and polished its ergonomics).</p>
+<p>The Jump Anywhere feature aims to be <em>fast</em>. We achieve this via an internal indexer mechanism that caches relevant data. For this release, the indexer operates on functions, local types, names, segments, we plan to extend this list and also to introduce a public API, allowing users to extend the index, querying it, and much more. If the input is interpretable as an <a href="https://docs.hex-rays.com/user-guide/disassembler/navigation/how-to-enter-an-address">address expression</a>, a result entry for the corresponding destination will be prepended.</p>
+<p>This is the first iteration of the "Jump Anywhere" functionality; we expect it will mature into an amazing feature.</p>
+<h3 id="unified-location-history">Unified Location History</h3>
+<p>IDA now features a global history stack across Disassembly, Pseudocode, Local Types, and Stack Views.</p>
+<p>This remediates the sometimes non-natural behavior of the navigation history when switching between multiple views, like in the following two examples:</p>
+<ol>
+<li>Double clicking on a static variable in the Pseudocode would switch to the disassembler to show the memory contents of the global variable, but <code>ESC</code> would not navigate back to Pseudocode</li>
+<li>Double clicking on a type or stack variable would trap navigation (in Stack View resp. Local Types), with no easy way to return back to the origin.</li>
+</ol>
+<div class="hint hint-info"><p>Now pressing <kbd>Esc</kbd> or using the back button will jump back to the previous location in the global history, even if it was in a different view.</p></div>
+<p>A few notes:</p>
+<ul>
+<li>Existing IDB's <em>will not</em> share histories: every listing will still have its own.</li>
+<li>New IDB's <em>will</em> have a centralized history - except if you already have a custom "Default" desktop.</li>
+<li>The old behavior can be re-instantiated by unchecking <code>Options</code> → <code>General</code> → <code>Browser</code> → <code>Enable history sharing</code>.</li>
+<li>You can use the "Navigation History" widget (<code>View</code> → <code>Open subviews</code> → <code>Misc. tools</code> → <code>Navigation History</code>) to inspect the history stack.</li>
+</ul>
+<h3 id="autocompletion-for-c-editor-in-local-types">Autocompletion for C Editor in Local Types</h3>
+<p>When creating types using the free-text editor in Local Types, IDA will now suggest names of existing types while you type (either automatically, or manually invoked via <code>Ctrl-Space</code>).</p>
+<p><img alt="Auto Completing Type Names" src="../../../gitbook/assets/types_autocompletion_92.png" /></p>
+<p>Autocompletion suggests the existing types in the database and C/C++ keywords (such as <code>struct</code>, <code>int</code>, ...). Moreover, a hint box will appear on the side to provide more context, allowing to quickly inspect the suggested type. If autocompletion suggestions are in your way, you can discard them by pressing <code>Esc</code>. It is also possible to deliberately request to show completions at any moment using <code>Ctrl-Space</code> (action <code>ForceTypesAutoCompl</code>, the shortcut is configurable). We also added automatic completion of curly braces and auto-indentation: when entering <code>{</code>, <code>}</code> will be automatically added, and between them an empty line with an indentation.</p>
+<p>The distinct parts of this feature can be selectively disabled in <code>Options</code> → <code>General</code> → <code>Misc</code> → <code>Types autocompletion</code>:</p>
+<ul>
+<li>Enable autocomplete for types — enables or disables the entire mechanism. If unchecked, the type editor will not differ from previous versions. Enabled by default.</li>
+<li>Case sensitive — changes case sensitivity. If checked, then, for example, typing <code>f</code> will show <code>foobar</code>, but not <code>Foobar</code>. Disabled by default.</li>
+<li>Enable autocomplete for curly braces — enables or disables autocompletion of curly braces and indents. Enabled by default.</li>
+<li>Enable type hints — enables or disables the additional hint box showing the suggested type. Enabled by default.</li>
+</ul>
+<h3 id="xref-graph">Xref Graph</h3>
+<p>Xref Graph is a new widget for graphically displaying inter-function relationships (code and data). The graph gathers a set of nodes connected by xrefs. Nodes are laid out using a force-directed approach.</p>
+<p><img alt="Xref Graph" src="../../../gitbook/assets/xref_graph_92.png" /></p>
+<p>This new subview replaces the following widgets / actions / tools:</p>
+<ul>
+<li>Qwingraph</li>
+<li>Xrefs graph from ... (function name context menu)</li>
+<li>Xrefs graph to ... (function name context menu)</li>
+<li>Function call graph</li>
+<li>User call graph</li>
+</ul>
+<p>To create an Xref Graph, either go via <code>Edit</code> → <code>Plugins</code> → <code>Xref Graph</code> in the main menu, or click <code>Xrefs graph from...</code> or <code>Xrefs graph to...</code> when right-clicking any function name in an IDA View.</p>
+<p>The controls are quite simple:</p>
+<ul>
+<li>Dragging nodes around moves them.</li>
+<li>Clicking and dragging around the graph pans around (holding the <code>Shift</code> key will pan without unintentionally grabbing a node).</li>
+<li>Holding <code>Ctrl</code>/<code>CMD</code> while scrolling will zoom in / out.</li>
+<li>Double-clicking on a node will jump to the corresponding item in an IDA View.</li>
+<li>The layout mechanism can be resumed / paused using the <code>Space</code> key.</li>
+</ul>
+<p>Furthermore, Xref Graph can be modified interactively by either picking the corresponding action from a node's right-click context menu, or via the following hotkeys:</p>
+<ul>
+<li><code>T</code>: Add all nodes referencing the current node (Xrefs <code>T</code>o)</li>
+<li><code>F</code>: Add all nodes referenced by the current node (Xrefs <code>F</code>rom)</li>
+<li><code>A</code>: Add all nodes referenced by and referencing the current node (<code>A</code>ll Xrefs)</li>
+<li><code>X</code>: Selectively add nodes referenced by or the current node (<code>X</code>ref from or to)</li>
+<li><code>D</code>: Delete current node (<code>D</code>elete)</li>
+</ul>
+<p>The plugin requires OpenGL support and is disabled automatically on platforms that don't offer GPU-accelerated drawing contexts.</p>
+<p>Xref Graph is described in more detail in a <a href="https://hex-rays.com/blog/mapping-relationships-in-ida-9.2-dynamic-xref-graph-and-xref-tree">recent blog post</a>.</p>
+<h3 id="xref-tree">Xref Tree</h3>
+<p>Xref Tree is a new widget enabling textual, interactive, non-modal traversing of (disassembler) xrefs to provide a better overview of the function call hierarchies and data references. This view complements, and will eventually be tightly integrated with, the new Xref Graph and xrefs in general.</p>
+<p><img alt="Xref Tree" src="../../../gitbook/assets/xref_tree.png" /></p>
+<p>The tree shows both references <em>to</em> and <em>from</em> the current function, in a fashion similar to call hierarchy views in IDEs. Both code and data references are displayed. The tree is non-modal and there can be multiple instances of it open at the same time, each displaying a different function. Navigation works intuitively using either the mouse or the cursor keys on the keyboard.</p>
+<p>It is possible to synchronize the widget with the current IDA View, by checking the "Sync" checkbox.</p>
+<p>This widget replaces the following subviews:</p>
+<ul>
+<li>Function Calls</li>
+<li>Cross References</li>
+</ul>
+<p>It is accessible via:</p>
+<ul>
+<li><code>View</code> → <code>Open Subview</code> → <code>Cross References Tree</code>,</li>
+<li>The Command Palette (action name: <code>OpenXrefsTree</code>),</li>
+<li><code>Shift-X</code> on any function or address with incoming / outgoing Xrefs.</li>
+</ul>
+<p>The following non-obvious options are available:</p>
+<ul>
+<li>Some unnecessary functions can be filtered out, by checking the "Add filter" button, or by using the <code>Ctrl-F</code> shortcut (<code>Ctrl-Shift-F</code> to remove the filter).</li>
+<li>By default, the tree displays function names in simplified form, such as <code>main(argc, argv)</code> instead of <code>int main(int argc, char **argv)</code>. This can be changed by unchecking the <code>Simplified view</code> checkbox.</li>
+<li>If there are multiple xrefs to the same function, they are deduplicated by default. This can be changed by checking the <code>Show Duplicates</code> checkbox.</li>
+</ul>
+<p>Xref Tree was showcased together with Xref Graph in a recent <a href="https://hex-rays.com/blog/mapping-relationships-in-ida-9.2-dynamic-xref-graph-and-xref-tree">post</a> on our blog.</p>
+<h2 id="decompiler">Decompiler</h2>
+<h3 id="show-all-call-xref-decompilations">Show all Call / Xref Decompilations</h3>
+<p>The decompiler features two new actions that allow to quickly examine all pseudocode snippets referencing a given code or data item. This is highly useful to see for example parameters passed down to the current function:</p>
+<p><img alt="Show all Call Decompilations" src="../../../gitbook/assets/show_all_call_xref_decompilations.png" /></p>
+<p>Both actions are available from the right-click context menu in the Pseudocode view for functions or global variables.</p>
+<h3 id="simplify-unreachable-cases-in-switch-statements">Simplify Unreachable Cases in Switch Statements</h3>
+<p>Simplify away unreachable cases in switch statements (limited by config variable <code>OPT_VALRNG_SWITCH_NCASES</code>)</p>
+<p>An example of how this improvement helps with deobfuscation can be found in <a href="https://hex-rays.com/blog/unlocking-risc-v-and-arm-next-level-switch-detection">our blog</a>.</p>
+<h3 id="copy-structure-offsets-from-the-decompiler-to-the-disassembler">Copy Structure Offsets from the Decompiler to the Disassembler</h3>
+<p>The disassembler can now "learn" structure offsets from type member accesses that the decompiler discovered. This feature is disabled by default, add <code>HO_COPY_XREFS_TO_IDB</code> to <code>HEXOPTIONS</code> in <code>hexrays.cfg</code> to activate it by default.</p>
+<h3 id="microcode-viewer">Microcode Viewer</h3>
+<p>We added a new subview that allows inspecting the decompiler microcode as it passes through the different maturity levels during the operation of the decompiler. Activate it via hotkey <code>Ctrl-Shift-F8</code>, or <code>View</code> → <code>Open subviews</code> → <code>Generate microcode</code> in the main menu.</p>
+<p><img alt="Microcode Viewer" src="../../../gitbook/assets/mbui.png" /></p>
+<p>This new microcode view syncs with disassembly, pseudocode, or other microcode views at any stage in the microcode generation and transformation process. The displayed maturity level can be changed by means of the <code>&gt;</code> (raise maturity level) and <code>&lt;</code> (lower maturity level) hotkeys. It provides plugin authors and users the ability to get more detailed understanding of what is happening during the first stages of decompilation. (Huge thanks to <a href="https://github.com/gaasedelen/lucid">Markus Gaasedelen</a>, <a href="https://github.com/patois/genmc">patois</a>, and <a href="https://github.com/RolfRolles/">Rolf Rolles</a> whose various microcode viewer plugins have been bridging this gap until now.)</p>
+<p>The Microcode viewer was recently <a href="https://hex-rays.com/blog/spying-on-decompiler-internals-the-hex-rays-microcode-viewer">featured</a> on the Hex-Rays blog.</p>
+<h2 id="architecture-support">Architecture Support</h2>
+<h3 id="arm">ARM</h3>
+<h4 id="disassembler-instruction-set-extensions">Disassembler Instruction Set Extensions</h4>
+<p>Decode ARMv8.7-A <code>FEAT_WFxT</code>, <code>FEAT_xNS</code> instructions specified by <code>ARMv8.7-A</code> (fixes non-disassembled instructions in Apple's SPTM firmware).</p>
+<p><img alt="ARMv8.7-A Instructions" src="../../../gitbook/assets/arm64_feat_xns_wfxt.png" /></p>
+<p>Decode <a href="https://developer.arm.com/documentation/107564/0100/Introduction/Low-Overhead-Branch--LOB--extension">Low Overhead Branch Extensions</a> instructions specified by ARMv8.1-M:</p>
+<div class="codehilite"><pre><span></span><code>.text:000011B8 42 F0 19 C0                     WLS             LR, R2, loc_11EC
+.text:000011BC 02 F0 17 C0                     WLSTP.8         LR, R2, loc_11EC
+.text:000011C0 12 F0 15 C0                     WLSTP.16        LR, R2, loc_11EC
+.text:000011C4 22 F0 13 C0                     WLSTP.32        LR, R2, loc_11EC
+.text:000011C8 32 F0 11 C0                     WLSTP.64        LR, R2, loc_11EC
+.text:000011CC 42 F0 01 E0                     DLS             LR, R2
+.text:000011D0 02 F0 01 E0                     DLSTP.8         LR, R2
+.text:000011D4 12 F0 01 E0                     DLSTP.16        LR, R2
+.text:000011D8 22 F0 01 E0                     DLSTP.32        LR, R2
+.text:000011DC 32 F0 01 E0                     DLSTP.64        LR, R2
+.text:000011E0 0F F0 17 C0                     LE              LR, loc_11B8
+.text:000011E4 2F F0 19 C0                     LE              loc_11B8
+.text:000011E8 1F F0 1B C0                     LETP            LR, loc_11B8
+</code></pre></div>
+
+<p>Decode <a href="https://developer.arm.com/documentation/100748/0624/Using-Assembly-and-Intrinsics-in-C-or-C---Code/Custom-Datapath-Extension-support">Custom Datapath Extension</a> instructions specified by ARMv8.1-M:</p>
+<div class="codehilite"><pre><span></span><code>.text:00000014 42 EE 01 11                     CX2             p1, R1, R2, #1
+.text:00000018 42 FE BF 11                     CX2A            p1, R1, R2, #0x7F
+.text:0000001C 44 EE 41 21                     CX2D            p1, R2, R3, R4, #1
+.text:00000020 74 FE FF 21                     CX2DA           p1, R2, R3, R4, #0x1FF
+.text:00000024 82 EE 11 31                     CX3             p1, R1, R2, R3, #1
+.text:00000028 82 FE 31 31                     CX3A            p1, R1, R2, R3, #3
+.text:0000002C 84 EE 52 51                     CX3D            p1, R2, R3, R4, R5, #1
+.text:00000030 F4 FE F2 51                     CX3DA           p1, R2, R3, R4, R5, #0x3F ; &#39;?&#39;
+</code></pre></div>
+
+<h4 id="handle-arm64ec-coff-files-in-flair-and-ida">Handle ARM64(EC) COFF files in FLAIR and IDA</h4>
+<p>FLAIR tooling now is aware of Windows-on-ARM64 "fat" static link libraries that bundle object files for ARM64 and <a href="https://learn.microsoft.com/en-us/windows/arm/arm64ec">ARM64EC</a>. Use <code>pcf</code>'s new <code>-f</code> switch to filter processed object files for a particular COFF magic:</p>
+<p><img alt="ARM64 fat library parsed by pcf" src="../../../gitbook/assets/arm64_fat_static_lib_pcf.png" /></p>
+<p>Moreover, IDA now recognizes and loads ARM64EC COFF files (with proper processing of common ARM64(EC) relocations).</p>
+<p><img alt="ARM64EC COFF file in IDA" src="../../../gitbook/assets/arm64ec_coff_ida.png" /></p>
+<ul>
+<li>Speed improvements of the internal register tracking logic</li>
+</ul>
+<h4 id="improved-stack-frame-analysis-of-32-bit-arm-code">Improved Stack Frame Analysis of 32-bit ARM Code</h4>
+<ul>
+<li>
+<p>Added support of STMIA pseudo-instructions. For example, <code>STM</code> at <code>DE6</code> is used to store R1-R3 at the frame top (space was allocated by the <code>SUB</code> at <code>DD4</code>).</p>
+<p><code>00000DD4 000 SUB     SP, SP, #0xC   ; PROLOG
+00000DD6 00C PUSH    {R4-R7,LR}     ; PROLOG
+00000DD8 020 ADD     R7, SP, #0xC   ; PROLOG
+00000DDA 020 PUSH.W  {R8,R10} ; PROLOG
+00000DDE 028 SUB     SP, SP, #0x34  ; PROLOG
+00000DE0 05C MOV     R4, R0
+00000DE2 05C ADD     R0, SP, #0x34+varg_r1
+00000DE4 05C LDR     R6, [SP,#0x34+arg_4]
+00000DE6 05C STM.W   R0, {R1-R3}    ; PROLOG</code>
+*   Improved detection of non-PROLOG instructions. For example, <code>PUSH</code> at <code>B910</code> and <code>B91C</code> are not prolog instructions, because <code>R12</code> is not a callee-saved register.</p>
+<p><code>0000B910 000 PUSH    {R12}
+0000B914 004 LDR     R12, =(off_C1A4 - 0xB920)
+0000B918 004 ADD     R12, PC, R12 ; off_C1A4
+0000B91C 004 PUSH    {R12}</code></p>
+</li>
+</ul>
+<h3 id="tricore">TriCore</h3>
+<h4 id="support-for-tc4x-tc18-instructions">Support for TC4x (TC1.8) instructions</h4>
+<p>50+ new instructions from the TC1.8 architecture are now fully supported in the disassembler. This includes double-precision FPU instructions, virtualization instructions, and new Q (quad-sized) registers.</p>
+<p><img alt="TC1.8" src="../../../gitbook/assets/tricore-tc18.png" /></p>
+<h4 id="make-a0-a1-a8-a9-user-specifiable-global-registers">Make A0, A1, A8, A9 user-specifiable global registers</h4>
+<p>Support for setting global address registers (A0, A1, A8, A9) as segment registers. TriCore uses these registers for global address computation, typically via GP-relative access. By configuring them via <strong>Edit → Segments</strong> (or <kbd>Alt</kbd> + <kbd>G</kbd>), you help IDA resolve memory references more accurately.</p>
+<p><img alt="Tricore Segment Registers" src="../../../gitbook/assets/segreg-tricore.gif" /></p>
+<h4 id="new-chipset-definitions">New Chipset Definitions</h4>
+<p>We added (or improved) chipset definitions:</p>
+<ul>
+<li><code>tc1100</code>, <code>tc1130</code>, <code>tc1724</code>, <code>tc1728</code>, <code>tc1762</code>, <code>tc1764</code>, <code>tc1765</code>, <code>tc1766</code>, <code>tc1767</code>, <code>tc1782</code>, <code>tc1784</code>, <code>tc1791</code>, <code>tc1792</code>, <code>tc1793</code>, <code>tc1796</code>, <code>tc1797</code>, <code>tc1798</code></li>
+<li><code>tc21x</code>, <code>tc22x</code>, <code>tc23x</code>, <code>tc26x</code>, <code>tc27x</code>, <code>tc29x</code></li>
+<li><code>tc32xLP</code>, <code>tc33xLP</code>, <code>tc33xDA</code>, <code>tc35x</code>, <code>tc36x</code>, <code>tc37x</code>, <code>tc38x</code>, <code>tc39xQ</code>, <code>tc39xX</code></li>
+<li>Generic meta definitions <code>tc1xxx</code>, <code>tc2xx</code>, <code>tc3xx</code>, <code>tc4x</code></li>
+</ul>
+<p>All generations are now organized in directories according to their TriCore revision/generation.</p>
+<p><img alt="TriCore Chipsets" src="../../../gitbook/assets/tricore_chipsets.png" /></p>
+<h3 id="mips">MIPS</h3>
+<p>Added support for the o64 ABI for big- and little endian MIPS in the disassembler and the decompiler.</p>
+<h3 id="rh850">RH850</h3>
+<p>The rh850 processor module and ELF loader received a couple of updates:</p>
+<ul>
+<li>Add support for relocation types , <code>R_V810_WORD</code>, <code>R_V850_PC32</code>, <code>R_V810_HWORD</code>, <code>R_V810_WLO</code>, <code>R_V810_REGWLO</code>, <code>R_V810_WHI</code>, <code>R_V810_REGWHI</code>, <code>R_V810_WHI1</code>, <code>R_V810_REGWHI1</code>, <code>R_V850_PCR22</code>, <code>R_V850_PC16U</code>, <code>R_V850_PC9</code>.</li>
+<li>Make <code>tp</code>, <code>gp</code>, <code>callt</code> registers user-assignable global registers.</li>
+<li>Many small improvements in macro building.</li>
+</ul>
+<h4 id="flair">FLAIR</h4>
+<p>The <code>pelf</code> utility now supports v850/rh850 relocatables. We also added processing of GHS- and Renesas-specific relocations.</p>
+<h3 id="riscv">RISCV</h3>
+<ul>
+<li>Function prologues are now additionally recognized via their alignment to a <code>0x10</code> bytes boundary.</li>
+<li>Lots of table-based switch constructs relying on Xuantie THEAD instructions are now properly recognized by disassembler and decompiler.</li>
+</ul>
+<h3 id="tms320c6">TMS320C6</h3>
+<p>Added decoding of 32bit SIMD instructions.</p>
+<p><img alt="TMS320C6 SIMD" src="../../../gitbook/assets/tms320c6_simd.png" /></p>
+<h2 id="type-system">Type System</h2>
+<h3 id="new-parser">New Parser</h3>
+<p>You are already familiar with <code>tilib</code> and <code>idaclang</code> to parse types. We unified the two into a <a href="https://m.xkcd.com/927/">third one</a>, based on LLVM's LibTooling.</p>
+<p>As of this release, there are three parsers available:</p>
+<ol>
+<li><code>legacy</code> - old internal IDA parser (still the default with IDA 9.2, will become obsolete)</li>
+<li><code>old_clang</code> - previous parser based on clang</li>
+<li><code>clang</code> - new parser based on clang's LibTooling llvm-20.1.0 (will become the default)</li>
+</ol>
+<p>The new <code>clang</code> parser allows for C++ in the type editor, not only in header files. You will see the benefit, for example, when editing an instantiated template from inside IDA. For this release, <code>legacy</code> will remain the default. We will switch to <code>clang</code> by default in an upcoming release of IDA.</p>
+<p>The parser name is taken from <code>ida.cfg</code> instead of the registry. See the <code>TYPE_PARSER</code> option.</p>
+<h4 id="using-the-parser">Using the parser</h4>
+<p>You can switch between parsers (as usual) by tweaking the settings found in the <code>Options</code> → <code>Compiler</code> dialog.</p>
+<p><img alt="Compiler Options" src="../../../gitbook/assets/compiler-options%20(1).png" /></p>
+<p>Additionally, you can use the <code>-Oclang:on</code> command line switch to activate the new parser in IDA, or set the <code>IDA_CLANG_PARSER</code> environment variable to <code>1</code>. To activate the new parser in tilib, pass the <code>-IC</code> command line switch. You may also pass additional arguments down to clang using <code>-CT</code>(e.g. <code>-CT-target -CTx86_64-pc-linux</code> to pass <code>-target x86_64-pc-linux</code>).</p>
+<p>The <code>clang</code> parser is fully migrated to clang's LibTooling, and it unifies all type parsing done by IDA into a single backend. This means that the same parser will be used in the type editor, in idaclang and in tilib.</p>
+<p>A convenient way to tweak the new parser is via the <code>Options</code> → <code>Compiler</code> → <code>Parser specific options</code> dialog.</p>
+<div class="hint hint-info"><p>Check <code>Standalone declaration</code> in order to enable parsing of <strong>anonymous structs</strong> or <strong>tuples</strong> with the <code>clang</code> parser.</p></div>
+<p><img alt="Parser Options" src="../../../gitbook/assets/parser-properties.png" /></p>
+<p>You may set defaults for these options and check their documentation in <code>idaclang.cfg</code>.</p>
+<h4 id="python-api">Python API</h4>
+<p>Using the parser from the Python API can be done via the <code>ida_srclang</code> module:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">ida_srclang</span>
+
+<span class="n">argv</span> <span class="o">=</span> <span class="p">[</span> <span class="s2">&quot;-target x86_64-apple-darwin-macho&quot;</span><span class="p">,</span>
+         <span class="s2">&quot;-x c++&quot;</span><span class="p">,</span>
+         <span class="s2">&quot;-std=c++17&quot;</span><span class="p">,</span>
+         <span class="s2">&quot;-Werror&quot;</span><span class="p">,</span>
+         <span class="s2">&quot;-Wno-incompatible-sysroot&quot;</span><span class="p">,</span>
+       <span class="p">]</span>
+<span class="n">ida_srclang</span><span class="o">.</span><span class="n">set_parser_argv</span><span class="p">(</span><span class="s2">&quot;clang&quot;</span><span class="p">,</span> <span class="s2">&quot; &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">argv</span><span class="p">))</span> 
+
+<span class="n">ida_srclang</span><span class="o">.</span><span class="n">set_parser_option</span><span class="p">(</span><span class="s2">&quot;clang&quot;</span><span class="p">,</span> <span class="s2">&quot;CLANG_SMART_POINTERS&quot;</span><span class="p">,</span> <span class="s2">&quot;OSSharedPtr&quot;</span><span class="p">)</span>
+<span class="n">ida_srclang</span><span class="o">.</span><span class="n">parse_decls_with_parser_ext</span><span class="p">(</span><span class="s2">&quot;clang&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;header_file.h&quot;</span><span class="p">,</span> <span class="n">idaapi</span><span class="o">.</span><span class="n">HTI_FIL</span><span class="p">)</span>
+</code></pre></div>
+
+<p>For example, the new parser can be used to parse C++ templates:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">std</span><span class="o">::</span><span class="n">char_traits</span><span class="o">&lt;</span><span class="kt">char</span><span class="o">&gt;</span>
+<span class="p">{</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<p><span class="omitted">🖼 image omitted (13.0 MB): New Parser</span></p>
+<p>Note that two new HTI flags are available in <code>ida_typeinf</code>:</p>
+<ul>
+<li><code>HTI_SEMICOLON</code>: Do not complain if the terminating semicolon is absent</li>
+<li><code>HTI_STANDALONE</code>: Should parse standalone declaration, which may contain qualified names and type names (IDA-specific keywords, for example)</li>
+</ul>
+<h4 id="backwards-compatibility-of-user-defined-calling-conventions">Backwards Compatibility of User-Defined Calling Conventions</h4>
+<p>There are two approaches to define a <code>__usercall</code>:</p>
+<ol>
+<li><code>int __usercall f&lt;eax&gt;(int *a&lt;edx&gt;[])</code> - obsolete</li>
+<li><code>int __usercall f@&lt;eax&gt;(int *a@&lt;edx&gt;[])</code> - recommended way</li>
+</ol>
+<p>With the new parser, the first notation is no longer supported. Please switch to syntax #2.</p>
+<h3 id="tuples">Tuples</h3>
+<p>As part of the handling of the golang ABI, we added the notion of tuples to our type system. Tuples are pretty similar to structs, except that exact member allocation is ignored during comparison. Adding a tuple via the type editor is easy: <code>__tuple tuple1 { int x; char y; void *z; };</code> (There also is a new checkbox <code>Tuple</code> in the UI when creating a new <code>struct</code>, to turn the <code>struct</code> into a <code>tuple</code>.)</p>
+<p><img alt="tuples1" src="../../../gitbook/assets/tuples1.png" /> <img alt="tuples2" src="../../../gitbook/assets/tuples2.png" /></p>
+<p>Currently, tuples are used for golang functions returning several values. When a golang function returns several values, some of them can be returned in registers, some on the stack - each one is handled separately. When a function returns a single value (e.g., a structure) - it will be returned entirely in registers (if there is sufficient number of registers) or entirely on the stack. Hence, the main purpose of tuples if to specify multiple return values.</p>
+<p>A quick rundown of tuples can also be found in the <a href="https://hex-rays.com/blog/stop-guessing-and-start-going">recent Golang Decompilation</a> post on our blog.</p>
+<h2 id="debugger">Debugger</h2>
+<h3 id="exception-info-based-stack-unwinding-for-x86-64-pe-files">Exception Info-Based Stack Unwinding for x86-64 PE Files</h3>
+<p>For functions in <code>x86-64</code> PE+ executables that have <code>UNWIND_INFO</code> data available, the stack is now reconstructed according to the information contained in the exception directory. This makes callstack computation more precise, especially in presence of unanalyzed code, or code with non-standard stack layout. IDA's debugger has long featured a Call Stack widget (hotkey <code>Ctrl-Alt-S</code> during debugging, also known as "Stack Trace") that displayes the call hierarchy that led up to the current instruction pointer when execution is paused or hits a breakpoint.</p>
+<p>Take the following execution path that <code>cmd.exe</code> would take via <code>KERNELBASE.dll</code> and <code>ntdll.dll</code> until it hits an example breakpoint we set at <code>RtlValidSid</code>:</p>
+<div class="codehilite"><pre><span></span><code>main 
+↳ RegOpenKeyEx
+  ↳ RegOpenKeyExInternal
+    ↳ MapPredefinedHandleInternal
+      ↳ (cfguard protected thunk function)
+        ↳ RtlOpenCurrentUser
+          ↳ RtlFormatCurrentUserKeyPath
+            ↳ RtlLengthSidAsUnicodeString
+              ↳ RtlValidSid
+</code></pre></div>
+
+<p>This is what the now-legacy stack unwinding logic would compute:</p>
+<p><img alt="Stack Trace computed by IDA 9.1" src="../../../gitbook/assets/debugger_stack_trace_91.png" /></p>
+<p>And this is the same location but enhanced with information extracted from unwind records in 9.2 (<em>much</em> closer to the ground truth given above):</p>
+<p><img alt="Stack Trace computed by IDA 9.2" src="../../../gitbook/assets/debugger_stack_trace_92.png" /></p>
+<p>We recently <a href="https://hex-rays.com/blog/ida-debugger-new-register-subview">blogged</a> about this feature on the Hex-Rays blog.</p>
+<h3 id="refurbished-debugger-register-widget">Refurbished Debugger Register Widget</h3>
+<p>The debuggers now ship with a register window that applies auto-dereferencing and color coding according to properties of the memory type the data resides in:</p>
+<p><img alt="Register View in IDA 9.1 and IDA 9.2" src="../../../gitbook/assets/debugger_regs_widget_comparison_91_92.png" /></p>
+<p>The dereference depth is configurable via the context menu. The concrete color scheme depends on the theme in use. In the above screenshot (i.e. IDA's default theme), the following mapping is applied (look it up / configure it under <code>Options</code> → <code>Colors</code> → <code>Debugger</code> → <code>Register value</code>):</p>
+<p><img alt="Default color mapping for the Register Widget" src="../../../gitbook/assets/debugger_regs_widget_color_scale_default.png" /></p>
+<p>This feature is further described in a <a href="https://hex-rays.com/blog/ida-debugger-new-register-subview">recent blog post</a>.</p>
+<h2 id="multiple-names-as-comments">Multiple Names as comments</h2>
+<ul>
+<li>When multiple names are discovered for the same address, they are shown as comments. This behaviour existed before, but we extended the list of supported file formats from which multiple names are recovered.</li>
+</ul>
+<p><img alt="Multiple Names" src="../../../gitbook/assets/multiple-names.png" /></p>
+<h2 id="sdk">SDK</h2>
+<div class="hint hint-success"><p>Both C++ SDK and the IDAPython SDK are now open source and have been unified into the <code>HexRaysSA/ida-sdk</code> repository on <a href="https://github.com/HexRaysSA/ida-sdk">GitHub</a>. See our <a href="https://hex-rays.com/blog/open-sourcing-ida-sdk">blog</a> for more details.</p></div>
+<h3 id="novelties">Novelties</h3>
+<div class="hint hint-success"><p>We released a new, open-source and easy-to-use <a href="https://github.com/HexRaysSA/ida-domain">Domain API for IDA</a>. Please refer to the respective <a href="https://hex-rays.com/blog/introducing-the-ida-domain-api">blog post</a> and <a href="https://ida-domain.docs.hex-rays.com/">documentation</a></p></div>
+<ul>
+<li>Minimum required C++ version to compile is now <code>c++17</code> (imposed by Qt6)</li>
+<li>On Windows, the build system now defaults to the compiler installed as part of Visual Studio 2022 (rather than 2019)</li>
+<li>Plugins can now register custom calling conventions. For more information please see</li>
+<li><a href="https://github.com/HexRaysSA/ida-sdk/blob/v9.2/src/include/typeinf.hpp#L1542-L1709">type</a> <code>custom_callcnv_t</code> and functions <code>[un]register_custom_callcnv</code>, <code>[get|find]_custom_callcnv</code> in the SDK.</li>
+<li><a href="https://github.com/HexRaysSA/ida-sdk/blob/v9.2/src/plugins/ex_callcnv/ex_callcnv.cpp">sample plugin</a> <code>plugins/ex_callcnv</code> in the SDK.</li>
+</ul>
+<h3 id="events">Events</h3>
+<ul>
+<li>New <a href="https://github.com/HexRaysSA/ida-sdk/blob/v9.2/src/include/idp.hpp#L3271-L3274">event</a> <code>idb_event::local_type_renamed</code>, triggered when a local type is about to be renamed (providing old and new name)</li>
+<li>New <a href="https://github.com/HexRaysSA/ida-sdk/blob/v9.2/src/include/hexrays.hpp#L8059-L8062">event</a> <code>hexrays_event_t::hxe_mba_maturity</code>, triggered when maturity level of an MBA was changed</li>
+</ul>
+<h3 id="functions">Functions</h3>
+<ul>
+<li>New <a href="https://github.com/HexRaysSA/ida-sdk/blob/v9.2/src/include/pro.h#L1566-L1582">function</a> <code>extend_sign_bits()</code> to sign-extend integral types to a given number of bits</li>
+<li>New <a href="https://github.com/HexRaysSA/ida-sdk/blob/v9.2/src/include/pro.h#L1423-L1425">function</a> <code>bitcountr_zero()</code> to count number of consecutive trailing zero bits</li>
+<li>New <a href="https://github.com/HexRaysSA/ida-sdk/blob/v9.2/src/include/bytes.hpp#L288-L296">function</a> <code>get_flags32()</code> to retrieve only the lower 32 bits of the flags attached to an <code>ea</code></li>
+<li>New IDAPython function <code>compiled_binpat_vec_t.parse()</code> to convert user-specified binary string to internal representation</li>
+</ul>
+<h3 id="constants">Constants</h3>
+<ul>
+<li>New <a href="https://github.com/HexRaysSA/ida-sdk/blob/v9.2/src/include/allins.hpp">enum constants</a> <code>ARM_*</code>, <code>TMS_*</code>, <code>MIPS_*</code>, <code>TRICORE_*</code> for instructions newly supported by the disassembler</li>
+<li>New <a href="https://github.com/HexRaysSA/ida-sdk/blob/v9.2/src/include/entry.hpp#L37-L40">macros</a> <code>AEF_WEAK</code> and <code>AEF_NOFORCE</code> (meant to be passed to <code>add_entry()</code>) to control naming when adding entry points</li>
+<li>New <a href="https://github.com/HexRaysSA/ida-sdk/blob/v9.2/src/include/frame.hpp#L277-L278">macro</a> <code>STKVAR_KEEP_EXISTING</code> (meant to be passed to <code>add_stkvar()</code>) to prevent overwriting of existing stack variables</li>
+<li>idapython: added <code>ida_kernwin.BWN_MICROCODE</code> constant to identify microcode subviews</li>
+</ul>
+<h3 id="classes">Classes</h3>
+<ul>
+<li>New <a href="https://github.com/HexRaysSA/ida-sdk/blob/v9.2/src/include/hexrays.hpp#L4142-L4159">class</a> <code>int64_emulator_t</code>, to compute operand values via emulation (restricted to 64 bit integers for now)</li>
+<li>New <a href="https://github.com/HexRaysSA/ida-sdk/blob/v9.2/src/include/hexrays.hpp#L3926-L4134">class</a> <code>intval64_t</code>, representing 64-bit integers that the emulator operates on</li>
+</ul>
+<h3 id="deprecations">Deprecations</h3>
+<ul>
+<li>Deprecate <code>hook_to_notification_point()</code> and <code>unhook_from_notification_point()</code> <a href="https://github.com/HexRaysSA/ida-sdk/blob/v9.2/src/include/ida.hpp#L1317-L1354">functions</a>.</li>
+<li>Please use the (almost) drop-in replacement <code>hook_event_listener()</code> in combination with the <code>DECLARE_LISTENER</code> macro (definitions <a href="https://github.com/HexRaysSA/ida-sdk/blob/v9.2/src/include/idp.hpp#L376-L436">here</a>)</li>
+<li>No need to explicitly call <code>unhook_event_listener()</code> for your plugin, with the new mechanism yor callback is automatically removed.</li>
+<li>Manually add a class member to your <code>event_listener_t</code>-derived definition of the class containing the <code>on_event</code> callback if you need to pass <code>user_data</code> to your callback (this precludes the use of the <code>DECLARE_LISTENER</code> macro)</li>
+</ul>
+<h2 id="misc">Misc</h2>
+<ul>
+<li>IDA manual is now fully browsable offline (uncheck <code>Help</code> → <code>Online Help</code>)</li>
+<li>IDA Home &amp; Pro Essential now provide the <code>Create C File</code> (<code>Ctrl-F5</code>) functionality</li>
+<li>New <code>Options</code> → <code>Feature Flags</code> dialog for enabling / disabling new / experimental features</li>
+<li>Added the <code>LUMINA_RECV_HELO_TIMEOUT</code> environment variable, for the lumina server. Can be used to set the user login timeout in milliseconds.</li>
+</ul>
+<h2 id="security">Security</h2>
+<ul>
+<li>Fixed an arbitrary command execution via debugger attachment of malicious IDB (thanks, @HonicRoku)</li>
+<li>Fixed a format string vulnerability in pdb plugin (thanks, Golo Mühr)</li>
+</ul>
+<h2 id="watch-whats-new-in-ida-92">Watch what's new in IDA 9.2 <a href="#video" id="video"></a></h2>
+<p>Discover the 9.2 updates with this feature overview video on the <em>All Things IDA</em> channel.</p>
+<p class="embed"><a href="https://www.youtube.com/watch?v=BeeXHWvCG9M" target="_blank" rel="noopener">▶ Watch video: https://www.youtube.com/watch?v=BeeXHWvCG9M</a></p>
+<p>Courtesy of Elias Bachaalany (<a href="https://www.youtube.com/@allthingsida">@allthingsida</a>)</p>
+<h2 id="minor-improvements-bugfixes">Minor Improvements / Bugfixes</h2>
+<ul>
+<li>arm64: improved recognition of PAC <code>__auth_stubs</code> (commonly used by iOS import trampoline patterns)</li>
+<li>arm64: performance improvements in the register tracking algorithm. This reduces the analysis time of large iOS DSCs.</li>
+<li>arm: better handle AND operations on stack pointer during stack pointer tracking</li>
+<li>riscv: create xrefs for all immediate operands</li>
+<li>tms320: fixed decoding of EXT/EXTU TMS320C67xx instructions</li>
+<li>tms320: added <code>TMS6_SCALE_OFFSETS</code> processor specific option (default = YES). Turning it off displays un-scaled offsets.</li>
+<li>decompiler: mach-o: Wrong segment name used with <code>USE_SEG_PREFIXES=YES</code></li>
+<li>decompiler: <code>split expression</code> was not available in some contexts</li>
+<li>decompiler: field member names were omitted for seemingly anonymous structs</li>
+<li>decompiler: pc: splitting assignments made using xmm instructions was not working</li>
+<li>decompiler: pc: recognize shifts performed via a combination of cvtsi128 and srli</li>
+<li>decompiler: editing imported function prototype would cause a crash</li>
+<li>decompiler: rather than creating an extra variable and assigning the result expression right before returning, directly return the expression</li>
+<li>ui: double-clicking/Enter on the header of a type wouldn't open the editor</li>
+<li>ui: double-clicking/Enter on a structure member name wouldn't offer to rename it</li>
+<li>ui: fix macOS drag\&amp;drop under <code>SHOW_BANNER=NO</code></li>
+<li>ui: fix crashes on macOS when opening files with <code>SHOW_BANNER=NO</code></li>
+<li>ui: do not suggest shortcut migration</li>
+<li>ui: restore old behaviour of setting prototype as user-defined when hitting return in "Set item type" (<code>y</code> shortcut) dialog</li>
+<li>ui: better support for widget docking on Wayland</li>
+<li>ui: scrolling through local types could become very slow on macOS</li>
+<li>ui: when adding multiple types via <code>Add type...</code> C syntax tab, some types would be silently lost</li>
+<li>ui: fix crash when changing desktop geometries / switching to debug desktop</li>
+<li>ui: increase default output scrollback to 128k lines</li>
+<li>ui: made 'Cancel' button the default in 'Send database' dialog</li>
+<li>ui: ask for confirmation before pushing metadata to public Lumina server</li>
+<li>ui: add actions to control font size</li>
+<li>ui: add shortcuts to increase (<code>Ctrl-+</code>/<code>Ctrl-=</code>) and decrease (<code>Ctrl--</code>) font size (<code>Ctrl-0</code> resets)</li>
+<li>ui: pdb: add more wait boxes at different stages of PDB processing to allow cancelling long-running operations at any point in time</li>
+<li>ui: <code>AUTO_CLOSE_MSGBOX</code> configuration option in <code>idagui.cfg</code> (useful for long-running operations)</li>
+<li>ui: register <code>.i64</code> file extension on macOS</li>
+<li>idc: wrong enum flag was returned for character representation of constants</li>
+<li>gdb: avoid usage of already freed memory</li>
+<li>kernel: fixed regarg comments for an argument in the register pair in big endian MIPS</li>
+<li>kernel: now <code>append_cmt()</code> respects the repeatable flag for the function start</li>
+<li>kernel: fixed handling of special Go assembler characters</li>
+<li>licensing: offer to save idb when connection to license server is not re-established within grace period</li>
+<li>licensing: add <code>MAX_BORROW_HOURS</code> environment variable to limit borrowing duration in the server</li>
+<li>goomba: new algorithm backing Goomba's MBA Deobfuscation</li>
+<li>parser: fix reparsing of specialized templates</li>
+<li>parser: ignore error for top-level anonymous structure</li>
+<li>parser: handle function arguments named <code>this</code></li>
+<li>parser: legacy parser would reject a usercall function sometimes</li>
+<li>parser: allow specifying only the argument type when editing a function argument</li>
+<li>parser: calling convention in pointer to function was missing</li>
+<li>parser: qualified name was not handled when using <code>__shifted()</code></li>
+<li>parser: attribute <code>__hidden</code> was wrongly treated as a simple annotation</li>
+<li>parser: argument named "this" was preventing successful parsing</li>
+<li>parser: do not use fake name <code>_</code> for abstract type declarator</li>
+<li>makesig: generating signature from selected functions now works also when demangling is enabled</li>
+<li>ldr: elf: fixed <code>gnu_debugdata_t: XZ decode error</code> message on some ELF files</li>
+<li>ldr: pe: add <code>GuardMemcpyFunctionPointer</code> to <code>IMAGE_LOAD_CONFIG_DIRECTORY</code></li>
+<li>ldr: pe: recognize x86/x86-64/arm/arm64 versions of control flow guard stubs</li>
+<li>macho: fixed handling of <code>DYLD_CHAINED_IMPORT</code> records (<code>name_offset</code>==0 was wrongly considered invalid)</li>
+<li>pc: improved switch recognition for cases where table base is encoded in an immediate</li>
+<li>types: method <code>tinfo_t::expand_udm()</code> was spoiling the type</li>
+<li>function prototype editor: default prototype is ignored by ida</li>
+<li>ida_feeds: recover more Rust compiler versions from binaries</li>
+<li>idalib: pass down IDA command line arguments in <code>open_database</code></li>
+<li>idalib: respect <code>$IDAUSR</code> environment variable</li>
+<li>idalib: do not pollute file history when opening files with IDAlib</li>
+<li>idalib: re-enable debugging in VS Code</li>
+<li>pdb: update MSDIA bindings version to 14.44</li>
+<li>pdb: fix logic error when reusing enums via typedefs</li>
+<li>dwarf: improved handling of stkvars</li>
+<li>dwarf: support DWARF5 debug info in Mach-O binaries</li>
+<li>dwarf: support stack/register scattered structures, arrays, and integral types</li>
+<li>flair: pmacho: support ARM64 relocatables</li>
+<li>flair: pcf: Fix processing of ARM64 relocations</li>
+<li>flair: properly emit and consume ARM THUMB bits in PAT files</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../release-notes/9/9_3beta/9_3beta.html"><span>Previous</span>IDA 9.3 Beta</a><a class="pager-next" href="../../../release-notes/9/9_2beta/9_2beta.html"><span>Next</span>IDA 9.2 Beta</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="release-notes/9/9_2/9_2.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

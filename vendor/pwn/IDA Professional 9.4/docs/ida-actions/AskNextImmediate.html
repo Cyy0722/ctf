@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AskNextImmediate · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="immediate-value">Immediate value...</h1>
+<h2 id="description">Description</h2>
+<p>This command searches for the first instruction or data byte that contains the specified immediate value. 
+The command is relatively slow (but much faster than the text search), because it disassembles each instruction to find the operand values.</p>
+<p>If the immediate value in an instruction has been logically or bitwise negated, then this command will check against the modified value. Example:</p>
+<div class="codehilite"><pre><span></span><code>        mov al, -2
+</code></pre></div>
+
+<p>will be found if the user searches for the immediate value 2 but not when he searches for 0xFE.</p>
+<p>If the checkbox "any untyped value" is checked, then the "value" field is ignored. IDA will look for all immediate values without type in this case.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/AskBinaryText.html"><span>Previous</span>AskBinaryText</a><a class="pager-next" href="../ida-actions/AskNextText.html"><span>Next</span>AskNextText</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/AskNextImmediate.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

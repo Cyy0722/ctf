@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProduceExe · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="create-exe-file">Create EXE file...</h1>
+<h2 id="description">Description</h2>
+<p>Create an executable file.
+Enter a file name for the new executable file. Usually this command is used after patching (see actions <code>PatchByte</code>, <code>PatchWord</code>) to obtain a patched version of the file.
+IDA produces executable files only for:
+- MS DOS .exe
+- MS DOS .com
+- MS DOS .drv
+- MS DOS .sys
+- general binary
+- Intel Hex Object Format
+- MOS Technology Hex Object Format</p>
+<p>For other file formats please create a difference file (the Create DIFF file command; action <code>ProduceDiff</code>).</p>
+<div class="hint hint-info"><p>Only Change byte... and Change word... commands (see actions <code>PatchByte</code>, <code>PatchWord</code>) affect the executable file contents, other commands (including the Manual... command) will not affect the content of the disassembled file.</p></div>
+<p>EXE files: Output files will have the same EXE-header and relocation table as the input file. IDA will fill unused ranges of the EXE file (e.g. between relocation table and loadable pages) with zeroes.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/ProduceDiff.html"><span>Previous</span>ProduceDiff</a><a class="pager-next" href="../ida-actions/ProduceFuncGdl.html"><span>Next</span>ProduceFuncGdl</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/ProduceExe.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_ToggleSkippableInsn · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="toggle-skippable-instructions">Toggle skippable instructions...</h1>
+<h2 id="description">Description</h2>
+<p>Toggle skippable instructions.
+This command marks/unmarks instructions to be skipped by the decompiler. It is useful if some prolog/epilog instructions were missed by IDA. If such instructions were not detected and marked, the decompilation may fail (most frequently the call analysis will fail).</p>
+<p>The decompiler skips the prolog, epilog, and switch instructions. It relies on IDA to mark these instructions. Sometimes IDA fails to mark them, and this command can be used to correct the situation.</p>
+<p>If the command is applied to marked instructions, it will unmark them.</p>
+<p>By default, the skipped instructions are not visualized. To make them visible, edit the IDA.CFG file and uncomment the following lines:</p>
+<div class="codehilite"><pre><span></span><code> PROLOG_COLOR = 0xE0E0E0            // grey
+ EPILOG_COLOR = 0xE0FFE0            // light green
+ SWITCH_COLOR = 0xE0E0FF            // pink
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_ToggleShowCasts.html"><span>Previous</span>hx\_ToggleShowCasts</a><a class="pager-next" href="../ida-actions/hx_ToggleSSEIntrinsics.html"><span>Next</span>hx\_ToggleSSEIntrinsics</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_ToggleSkippableInsn.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

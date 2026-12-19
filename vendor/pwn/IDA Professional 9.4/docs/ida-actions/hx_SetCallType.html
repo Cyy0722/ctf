@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_SetCallType · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="set-call-type">Set call type</h1>
+<h2 id="description">Description</h2>
+<p>Set the type of the current function call without changing the type of the called function itself.</p>
+<p>In some cases, especially for indirect calls, the decompiler cannot correctly detect call arguments. The <em>Set call type</em> command sets the type of the function call at the current item without changing the prototype of the called function itself. So there is a difference between <em>Set call type</em> and <em>Set type</em> commands. Let us assume that there is a call:</p>
+<div class="codehilite"><pre><span></span><code>        v1 = off_5C6E4(a1);
+</code></pre></div>
+
+<p>and that the decompiler erroneously detected one argument whereas four arguments actually are present. If the user sets the new call type as:</p>
+<div class="codehilite"><pre><span></span><code>        int (*)(int, int, int, int)
+</code></pre></div>
+
+<p>then the call will be transformed into:</p>
+<div class="codehilite"><pre><span></span><code>        v1 = ((int (__cdecl *)(int, int, int, int))off_5C6E4)(a1, a2, a3, a4);
+</code></pre></div>
+
+<p>and the type of <em>off_5C6E4</em> will remain unchanged. Note that in this case the user can revert the call to the previous state using the <em>Force call type</em> command.</p>
+<p>The <em>Set type</em> command will have a different effect:</p>
+<div class="codehilite"><pre><span></span><code>        v1 = off_5C6E4(a1, a2, a3, a4);
+</code></pre></div>
+
+<p>It sets the new type for <em>off_5C6E4</em> that will cause changes to all places where <em>off_5C6E4</em> is called, including the current call.</p>
+<p>This command also can be used to specify the <strong>__noreturn</strong> attribute of a call.</p>
+<div class="hint hint-info"><p>Behind the scenes the 'Set call type' command, like <em>Force call type</em>, copies the entered type to the operand of the call instruction. Actually it is a shortcut to <strong>Edit, Operand type, Set operand type</strong> in the disassembly view while staying on the call instruction.</p></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_SendIDB.html"><span>Previous</span>hx\_SendIDB</a><a class="pager-next" href="../ida-actions/hx_SetType.html"><span>Next</span>hx\_SetType</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_SetCallType.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

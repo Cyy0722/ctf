@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_CreateCFile · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="create-c-file">Create C file...</h1>
+<h2 id="description">Description</h2>
+<p>Create C file. 
+This command decompiles the selected functions or the whole application. It will ask for the name of the output .c file.</p>
+<p>If there is a selected area in the disassembly view, only the selected functions will be decompiled. Otherwise, the whole application will be decompiled.</p>
+<p>When the whole application is decompiled, the following rules apply:
+* the order of decompilation is determined by the decompiler. It will start with the leaf functions and will proceed in the postnumbering order in the call graph. This order makes sure that when we decompile a function, we will have all information about the called functions. Obviously, for recursive functions some information will be still missing.
+* the library (light blue) functions will not be decompiled. By the way, this is a handy feature to exclude functions from the output.
+* A decompilation failure will not stop the analysis but the internal errors will. The decompiler generates #error directives for failed functions.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_Copy2Asm.html"><span>Previous</span>hx\_Copy2Asm</a><a class="pager-next" href="../ida-actions/hx_Cvt2StrucPtr.html"><span>Next</span>hx\_Cvt2StrucPtr</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_CreateCFile.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

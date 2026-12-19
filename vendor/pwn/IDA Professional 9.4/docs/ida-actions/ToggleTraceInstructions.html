@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ToggleTraceInstructions · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="instruction-tracing">Instruction tracing</h1>
+<h2 id="description">Description</h2>
+<p>Toggle instruction tracing.
+This command starts instruction tracing. You can then use all the debugger commands as usual: the debugger will save all the modified register values for each instruction.</p>
+<p>When you click on an instruction trace event in the Tracing window, IDA displays the corresponding register values preceding the execution of this instruction. In the 'Result' column of the Tracing window, you can also see which registers were modified by this instruction. By using this information, you can for example quickly determine which instruction modified a specific register, or you can even backtrace the execution flow. Note that the IP register is never printed in the 'Result' column, although it is usually modified by almost any instruction (except perhaps some prefixed instructions like REP MOVSB, ...).</p>
+<p>Internally, the debugger runs the current thread step by step to properly obtain all the required register values. This explains why instruction tracing is slower than a normal execution. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/ToggleTraceFunctions.html"><span>Previous</span>ToggleTraceFunctions</a><a class="pager-next" href="../ida-actions/ToolbarsAll.html"><span>Next</span>ToolbarsAll</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/ToggleTraceInstructions.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

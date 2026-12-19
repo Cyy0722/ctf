@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoadPdbFile · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="pdb-file">PDB file...</h1>
+<h2 id="description">Description</h2>
+<p>Load a debug information file (PDB).
+If the program being disassembled has a companion PDB file, then this command may be used to load information from the PDB file into the database.
+By default IDA uses in-house code to parse and load PDB files. However, our code can not parse old v2.0 PDB files. For them, IDA can fall back to using Microsoft DLLs (the default is "do not fall back"). Please read more in cfg/pdb.cfg.
+Command line switch <code>-Opdb:option1:option2</code> overrides for ida session the value in cfg/pdb.cfg. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/LoadNewFile.html"><span>Previous</span>LoadNewFile</a><a class="pager-next" href="../ida-actions/LoadSigFile.html"><span>Next</span>LoadSigFile</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/LoadPdbFile.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

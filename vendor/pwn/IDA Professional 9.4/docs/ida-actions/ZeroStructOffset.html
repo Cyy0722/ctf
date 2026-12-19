@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZeroStructOffset · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="force-zero-offset-field">Force zero offset field</h1>
+<h2 id="description">Description</h2>
+<p>Toggle display of the first field of a structure in an offset expression.
+This command forces IDA to display a full structure member name even if the offset of the member is equal to zero.</p>
+<p>If used twice, the command cancels itself.</p>
+<p>Example: Suppose we have the following structure:</p>
+<div class="codehilite"><pre><span></span><code>    xxx     struc
+    a       db ?
+    b       db ?
+    c       db ?
+    xxx     ends
+
+    dloc    xxx ?
+</code></pre></div>
+
+<p>Normally IDA displays references to it like this:</p>
+<div class="codehilite"><pre><span></span><code>    mov     eax, offset dloc
+    mov     eax, offset dloc.b
+</code></pre></div>
+
+<p>If you force IDA, then it displays member 'a':</p>
+<div class="codehilite"><pre><span></span><code>    mov     eax, offset dloc.a
+    mov     eax, offset dloc.b
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/XrefTreeSyncCursor.html"><span>Previous</span>XrefTreeSyncCursor</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/ZeroStructOffset.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

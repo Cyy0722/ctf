@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpOffset · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="offset-data-segment">Offset (data segment)</h1>
+<h2 id="description">Description</h2>
+<p>Convert the current operand to an offset in the data segment.
+This command converts the immediate operand of the current instruction/data to an offset from the current data segment (DS).
+If the current DS value is unknown (or equal 0xFFFF) IDA will warn you - it will beep. In this case, you have to define DS register value for the current byte. The best way to do it is:
+- jump to segment register change point (the Jump to segment register... command; action <code>JumpSegmentRegister</code>),
+- change value of DS (the Change segment register value... command; action <code>SetSegmentRegister</code>)
+- return (the Jump back command; action <code>Return</code>) or you can change default value of DS for the current segment (the Set default segment register value... command; action <code>SetSegmentRegisterDefault</code>).</p>
+<p>If you want to delete offset definition, you can use this command again - it works as trigger.
+If the cursor is on the first operand (the cursor is before ',') then the first operand will be affected; otherwise, all other operands will be affected.
+If a range is selected using the anchor, IDA will perform 'en masse' conversion. It will convert immediate operands of all instructions in the selected range to offsets. However, IDA will ask you first the lower and upper limits of immediate operand value. If the operand value is &gt;= lower limit and &lt;= upper limit then the operand will be converted to offset, otherwise it will be left unmodified.
+To create offsets to structure members use the Offset (struct)... command (action <code>OpStructOffset</code>).</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/OpOctal.html"><span>Previous</span>OpOctal</a><a class="pager-next" href="../ida-actions/OpOffsetCs.html"><span>Next</span>OpOffsetCs</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/OpOffset.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_GenPseudo · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="generate-pseudocode">Generate pseudocode</h1>
+<h2 id="description">Description</h2>
+<p>This command decompiles the current function.
+If the decompilation is successful, it opens a new window titled <strong>"Pseudocode"</strong> and places the generated C text in this window.</p>
+<p>The following commands can be used in the pseudocode window:</p>
+<ul>
+<li><a href="hx_Rename.html">Rename</a></li>
+<li><a href="hx_SetType.html">Set type</a></li>
+<li><a href="hx_HexDec.html">Set number representation</a></li>
+<li><a href="hx_EditCmt.html">Edit indented comment</a></li>
+<li><a href="hx_EditBlockCmt.html">Edit block comment</a></li>
+<li><a href="hx_StockComments.html">Stock comments</a></li>
+<li><a href="hx_">Show all call decompilations</a></li>
+<li><a href="#" class="unavailable" title="Not included in this offline build">Show all xref decompilations</a></li>
+<li><a href="hx_CollapseDecls.html">Hide</a> / <a href="hx_ExpandDecls.html">Unhide</a>statements</li>
+<li><a href="hx_SplitExpr.html">Split</a> / <a href="hx_UnsplitExpr.html">Unsplit</a> expression</li>
+<li><a href="hx_ForceCallType.html">Force call type</a></li>
+<li><a href="hx_SetCallType.html">Set call type</a></li>
+<li><a href="hx_AddVarArg.html">Add</a> / <a href="hx_DelVarArg.html">Del</a> variadic arguments</li>
+<li><a href="hx_RemoveArg.html">Del function argument</a></li>
+<li><a href="hx_AddRemoveReturn.html">Add/delete function return type</a></li>
+<li><a href="hx_JmpXref.html">Jump to cross reference</a></li>
+<li><a href="hx_JumpGlobalXref.html">Jump to cross reference globally</a></li>
+<li><a href="hx_GenHtml.html">Generate HTML file</a></li>
+<li><a href="hx_MarkDecompiled.html">Mark</a> / <a href="hx_UnmarkDecompiled.html">Unmark</a> as decompiled</li>
+<li><a href="hx_Copy2Asm.html">Copy to assembly</a></li>
+<li><a href="hx_ToggleShowCasts.html">Show/hide casts</a></li>
+</ul>
+<p>If the current item is a local variable, additional items may appear in the context menu:</p>
+<ul>
+<li><a href="hx_ResetPtrType.html">Reset pointer type</a></li>
+<li><a href="hx_Cvt2StrucPtr.html">Convert to struct *</a></li>
+<li><a href="hx_NewStruc.html">Create new struct type</a></li>
+<li><a href="hx_Map2OtherVar.html">Map to another variable</a></li>
+<li><a href="hx_Map2OtherVar.html">Unmap variable(s)</a></li>
+<li><a href="hx_SplitVar.html">Split variable</a></li>
+<li><a href="hx_UnsplitVar.html">Unsplit variable</a></li>
+<li><a href="hx_NopropVar.html">Forbid assignment propagation</a></li>
+</ul>
+<p>If the current item is a union field, an additional item may appear in the context menu:</p>
+<ul>
+<li><a href="hx_SelUnionField.html">Select union field</a></li>
+</ul>
+<p>If the current item is a parenthesis, bracket, or a curly brace, the following hotkey is available:</p>
+<ul>
+<li><a href="hx_JumpNextParen.html">Jump to paired paren</a></li>
+</ul>
+<p>The user can also select text and copy it to the clipboard with the <strong>Ctrl-C</strong> combination.</p>
+<p>If the current item is C statement keyword, an additional item may appear in the context menu:</p>
+<ul>
+<li><a href="hx_CollapseItem.html">Collapse/uncollapse item</a></li>
+</ul>
+<p>The user can also select text and copy it to the clipboard with the <strong>Ctrl-C</strong> combination.</p>
+<p>Pressing <kbd>Enter</kbd> on a function name will decompile it. Pressing <kbd>Esc</kbd> will return to the previously decompiled function. If there is no previously decompiled function, the pseudocode window will be closed.</p>
+<p><strong>Ctrl-Enter</strong> or <strong>Ctrl-double click</strong> on a function name will open a new pseudocode window for it.</p>
+<p>Pressing <kbd>F5</kbd> while staying in a pseudocode window will refresh its contents. Please note that the decompiler never refreshes pseudocode by itself because it can take really long.</p>
+<p>The user can use the mouse right click or keyboard hotkeys to access the commands.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_GenHtml.html"><span>Previous</span>hx\_GenHtml</a><a class="pager-next" href="../ida-actions/hx_Hex.html"><span>Next</span>hx\_Hex</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_GenPseudo.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

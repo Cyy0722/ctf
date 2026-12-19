@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDA 9.3sp1 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="ida-93sp1">IDA 9.3sp1</h1>
+<p><strong>IDA 9.3.260326</strong></p>
+<p>This Service Pack focuses mostly on V850 Decompiler improvements and bugfixes. You can download the latest IDA installer from <a href="https://my.hex-rays.com/dashboard/download-center/installers/release">My Hex-Rays portal</a>.</p>
+<h2 id="v850">V850</h2>
+<ul>
+<li>v850: improved <code>o_imm</code>-to-offset conversion for <code>ADD</code>, <code>ADDI</code> (not just <code>MOVEA</code>) using the regfinder</li>
+<li>v850: improved resolution of many memory access patterns, including <code>GP</code>-relative ones</li>
+<li>v850: improved PC-based (<code>localpic</code>) offset display</li>
+<li>v850: improved regfinder for <code>__ghssave*</code> function calls (they set <code>R29</code>)</li>
+<li>v850: improved setting offsets for indirect calls (setting <code>LP</code> followed by indirect jump)</li>
+<li>v850, decompiler: added a new microcode rule for resolving <code>localpic</code> memory references</li>
+</ul>
+<h2 id="debugger">Debugger</h2>
+<ul>
+<li>debugger: PDB symbols can now be loaded during GDB debugger sessions</li>
+<li>debugger: the win32 x86 debug server can now run under Windows XP</li>
+</ul>
+<h2 id="bugfixes">Bugfixes</h2>
+<ul>
+<li>BUGFIX: decompiler: fixed a crash when loading a corrupted i64 file with stale microcode</li>
+<li>BUGFIX: decompiler: fixed a crash caused by deserialization of stale microcode from idb</li>
+<li>BUGFIX: decompiler: fixed internal error 50898 when return type change required decompilation restart</li>
+<li>BUGFIX: decompiler: fixed internal error 50757 when extracting scattered UDT operands</li>
+<li>BUGFIX: decompiler: fixed internal error 50442 in function type analysis</li>
+<li>BUGFIX: decompiler: fixed internal error 51680 during chain-based variable allocation</li>
+<li>BUGFIX: decompiler: fixed internal error 50324 when lvar allocation spanned multiple blocks</li>
+<li>BUGFIX: decompiler: fixed a hang during propagation of ABI-split operands</li>
+<li>BUGFIX: ui: fixed a crash when using chooser actions dispatched via the command palette</li>
+<li>BUGFIX: ui: "Jump to structure definition" from decompiler sometimes did not navigate to the expected type</li>
+<li>BUGFIX: ui: Xrefs Graph could leak netnodes and duplicate data on Undo, leading to unnecessarily large database size</li>
+<li>BUGFIX: ui: fixed keyboard accelerator conflict in the exit prompt dialog</li>
+<li>BUGFIX: ui/sdk: <code>get_chooser_rows</code> could crash IDA when used on dirtree-based widgets</li>
+<li>BUGFIX: ui/sdk: <code>chooser_selection</code> was not filled anymore for the Functions window and other dirtree-based choosers</li>
+<li>BUGFIX: v850: fixed creation of bad offsets for some instructions with immediate operands</li>
+<li>BUGFIX: debugger: android: ignored <code>SIGSEGV</code> signals used internally by the ART runtime</li>
+<li>BUGFIX: microcode: removed placeholder double-click messages and hover hints in the microcode graph viewer</li>
+<li>BUGFIX: switch: fixed internal error 1505 happening on some very large switches</li>
+<li>BUGFIX: objc: fixed parsing of <code>objc_methlist</code> when it is not aligned to 8</li>
+<li>BUGFIX: golang: fixed infinite loop when processing structs with self-referential pointer cycles</li>
+<li>BUGFIX: indexer: "Jump Anywhere" prefix matching stopped working after renaming a function</li>
+<li>BUGFIX: IDAPython: <code>var_ref_t.getv()</code> was wrongly removed from the decompiler bindings</li>
+<li>BUGFIX: sdk: using <code>ALLMEM</code> memory specifier would lead to link errors</li>
+<li>BUGFIX: licensing: after waking from hibernation, IDA would immediately enter read-only mode instead of retrying the connection to the license server</li>
+<li>BUGFIX: licensing: users can now save the database during the license reconnection window</li>
+<li>BUGFIX: licensing: better error reporting during .conf to .json migration</li>
+<li>BUGFIX: licensing: fixed missing enforcement of ACL deny policies</li>
+<li>BUGFIX: installer: windows: updated MSVC redistributable would not be installed on some outdated Windows systems, leading to error 0xc0000142 when starting IDA</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../release-notes/9/9_3sp2/9_3sp2.html"><span>Previous</span>IDA 9.3sp2</a><a class="pager-next" href="../../../release-notes/9/9_3/9_3.html"><span>Next</span>IDA 9.3</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="release-notes/9/9_3sp1/9_3sp1.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

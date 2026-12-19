@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SetupCompiler · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="setupcompiler">SetupCompiler</h1>
+<h2 id="description">Description</h2>
+<p>Setup target compiler and its parameters. This dialog allows the user to specify the compiler used to create the program along with the memory model, default calling convention, ABI and other parameters. Please note that while some combinations of the parameters are meaningless, IDA doesn't check them for validity. It is up to the user to specify a correct combination.</p>
+<p>IDA tries to determine the correct values automatically.</p>
+<p>The include directories are a list of directories that look for the standard C headers. This parameter is used during parsing C header files (the Parse C header file... command; action <code>LoadHeaderFile</code>). The directories must be separated by ';' in MS Windows and ':' in Linux. The predefined macros field has the same format and is used similarly. Please note that IDA doesn't define any compiler-specific macros by default.</p>
+<h3 id="parser-options">Parser options</h3>
+<p>You can select between different parsers using the parser settings located at the bottom of the <strong>Compiler options</strong> dialog.</p>
+<p><img alt="Compiler - Parser options" src="../gitbook/assets/compiler-parser.png" /></p>
+<p>IDA provides three parser options:</p>
+<ul>
+<li><strong>legacy</strong> - old internal IDA parser (will be removed in future versions)</li>
+<li><strong>old_clang</strong> - previous parser based on clang</li>
+<li><strong>clang</strong> - new parser introduced in IDA 9.2, (based on LLVM)</li>
+</ul>
+<h3 id="parser-configuration">Parser Configuration</h3>
+<p>The <strong>old_clang</strong> and new <strong>clang</strong> parser can be fine-tuned using the <em>Parser specific options</em> dialog.</p>
+<p><img alt="Parser specific options" src="../gitbook/assets/parser-options.png" /></p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/SetType.html"><span>Previous</span>SetType</a><a class="pager-next" href="../ida-actions/SetupData.html"><span>Next</span>SetupData</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/SetupCompiler.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

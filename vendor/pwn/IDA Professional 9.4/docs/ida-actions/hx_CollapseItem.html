@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_CollapseItem · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="collapse-item">Collapse item</h1>
+<h2 id="description">Description</h2>
+<p>Collapse the selected multiline C statement into one line. 
+It can be applied to <strong>if</strong>, <strong>while</strong>, <strong>for</strong>, <strong>switch</strong>, <strong>do</strong> keywords. The collapsed item will be replaced by its keyword and "...".</p>
+<p>It can also be applied to the local variable declarations. This can be useful if there are too many variables and they make the output too long. All variable declarations will be replaced by just one line:</p>
+<div class="codehilite"><pre><span></span><code>        // [COLLAPSED LOCAL DECLARATIONS. PRESS KEYPAD CTRL-&quot;+&quot; TO EXPAND]
+</code></pre></div>
+
+<p>For finer-grained control over <code>if</code> statements, the then- and else-branches can be folded independently with <a href="hx_CollapseThen.html">Collapse then-branch</a>, <a href="hx_ExpandThen.html">Uncollapse then-branch</a>, <a href="hx_CollapseElse.html">Collapse else-branch</a>, and <a href="hx_ExpandElse.html">Uncollapse else-branch</a>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_CollapseElse.html"><span>Previous</span>hx\_CollapseElse</a><a class="pager-next" href="../ida-actions/hx_CollapseThen.html"><span>Next</span>hx\_CollapseThen</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_CollapseItem.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

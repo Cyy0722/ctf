@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSCLoadDepsExternal · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="from-external-mach-o">From external Mach-O...</h1>
+<h2 id="description">Description</h2>
+<p>Pick a Mach-O file on disk and load all the cache images it depends on. Useful when reverse-engineering a third-party binary that was originally linked against the system frameworks: rather than guessing which dylibs to bring in, point IDA at the binary and let it match.</p>
+<p>Available from the DSC Index context menu, under <strong>Load</strong>.</p>
+<figure><img src="../gitbook/assets/dsc_load_deps_external_menu.png" alt="Load > From external Mach-O..."><figcaption><p>The "Load > From external Mach-O..." entry in the DSC Index context menu</p></figcaption></figure>
+
+<h3 id="workflow">Workflow</h3>
+<ol>
+<li><strong>Pick the Mach-O.</strong> A file-chooser opens; select the off-cache Mach-O (an executable, dylib or framework binary).</li>
+<li><strong>Match against the cache.</strong> IDA parses the file's <code>LC_LOAD_DYLIB</code> (and friends) load commands, then resolves each listed install-name to an image in the current DSC. Mismatches (CPU architecture, platform, paths the cache doesn't know about) are flagged.</li>
+<li><strong>Pick what to load.</strong> The <a href="DSCLoadDeps.html#the-dependencies-picker-dialog">dependencies picker dialog</a> is presented, pre-populated with the matched images. Tweak the dependency depth and uncheck individual entries as needed.</li>
+</ol>
+<figure><img src="../gitbook/assets/dsc_load_deps_external.png" alt="Load deps from external Mach-O"><figcaption><p>The picker dialog, here populated from the load commands of an (admittedly simple) test program</p></figcaption></figure>
+
+<p>See <a href="../core/disassembler/concepts/dsc/dsc-workflow.html">DSC Workflow</a>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/DSCLoadDeps.html"><span>Previous</span>DSCLoadDeps</a><a class="pager-next" href="../ida-actions/DSCLoadRegions.html"><span>Next</span>DSCLoadRegions</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/DSCLoadDepsExternal.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

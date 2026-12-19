@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SetType · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="set-field-type">Set field type...</h1>
+<h2 id="description">Description</h2>
+<p>Set type information for an item or current function.
+This command allows you to specify the type of the current item.
+If the cursor is located on a name, the type of the named item will be edited. Otherwise, the current function type (if there is a function) or the current item type (if it has a name) will be edited.</p>
+<p>The function type must be entered as a C declaration. Hidden arguments (like 'this' pointer in C++) should be specified explicitly. IDA will use the type information to comment the disassembly with the information about function arguments. It can also be used by the Hex-Rays decompiler plugin for better decompilation. Here is an example of a function declaration:</p>
+<div class="codehilite"><pre><span></span><code>    int main(int argc, const char *argv[]);
+</code></pre></div>
+
+<p>It is also possible to specify a function name coming from a type library. For example, if entering "LoadLibraryW" would yield its prototype:</p>
+<div class="codehilite"><pre><span></span><code>    HMODULE __stdcall LoadLibraryW(LPCWSTR lpLibFileName);
+</code></pre></div>
+
+<p>provided that the corresponding type library is in memory.
+To delete a type declaration, just enter an empty string.
+IDA supports the user-defined calling convention. In this calling convention, the user can explicitly specify the locations of arguments and the return value. For example:</p>
+<div class="codehilite"><pre><span></span><code>    int __usercall func@&lt;ebx&gt;(int x, int y@&lt;esi&gt;);
+</code></pre></div>
+
+<p>denotes a function with 2 arguments: the first argument is passed on the stack (IDA automatically calculates its offset) and the second argument is passed in the ESI register and the return value is stored in the EBX register. Stack locations can be specified explicitly:</p>
+<div class="codehilite"><pre><span></span><code>    int __usercall runtime_memhash@&lt;^12.4&gt;(void *p@&lt;^0.4&gt;, int q@&lt;^4.4&gt;, int r@&lt;^8.4&gt;)
+</code></pre></div>
+
+<p>There is a restriction for a __usercall function type: all stack locations should be specified explicitly or all are automatically calculated by IDA. General rules for the user defined prototypes are:
+- the return value must be in a register.
+    Exception: stack locations are accepted for the __golang and __usercall calling conventions.
+- if the return type is 'void', the return location must not be specified
+- if the argument location is not specified, it is assumed to be on the stack; consequent stack locations are allocated for such arguments
+- it is allowed to declare nested declarations, for example:
+    int <em><em>__usercall func16@<eax>(int </em>(__usercall </em>x)@<ebx>
+                                             (int, long@<ecx>, int)@<esi>);</p>
+<div class="codehilite"><pre><span></span><code>Here the pointer &quot;x&quot; is passed in the ESI register;
+The pointed function is a usercall function and expects its second
+argument in the ECX register, its return value is in the EBX register.
+The rule of thumb to apply in such complex cases is to specify the
+the registers just before the opening brace for the parameter list.
+</code></pre></div>
+
+<ul>
+<li>registers used for the location names must be valid for the current
+    processor; some registers are unsupported (if the register name is
+    generated on the fly, it is unsupported; inform us about such cases;
+    we might improve the processor module if it is easy)</li>
+<li>register pairs can be specified with a colon like <edx:eax></li>
+<li>for really complicated cases this syntax can be used. IDA also understands the "__userpurge" calling convention. It is the same thing as __usercall, the only difference is that the callee cleans the stack.</li>
+</ul>
+<p>The name used in the declaration is ignored by IDA.
+If the default calling convention is __golang then explicit specification of stack offsets is permitted. For example:</p>
+<div class="codehilite"><pre><span></span><code>  __attribute__((format(printf,2,3)))
+  int myprnt(int id, const char *format, ...);
+</code></pre></div>
+
+<p>This declaration means that myprnt is a print-like function; the format string is the second argument and the variadic argument list starts at the third argument.</p>
+<p>Below is the full list of attributes that can be handled by IDA.</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>packed</code></td>
+<td>pack structure/union fields tightly, without gaps</td>
+</tr>
+<tr>
+<td><code>aligned</code></td>
+<td>specify the alignment</td>
+</tr>
+<tr>
+<td><code>noreturn</code></td>
+<td>declare as not returning function</td>
+</tr>
+<tr>
+<td><code>ms_struct</code></td>
+<td>use microsoft layout for the structure/union</td>
+</tr>
+<tr>
+<td><code>format</code></td>
+<td>possible formats: printf, scanf, strftime, strfmon</td>
+</tr>
+</tbody>
+</table>
+<h3 id="data-declaration-keywords">Data Declaration Keywords</h3>
+<p>For data declarations, the following custom <code>__attribute((annotate(X)))</code> keywords have been added. The control the representation of numbers in the output:</p>
+<table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>__bin</code></td>
+<td>unsigned binary number</td>
+</tr>
+<tr>
+<td><code>__oct</code></td>
+<td>unsigned octal number</td>
+</tr>
+<tr>
+<td><code>__hex</code></td>
+<td>unsigned hexadecimal number</td>
+</tr>
+<tr>
+<td><code>__dec</code></td>
+<td>signed decimal number</td>
+</tr>
+<tr>
+<td><code>__sbin</code></td>
+<td>signed binary number</td>
+</tr>
+<tr>
+<td><code>__soct</code></td>
+<td>signed octal number</td>
+</tr>
+<tr>
+<td><code>__shex</code></td>
+<td>signed hexadecimal number</td>
+</tr>
+<tr>
+<td><code>__udec</code></td>
+<td>unsigned decimal number</td>
+</tr>
+<tr>
+<td><code>__float</code></td>
+<td>floating point</td>
+</tr>
+<tr>
+<td><code>__char</code></td>
+<td>character</td>
+</tr>
+<tr>
+<td><code>__segm</code></td>
+<td>segment name</td>
+</tr>
+<tr>
+<td><code>__enum()</code></td>
+<td>enumeration member (symbolic constant)</td>
+</tr>
+<tr>
+<td><code>__off</code></td>
+<td>offset expression (a simpler version of __offset)</td>
+</tr>
+<tr>
+<td><code>__offset()</code></td>
+<td>offset expression</td>
+</tr>
+<tr>
+<td><code>__strlit()</code></td>
+<td>string</td>
+</tr>
+<tr>
+<td><code>__stroff()</code></td>
+<td>structure offset</td>
+</tr>
+<tr>
+<td><code>__custom()</code></td>
+<td>custom data type and format</td>
+</tr>
+<tr>
+<td><code>__invsign</code></td>
+<td>inverted sign</td>
+</tr>
+<tr>
+<td><code>__invbits</code></td>
+<td>inverted bitwise</td>
+</tr>
+<tr>
+<td><code>__lzero</code></td>
+<td>add leading zeroes</td>
+</tr>
+<tr>
+<td><code>__tabform()</code></td>
+<td>tabular form</td>
+</tr>
+</tbody>
+</table>
+<h3 id="type-declaration-keywords">Type Declaration Keywords</h3>
+<p>The following additional keywords can be used in type declarations:</p>
+<table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>_BOOL1</code></td>
+<td>a boolean type with explicit size specification (1 byte)</td>
+</tr>
+<tr>
+<td><code>_BOOL2</code></td>
+<td>a boolean type with explicit size specification (2 bytes)</td>
+</tr>
+<tr>
+<td><code>_BOOL4</code></td>
+<td>a boolean type with explicit size specification (4 bytes)</td>
+</tr>
+<tr>
+<td><code>__int8</code></td>
+<td>a integer with explicit size specification (1 byte)</td>
+</tr>
+<tr>
+<td><code>__int16</code></td>
+<td>a integer with explicit size specification (2 bytes)</td>
+</tr>
+<tr>
+<td><code>__int32</code></td>
+<td>a integer with explicit size specification (4 bytes)</td>
+</tr>
+<tr>
+<td><code>__int64</code></td>
+<td>a integer with explicit size specification (8 bytes)</td>
+</tr>
+<tr>
+<td><code>__int128</code></td>
+<td>a integer with explicit size specification (16 bytes)</td>
+</tr>
+<tr>
+<td><code>_BYTE</code></td>
+<td>an unknown type; the only known info is its size: 1 byte</td>
+</tr>
+<tr>
+<td><code>_WORD</code></td>
+<td>an unknown type; the only known info is its size: 2 bytes</td>
+</tr>
+<tr>
+<td><code>_DWORD</code></td>
+<td>an unknown type; the only known info is its size: 4 bytes</td>
+</tr>
+<tr>
+<td><code>_QWORD</code></td>
+<td>an unknown type; the only known info is its size: 8 bytes</td>
+</tr>
+<tr>
+<td><code>_OWORD</code></td>
+<td>an unknown type; the only known info is its size: 16 bytes</td>
+</tr>
+<tr>
+<td><code>_TBYTE</code></td>
+<td>10-byte floating point value</td>
+</tr>
+<tr>
+<td><code>_UNKNOWN</code></td>
+<td>no info is available</td>
+</tr>
+<tr>
+<td><code>__pure</code></td>
+<td>pure function: always returns the same value and does not modify memory in a visible way</td>
+</tr>
+<tr>
+<td><code>__noreturn</code></td>
+<td>function does not return</td>
+</tr>
+<tr>
+<td><code>__usercall</code></td>
+<td>user-defined calling convention; see above</td>
+</tr>
+<tr>
+<td><code>__userpurge</code></td>
+<td>user-defined calling convention; see above</td>
+</tr>
+<tr>
+<td><code>__golang</code></td>
+<td>golang calling convention</td>
+</tr>
+<tr>
+<td><code>__swiftcall</code></td>
+<td>swift calling convention</td>
+</tr>
+<tr>
+<td><code>__spoils</code></td>
+<td>explicit spoiled-reg specification; see above</td>
+</tr>
+<tr>
+<td><code>__hidden</code></td>
+<td>hidden function argument; this argument was hidden in the source code (e.g. 'this' argument in c++ methods is hidden)</td>
+</tr>
+<tr>
+<td><code>__return_ptr</code></td>
+<td>pointer to return value; implies hidden</td>
+</tr>
+<tr>
+<td><code>__struct_ptr</code></td>
+<td>was initially a structure value</td>
+</tr>
+<tr>
+<td><code>__array_ptr</code></td>
+<td>was initially an array</td>
+</tr>
+<tr>
+<td><code>__unused</code></td>
+<td>unused function argument</td>
+</tr>
+<tr>
+<td><code>__cppobj</code></td>
+<td>a c++ style struct; the struct layout depends on this keyword</td>
+</tr>
+<tr>
+<td><code>__ptr32</code></td>
+<td>explicit pointer size specification (32 bits)</td>
+</tr>
+<tr>
+<td><code>__ptr64</code></td>
+<td>explicit pointer size specification (64 bits)</td>
+</tr>
+<tr>
+<td><code>__shifted</code></td>
+<td>shifted pointer declaration</td>
+</tr>
+<tr>
+<td><code>__high</code></td>
+<td>high level prototype (does not explicitly specify hidden arguments like 'this', for example) this keyword may not be specified by the user but IDA may use it to describe high level prototypes</td>
+</tr>
+<tr>
+<td><code>__bitmask</code></td>
+<td>a bitmask enum, a collection of bit groups</td>
+</tr>
+<tr>
+<td><code>__tuple</code></td>
+<td>a tuple, a special kind of struct. tuples behave like structs but have more relaxed comparison rules: the field names and alignments are ignored.</td>
+</tr>
+</tbody>
+</table>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/SetStrlitStyle.html"><span>Previous</span>SetStrlitStyle</a><a class="pager-next" href="../ida-actions/SetupCompiler.html"><span>Next</span>SetupCompiler</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/SetType.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

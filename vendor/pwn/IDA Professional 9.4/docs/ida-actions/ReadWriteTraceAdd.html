@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReadWriteTraceAdd · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="add-readwrite-trace">Add read/write trace</h1>
+<h2 id="description">Description</h2>
+<p>Add a read/write trace to the current address.
+This command adds a read/write trace to the current address.
+Each time the given address will be accessed in read or write mode, the debugger will add a trace event to the Tracing window.
+In fact, read/write traces are nothing more than breakpoints with special properties: they don't stop and they simply add a trace event when the breakpoints are reached.
+Internally, the debugger will add a hardware breakpoint on the given address, so all the restrictions for hardware breakpoints are also valid for read/write traces. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/QuitIDA.html"><span>Previous</span>QuitIDA</a><a class="pager-next" href="../ida-actions/ReanalyzeProgram.html"><span>Next</span>ReanalyzeProgram</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/ReadWriteTraceAdd.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PatchByte · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="change-byte">Change byte...</h1>
+<h2 id="description">Description</h2>
+<p>Change program bytes.
+You can modify the executable file and eventually generate a new file (the Create EXE file... command; action <code>ProduceExe</code>).
+If you patch bytes, then you may enter multiple bytes (see also <a href="../core/disassembler/concepts/binary-string-format.html">Binary string format</a>).
+If this command is invoked when the debugger is active, then IDA will modify the memory and the database. If the database does not contain the patched bytes, then only the process memory will be modified.
+You can create a difference file too (the Create DIFF file... command; action <code>ProduceDiff</code>).
+See also <a href="../core/user-interface/reference/input-reference.html#how-to-enter-a-number">How to Enter a Number</a>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/OutputWindow.html"><span>Previous</span>OutputWindow</a><a class="pager-next" href="../ida-actions/PatchedBytes.html"><span>Next</span>PatchedBytes</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/PatchByte.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

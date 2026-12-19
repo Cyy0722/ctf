@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_SplitVar · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="split-variable">Split variable</h1>
+<h2 id="description">Description</h2>
+<p>Forces the decompiler to create a new variable from the current point when the same stack slot is used for different purposes.</p>
+<p>Hotkey: <kbd>Shift</kbd> + <kbd>S</kbd></p>
+<p>Sometimes a stack slot is used for two completely different purposes during the lifetime of a function. While for the unaliased part of the stack frame the decompiler can usually sort things out, it cannot do much for the aliased part of the stack frame. For the aliased part, it will create just one variable even if the corresponding stack slot is used for multiple different purposes. It happens so because the decompiler cannot prove that the variable is used for a different purpose, starting from a certain point.</p>
+<p>The <strong>split variable</strong> command is designed to solve exactly this problem.</p>
+<p>This command allows the user to force the decompiler to allocate a new variable starting from the current point. If the current expression is a local variable, all its subsequent occurrences will be replaced by a new variable up to the end of the function or the next split variable at the same stack slot. If the cursor does not point to a local variable, the decompiler will ask the user about the variable to replace.</p>
+<p>In the current statement, only the write accesses to the variable will be replaced. In the subsequent statements, all occurrences of the variable will be replaced. We need this logic to handle the following situation:</p>
+<div class="codehilite"><pre><span></span><code>        func(var, &amp;var);
+</code></pre></div>
+
+<p>where only the second occurrence of the variable should be replaced. Please note that in some cases it makes sense to click on the beginning of the line with the function call, rather than on the variable itself.</p>
+<p>Please note that in the presence of loops in the control flow graph it is possible that even the occurrences before the current expression will be replaced by the new variable. If this is not desired, the user should split the variable somewhere else.</p>
+<p>The very first and the very last occurrences of a variable cannot be used to split the variable because it is not useful.</p>
+<p>The decompiler does not verify the validity of the new variable. A wrong variable allocation point may render the decompiler output incorrect.</p>
+<p>Currently, only aliasable stack variables can be split.</p>
+<p>A split variable can be deleted by right clicking on it and selecting 'Unsplit variable'.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_SplitMemAccess.html"><span>Previous</span>hx\_SplitMemAccess</a><a class="pager-next" href="../ida-actions/hx_StockComments.html"><span>Next</span>hx\_StockComments</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_SplitVar.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

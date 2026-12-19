@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_NewStruc · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="create-new-struct-type">Create new struct type...</h1>
+<h2 id="description">Description</h2>
+<p>Convert the current local variable from a non-pointer type to a pointer to a newly created structure type. 
+It is available from the context menu if the current variable is used a pointer in the pseudocode.</p>
+<p>The decompiler scans the pseudocode for all references to the variable and tries to deduce the type of the pointed object. Then the deduced type is displayed on the screen and the user may modify it to his taste before accepting it. When the user clicks OK, the new type is created and the type of the variable is set as a pointer to the newly created type.</p>
+<p>In simple cases (for example, when the variable is used as a simple character pointer), the decompiler does not display any dialog box but directly changes the variable type. In such cases, no new type will be created.</p>
+<p>This is just a convenience command. Please use the <em>Set type</em> command in order to specify arbitrary variable types.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_MarkDecompiled.html"><span>Previous</span>hx\_MarkDecompiled</a><a class="pager-next" href="../ida-actions/hx_NopropVar.html"><span>Next</span>hx\_NopropVar</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_NewStruc.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

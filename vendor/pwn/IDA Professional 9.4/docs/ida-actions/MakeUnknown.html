@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MakeUnknown · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="undefine">Undefine</h1>
+<h2 id="description">Description</h2>
+<p>Convert to undefined.
+This command deletes the current instruction or data, converting it to 'unexplored' bytes. IDA will delete the subsequent instructions if there are no more references to them (functions are never deleted).</p>
+<p>If you have selected a range using the <code>Anchor</code> action, all the bytes in this range will be converted into 'unexplored' bytes. In this case, IDA will not delete any other instructions even if there are no references to them after the deletion. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/MakeStrlit.html"><span>Previous</span>MakeStrlit</a><a class="pager-next" href="../ida-actions/ManualInstruction.html"><span>Next</span>ManualInstruction</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/MakeUnknown.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

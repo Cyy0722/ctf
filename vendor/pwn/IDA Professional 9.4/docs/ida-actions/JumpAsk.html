@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JumpAsk · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="jump-to-address">Jump to address...</h1>
+<h2 id="description">Description</h2>
+<p>Jump to the specified address. 
+This command jumps to the specified address in the program. IDA will ask you for the target address. You can enter a name or an address as a hexadecimal number with or without a segment. If you enter a valid address then:
+- the current address is saved in the jump stack.
+- the cursor is positioned to the specified address.</p>
+<p>The Jump to previous position command ( action <code>Return</code>, usually <kbd>Esc</kbd>) will return you back.
+In the structure and enum views, the cursor will be moved to the corresponding offset in the current type. </p>
+<div class="hint hint-info"><p>Jump to address is superseded by <a href="JumpAnywhere.html">Jump Anywhere</a>, which accepts a broader range of inputs and is the preferred way to navigate to any location in the IDB.</p></div>
+<p>See also <a href="../core/user-interface/reference/input-reference.html#how-to-enter-an-address">How to enter an address</a></p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/JumpAnywhere.html"><span>Previous</span>JumpAnywhere</a><a class="pager-next" href="../ida-actions/JumpBinaryText.html"><span>Next</span>JumpBinaryText</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/JumpAsk.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

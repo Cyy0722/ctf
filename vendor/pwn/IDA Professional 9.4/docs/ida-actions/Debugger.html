@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugger · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="debugger-window">Debugger window</h1>
+<h2 id="description">Description</h2>
+<p>Open debugging window.
+In this window, you can view the register values for the selected thread. The debugger always selects the thread where the latest debugging event occurred.</p>
+<p>For most registers, we have two different boxes:
+- the first box (on the left) indicates the current value of the register.
+Blue indicates that the value has changed since the last debugging event.
+Purple indicates that the value has been modified by the user.
+A popup menu is available on this control, offering different commands.
+- the second box (on the right) shows the current value of the register, interpreted like an address (if possible).</p>
+<p>For a segment register, we only have one box indicating the current value.</p>
+<p>For the flags register, we have one box indicating the current value, and small boxes indicating the status of the most important flags.</p>
+<p>A popup menu is accessible everywhere in the window, which allows the user to show or hide different parts of the window: toolbar, thread list and available register classes. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/DebugDumpTelemetry.html"><span>Previous</span>DebugDumpTelemetry</a><a class="pager-next" href="../ida-actions/DebuggerResumeThread.html"><span>Next</span>DebuggerResumeThread</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/Debugger.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

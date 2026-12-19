@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RebaseProgram · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="rebase-program">Rebase program...</h1>
+<h2 id="description">Description</h2>
+<p>Rebase program.
+The whole program will be shifted by the specified amount of bytes in the memory. The following options are available (we strongly recommend to leave them turned on):</p>
+<ul>
+<li><strong>Fix up relocations</strong>:
+This option allows IDA to modify the references to/from the relocated segment(s). If it is turned off, the references might be wrong after the move.</li>
+<li><strong>Rebase the whole image</strong>:
+This option is accessible only if the whole program is selected. It allows IDA to adjust internal variables on the whole program.</li>
+</ul>
+<p>Please note rebasing the program might remove user-defined xrefs. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/ReanalyzeProgram.html"><span>Previous</span>ReanalyzeProgram</a><a class="pager-next" href="../ida-actions/rebuild_tree_structure.html"><span>Next</span>rebuild\_tree\_structure</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/RebaseProgram.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

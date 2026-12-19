@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SetStrlitStyle · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="string-literals">String literals...</h1>
+<h2 id="description">Description</h2>
+<p>Setup string literal style.
+With this dialog you can setup string styles and also create a new string immediately at the current location.</p>
+<p>The following string styles are defined:</p>
+<ul>
+<li>C-style (zero-terminated)</li>
+<li>DOS style ($ terminated)</li>
+<li>Pascal style (one byte length prefix)</li>
+<li>Wide pascal (two-byte length prefix)</li>
+<li>Delphi (four-byte length prefix)</li>
+<li>Unicode (UTF-16)</li>
+<li>Unicode pascal style (two-byte length prefix)</li>
+<li>Unicode wide pascal style (four-byte length prefix)</li>
+<li>Character terminated</li>
+</ul>
+<p>If you select "character terminated" string style then you may specify up to 2 termination characters. The string will be terminated by any of these characters. If the second character is equal to 0, then it is ignored.
+In IDA Qt you can also set a specific encoding to be used to display the string, or change the defaults for all strings.</p>
+<h3 id="string-encodings">String encodings</h3>
+<p>IDA Qt can display program strings using different encodings. You can specify default encodings for all strings or override the encoding of a specific string.</p>
+<p>The following encodings can be used:</p>
+<ul>
+<li><code>&lt;default&gt;</code> - the default encoding for this string type (8-bit or 16-bit)</li>
+<li><code>&lt;no conversion&gt;</code> - the string bytes are printed using the current system encoding (after translating with XlatAsciiOutput array in the configuration file).</li>
+<li>Windows codepages (e.g., 866, CP932, windows-1251)</li>
+<li>Charset names (e.g., Shift-JIS, UTF-8, Big5)</li>
+</ul>
+<p>You can add new encodings to the list using the context menu item Insert (Ins hotkey).</p>
+<p>On Linux/OS X, you can run "iconv -l" to see the available encodings. Please note that some encodings are not supported on all systems.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/SetSegmentRegisterDefault.html"><span>Previous</span>SetSegmentRegisterDefault</a><a class="pager-next" href="../ida-actions/SetType.html"><span>Next</span>SetType</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/SetStrlitStyle.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

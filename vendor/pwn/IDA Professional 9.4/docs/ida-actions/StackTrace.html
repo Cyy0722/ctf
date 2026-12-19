@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StackTrace · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="stack-trace">Stack trace</h1>
+<h2 id="description">Description</h2>
+<p>Open the stack trace window.
+This window displays the function calls that brought the current instruction.</p>
+<p>The top of the Stack Trace window lists the last function called by the program. Below this is the listing for the previously called functions. Each line indicates the name of the function which called the function represented by the previous line.
+Double clicking on a line jumps to the exact address of the instruction realizing this call.</p>
+<p>Currently, IDA uses the EBP frame pointer values to gather the stack trace information. It will fail for functions using other methods for the frame.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/srcdbg_SetTabSize.html"><span>Previous</span>srcdbg\_SetTabSize</a><a class="pager-next" href="../ida-actions/StackView.html"><span>Next</span>StackView</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/StackTrace.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

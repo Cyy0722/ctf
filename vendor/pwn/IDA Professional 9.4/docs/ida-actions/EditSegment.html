@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EditSegment · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="editsegment">EditSegment</h1>
+<h2 id="description">Description</h2>
+<p>Edit segment attributes. This command opens the Change segment attributes dialog.</p>
+<p><img alt="Change segment attributes dialog" src="../gitbook/assets/change-segment-attributes.png" /></p>
+<h2 id="change-segment-attributes-options">Change segment attributes options</h2>
+<ul>
+<li><a href="EditSegment.html#segment-name">How to change segment name</a></li>
+<li><a href="EditSegment.html#class-name">How to change segment class</a></li>
+<li><a href="EditSegment.html#segment-bitness">How to change segment addressing mode (16/32)</a></li>
+<li><a href="EditSegment.html#segment-alignment">How to change segment alignment</a></li>
+<li><a href="EditSegment.html#segment-combination">How to change segment combination</a></li>
+</ul>
+<div class="hint hint-info"><p>Changing the segment class may change the segment type.</p></div>
+<ul>
+<li><strong>Move Adjacent Segments</strong>: means that the previous and next segments will be shrunk or expanded to fill gaps between segments. Click <a href="../core/user-interface/troubleshooting/various-dialog-help-messages.html#moving-the-segment-start">here</a> for more information.</li>
+<li><strong>Disable Addresses</strong>: if set, when a segment is shrunk, all information about bytes going out of the segment will be completely removed.. Otherwise, IDA will discard information about instructions/data, comments etc, but will retain byte values so that another segment can be created later and it will use the existing byte values.</li>
+</ul>
+<p>If IDA creates 2 segments where only one segment must exist, you may try the following sequence:</p>
+<ul>
+<li>Delete one segment (action <code>KillSegment</code>). Choose one with bad segment base value. Do not disable addresses occupied by the segment being deleted.</li>
+<li>Change bounds of another segment. Note that the Create segment... command (action <code>CreateSegment</code>) changes the boundaries of the overlapping segment automatically.</li>
+</ul>
+<p>Segments with the "debugger" attribute are the segments whose memory contents are not saved in the database. Usually, these segments are created by the debugger to reflect the current memory state of the program.</p>
+<p>However, the user can modify this attribute.</p>
+<p>If it is cleared, then the segment will permanently stay in the database after closing the debugger session. The database will reflect the state of the segment which was at the time when the status is changed.</p>
+<p>If it is set, then the segment will become a temporary segment and will be deleted at the end of the debugging session.</p>
+<p>The <em>debugger segment</em> checbkox is available only during debugging sessions.</p>
+<p>The "loader" segments are the segment created by the file loader. The segment having this attribute are considered to be part of the input file.</p>
+<p>A segment with the "debugger" attribute set and the "loader" attribute not set is considered to be an ephemeral segment. Such segments are not analyzed automatically by IDA.</p>
+<p>"Segment permissions" group box can be used to modify Segment access permissions (Read/Write/Execute)</p>
+<h3 id="segment-name">Segment Name</h3>
+<p>Enter a new name for the segment. A segment name is up to 8 characters long. IDA does check if the length is ok. Try to give mnemonic names for the segments.</p>
+<h3 id="class-name">Class Name</h3>
+<p>The segment class name identifies the segment with a class name (such as CODE, FAR_DATA, or STACK). The linker places segments with the same class name into a contiguous range of memory in the runtime memory map.</p>
+<p>Changing the segment class changes only the segment definition on the screen. There are the following predefined segment class names:</p>
+<table>
+<thead>
+<tr>
+<th>Segment class</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CODE</td>
+<td>Pure code</td>
+</tr>
+<tr>
+<td>DATA</td>
+<td>Pure data</td>
+</tr>
+<tr>
+<td>CONST</td>
+<td>Pure data</td>
+</tr>
+<tr>
+<td>BSS</td>
+<td>Uninitialized data</td>
+</tr>
+<tr>
+<td>STACK</td>
+<td>Uninitialized data</td>
+</tr>
+<tr>
+<td>XTRN</td>
+<td>Extern definitions segment</td>
+</tr>
+</tbody>
+</table>
+<p>If you change segment class and the segment type is "Regular", then the segment type will be changed accordingly.</p>
+<p>In order to set the segment type "Regular", you should change the segment class to "UNK".</p>
+<div class="hint hint-info"><p>Segment class names are never deleted. Once you define a segment class name, you cannot reuse it as a name of another object.</p></div>
+<h3 id="segment-bitness">Segment bitness</h3>
+<p>You can choose between 16-bit and 32-bit segment addressing.</p>
+<p>IDA will delete all instructions and data in the segment if the segment address is changed.</p>
+<p>Never do it if you are not sure. It may have irreversible consequences, all instructions/data will be converted to undefined bytes.</p>
+<h3 id="segment-alignment">Segment Alignment</h3>
+<p>You can specify the segment alignment for the selected segment. By default, IDA assumes 'byte' alignment.</p>
+<p>Changing the alignment changes only the segment definition on the screen. Nothing else will happen.</p>
+<h3 id="segment-combination">Segment Combination</h3>
+<p>A field that describes how the linker can combine the segment with other segments. Under MS-DOS, segments with the same name and class can be combined in two ways: they can be concatenated to form one logical segment, or they can be overlapped. In the latter case, they have either the same start address or the same end address, and they describe a common range in memory. Values for the field are:</p>
+<ul>
+<li><strong>Private</strong>: Do not combine with any other program segment.</li>
+<li><strong>Public</strong>: Combine by appending at an offset that meets the alignment requirement.</li>
+<li><strong>Stack</strong>: Combine as for Public. This combine type forces byte alignment.</li>
+<li><strong>Common</strong>: Combine by overlay using maximum size.</li>
+</ul>
+<p>Changing segment combination changes only the segment definition on the screen. Nothing else will happen.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/EditFunction.html"><span>Previous</span>EditFunction</a><a class="pager-next" href="../ida-actions/EmptyStack.html"><span>Next</span>EmptyStack</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/EditSegment.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

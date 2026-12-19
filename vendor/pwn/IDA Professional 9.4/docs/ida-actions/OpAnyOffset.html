@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpAnyOffset · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="offset-by-any-segment">Offset by (any segment)...</h1>
+<h2 id="description">Description</h2>
+<p>Convert the current operand to an offset in any segment.
+This command converts the immediate operand of the current instruction/data to an offset from any segment.
+IDA will ask to choose a base segment for the offset.
+If a range is selected using the anchor, IDA will perform 'en masse' conversion. It will convert immediate operands of all instructions in the selected range to offsets. However, IDA will ask you first the lower and upper limits of immediate operand value. If the operand value is &gt;= lower limit and &lt;= upper limit then the operand will be converted to offset, otherwise it will be left unmodified.
+If the cursor is on the first operand (the cursor is before ',') then the first operand will be affected; otherwise, all other operands will be affected.
+To create offsets to structure members use Offset (struct)... command (action <code>OpStructOffset</code>).</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/NotepadFindNext.html"><span>Previous</span>NotepadFindNext</a><a class="pager-next" href="../ida-actions/OpBinary.html"><span>Next</span>OpBinary</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/OpAnyOffset.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

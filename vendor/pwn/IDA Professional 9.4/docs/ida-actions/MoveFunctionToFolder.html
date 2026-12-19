@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoveFunctionToFolder · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="movefunctiontofolder">MoveFunctionToFolder</h1>
+<h2 id="description">Description</h2>
+<p>This is the listing-specific version of <a href="../core/user-interface/reference/menu-bar/edit/functions-actions.html">the tree view's similar operation</a>, and lets you conveniently organize your database directly from <code>IDA View-*</code>, <code>Pseudocode-*</code> and <code>Microcode-*</code> widgets, without having to go through the "Functions" widget.</p>
+<p>For example, on the current location:</p>
+<p><img alt="Invoking the action" src="../gitbook/assets/MoveFunctionToFolder-action.png" /></p>
+<p>Invoking the dialog, and entering an (unexisting yet) path:</p>
+<p><img alt="Invoking the action" src="../gitbook/assets/MoveFunctionToFolder-dialog.png" /></p>
+<p>...will move the function to that place:</p>
+<p><img alt="Invoking the action" src="../gitbook/assets/MoveFunctionToFolder-result.png" /></p>
+<h3 id="notes">Notes</h3>
+<p>This function is only available when positioned on the "header" of the function:</p>
+<ul>
+<li>In <code>Pseudocode-*</code>: the first line (i.e., the prototype).</li>
+<li>In <code>Microcode-*</code>: the first line.</li>
+<li>In <code>IDA View-*</code>: any line from the prototype of the function, up to &amp; including the first instruction. In addition, if a section of the listing is selected, all functions covered by that selection will be moved.</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/Modules.html"><span>Previous</span>Modules</a><a class="pager-next" href="../ida-actions/MoveSegment.html"><span>Next</span>MoveSegment</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/MoveFunctionToFolder.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

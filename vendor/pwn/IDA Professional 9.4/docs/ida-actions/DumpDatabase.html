@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DumpDatabase · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="dump-database-to-idc-file">Dump database to IDC file...</h1>
+<h2 id="description">Description</h2>
+<p>Dump database to IDC file. This command saves current IDA database into a text file.</p>
+<p>You can use it as a safety command:
+- to protect your work from disasters
+- to migrate information into new database formats of IDA.</p>
+<p>This command is used when you want to switch to a new version of IDA. Usually each new version of IDA has its own database format. To create a new format database, you need:</p>
+<ol>
+<li>to issue the 'Dump...' command for the old
+     database (using old version of IDA). You will
+     get an IDC file containing all information
+     from your old database.</li>
+<li>to reload your database using new IDA with switch -x.</li>
+<li>to compile and execute the IDC file with command
+    'Execute IDC file' (usually F2)</li>
+</ol>
+<p>Please note that this command does not save everything to text file. Any information about the local variables will be lost! </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/DSCLocateSymbol.html"><span>Previous</span>DSCLocateSymbol</a><a class="pager-next" href="../ida-actions/DumpDesktopData.html"><span>Next</span>DumpDesktopData</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/DumpDatabase.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

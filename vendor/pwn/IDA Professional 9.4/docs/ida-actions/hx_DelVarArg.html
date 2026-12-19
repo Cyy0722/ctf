@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_DelVarArg · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="delete-variadic-argument">Delete variadic argument</h1>
+<h2 id="description">Description</h2>
+<p>Remove an argument of a variadic call.
+It is impossible to detect the correct number of variadic arguments in all cases, so the decompiler may detect too many arguments. This command allows you to correct such cases by decreasing the number of arguments.</p>
+<p>It is available only when the cursor is located on a call to a variadic function (like <code>printf</code>). The decompiler automatically detects the argument locations, the user can only increase or decrease their number.</p>
+<p><strong>Hotkeys</strong>:
+- <kbd>Numpad-<kbd/> Delete variadic argument</p>
+<p>If too many arguments are added to a variadic call, decompilation may <a href="../core/decompiler/failures.html">fail</a>. Three methods to correct this situation exist:</p>
+<ul>
+<li>undo the last action (hotkey <kbd>Ctrl<kbd/> + <kbd>Z<kbd/>)</li>
+<li>position the cursor on the wrongly modified call and press <kbd>Numpad-<kbd/></li>
+<li>or use <strong>Edit → Other → Reset decompiler</strong> information to reset the forced variadic argument counts.</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_DelPseudoCmt.html"><span>Previous</span>hx\_DelPseudoCmt</a><a class="pager-next" href="../ida-actions/hx_EditBlockCmt.html"><span>Next</span>hx\_EditBlockCmt</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_DelVarArg.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

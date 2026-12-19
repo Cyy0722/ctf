@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TakeSnapshot · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="take-memory-snapshot">Take memory snapshot</h1>
+<h2 id="description">Description</h2>
+<p>Take memory snapshot.
+This command copies the contents of the process memory to the database. It is available during a debugging session.</p>
+<p>The memory contents will be copied to the database. The user may specify that only the segments with the 'loader' attribute will be saved in the database.</p>
+<p>The segments with the loader attribute are created by the input file loader and usually contain information from the input file. However, in some cases (like attaching to an existing process), there will not be any loader segments because the input file was not loaded by IDA.</p>
+<p>To be able to make a partial snapshot in this case and other similar cases, the user can set or clear the 'loader' attribute of the desired segments using the Edit segment... (action <code>EditSegment</code>) command.</p>
+<p>After applying this command, the user can terminate the debugging process and continue to analyze the program in the database.</p>
+<p>Please note that it is possible to save the database without taking a memory snapshot. Such a database might be used to keep global information about the program like the breakpoint information, notes, etc. However, we recommend to take a memory snapshot of at least the 'loader' segments because it will allow to save also information about the program functions, names, comments, etc. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/SwitchToSource.html"><span>Previous</span>SwitchToSource</a><a class="pager-next" href="../ida-actions/teams_options.html"><span>Next</span>teams\_options</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/TakeSnapshot.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

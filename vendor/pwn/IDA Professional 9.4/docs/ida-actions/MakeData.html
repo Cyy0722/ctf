@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MakeData · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="add-enum-member">Add enum member...</h1>
+<h2 id="description">Description</h2>
+<p>Convert to data.
+This command converts the current unexplored bytes to data. If it is not possible, IDA will warn you.</p>
+<p>Multiple using of this command will change the data type:</p>
+<div class="codehilite"><pre><span></span><code> db -&gt; dw -&gt; dd -&gt; float -&gt; dq -&gt; double -&gt; dt -&gt; packreal -&gt; octa \;
+ ^                                                                 |;
+ \---------&lt;----------------&lt;--------------&lt;-----------------------/;
+</code></pre></div>
+
+<p>You may remove some items from this list using the Setup data types... command  (action <a href="SetupData.html"><code>SetupData</code></a>).</p>
+<p>If the target assembler (Options → General... → Analysis) does not support double words or another data type, it will be skipped. To create a structure variable, use the Struct var... command (action <a href="DeclareStructVar.html"><code>DeclareStructVar</code></a>). To create an array, use the Array... command (action <a href="MakeArray.html"><code>MakeArray</code></a>). To convert back, use the Undefine command (action <a href="MakeUnknown.html"><code>MakeUnknown</code></a>).</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/MakeComment.html"><span>Previous</span>MakeComment</a><a class="pager-next" href="../ida-actions/MakeExtraLineA.html"><span>Next</span>MakeExtraLineA</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/MakeData.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoveSegment · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="move-current-segment">Move current segment...</h1>
+<h2 id="description">Description</h2>
+<p>Change the current segment boundaries.
+This command open the Move segment dialog and allows you to move segment(s) to another address. Use it if the segment(s) are loaded at a wrong address.
+This command shifts (moves) the selected segments in the memory to the target address. There must be enough free space at the target address for the segments.
+All information in the segment will be moved to the new address, but since the addresses change, the disassembly might be not valid anymore (especially if the program is moved to the wrong addresses and the relocation information is not available).</p>
+<h3 id="fix-up-the-relocated-segment">Fix up the relocated segment</h3>
+<p>This option allows IDA to modify the references to/from the relocated segment(s). If it is turned off, the references might be wrong after the move. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/MoveFunctionToFolder.html"><span>Previous</span>MoveFunctionToFolder</a><a class="pager-next" href="../ida-actions/MoveSelectedSegment.html"><span>Next</span>MoveSelectedSegment</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/MoveSegment.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

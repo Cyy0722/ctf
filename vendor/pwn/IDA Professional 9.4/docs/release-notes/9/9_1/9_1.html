@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDA 9.1 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="ida-91">IDA 9.1</h1>
+<p><strong>IDA 9.1.250226</strong>, <strong>February 28, 2025</strong></p>
+<h2 id="ida-91-highlights">IDA 9.1 Highlights</h2>
+<h3 id="zstd-compression-in-idb-files">zstd compression in IDB files</h3>
+<ul>
+<li>Compressed IDBs now use zstd compression, which results in smaller IDBs and faster saving time.</li>
+</ul>
+<h3 id="idateams-delta-changes">IDATeams delta changes</h3>
+<ul>
+<li>IDA Teams versioning functionality can now send and receive small binary delta files instead of whole IDBs, delivering faster version management operations and less network traffic</li>
+<li>Deltas can also be stored on the Vault server, saving the disk space</li>
+</ul>
+<h3 id="processor-module-improvements">Processor module improvements</h3>
+<ul>
+<li>TMS320C6: the compact (16-bit) encodings from TMS320C66x and TMS320C674x series are now disassembled</li>
+</ul>
+<p><img alt="C674x compact instructions in IDA 9.0" src="../../../gitbook/assets/c674x_90.png" /></p>
+<p><img alt="C674x compact instructions in IDA 9.1" src="../../../gitbook/assets/c674x_91.png" /></p>
+<ul>
+<li>RISCV, RH850: improved disassembly and analysis</li>
+<li>Tricore: mfcr/mtcr instructions use symbolic names for the CSFRs, when known</li>
+</ul>
+<h3 id="decompiler-improvements">Decompiler improvements</h3>
+<ul>
+<li>ARM64: ILP32 mode (32-bit pointers with 64-bit instructions, e.g. Apple watchOS) is supported now</li>
+</ul>
+<p><img alt="ILP32 decompilation" src="../../../gitbook/assets/arm64_ilp32.png" /></p>
+<ul>
+<li>ARM64: improved decompilation of system code. System register names are now shown in pseudocode, in addition to disassembly</li>
+</ul>
+<p><img alt="system registers in ARM64 decompilation" src="../../../gitbook/assets/arm64_sysreg.png" /></p>
+<ul>
+<li>PPC: EFP (Embedded floating point) extension instructions from SPE are supported now</li>
+</ul>
+<p><img alt="EFP instructuons in IDA 9.0" src="../../../gitbook/assets/ppc_efp_90.png" /></p>
+<p><img alt="EFP instructuons in IDA 9.1" src="../../../gitbook/assets/ppc_efp_91.png" /></p>
+<ul>
+<li>RISCV: more intrinsics have been added, so you should see fewer <code>__asm</code> fragments in the pseudocode</li>
+</ul>
+<p><img alt="RISC-V atomics decompilation" src="../../../gitbook/assets/riscv_amoadd.png" /></p>
+<h3 id="debugger-improvements">Debugger improvements</h3>
+<ul>
+<li>Windbg: TTD (time travel debugging) is now supported (requires recent version of dbgeng.dll)</li>
+</ul>
+<p><img alt="new debugging actions" src="../../../gitbook/assets/ttd_91.png" /></p>
+<ul>
+<li>Windbg: switch from 32-bit to 64-bit mode in Wow64 processes (aka Heaven's Gate) can be debugged now</li>
+<li>IPv6 adresses can now be used for remote debuggers</li>
+</ul>
+<h3 id="idalib">idalib</h3>
+<ul>
+<li>you can now pass IDA's command-line arguments to the <code>open_database()</code> function. This allows, for example, processing raw binaries for non-x86 using idalib.</li>
+</ul>
+<h3 id="goomba">goomba</h3>
+<ul>
+<li>the goomba deobfuscation plugin adds deobfuscation of some non-linear MBAs without the extra oracle file</li>
+</ul>
+<p><img alt="goomba in IDA 9.0" src="../../../gitbook/assets/goomba_90.png" /></p>
+<p><img alt="goomba in IDA 9.1" src="../../../gitbook/assets/goomba_91.png" /></p>
+<h3 id="ida_feeds">ida_feeds</h3>
+<ul>
+<li>implemented detection of Rust version for the loaded binary and creation of custom, version-specific FLIRT signatures</li>
+</ul>
+<p><img alt="rust compiler detection" src="../../../gitbook/assets/ida_feeds_autorust_1.png" /></p>
+<p><img alt="rust signature creation" src="../../../gitbook/assets/ida_feeds_autorust_2.png" /></p>
+<h3 id="ui-improvements">UI Improvements</h3>
+<ul>
+<li>local types: Add Type &gt; C syntax tab can now show field offsets when adding a single type.</li>
+</ul>
+<p><img alt="adding new structure" src="../../../gitbook/assets/offset_size_highlighting_new_type.png" /></p>
+<h2 id="watch-whats-new-in-ida-91">Watch what's new in IDA 9.1</h2>
+<p>Curious about the new IDA? Watch the feature overview on the All Things IDA channel.</p>
+<p class="embed"><a href="https://www.youtube.com/embed/WBYbmOI7Oa4?si=qmheLABnv4HPSfOy" target="_blank" rel="noopener">▶ Watch video: https://www.youtube.com/embed/WBYbmOI7Oa4?si=qmheLABnv4HPSfOy</a></p>
+<p>Courtesy of Elias Bachaalany (<a href="https://www.youtube.com/@allthingsida">@allthingsida</a>)</p>
+<h2 id="full-list-of-changes-and-new-features">Full list of changes and new features:</h2>
+<h3 id="processor-modules">Processor modules</h3>
+<ul>
+<li>ARM: support MVE (M-profile Vector Extension, aka Helium Technology) from ARMv8.1-M</li>
+<li>ARM64: simplify 64-bit immediate loads built using four MOVK instructions</li>
+<li>TMS320C6: the compact (16-bit) encoding instructions from the TMS320C66x and TMS320C674x series are now disassembled</li>
+<li>RISCV: atomic operation standard extension (<code>amoadd</code>, <code>amoswap</code> etc.) is now supported</li>
+<li>RISCV: improved recognition of switch patterns</li>
+<li>RISCV: skip unrecognized custom instructions</li>
+<li>V850, RH850: stack accesses which use <code>ep</code> register equal to <code>sp</code> are now recognized</li>
+<li>RH850: accesses to system registers (LDSR/STSR) with non-zero selID are displayed using proper symbolic names</li>
+<li>Tricore: mfcr/mtcr instructions now use symbolic names for the CSFRs, when known</li>
+<li>Tricore: added "Simplified" assembler with more natural representation of string literals, immediates, stack variables</li>
+<li>Tricore: print resolved target address for indirect call/jump instructions, if known</li>
+</ul>
+<h3 id="file-formats">File formats</h3>
+<ul>
+<li>ELF: RISCV: handle more relocation types</li>
+<li>ELF: ARM: recognize and handle ILP32 files (32-bit ELF with AArch64 instructions)</li>
+<li>ELF: added indirect function resolvers to the list of entrypoints</li>
+</ul>
+<h3 id="standard-plugins">Standard plugins</h3>
+<ul>
+<li>pdb: add return type for constructors (MSVC constructors return <code>this</code> and this fact can be exploitd by the compiler)</li>
+<li>ida_feeds: implemented detection of Rust version for loaded binary and creation of custom, version-specific FLIRT signatures</li>
+<li>makesig: use the current database path and not original input filename for the output .pat/.sig file</li>
+<li>goomba: support deobfuscation of some non-linear MBAs</li>
+<li>dwarf: updated libdwarf to 0.11.1, fixing multiple vulnerabilities and issues in parsing debugging info generated by recent compilers</li>
+</ul>
+<h3 id="teams">Teams</h3>
+<ul>
+<li>vault: hvui can now send and receive small binary delta files instead of whole IDBs</li>
+<li>vault: store deltas or full IDBs depending on the workflow and size thresholds</li>
+<li>hvui: improved behavior of the progress bar during sync</li>
+<li>hv: added <code>hv optsrv</code> to optimize the server storage</li>
+<li>hv: added <code>hv gc</code> for client cache garbage collection</li>
+</ul>
+<h3 id="kernelmisc">Kernel/Misc</h3>
+<ul>
+<li>installer: bundle <code>lsadm</code> (floating license management tool) with IDA</li>
+<li>installer: bundle FLAIR, idaclang, idsutils, loadint, tilib tools with IDA (under <code>tools</code> subdirectory)</li>
+<li>licensing: document <code>-Olicense</code> commandline switch</li>
+<li>licensing: improve messages about wrong/unusable license files</li>
+<li>licensing: accept license files with CRLF line endings</li>
+<li>database: added zstd compression and made it default for compressed IDBs</li>
+<li>licsrv: print available IDA LIDs and seat counts instead of saying "Using a license with 1 seat"</li>
+<li>licsrv: error out on startup if no floating licenses were found</li>
+</ul>
+<h3 id="scripting-sdk">Scripting &amp; SDK</h3>
+<ul>
+<li>SDK: introduced flags IRI_... to be used in is_ret_insn(), ev_is_ret_insn instead of 'bool strict'</li>
+<li>SDK: tinfo: added IDB events for enum type manipulations (lt_edm_created, lt_edm_deleted, lt_edm_renamed, lt_edm_changed)</li>
+<li>SDK: tinfo: added tinfo_t::get_alignment()</li>
+<li>idalib: floating license checkout could fail when using idalib from Python</li>
+<li>IDAPython: added ida_kernwin.parse_tagged_line_sections, to retrieve semantic information from generated lines with color tags</li>
+<li>IDAPython: added 'modify_struct_member.py' sample, showing how to perform non-trivial modifications to structure members</li>
+<li>IDAPython: added <code>ida_funcs.func_t.frame_object</code>, to facilitate retrieval of function frame structures</li>
+<li>IDAPython: added <code>ida_funcs.func_t.prototype</code> and <code>ida_typeinf.tinfo_t.iter_func</code>, to facilitate retrieval of function prototypes</li>
+<li>IDAPython: added <code>udt_type_data_t.get_best_fit_member</code></li>
+<li>IDAPython: automatically remove leading whitespace from input pasted into the CLI</li>
+<li>IDAPython: replace <code>ea_t</code> with <code>int</code>, and <code>qstring</code> with <code>str</code></li>
+</ul>
+<h3 id="ui">UI</h3>
+<ul>
+<li>asmtil: Added syntax highlighting for user defined types in the freetext editor</li>
+<li>asmtil: show field offets/sizes if adding a single type using the C syntax tab</li>
+<li>asmtil: more correct syntax for asm-style struct definitions (e.g. <code>dd</code> and not <code>int</code>, <code>ends</code> tag etc.)</li>
+<li>decompiler: added the "Jump to matching brace" action to the context menu (was hotkey only)</li>
+<li>licensing: added cancellable wait dialog when trying to connect to server</li>
+<li>licensing: removed floating options from non-pro IDA flavors</li>
+<li>licensing: fall back to default license path if the preferred license file is not valid</li>
+<li>licensing: do not connect to server if there is a valid borrowed license</li>
+<li>new function prototype editor is now available from pseudocode</li>
+<li>idagui.cfg: added SHOW_BANNER variable allowing to hide the initial "About" dialog</li>
+</ul>
+<h3 id="debuggers">Debuggers</h3>
+<ul>
+<li>Windbg: TTD (time travel debugging) is now supported with recent version of dbgeng.dll</li>
+<li>Windbg: switch from 32-bit to 64-bit mode in Wow64 processes (aka Heaven's Gate) can be debugged now</li>
+<li>IPv6 adresses can now be used for remote debuggers</li>
+</ul>
+<h3 id="decompilers">Decompilers</h3>
+<ul>
+<li>ARM64: ILP32 mode is supported now</li>
+<li>ARM64: CASP/CASPL instructions are lifted into atomic intrinsics</li>
+<li>ARM64: ARMv8 system registers are shown in pseudocode using symbolic names</li>
+<li>ARM64: recognize more output function arguments passed in X8</li>
+<li>PPC: EFP (Embedded floating point) extension instructions are supported now</li>
+<li>PPC: improved decompilation of code which directly accesses the <code>cr</code> register to check flags</li>
+<li>RISCV: added intrinsics for more commonly used system instructions (frflags, fsflags, ebreak, wfi, rdtime, sfence)</li>
+<li>RISCV: improved switch recognition</li>
+<li>ignore calls to <code>chkstk_darwin</code> in macOS binaries</li>
+<li>ARM/PC: improved recognition of TLS variables access</li>
+<li>improved handling of \&amp;gvar+N expressions (e.g. optimized string literal references in BC++ compiled executables)</li>
+<li>improved recognition of shr64</li>
+</ul>
+<h3 id="bugfixes">Bugfixes</h3>
+<ul>
+<li>BUGFIX: asmtil: cross-references from typedefs to target types could be missing</li>
+<li>BUGFIX: asmtil: fixed interr 2952 when adding multiple enum forward declarations</li>
+<li>BUGFIX: asmtil: TID was not preserved when renaming enum constant</li>
+<li>BUGFIX: arm: fixed interr 2762</li>
+<li>BUGFIX: elf: deliberately misleading info about section headers could confuse IDA and make it miss loading some code from the file</li>
+<li>BUGFIX: IDC: function add_struc_member() - offset = -1 (add at the end of the structure) was not working correctly</li>
+<li>BUGFIX: decompiler: fixed interrs 52781, 52836, 50312, 52194</li>
+<li>BUGFIX: decompiler: fixed wrong decompilation when not all instructions of a switch are marked as such</li>
+<li>BUGFIX: decompiler: do not override user-specified return type when the same register is used for first argument and return value (add a cast instead)</li>
+<li>BUGFIX: decompiler: it was impossible to use the decompiler during instant debugging</li>
+<li>BUGFIX: licsrv: fail on start if db is readonly instead of crashing on first borrow</li>
+<li>BUGFIX: arm: Fixed error popup when hovering mouse over NEON registers or XZR during debugging</li>
+<li>BUGFIX: arm: some ARMv8-M ELF files could have "Thumb" set to "No" in architecture options</li>
+<li>BUGFIX: lumina: Lumina server would still try to look for legacy <code>lumina.lic</code></li>
+<li>BUGFIX: ida_feeds: don't override global logging module configuration</li>
+<li>BUGFIX: idalib: Python plugins or processsor modules would not work in idalib context started from an external Python process</li>
+<li>BUGFIX: installer: qwingraph binary was missing in IDA Classroom</li>
+<li>BUGFIX: debugger: linux/android: fixed interr 30060 on recent Linux kernels (changes in format of file <code>/proc/PID/status</code>)</li>
+<li>BUGFIX: debugger: dbg: appcall: it was not possible to call 64-bit pointers from IDC</li>
+<li>BUGFIX: debugger: gdb: snippet debugging would fail with "Could not load ELF loader module"</li>
+<li>BUGFIX: debugger: IDA could appear to freeze when attaching to remote process (e.g. on Android)</li>
+<li>BUGFIX: UI: adding a variable-size struct with selection active did not use the full size of selection</li>
+<li>BUGFIX: UI: asmtil: shortcut for 'Import standard enum by enum name' in Add Type dialog didn't work due to conflict with "Enum" tab name</li>
+<li>BUGFIX: UI: asmtil: shortcut for 'Import standard structure' in Add Type dialog didn't work due to conflict with "Structure size" label</li>
+<li>BUGFIX: UI: asmtil: standard structure was not imported automatically when adding it by name</li>
+<li>BUGFIX: UI: asmtil: in fixed layout structs the suggested array size was wrong on last member</li>
+<li>BUGFIX: UI: fixed a deadlock in license monitor thread</li>
+<li>BUGFIX: UI: graph view could fail to show a blinking edge during debugging</li>
+<li>BUGFIX: UI: pressing Space in "Setup Data" dialog would close it instead of creating a byte (default button)</li>
+<li>BUGFIX: UI: italic font style was ignored on Windows</li>
+<li>BUGFIX: UI: in some cases after opening the chooser the focus was not set</li>
+<li>BUGFIX: UI: noret flag/attribute synchronization between function properties and prototype was buggy</li>
+<li>BUGFIX: UI: on Windows, IDA was not uploading IDBs properly when sending a bug report</li>
+<li>BUGFIX: MIPS: fixed interr 2765</li>
+<li>BUGFIX: kernel: avoid stack overflow on files with a very long chain of jump thunks</li>
+<li>BUGFIX: IDA could display erroneous contact information in the disassembly header</li>
+<li>BUGFIX: IDAPython: fix documentation for ida_bytes.bin_search</li>
+<li>BUGFIX: IDAPython: 'ida_idaapi.loader_input_t' was not usable</li>
+<li>BUGFIX: IDAPython: 'call_nav_colorizer' was broken</li>
+<li>BUGFIX: IDAPython: fixed incorrect argument name in 'pack_object_to_idb'</li>
+<li>BUGFIX: IDAPython: fixed idc.gen_file()</li>
+<li>BUGFIX: IDAPython: made <code>ida_bytes.get_stroff_path</code> significantly easier to use</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../release-notes/9/9_2beta/9_2beta.html"><span>Previous</span>IDA 9.2 Beta</a><a class="pager-next" href="../../../release-notes/9/9_0sp1/9_0sp1.html"><span>Next</span>IDA 9.0sp1</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="release-notes/9/9_1/9_1.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

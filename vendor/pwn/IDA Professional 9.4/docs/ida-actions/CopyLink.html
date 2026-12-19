@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CopyLink · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="copylink">CopyLink</h1>
+<h2 id="description">Description</h2>
+<p>Generates a deep link for the current cursor position or selected row and copies it to the system clipboard. The link is also echoed to the <strong>Output</strong> window.</p>
+<p>Available in: Disassembly, Pseudocode, Hex View, Functions, Names, Imports, Exports, Segments, Strings, Local Types, and Bookmarks views. The action is enabled whenever a database is open and a valid link can be generated for the current location.</p>
+<p><img alt="Copy Link action from the context menu" src="../gitbook/assets/Copy-link-context-menu.png" /></p>
+<p>Links produced by <strong>Copy link</strong> use the relative form — <code>ida:///&lt;idb-name&gt;/&lt;resource&gt;?...</code> — with no source, making them portable across machines when resolved via <code>hcli</code>. To pin a link to a specific named source, edit the URL by hand: <code>ida://&lt;source&gt;/&lt;idb-name&gt;/&lt;resource&gt;?...</code>.</p>
+<p>See <a href="../core/user-interface/concepts/deep-links.html">Deep Links</a> for the URL format and full details or <a href="../core/user-interface/how-tos/using-deep-links.html">Using Deep Links</a> for a practical walkthrough.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/CopyFullType.html"><span>Previous</span>CopyFullType</a><a class="pager-next" href="../ida-actions/CopyStruct.html"><span>Next</span>CopyStruct</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/CopyLink.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

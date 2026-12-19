@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OutputWindow · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="outputwindow">OutputWindow</h1>
+<h2 id="description">Description</h2>
+<p>Display the output window if hidden. The <strong>Output window</strong> appears at the bottom of IDA's interface by default and serves two key purposes:</p>
+<ul>
+<li>Displays various IDA messages and notifications.</li>
+<li>Provides a command line interface (CLI) for executing IDC or IDAPython commands.</li>
+</ul>
+<p><img alt="Output window" src="../gitbook/assets/output-window.png" /></p>
+<p>If closed, you can reopen it via <strong>Windows -&gt; Output window</strong>.</p>
+<h2 id="context-menu-options">Context Menu Options</h2>
+<p>Right-click in the Output window to access these options:</p>
+<ul>
+<li><strong>Select All</strong>: Selects all content in the window</li>
+<li><strong>Find/Find next</strong>: Searches for a specific string</li>
+<li><strong>Clear</strong>: Removes all previous messages from the window</li>
+<li><strong>Copy to CLI</strong>: Places selected text into CLI field</li>
+<li><strong>Save to file</strong>: Exports window content to a .log file</li>
+<li><strong>Show timestamps</strong>: Displays time information with each message</li>
+<li><strong>Font...</strong>: Customizes the text appearance (font, style, size)</li>
+</ul>
+<p>You can duplicate all messages appearing in this window to a file. To do this, you have to define an environment variable before starting IDA:</p>
+<div class="codehilite"><pre><span></span><code>set IDALOG=logfile
+</code></pre></div>
+
+<h3 id="command-line-providers">Command Line Providers</h3>
+<p>Currently, the following command line providers exist:</p>
+<ul>
+<li><a href="../developer/idc/core-concepts.html">IDC</a></li>
+<li><a href="https://python.docs.hex-rays.com/">Python</a></li>
+<li>Bochs debugger</li>
+<li>WinDbg debugger</li>
+<li>GDB debugger</li>
+</ul>
+<p><img alt="Command-line" src="../gitbook/assets/command-line.png" /></p>
+<p>When these plugins are active, they will process the entered commands. The current command language can be changed by clicking the button to the left of the input field. The current language can be set as default by choosing "Default CLI" from the context menu of the command line.</p>
+<p>The command-line input field can be activated by pressing <kbd>.</kbd>, while <kbd>Esc</kbd> switches back to the previous window.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/OutputToggleTimestamps.html"><span>Previous</span>OutputToggleTimestamps</a><a class="pager-next" href="../ida-actions/PatchByte.html"><span>Next</span>PatchByte</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/OutputWindow.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoadSigFile · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="flirt-signature-file">FLIRT signature file...</h1>
+<h2 id="description">Description</h2>
+<p>Load a FLIRT signature file.
+This command allows you to apply an additional signature file to the program.
+A signature file contains patterns of standard runtime functions. With their help, IDA is able to recognize the standard functions and names them accordingly.
+IDA attempts to detect the necessary signature files automatically but unfortunately, this is not always possible. This command adds the specified signature file into the planned signature files queue.
+Signature files reside in the subdirectories of the SIG directory. Each processor has its own subdirectory. The name of the subdirectory is equivalent to the name of the processor module file (z80 for z80.w32, for example). Note: IBM PC signatures are located in the SIG directory itself. Note: the IDASGN environment variable can be used to specify the location of the signatures directory.</p>
+<p>There is another way to load a signature file: you may insert/delete signature files in the following way:
+- open the signatures window
+- press <kbd>Ins</kbd> to insert a signature file to the queue
+- press <kbd>Del</kbd> to delete a signature file from the queue</p>
+<p>This is a preferred way of applying signatures because useful information, such as the number of identified functions is displayed in the signature window.</p>
+<div class="hint hint-info"><p>FLIRT works only for the processors with normal byte size. The byte size must be equal to 8 (processors with wide bytes like AVR or DSP56K are not supported)</p></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/LoadPdbFile.html"><span>Previous</span>LoadPdbFile</a><a class="pager-next" href="../ida-actions/LoadTdsFile.html"><span>Next</span>LoadTdsFile</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/LoadSigFile.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

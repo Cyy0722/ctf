@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpOffsetCs · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="offset-current-segment">Offset (current segment)</h1>
+<h2 id="description">Description</h2>
+<p>Convert the current operand to an offset in the current segment.
+If the cursor is on the first operand (the cursor is before ',') then the first operand will be affected; otherwise, all other operands will be affected.
+If a range is selected using the anchor, IDA will perform 'en masse' conversion. It will convert immediate operands of all instructions in the selected range to offsets. However, IDA will ask you first the lower and upper limits of immediate operand value. If the operand value is &gt;= lower limit and &lt;= upper limit then the operand will be converted to offset, otherwise, it will be left unmodified.
+If this command is applied to a structure member in the Local types window, then IDA will create an "automatic offset". An automatic offset is an offset with the base equal to 0xFFFFFFFF. This base value means that the actual value of the base will be calculated by IDA when a structure instance is created.
+To create offsets to structure members use the Offset (struct)... command (action <code>OpStructOffset</code>).</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/OpOffset.html"><span>Previous</span>OpOffset</a><a class="pager-next" href="../ida-actions/OpSegment.html"><span>Next</span>OpSegment</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/OpOffsetCs.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoadHeaderFile · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="parse-c-header-file">Parse C header file...</h1>
+<h2 id="description">Description</h2>
+<p>This command allows you to apply type declarations from a C header file to the program.
+IDA reads and parses the specified header file as a C compiler does. In other words, it mimics the front-end of a C compiler with some restrictions:
+- Only type declarations are allowed. The function definitions in the input file are skipped.
+- Not all C++ header files are not supported, only simple classes can be parsed.
+- The compiler specific predefined macros are not defined, you have to define them manually in the header file.</p>
+<p>Don't forget to specify the compiler and memory model in the compiler setup dialog box (Options → Compiler...) before loading a header file.
+All type declarations found in the input file are stored in the current database in the form of a type library. These type declarations can be used to define new structure and enumeration definitions.</p>
+<p>In the case of an error in the input file, the error messages appear in the message window. In any case, the function declarations that are already parsed are not deleted from the database. IDA stops parsing the input file when 20 errors occur.
+IDA 7.7 introduced an alternative header file parser based on libclang.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/LoadFile.html"><span>Previous</span>LoadFile</a><a class="pager-next" href="../ida-actions/LoadIdsFile.html"><span>Next</span>LoadIdsFile</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/LoadHeaderFile.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

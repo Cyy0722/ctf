@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WriteTraceAdd · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="add-write-trace">Add write trace</h1>
+<h2 id="description">Description</h2>
+<p>Add a write trace to the current address.
+Each time the given address will be accessed in write mode, the debugger will add a trace event to the Tracing window.
+In fact, write traces are nothing more than breakpoints with special properties: they don't stop and they simply add a trace event when the breakpoints are reached.</p>
+<p>Internally, the debugger will add a hardware breakpoint on the given address, so all the restrictions for hardware breakpoints are also valid for write traces. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/WindowsListPrev.html"><span>Previous</span>WindowsListPrev</a><a class="pager-next" href="../ida-actions/XrefGraphAddXrefsAll.html"><span>Next</span>XrefGraphAddXrefsAll</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/WriteTraceAdd.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

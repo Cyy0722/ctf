@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ToggleLeadingZeroes · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="toggle-leading-zeroes">Toggle leading zeroes</h1>
+<h2 id="description">Description</h2>
+<p>Toggle leading zeroes.</p>
+<p>This command displays or hides the leading zeroes of the current operand. Example: if the instruction looked like this:</p>
+<div class="codehilite"><pre><span></span><code>    and     ecx, 40h
+</code></pre></div>
+
+<p>then after applying the command it will look like this:</p>
+<div class="codehilite"><pre><span></span><code>    and     ecx, 00000040h
+</code></pre></div>
+
+<p>If you prefer to see leading zeroes in all cases, then open the calculator and enter the following expression: <a href="https://idc.docs.hex-rays.com/inf_attr.html">set_inf_attr</a> (INF_GENFLAGS, get_inf_attr(INF_GENFLAGS) | INFFL_LZERO); This will toggle the default for the current database and all numbers without leading zeroes will become numbers with leading zeroes, and vice versa.
+See also Edit|Operand types submenu. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/ToggleDump.html"><span>Previous</span>ToggleDump</a><a class="pager-next" href="../ida-actions/ToggleOnlineManual.html"><span>Next</span>ToggleOnlineManual</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/ToggleLeadingZeroes.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

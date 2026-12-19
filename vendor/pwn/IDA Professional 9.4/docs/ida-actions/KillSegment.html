@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KillSegment · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="delete-segment">Delete segment...</h1>
+<h2 id="description">Description</h2>
+<p>Delete segment. 
+IDA will ask your the permission to disable the addresses occupied by the segment. If you allow this operation, all information about the segment will be deleted. In other words, IDA will discard the information about instructions or data, comments etc.</p>
+<p>If you check the "disable addresses" checkbox, IDA will mark the addresses occupied by the segment as "nonexistent" in the program. You will lose <em>ALL</em> information, including byte values.</p>
+<p>It is impossible to disassemble the content of addresses not located in any segment, therefore you must create a new segment if you want to resume the disassembly of that part of the code.</p>
+<p>You can also edit an adjacent segment to expand it to those addresses (Edit → Segments → Edit segment…).</p>
+<p>IDA will ask your the permission to disable addresses occupied by the segment. If you give your permission, information about the segment will be deleted, otherwise IDA will discard information about instruction/data, comments etc, but retain byte values so that you will be able to create another segment afterwards.
+To disassemble the addresses occupied by the segment, you need to create a new segment again (i.e. you cannot disassemble bytes without a segment). You can also expand another adjacent segment to these addresses. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/JumpXrefFrom.html"><span>Previous</span>JumpXrefFrom</a><a class="pager-next" href="../ida-actions/LicenseManager.html"><span>Next</span>LicenseManager</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/KillSegment.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

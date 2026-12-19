@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LuminaPullAllMds · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="pull-all">Pull all</h1>
+<h2 id="description">Description</h2>
+<p>Pull all metadata from the primary server.
+This commands retrieves metadata about the current database from Lumina.</p>
+<p>IDA will calculate checksums for all non-trivial functions in the database and send it to Lumina. This information will be used to match and retrieve metadata, which will be automatically applied.</p>
+<p>Please note that this may overwrite your changes, so taking a database snapshot and saving the database before invoking this command is a good idea.</p>
+<p>By non-trivial functions we mean:
+- long enough functions (&gt;=16 bytes)
+- non-library functions
+- non-imported functions (functions with real body)</p>
+<h3 id="lumina-metadata">Lumina Metadata</h3>
+<p>Metadata currently consists of the following information:
+- function address, name, prototype
+- function frame layout
+- stack variables
+- user-defined sp change points
+- representation of instruction operands
+- function and instruction comments</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/LuminaMetadataHistory.html"><span>Previous</span>LuminaMetadataHistory</a><a class="pager-next" href="../ida-actions/LuminaPullMd.html"><span>Next</span>LuminaPullMd</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/LuminaPullAllMds.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_SplitExpr · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="split-expression">Split expression</h1>
+<h2 id="description">Description</h2>
+<p>Split the current expression into multiple expressions. 
+It is available only for int16, int32, or int64 assignments or expressions which were compiled by the decompiler (e.g., 64bit comparison on 32bit platform). </p>
+<p>Splitting an assignment breaks it into two assignments: 
+- one for the low part,
+- and one for the high part. </p>
+<p>Other expressions can be splitted into more than two expressions.</p>
+<h3 id="when-to-use-it">When to use it?</h3>
+<p>This command is useful, if the decompiler erroneously combines multiple unrelated expressions into one. In some cases, the types of the new variables should be explicitly specified to get a nice listing. </p>
+<p>For example:</p>
+<div class="codehilite"><pre><span></span><code>        __int64 v0;
+        v0 = 0ui64;
+</code></pre></div>
+
+<p>can be split into two assignments:</p>
+<div class="codehilite"><pre><span></span><code>        __int32 v0;
+        __int32 v1;
+        v0 = 0;
+        v1 = 0;
+</code></pre></div>
+
+<p>by right clicking on the 64-bit assignment operation (the '=' sign) and selecting the 'Split' command.</p>
+<p>The split expression can be unsplit using the unsplit command. Unsplitting removes all effects of the previous Split commands.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_SetType.html"><span>Previous</span>hx\_SetType</a><a class="pager-next" href="../ida-actions/hx_SplitMemAccess.html"><span>Next</span>hx\_SplitMemAccess</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_SplitExpr.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDA 9.3 Beta · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="ida-93-beta">IDA 9.3 Beta</h1>
+<p>Welcome to the IDA 9.3 Beta Release, and thank you to all our beta testers for joining us! Below are the key highlights and changes introduced in this beta version.</p>
+<div class="hint hint-info"><p><strong>Share your feedback</strong></p>
+<p>Spotted a bug or have a suggestion for the beta? Let us know and contribute to IDA evolution through one of the following channels:</p>
+<ul>
+<li><a href="https://support.hex-rays.com">Hex-Rays Support</a> (<em>Early access</em> feedback form),</li>
+<li>Email: <a href="mailto:support@hex-rays.com">support@hex-rays.com</a>, or</li>
+<li>Slack: Join the discussion in our dedicated beta channel. If you didn’t receive the invitation link, <a href="mailto:support@hex-rays.com">contact us</a>.</li>
+</ul></div>
+<h2 id="whats-new-in-beta-3-rc">What's New in Beta 3 (RC)</h2>
+<h3 id="decompiler">Decompiler</h3>
+<h4 id="arm-common-short-sequence-compression-cssc">ARM Common Short Sequence Compression (CSSC)</h4>
+<p>The <code>ctz</code>, <code>cnt</code>, <code>abs</code>, <code>smax</code>, <code>smin</code>, <code>umax</code>, <code>umin</code> instructions are now translated to their corresponding compiler intrinsics.</p>
+<h3 id="architecture-support">Architecture Support</h3>
+<h4 id="nds32-ex9it">NDS32 EX9.IT</h4>
+<p>The <code>ex9.it</code> instructions are now properly resolved from the table that the <code>$itb</code> system register points to. Such instructions occur as part of linker relaxation and commonly observed in firmware or other space-constrained environments.</p>
+<h3 id="bugfixes-minor">Bugfixes / Minor</h3>
+<ul>
+<li>vd: add <code>HO_CPP_CONSTANTS</code> option to print c++ style constants (<code>true</code>/<code>false</code>/<code>nullptr</code>)</li>
+<li>vd: transform <code>(cast1)*((cast2)x + N)</code> into <code>*((cast1*)x + N)</code> when <code>sizeof(cast1) == sizeof(*cast2)</code> to get rid of some redundant casts</li>
+<li>vd/riscv: improve recognition of several div/mod patterns on 32-bit RISC-V</li>
+<li>vd/v850: major bug fixes and improvements</li>
+<li>ui/vd: make renaming types via <code>y</code> hotkey consistent with global default</li>
+<li>ui/xref_graph: apply macOS "dark mode" to xref-graph</li>
+<li>ui/xref_graph: fix fit-in-view behaviour</li>
+<li>ui/xref_graph: add trackpad pinching/zooming</li>
+<li>ui/xref_tree: fix disappearing chevrons</li>
+<li>ui/xref_tree: add column sorting</li>
+<li>ui/xref_tree: add rename support via <code>n</code> hotkey</li>
+<li>ui/jump_anywhere: allow jumping to offsets within local types</li>
+<li>ui/jump_anywhere: store user input history</li>
+<li>dbg/arm64: work around <code>PTRACE_DETACH</code> issue after single-stepping on Linux 3.x/4.x</li>
+<li>plugins/idapython: add missing qvector types to ida_lumina</li>
+<li>plugins/idapython: make ida's <code>-S</code> command line arguments accessible from <code>sys.argv</code></li>
+<li>plugins/idapro: ship pre-built idapro python wheel (for installation from r/o installations)</li>
+</ul>
+<h2 id="whats-new-in-beta-2">What's New in Beta 2</h2>
+<h3 id="decompiler_1">Decompiler</h3>
+<h4 id="stock-comments">Stock Comments</h4>
+<p>Manage reusable comments in the decompiler. Create, edit, and quickly apply frequently-used comments to pseudocode without retyping. Comments are organized by most-recently-used order. Useful for documenting repetitive patterns like inlined C++ operations (e.g., std::string manipulations).</p>
+<h4 id="microcode-viewer">Microcode Viewer</h4>
+<p>New toggles and display options:</p>
+<ul>
+<li><strong>EA Prefix Display</strong></li>
+</ul>
+<p>Default (off):</p>
+<div class="codehilite"><pre><span></span><code>  1. 1            mov    esp.4, ebp.4 ; 804ABA2 u=esp.4      d=ebp.4
+  1. 2            mov    #0.1, cf.1 ; 804ABA8 u=           d=cf.1
+  1. 3            mov    #0.1, zf.1 ; 804ABA8 u=           d=zf.1
+</code></pre></div>
+
+<p>After toggle (on):</p>
+<div class="codehilite"><pre><span></span><code>  1. 1 804ABA2    mov    esp.4, ebp.4 ; 804ABA2 u=esp.4      d=ebp.4
+  1. 2 804ABA8    mov    #0.1, cf.1 ; 804ABA8 u=           d=cf.1
+  1. 3 804ABA8    mov    #0.1, zf.1 ; 804ABA8 u=           d=zf.1
+</code></pre></div>
+
+<p>The effective address now appears between instruction number and mnemonic.</p>
+<ul>
+<li><strong>Compact/Detailed View</strong></li>
+</ul>
+<p>Detailed:</p>
+<div class="codehilite"><pre><span></span><code>[...]
+2. 5            setp   rbx.8, rax.8, pf.1 ; 3AB6 u=rax.8,rbx.8 d=pf.1
+2. 6            sets   (rbx.8-rax.8), sf.1 ; 3AB6 u=rax.8,rbx.8 d=sf.1
+2. 7            jz     rbx.8, rax.8, @5 ; 3AB9 u=rax.8,rbx.8 ; Successors: 3, 5
+
+3.BLT_2WAY                              ; Predecessors: 2, 9, 11
+; 2WAY-BLOCK 3 INBOUNDS: 2 9 11 OUTBOUNDS: 4 12 [START=3ABB END=3ACE] MINREFS: STK=0/ARG=50, MAXBSP: 0
+; USE: sp+28.8,(GLBLOW,GLBHIGH)
+; DEF: cf.1,zf.1,sf.1,of.1,pf.1,rax.8
+; DNU: cf.1,zf.1,sf.1,of.1,pf.1
+3. 1            setb   %var_18.8, call !__readfsqword&lt;fast:&quot;unsigned int&quot; #0x28.4&gt; =&gt; &quot;unsigned __int64&quot; .8, cf.1 ; 3ABF u=sp+28.8,(GLBLOW,GLBHIGH) d=cf.1
+3. 2            seto   %var_18.8, call !__readfsqword&lt;fast:&quot;unsigned int&quot; #0x28.4&gt; =&gt; &quot;unsigned __int64&quot; .8, of.1 ; 3ABF u=sp+28.8,(GLBLOW,GLBHIGH) d=of.1
+3. 3            sub    %var_18.8, call !__readfsqword&lt;fast:&quot;unsigned int&quot; #0x28.4&gt; =&gt; &quot;unsigned __int64&quot; .8, rax.8 ; 3ABF u=sp+28.8,(GLBLOW,GLBHIGH) d=rax.8
+3. 4            setz   rax.8, #0.8, zf.1 ; 3ABF u=rax.8      d=zf.1
+3. 5            setp   rax.8, #0.8, pf.1 ; 3ABF u=rax.8      d=pf.1
+3. 6            sets   rax.8, sf.1 ; 3ABF u=rax.8      d=sf.1
+3. 7            jnz    rax.8, #0.8, @12 ; 3AC8 u=rax.8      ; Successors: 4, 12
+
+4.BLT_1WAY                              ; Predecessors: 3
+; 1WAY-BLOCK 4 INBOUNDS: 3 OUTBOUNDS: 13 [START=3ACE END=3ADA] MINREFS: STK=0/ARG=50, MAXBSP: 48
+; USE: r8.8
+; DEF: rax.8
+; DNU: rax.8
+4. 1            mov    r8.8, rax.8 ; 3AD2 u=r8.8       d=rax.8
+4. 2            goto   @13     ; 3AD9 u=           ; Successors: 13
+[...]
+</code></pre></div>
+
+<p>Compact:</p>
+<div class="codehilite"><pre><span></span><code>[...]
+2. 5            setp   rbx.8, rax.8, pf.1
+2. 6            sets   (rbx.8-rax.8), sf.1
+2. 7            jz     rbx.8, rax.8, @5 ; Successors: 3, 5
+3. 1            setb   %var_18.8, call !__readfsqword&lt;fast:&quot;unsigned int&quot; #0x28.4&gt; =&gt; &quot;unsigned __int64&quot; .8, cf.1
+3. 2            seto   %var_18.8, call !__readfsqword&lt;fast:&quot;unsigned int&quot; #0x28.4&gt; =&gt; &quot;unsigned __int64&quot; .8, of.1
+3. 3            sub    %var_18.8, call !__readfsqword&lt;fast:&quot;unsigned int&quot; #0x28.4&gt; =&gt; &quot;unsigned __int64&quot; .8, rax.8
+3. 4            setz   rax.8, #0.8, zf.1
+3. 5            setp   rax.8, #0.8, pf.1
+3. 6            sets   rax.8, sf.1
+3. 7            jnz    rax.8, #0.8, @12 ; Successors: 4, 12
+4. 1            mov    r8.8, rax.8
+4. 2            goto   @13              ; Successors: 13
+[...]
+</code></pre></div>
+
+<p>Compact view removes block headers, maturity info, <code>USE</code>/<code>DEF</code>/<code>DNU</code> comments, and <code>u=</code>/<code>d=</code> annotations.</p>
+<ul>
+<li><strong>Value Numbers</strong></li>
+</ul>
+<p>Display <a href="https://en.wikipedia.org/wiki/Value_numbering">GVN</a> identifiers showing SSA value equivalence:</p>
+<div class="codehilite"><pre><span></span><code>1. 7            mov    rax.8{5}, r8.8{5}
+;                            ^~~~~~~~~^
+1. 8            jz     rbx.8{1}, rax.8{5}, @4 ; Successors: 2, 4
+;                            ^~~~~~~~~~^
+2. 1            jnz    (%var_18.8-call !__readfsqword&lt;fast:&quot;unsigned int&quot; #0x28.4&gt; =&gt; &quot;unsigned __int64&quot; .8), #0.8, @10 ; Successors: 3, 10
+3. 1            mov    r8.8{6}, rax.8{6}
+;                           ^~~~~~~~~~^
+3. 2            goto   @11              ; Successors: 11
+</code></pre></div>
+
+<ul>
+<li><strong>Number Origins</strong></li>
+</ul>
+<p>Show where constants originate (e.g., <code>#3.8</code> becomes <code>#3@3B0A.8</code>):</p>
+<p>Off:</p>
+<div class="codehilite"><pre><span></span><code>10. 1           mov    #3.8, rax.8 ; 3B30 assert u=           d=rax.8
+</code></pre></div>
+
+<p>On:</p>
+<div class="codehilite"><pre><span></span><code>10. 1           mov    #3@3B0A.8, rax.8 ; 3B30 assert u=           d=rax.8
+                          ^~~~
+</code></pre></div>
+
+<p>Corresponding disassembly showing the origin of constant <code>3</code>:</p>
+<div class="codehilite"><pre><span></span><code>.text:0000000000003B0A                 cmp     rax, 3
+</code></pre></div>
+
+<ul>
+<li><strong>Display Local Types</strong>: Opens a window showing types used during decompilation</li>
+</ul>
+<h3 id="programming-language-support">Programming Language Support</h3>
+<h4 id="golang">Golang</h4>
+<ul>
+<li>Improved type parsing, version detection, and moduledata handling (especially for versions before 1.18)</li>
+<li>Refactored string user detection</li>
+<li>Refactored version-dependent logic and improved documentation</li>
+<li>Bugfixes and improvements in FUNCINFO parsing</li>
+<li>Added argument type derivation for more Go-specific functions</li>
+<li>Set types for global arguments of Go runtime functions</li>
+</ul>
+<h3 id="architecture-support_1">Architecture Support</h3>
+<h4 id="risc-v">RISC-V</h4>
+<ul>
+<li>Added support for Andes V5 extension (<code>XAndesPerf</code> only) in decompiler and disassembler. Instruction set extensions are now configurable in processor options (default is "all", with comments on ambiguous instructions):</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>.text:00011708                 la              a0, view
+.text:0001170C                 jal             view_update_diff
+.text:00011710                 la              a1, quit
+.text:00011714                 la              a0, input
+.text:00011718                 jal             input_get_diff
+.text:0001171C                 nds.lbugp       a5, quit ; alt XThead: th.ext
+.text:00011720                 beqz            a5, loc_116DC
+.text:00011722                 li              a1, 1
+.text:00011724                 la              a0, view
+.text:00011728                 jal             view_text
+</code></pre></div>
+
+<ul>
+<li>Fixed xrefs to structure members in all cases</li>
+</ul>
+<h4 id="arm">ARM</h4>
+<p>Added NEON intrinsics for ARMv8.2 <code>AES</code>, <code>SHA[1|256|512|3]</code> and ARMv8.1 <code>SQRDMX</code> (Saturating Rounding Doubling Multiply Accumulate/Subtract) instructions in the decompiler.</p>
+<p>Before:</p>
+<div class="codehilite"><pre><span></span><code>if ( runtime_useAeshash )
+{
+  _Q2 = *(_OWORD *)runtime_aeskeysched;
+  __asm
+  {
+    AESE            V0.16B, V2.16B
+    AESMC           V0.16B, V0.16B
+    AESE            V0.16B, V2.16B
+    AESMC           V0.16B, V0.16B
+    AESE            V0.16B, V2.16B
+  }
+}
+else
+{
+  runtime_memhash32Fallback(v0, v1);
+}
+</code></pre></div>
+
+<p>After:</p>
+<div class="codehilite"><pre><span></span><code>unsigned __int32 *v0; // x0
+uintptr v1; // x1
+uint8x16_t v2; // q0
+if ( !runtime_useAeshash )
+  return runtime_memhash32Fallback(v0, v1);
+v2 = 0;
+v2.n128_u32[1] = *v0;
+v2.n128_u32[0] = v1;
+return vaeseq_u8(
+         vaesmcq_u8(
+           vaeseq_u8(
+             vaesmcq_u8(vaeseq_u8(v2, *(uint8x16_t *)runtime_aeskeysched)),
+             *(uint8x16_t *)runtime_aeskeysched)),
+         *(uint8x16_t *)runtime_aeskeysched).n128_u64[0];
+</code></pre></div>
+
+<h4 id="v850">V850</h4>
+<ul>
+<li>Recognize compiler-specific prolog/epilog helpers</li>
+<li>Recognize padding instructions and hide them</li>
+<li>Improve stack frame analsysis of functions using compiler helpers</li>
+<li>Detect compiler helpers invoked using the <code>callt</code> instruction</li>
+<li>Decompile more low-level instructions (BSW, BSH, HSW, HSH, MAC, MACU, ABF, SBF, CLIP*, SAT*, ST, SASF, SCH[01][LR], SYNC*, EI/DI, HALT, LDSR/STSR etc.)</li>
+</ul>
+<h4 id="pc">PC</h4>
+<ul>
+<li>Add decoding of VIA Padlock instructions</li>
+</ul>
+<h4 id="80196">80196</h4>
+<ul>
+<li>Add support for 8061, 8065, 8096 processor types</li>
+</ul>
+<h4 id="nds32">NDS32</h4>
+<ul>
+<li>GP-relative addressing improvements</li>
+<li>Create dr_O references when adding gp-derived values into general purpose registers</li>
+<li>Create dr_R/W references when resolving phrase targets</li>
+<li>Add address comments whenever addresses are successfully resolved</li>
+<li>Report unresolvable memory accesses as problems (helps with firmware base address detection)</li>
+<li>Better stack pointer tracing, recognize push25/pop25 prolog/epilog</li>
+<li>Add auto comments</li>
+<li>Add decoding of DSP extension instructions</li>
+<li>Detect many more switch patterns</li>
+<li>Filtering and application of ELF mapping symbols (<code>$c</code>/<code>$d</code>)</li>
+<li>Add noreturn analysis</li>
+<li>New config options:</li>
+<li>Display encoding variant and dollar register prefixes</li>
+<li>Enable/disable use of macros</li>
+<li>Enable/disable use of gp values</li>
+</ul>
+<h3 id="loaders">Loaders</h3>
+<h4 id="clinet">CLI/.NET</h4>
+<ul>
+<li>Applied CLI metadata names to native code in mixed assemblies</li>
+<li>Fixed several infinite loops and crashes with malformed .NET files</li>
+<li>Resolved <code>MethodSpec</code> tokens (<code>0x2B</code>)</li>
+<li>Handled <code>ExtraData</code> field in metadata tables stream</li>
+<li>Fixed loader failure when <code>FieldRVA</code> entry is missing for a field with <code>fdHasFieldRVA</code> flag</li>
+</ul>
+<h3 id="elf">ELF</h3>
+<ul>
+<li>v850: implement support for the <code>R_V850_PC17</code> relocation</li>
+</ul>
+<h3 id="ui">UI</h3>
+<p>New option: <code>Options</code> -&gt; <code>General</code> -&gt; <code>Misc</code> -&gt; <code>Setting type renames target</code></p>
+<p>When enabled, IDA updates the target's name while setting types (for one-shot renaming and retyping via <code>Y</code>). When disabled, IDA ignores naming changes and only applies types.</p>
+<h3 id="bugfixes">Bugfixes</h3>
+<ul>
+<li>decompiler/ppc/golang: improved LR recognition (also for functions with stack canary check)</li>
+<li>decompiler/ppc: updated SP after load/store for correct stack address resolution</li>
+<li>pc: fixed hinted prefetch decoding</li>
+<li>pc: fixed decoding of ud0 for recent Intel platforms</li>
+<li>xtensa: added xrefs for enums and structure members</li>
+<li>tricore: simplified extended registers</li>
+<li>arm: handled new switch pattern using CSNEG from iOS and macOS 26</li>
+<li>ui: fixed an issue where stepping in pseudocode would wrongly reset synced disassembly view to current function entry</li>
+<li>ui: added "don't save database" button to the close dialog</li>
+<li>ui: moved "Dereferencing options…" under the "Data format/" submenu</li>
+<li>ui: fixed an issue where double-clicking on a function name in a filtered "Functions" view could cause IDA to become unresponsive</li>
+<li>ui: fixed an issue where jumping to a stack variable could add an unnecessary entry to the navigation history.</li>
+<li>ui: fixed an issue where double-clicking on a struct field in pseudocode no longer pops up the rename dialog</li>
+<li>ui: added Jump Anywhere to the Jump menu</li>
+<li>ui/xref graph: fixed transparency issue of the node description widget</li>
+<li>ui/xref_graph: fixed crash on MacOS 15.7.3</li>
+<li>ui/xreftree: allowed canceling decompilation when showing argument values</li>
+<li>ui/xreftree: fixed branch indicator visibility on Windows 11</li>
+<li>licsrv: fixed an issue when IDA 9.2 would crash when trying to get a license from the 9.3 license server</li>
+</ul>
+<h2 id="whats-new-in-beta-1">What's New in Beta 1</h2>
+<h2 id="highlights">Highlights</h2>
+<ul>
+<li><a href="9_3beta.html#decompiler"><strong>Decompiler</strong></a>: <strong>New V850 decompiler</strong>, microcode manipulation, viewer improvements and more</li>
+<li><a href="9_3beta.html#type-system"><strong>Type system</strong></a>: <strong>Objective-C parser</strong>, more Golang types</li>
+<li><a href="9_3beta.html#teams-add-on"><strong>Teams add-on</strong></a>: <strong>Improved Teams UI now fully integrated into IDA</strong>, eliminating the need for HVUI</li>
+<li><a href="9_3beta.html#architecture-support"><strong>Architecture support</strong></a>: <strong>Apple SVE, SME, MTE ARM64 extensions, Andes Andestar V3 NDS32 (not included in Beta 1)</strong>, improvements to Tricore, ARC, x86/x64, PowerPC, RISC-V, ARM64</li>
+<li><a href="9_3beta.html#debuggers"><strong>Debuggers</strong></a>: <strong>Android 14-17 native debugging</strong>, Stack view dereferencing</li>
+<li><a href="9_3beta.html#user-interface"><strong>UI</strong></a>: <strong>Improved Xref Tree and Xref Graph</strong>, along with other performance improvements</li>
+<li><strong>FLIRT 2.0</strong> (The new signatures are not included in Beta 1 and are planned for a later beta release)</li>
+<li><strong>New Linux ARM64 Installers</strong></li>
+</ul>
+<h2 id="teams-add-on">Teams add-on</h2>
+<p>IDA Teams is now <strong>merged into stock IDA</strong>. Collaborate on reverse engineering projects with your team without launching any external applications.</p>
+<ul>
+<li><strong>A New Teams top-level menu</strong>: all previously known major functionalities and widgets available from Teams menu.</li>
+<li><strong>Easy access to remote files</strong>: open files from the Hex-Rays Vault Server directly through the Quick Start dialog.</li>
+<li><strong>Discontinued HVUI Application</strong>: the standalone HVUI app is no longer included. Its core functionality has been fully integrated into the main IDA interface.</li>
+</ul>
+<p><img alt="Teams menu" src="../../../gitbook/assets/users_view.png" /></p>
+<p>See the <a href="/broken/pages/MwEvVuRPsLkHGbLlJ4lD">Getting Started Guide</a> to get up and running with integrated Teams.</p>
+<hr />
+<h2 id="type-system">Type System</h2>
+<h3 id="objective-c-parser">Objective-C Parser</h3>
+<p><strong>Example - Input Objective-C header:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">@interface</span> <span class="bp">NSObject</span>
+<span class="p">-</span> <span class="p">(</span><span class="kt">id</span><span class="p">)</span><span class="nf">init</span><span class="p">;</span>
+<span class="p">+</span> <span class="p">(</span><span class="kt">id</span><span class="p">)</span><span class="nf">alloc</span><span class="p">;</span>
+<span class="k">@end</span>
+
+<span class="k">@protocol</span> <span class="nc">MyDelegate</span>
+<span class="p">-</span> <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="nf">didFinish</span><span class="p">;</span>
+<span class="k">@end</span>
+
+<span class="k">@interface</span> <span class="bp">MyClass</span> : <span class="bp">NSObject</span><span class="w"> </span><span class="o">&lt;</span><span class="n">MyDelegate</span><span class="o">&gt;</span>
+<span class="k">@property</span><span class="w"> </span><span class="p">(</span><span class="k">nonatomic</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="k">@property</span><span class="w"> </span><span class="p">(</span><span class="k">nonatomic</span><span class="p">,</span><span class="w"> </span><span class="k">getter</span><span class="o">=</span><span class="n">isEnabled</span><span class="p">)</span><span class="w"> </span><span class="kt">BOOL</span><span class="w"> </span><span class="n">enabled</span><span class="p">;</span>
+<span class="p">-</span> <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="nf">doAction:</span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="nv">action</span><span class="w"> </span><span class="nf">withObject:</span><span class="p">(</span><span class="kt">id</span><span class="p">)</span><span class="nv">obj</span><span class="p">;</span>
+<span class="p">+</span> <span class="p">(</span><span class="kt">instancetype</span><span class="p">)</span><span class="nf">sharedInstance</span><span class="p">;</span>
+<span class="k">@end</span>
+
+<span class="k">@interface</span> <span class="bp">MyClass</span> <span class="nl">(Extensions)</span>
+<span class="p">-</span> <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="nf">extendedMethod</span><span class="p">;</span>
+<span class="k">@end</span>
+</code></pre></div>
+
+<p><strong>Generated type library output:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Types</span>
+<span class="k">typedef</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">BOOL</span><span class="p">;</span>
+<span class="n">__objc_interface</span><span class="w"> </span><span class="n">NSObject</span><span class="w"> </span><span class="p">{};</span>
+<span class="n">__objc_interface</span><span class="w"> </span><span class="n">__cppobj</span><span class="w"> </span><span class="n">MyClass</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">NSObject</span><span class="w"> </span><span class="p">{</span><span class="kt">int</span><span class="w"> </span><span class="n">_value</span><span class="p">;</span><span class="w"> </span><span class="n">BOOL</span><span class="w"> </span><span class="n">_enabled</span><span class="p">;};</span>
+
+<span class="c1">// NSObject methods</span>
+<span class="n">id</span><span class="w"> </span><span class="kr">__cdecl</span><span class="w"> </span><span class="o">+</span><span class="p">[</span><span class="n">NSObject</span><span class="w"> </span><span class="n">alloc</span><span class="p">](</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">SEL</span><span class="p">);</span>
+<span class="n">id</span><span class="w"> </span><span class="kr">__cdecl</span><span class="w"> </span><span class="o">-</span><span class="p">[</span><span class="n">NSObject</span><span class="w"> </span><span class="n">init</span><span class="p">](</span><span class="n">NSObject</span><span class="w"> </span><span class="o">*</span><span class="n">self</span><span class="p">,</span><span class="w"> </span><span class="n">SEL</span><span class="p">);</span>
+
+<span class="c1">// MyClass methods - including auto-generated property accessors</span>
+<span class="n">MyClass</span><span class="w"> </span><span class="o">*</span><span class="kr">__cdecl</span><span class="w"> </span><span class="o">+</span><span class="p">[</span><span class="n">MyClass</span><span class="w"> </span><span class="n">sharedInstance</span><span class="p">](</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">SEL</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="kr">__cdecl</span><span class="w"> </span><span class="o">-</span><span class="p">[</span><span class="n">MyClass</span><span class="w"> </span><span class="n">didFinish</span><span class="p">](</span><span class="n">MyClass</span><span class="w"> </span><span class="o">*</span><span class="n">self</span><span class="p">,</span><span class="w"> </span><span class="n">SEL</span><span class="p">);</span><span class="w">           </span><span class="c1">// from protocol</span>
+<span class="kt">void</span><span class="w"> </span><span class="kr">__cdecl</span><span class="w"> </span><span class="o">-</span><span class="p">[</span><span class="n">MyClass</span><span class="w"> </span><span class="n">doAction</span><span class="o">:</span><span class="n">withObject</span><span class="o">:</span><span class="p">](</span><span class="n">MyClass</span><span class="w"> </span><span class="o">*</span><span class="n">self</span><span class="p">,</span><span class="w"> </span><span class="n">SEL</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">action</span><span class="p">,</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="n">obj</span><span class="p">);</span>
+<span class="n">BOOL</span><span class="w"> </span><span class="kr">__cdecl</span><span class="w"> </span><span class="o">-</span><span class="p">[</span><span class="n">MyClass</span><span class="w"> </span><span class="n">isEnabled</span><span class="p">](</span><span class="n">MyClass</span><span class="w"> </span><span class="o">*</span><span class="n">self</span><span class="p">,</span><span class="w"> </span><span class="n">SEL</span><span class="p">);</span><span class="w">           </span><span class="c1">// custom getter</span>
+<span class="kt">void</span><span class="w"> </span><span class="kr">__cdecl</span><span class="w"> </span><span class="o">-</span><span class="p">[</span><span class="n">MyClass</span><span class="w"> </span><span class="n">setEnabled</span><span class="o">:</span><span class="p">](</span><span class="n">MyClass</span><span class="w"> </span><span class="o">*</span><span class="n">self</span><span class="p">,</span><span class="w"> </span><span class="n">SEL</span><span class="p">,</span><span class="w"> </span><span class="n">BOOL</span><span class="w"> </span><span class="n">enabled</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="kr">__cdecl</span><span class="w"> </span><span class="o">-</span><span class="p">[</span><span class="n">MyClass</span><span class="w"> </span><span class="n">setValue</span><span class="o">:</span><span class="p">](</span><span class="n">MyClass</span><span class="w"> </span><span class="o">*</span><span class="n">self</span><span class="p">,</span><span class="w"> </span><span class="n">SEL</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">);</span>
+<span class="kt">int</span><span class="w"> </span><span class="kr">__cdecl</span><span class="w"> </span><span class="o">-</span><span class="p">[</span><span class="n">MyClass</span><span class="w"> </span><span class="n">value</span><span class="p">](</span><span class="n">MyClass</span><span class="w"> </span><span class="o">*</span><span class="n">self</span><span class="p">,</span><span class="w"> </span><span class="n">SEL</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="kr">__cdecl</span><span class="w"> </span><span class="o">-</span><span class="p">[</span><span class="n">MyClass</span><span class="w"> </span><span class="n">extendedMethod</span><span class="p">](</span><span class="n">MyClass</span><span class="w"> </span><span class="o">*</span><span class="n">self</span><span class="p">,</span><span class="w"> </span><span class="n">SEL</span><span class="p">);</span><span class="w">      </span><span class="c1">// from category</span>
+</code></pre></div>
+
+<h3 id="create-c-header-file-inline-anonymous-types">Create C Header File: Inline Anonymous Types</h3>
+<p>When exporting types to C header files, IDA creates intermediate anonymous types with hash-based names. The new "Ignore IDA anonymous types" option inlines these types directly into the parent structure, producing cleaner and more portable output.</p>
+<p><strong>Before (anonymous types exported separately):</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">union</span><span class="w"> </span><span class="nc">test</span><span class="o">::</span><span class="n">$161DE73CEC70B46D2147F48043C58578</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">a</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<span class="w">  </span><span class="n">b</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">test</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">test</span><span class="o">::</span><span class="n">$161DE73CEC70B46D2147F48043C58578</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">with_inline_struct_t</span><span class="o">::</span><span class="n">$42129BFC740492F1999D6296462C8FF7</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">with_inline_struct_t</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">with_inline_struct_t</span><span class="o">::</span><span class="n">$42129BFC740492F1999D6296462C8FF7</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<p><strong>After (anonymous types inlined):</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">test</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">union</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">a</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<span class="w">    </span><span class="n">b</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="p">};</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">with_inline_struct_t</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">struct</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<p>This also handles nested inline structures correctly:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">with_inline_struct_2_t</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">struct</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="k">struct</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="w">  </span><span class="k">struct</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="n">c</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<h3 id="fixed-struct-support-complete-importexport-roundtrip">Fixed Struct Support: Complete Import/Export Roundtrip</h3>
+<p>IDA 9.3 introduces <code>__fixed</code> and <code>__at</code> attributes for structures with explicit field offsets, enabling <strong>complete roundtripping</strong> of type exporting and importing. Previously, types with explicit offsets (like function stack frames) could be exported to C headers but not re-imported: the offset information was lost. Now IDA headers are fully re-parsable.</p>
+<p><strong>New Syntax:</strong></p>
+<ul>
+<li><code>__fixed(size)</code> - Declares a struct with explicit total size</li>
+<li><code>__at(offset)</code> - Specifies exact byte offset for a field</li>
+</ul>
+<p><strong>Example - Function Stack Frame:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">__fixed</span><span class="p">(</span><span class="mh">0x48</span><span class="p">)</span><span class="w"> </span><span class="n">x64_prologue_frame</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0000</span><span class="p">)</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">return_addr</span><span class="p">;</span>
+<span class="w">    </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0008</span><span class="p">)</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">saved_rbp</span><span class="p">;</span>
+<span class="w">    </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0010</span><span class="p">)</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">saved_rbx</span><span class="p">;</span>
+<span class="w">    </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0018</span><span class="p">)</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">saved_r12</span><span class="p">;</span>
+<span class="w">    </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0020</span><span class="p">)</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">saved_r13</span><span class="p">;</span>
+<span class="w">    </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0028</span><span class="p">)</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">saved_r14</span><span class="p">;</span>
+<span class="w">    </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0030</span><span class="p">)</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">saved_r15</span><span class="p">;</span>
+<span class="w">    </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0038</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">local_var1</span><span class="p">;</span>
+<span class="w">    </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x003C</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">local_var2</span><span class="p">;</span>
+<span class="w">    </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0040</span><span class="p">)</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">local_ptr</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<p><strong>Example - Packed Embedded Structure (unaligned fields):</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">__fixed</span><span class="p">(</span><span class="mh">0x20</span><span class="p">)</span><span class="w"> </span><span class="n">packed_frame</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0000</span><span class="p">)</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">header</span><span class="p">;</span>
+<span class="w">    </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0001</span><span class="p">)</span><span class="w"> </span><span class="kr">__int16</span><span class="w"> </span><span class="n">flags</span><span class="p">;</span><span class="w">    </span><span class="cm">/* unaligned short */</span>
+<span class="w">    </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0003</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sequence</span><span class="p">;</span><span class="w">     </span><span class="cm">/* unaligned int */</span>
+<span class="w">    </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0007</span><span class="p">)</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">payload</span><span class="p">[</span><span class="mi">16</span><span class="p">];</span>
+<span class="w">    </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0017</span><span class="p">)</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">checksum</span><span class="p">;</span>
+<span class="w">    </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0018</span><span class="p">)</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">next</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<h3 id="more-golang-types">More Golang Types</h3>
+<p><strong>Full Package Paths in Type Names:</strong> Types now include complete package paths, eliminating ambiguity between identically-named types in different packages:</p>
+<table>
+<thead>
+<tr>
+<th>Before (9.2)</th>
+<th>After (9.3)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RTYPE_atomic_Value</code></td>
+<td><code>RTYPE_sync_atomic_Value</code></td>
+</tr>
+<tr>
+<td><code>RTYPE_cpu_x86</code></td>
+<td><code>RTYPE_internal_cpu_x86</code></td>
+</tr>
+<tr>
+<td><code>RTYPE_sys_Uintreg</code></td>
+<td><code>RTYPE_runtime_internal_sys_Uintreg</code></td>
+</tr>
+<tr>
+<td><code>RTYPE_poll_FD</code></td>
+<td><code>RTYPE_internal_poll_FD</code></td>
+</tr>
+<tr>
+<td><code>RTYPE_func</code></td>
+<td><code>RTYPE_PTR_func</code></td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Type Names: Before" src="../../../gitbook/assets/short_names1.png" /> <img alt="Type Names: After" src="../../../gitbook/assets/short_names2.png" /></p>
+<p><strong>Hierarchical Type Library Organization:</strong> Types are organized in folders matching Go package paths:</p>
+<div class="codehilite"><pre><span></span><code>/golang/runtime/internal/atomic/runtime_internal_atomic_Uint32
+/golang/runtime/internal/atomic/_ptr_runtime_internal_atomic_Uint32
+/golang/syscall/syscall_Iovec
+/golang/internal/poll/internal_poll_FD
+/golang/fmt/fmt_Formatter
+/golang/reflect/reflect_Value
+</code></pre></div>
+
+<p><img alt="Types organization: Before" src="../../../gitbook/assets/folders1.png" /> <img alt="Types organization: After" src="../../../gitbook/assets/folders2.png" /></p>
+<p><strong>Additional Improvements:</strong></p>
+<ul>
+<li>Better FUNCINFO and Go version detection</li>
+<li>Replaced internal <code>BUILTIN_STRING</code> with standard Go <code>string</code> type</li>
+<li>Many standard Go types are now properly recognized without the <code>struct</code> prefix:</li>
+<li>Better handling of return types of anonymous golang functions when parsing DWARF</li>
+</ul>
+<p><img alt="Golang Types: Before" src="../../../gitbook/assets/vd1.png" /> <img alt="Golang Types: After" src="../../../gitbook/assets/vd2.png" /></p>
+<hr />
+<h2 id="architecture-support_2">Architecture Support</h2>
+<h3 id="tricore">Tricore</h3>
+<p>Improved regfinder for better cross-reference detection and enhanced detection of switch statements.</p>
+<h3 id="arc-pushpop-idiom-recognition">ARC: Push/Pop Idiom Recognition</h3>
+<p>Memory store/load operations with auto-increment are now recognized as push/pop instructions, making function prologues and epilogues much easier to understand.</p>
+<p><strong>Before (9.2):</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="nl">.start:</span><span class="err">01</span><span class="nf">C001A6</span><span class="w"> </span><span class="no">FC</span><span class="w"> </span><span class="mi">1</span><span class="no">C</span><span class="w"> </span><span class="mi">08</span><span class="w"> </span><span class="no">B4</span><span class="w">          </span><span class="no">st.a</span><span class="w">    </span><span class="no">r16</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">sp</span><span class="p">,</span><span class="mi">0xC</span><span class="err">+</span><span class="no">var_10</span><span class="p">]</span>
+<span class="nl">.start:</span><span class="err">01</span><span class="nf">C001AA</span><span class="w"> </span><span class="no">FC</span><span class="w"> </span><span class="mi">1</span><span class="no">C</span><span class="w"> </span><span class="mi">48</span><span class="w"> </span><span class="no">B4</span><span class="w">          </span><span class="no">st.a</span><span class="w">    </span><span class="no">r17</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">sp</span><span class="p">,</span><span class="mi">0x10</span><span class="err">+</span><span class="no">var_14</span><span class="p">]</span>
+<span class="nl">.start:</span><span class="err">01</span><span class="nf">C001AE</span><span class="w"> </span><span class="no">FC</span><span class="w"> </span><span class="mi">1</span><span class="no">C</span><span class="w"> </span><span class="mi">88</span><span class="w"> </span><span class="no">B4</span><span class="w">          </span><span class="no">st.a</span><span class="w">    </span><span class="no">r18</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">sp</span><span class="p">,</span><span class="mi">0x14</span><span class="err">+</span><span class="no">var_18</span><span class="p">]</span>
+<span class="nl">.start:</span><span class="err">01</span><span class="nf">C001B2</span><span class="w"> </span><span class="no">FC</span><span class="w"> </span><span class="mi">1</span><span class="no">C</span><span class="w"> </span><span class="no">C8</span><span class="w"> </span><span class="no">B4</span><span class="w">          </span><span class="no">st.a</span><span class="w">    </span><span class="no">r19</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">sp</span><span class="p">,</span><span class="mi">0x18</span><span class="err">+</span><span class="no">var_1C</span><span class="p">]</span>
+<span class="nl">.start:</span><span class="err">01</span><span class="nf">C001B6</span><span class="w"> </span><span class="no">FC</span><span class="w"> </span><span class="mi">1</span><span class="no">C</span><span class="w"> </span><span class="mi">08</span><span class="w"> </span><span class="no">B5</span><span class="w">          </span><span class="no">st.a</span><span class="w">    </span><span class="no">r20</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">sp</span><span class="p">,</span><span class="mi">0x1C</span><span class="err">+</span><span class="no">var_20</span><span class="p">]</span>
+<span class="nl">.start:</span><span class="err">01</span><span class="nf">C001BA</span><span class="w"> </span><span class="no">FC</span><span class="w"> </span><span class="mi">1</span><span class="no">C</span><span class="w"> </span><span class="mi">48</span><span class="w"> </span><span class="no">B5</span><span class="w">          </span><span class="no">st.a</span><span class="w">    </span><span class="no">r21</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">sp</span><span class="p">,</span><span class="mi">0x20</span><span class="err">+</span><span class="no">var_24</span><span class="p">]</span>
+<span class="nl">.start:</span><span class="err">01</span><span class="nf">C001BE</span><span class="w"> </span><span class="no">FC</span><span class="w"> </span><span class="mi">1</span><span class="no">C</span><span class="w"> </span><span class="no">C8</span><span class="w"> </span><span class="no">B6</span><span class="w">          </span><span class="no">st.a</span><span class="w">    </span><span class="no">fp</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">sp</span><span class="p">,</span><span class="mi">0x24</span><span class="err">+</span><span class="no">var_28</span><span class="p">]</span>
+</code></pre></div>
+
+<p><strong>After (9.3):</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="nl">.start:</span><span class="err">01</span><span class="nf">C001A6</span><span class="w"> </span><span class="no">FC</span><span class="w"> </span><span class="mi">1</span><span class="no">C</span><span class="w"> </span><span class="mi">08</span><span class="w"> </span><span class="no">B4</span><span class="w">          </span><span class="no">push</span><span class="w">    </span><span class="no">r16</span>
+<span class="nl">.start:</span><span class="err">01</span><span class="nf">C001AA</span><span class="w"> </span><span class="no">FC</span><span class="w"> </span><span class="mi">1</span><span class="no">C</span><span class="w"> </span><span class="mi">48</span><span class="w"> </span><span class="no">B4</span><span class="w">          </span><span class="no">push</span><span class="w">    </span><span class="no">r17</span>
+<span class="nl">.start:</span><span class="err">01</span><span class="nf">C001AE</span><span class="w"> </span><span class="no">FC</span><span class="w"> </span><span class="mi">1</span><span class="no">C</span><span class="w"> </span><span class="mi">88</span><span class="w"> </span><span class="no">B4</span><span class="w">          </span><span class="no">push</span><span class="w">    </span><span class="no">r18</span>
+<span class="nl">.start:</span><span class="err">01</span><span class="nf">C001B2</span><span class="w"> </span><span class="no">FC</span><span class="w"> </span><span class="mi">1</span><span class="no">C</span><span class="w"> </span><span class="no">C8</span><span class="w"> </span><span class="no">B4</span><span class="w">          </span><span class="no">push</span><span class="w">    </span><span class="no">r19</span>
+<span class="nl">.start:</span><span class="err">01</span><span class="nf">C001B6</span><span class="w"> </span><span class="no">FC</span><span class="w"> </span><span class="mi">1</span><span class="no">C</span><span class="w"> </span><span class="mi">08</span><span class="w"> </span><span class="no">B5</span><span class="w">          </span><span class="no">push</span><span class="w">    </span><span class="no">r20</span>
+<span class="nl">.start:</span><span class="err">01</span><span class="nf">C001BA</span><span class="w"> </span><span class="no">FC</span><span class="w"> </span><span class="mi">1</span><span class="no">C</span><span class="w"> </span><span class="mi">48</span><span class="w"> </span><span class="no">B5</span><span class="w">          </span><span class="no">push</span><span class="w">    </span><span class="no">r21</span>
+<span class="nl">.start:</span><span class="err">01</span><span class="nf">C001BE</span><span class="w"> </span><span class="no">FC</span><span class="w"> </span><span class="mi">1</span><span class="no">C</span><span class="w"> </span><span class="no">C8</span><span class="w"> </span><span class="no">B6</span><span class="w">          </span><span class="no">push</span><span class="w">    </span><span class="no">fp</span>
+</code></pre></div>
+
+<h3 id="x86x64">x86/x64</h3>
+<ul>
+<li>Follow indirect jumps where target is known at analysis time</li>
+<li>Fixed MPX hintable NOP handling</li>
+</ul>
+<h3 id="powerpc">PowerPC</h3>
+<ul>
+<li>Fixed wrong plain offset on <code>addi</code> instruction</li>
+</ul>
+<h3 id="risc-v_1">RISC-V</h3>
+<ul>
+<li>Fixed endless auto-analysis loop</li>
+<li>Enum members now get proper xrefs</li>
+</ul>
+<h3 id="arm64">ARM64</h3>
+<h4 id="svesme-instructions-for-iphone-17-kernel">SVE/SME Instructions for iPhone 17 Kernel</h4>
+<p>IDA 9.3 can now decode Scalable Vector Extension (SVE) and Scalable Matrix Extension (SME) instructions used in Apple's iPhone 17 kernel:</p>
+<div class="codehilite"><pre><span></span><code><span class="nl">__text:</span><span class="nf">FFFFFE00082434E4</span><span class="w">    </span><span class="no">STR</span><span class="w">     </span><span class="no">Z0</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">X2</span><span class="p">]</span>
+<span class="nl">__text:</span><span class="nf">FFFFFE00082434E8</span><span class="w">    </span><span class="no">STR</span><span class="w">     </span><span class="no">Z1</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">X2</span><span class="p">,</span><span class="mi">#1</span><span class="p">,</span><span class="no">MUL</span><span class="w"> </span><span class="no">VL</span><span class="p">]</span>
+<span class="nl">__text:</span><span class="nf">FFFFFE00082434EC</span><span class="w">    </span><span class="no">STR</span><span class="w">     </span><span class="no">Z2</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">X2</span><span class="p">,</span><span class="mi">#2</span><span class="p">,</span><span class="no">MUL</span><span class="w"> </span><span class="no">VL</span><span class="p">]</span>
+<span class="nl">__text:</span><span class="nf">FFFFFE00082434F0</span><span class="w">    </span><span class="no">STR</span><span class="w">     </span><span class="no">Z3</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">X2</span><span class="p">,</span><span class="mi">#3</span><span class="p">,</span><span class="no">MUL</span><span class="w"> </span><span class="no">VL</span><span class="p">]</span>
+<span class="na">...</span>
+<span class="nl">__text:</span><span class="nf">FFFFFE00082AFF48</span><span class="w">    </span><span class="no">UZP1</span><span class="w">    </span><span class="no">V0.4S</span><span class="p">,</span><span class="w"> </span><span class="no">V0.4S</span><span class="p">,</span><span class="w"> </span><span class="no">V1.4S</span>
+<span class="nl">__text:</span><span class="nf">FFFFFE0008240118</span><span class="w">    </span><span class="no">ZIP1</span><span class="w">    </span><span class="no">V2.4S</span><span class="p">,</span><span class="w"> </span><span class="no">V2.4S</span><span class="p">,</span><span class="w"> </span><span class="no">V2.4S</span>
+</code></pre></div>
+
+<p>These instructions were previously shown as raw bytes or undefined opcodes.</p>
+<h4 id="memory-tagging-extension-mte-intrinsics">Memory Tagging Extension (MTE) Intrinsics</h4>
+<p>The decompiler now produces clean intrinsic calls for ARM Memory Tagging Extension instructions, replacing inline assembly blocks. MTE is used in iOS 18+ and Android for memory safety.</p>
+<p><strong>Before (9.2) - inline assembly:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="kr">__int64</span><span class="w"> </span><span class="kr">__fastcall</span><span class="w"> </span><span class="n">create_tag</span><span class="p">(</span><span class="kr">__int64</span><span class="w"> </span><span class="n">_X0</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a2</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="kr">__int64</span><span class="w"> </span><span class="n">result</span><span class="p">;</span><span class="w"> </span><span class="c1">// x0</span>
+<span class="w">  </span><span class="n">_X8</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a2</span><span class="p">;</span>
+<span class="w">  </span><span class="kr">__asm</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">IRG</span><span class="w">             </span><span class="n">X0</span><span class="p">,</span><span class="w"> </span><span class="n">X0</span><span class="p">,</span><span class="w"> </span><span class="n">X8</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kr">__int64</span><span class="w"> </span><span class="kr">__fastcall</span><span class="w"> </span><span class="n">increment_tag1</span><span class="p">(</span><span class="kr">__int64</span><span class="w"> </span><span class="n">_X0</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="kr">__int64</span><span class="w"> </span><span class="n">result</span><span class="p">;</span><span class="w"> </span><span class="c1">// x0</span>
+<span class="w">  </span><span class="kr">__asm</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">ADDG</span><span class="w">            </span><span class="n">X0</span><span class="p">,</span><span class="w"> </span><span class="n">X0</span><span class="p">,</span><span class="w"> </span><span class="err">#</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="err">#</span><span class="mi">7</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kr">__int64</span><span class="w"> </span><span class="kr">__fastcall</span><span class="w"> </span><span class="n">get_tag1</span><span class="p">(</span><span class="kr">__int64</span><span class="w"> </span><span class="n">_X0</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="kr">__int64</span><span class="w"> </span><span class="n">result</span><span class="p">;</span><span class="w"> </span><span class="c1">// x0</span>
+<span class="w">  </span><span class="kr">__asm</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">LDG</span><span class="w">             </span><span class="n">X0</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">X0</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kr">__int64</span><span class="w"> </span><span class="kr">__fastcall</span><span class="w"> </span><span class="n">set_tag1</span><span class="p">(</span><span class="kr">__int64</span><span class="w"> </span><span class="n">result</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="kr">__asm</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">STG</span><span class="w">             </span><span class="n">X0</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">X1</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kr">__int64</span><span class="w"> </span><span class="kr">__fastcall</span><span class="w"> </span><span class="n">subtract_pointers</span><span class="p">(</span><span class="kr">__int64</span><span class="w"> </span><span class="n">_X0</span><span class="p">,</span><span class="w"> </span><span class="kr">__int64</span><span class="w"> </span><span class="n">_X1</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="kr">__int64</span><span class="w"> </span><span class="n">result</span><span class="p">;</span><span class="w"> </span><span class="c1">// x0</span>
+<span class="w">  </span><span class="kr">__asm</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">SUBP</span><span class="w">            </span><span class="n">X0</span><span class="p">,</span><span class="w"> </span><span class="n">X0</span><span class="p">,</span><span class="w"> </span><span class="n">X1</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>After (9.3) - clean intrinsics:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="kr">__fastcall</span><span class="w"> </span><span class="n">create_tag</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">a1</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a2</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">__arm_mte_create_random_tag</span><span class="p">(</span><span class="n">a1</span><span class="p">,</span><span class="w"> </span><span class="n">a2</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="kr">__fastcall</span><span class="w"> </span><span class="n">increment_tag1</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">a1</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">__arm_mte_increment_tag</span><span class="p">(</span><span class="n">a1</span><span class="p">,</span><span class="w"> </span><span class="mi">7u</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="kr">__fastcall</span><span class="w"> </span><span class="n">get_tag1</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">a1</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">__arm_mte_get_tag</span><span class="p">(</span><span class="n">a1</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="kr">__fastcall</span><span class="w"> </span><span class="n">set_tag1</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">result</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">a2</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">__arm_mte_set_tag</span><span class="p">(</span><span class="n">a2</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">unsigned</span><span class="w"> </span><span class="kr">__int64</span><span class="w"> </span><span class="kr">__fastcall</span><span class="w"> </span><span class="n">subtract_pointers</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">a1</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">a2</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">__arm_mte_ptrdiff</span><span class="p">(</span><span class="n">a1</span><span class="p">,</span><span class="w"> </span><span class="n">a2</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Supported MTE Intrinsics:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Instruction</th>
+<th>Intrinsic</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IRG</code></td>
+<td><code>__arm_mte_create_random_tag(ptr, mask)</code></td>
+<td>Create random tag</td>
+</tr>
+<tr>
+<td><code>ADDG</code></td>
+<td><code>__arm_mte_increment_tag(ptr, offset)</code></td>
+<td>Increment tag value</td>
+</tr>
+<tr>
+<td><code>GMI</code></td>
+<td><code>__arm_mte_exclude_tag(ptr, excluded)</code></td>
+<td>Get excluded tag mask</td>
+</tr>
+<tr>
+<td><code>LDG</code></td>
+<td><code>__arm_mte_get_tag(ptr)</code></td>
+<td>Load allocation tag</td>
+</tr>
+<tr>
+<td><code>STG</code></td>
+<td><code>__arm_mte_set_tag(ptr)</code></td>
+<td>Store allocation tag</td>
+</tr>
+<tr>
+<td><code>SUBP</code></td>
+<td><code>__arm_mte_ptrdiff(a, b)</code></td>
+<td>Pointer difference ignoring tags</td>
+</tr>
+</tbody>
+</table>
+<h4 id="arm64-decoding-of-cssc-instructions">ARM64: Decoding of CSSC Instructions</h4>
+<p>Added decoding for comparison and min/max instructions (SMAX, SMIN, UMAX, UMIN, ABS, CNT, CTZ)</p>
+<h4 id="movmovk-address-construction">MOV/MOVK Address Construction</h4>
+<p>Disassembler and decompiler now properly optimize ARM64 address construction patterns using MOV/MOVK/MOVW/MOVT instruction sequences, even if scattered, and produce proper cross references.</p>
+<p><strong>Before (9.2):</strong></p>
+<div class="codehilite"><pre><span></span><code>.text:00000000000005FC                 MOV             X8, #0
+.text:0000000000000600                 MOV             W9, #0x64AE
+.text:0000000000000604                 MOVK            X8, #0,LSL#16
+.text:0000000000000608                 MOVK            W9, #0x299E,LSL#16
+.text:000000000000060C                 MOVK            X8, #0,LSL#32
+.text:0000000000000610                 MOVK            X8, #0,LSL#48
+</code></pre></div>
+
+<p><strong>After (9.3):</strong></p>
+<div class="codehilite"><pre><span></span><code>.text:00000000000005FC                 MOV             X8, #(WORD0(unk_16120))
+.text:0000000000000600                 MOV             W9, #(WORD0(0x299E64AE))
+.text:0000000000000604                 MOVK            X8, #(WORD1(unk_16120)),LSL#16
+.text:0000000000000608                 MOVK            W9, #(WORD1(0x299E64AE)),LSL#16
+.text:000000000000060C                 MOVK            X8, #(WORD2(unk_16120)),LSL#32
+.text:0000000000000610                 MOVK            X8, #(WORD3(unk_16120)),LSL#48
+</code></pre></div>
+
+<h4 id="minor">Minor</h4>
+<ul>
+<li><strong>AARCH64 Relocations</strong>: Support for MOVW_UABS_G[0-3] with custom reference handlers</li>
+<li><strong>iOS PAC Stubs</strong>: Improved recognition of <code>__auth_stubs</code> sections</li>
+<li><strong>BTI-enabled PLT</strong>: Recognition of Branch Target Identification-enabled ELF PLT stubs</li>
+</ul>
+<h3 id="andes-andestar-v3-nds32">Andes Andestar V3 NDS32</h3>
+<p>IDA now features a processor module for the Andestar V3 NDS32 architecture.</p>
+<p><strong>The Andes AndeStar V3 NDS32</strong> is a patented, 32-bit, RISC-style instruction set architecture (ISA) featuring mixed 16-bit/32-bit instructions for power and code density efficiency. It is most used in a wide range of deeply embedded systems and low-power applications, such as IoT devices, microcontrollers, wearables, storage devices and drones.</p>
+<hr />
+<h2 id="decompiler_2">Decompiler</h2>
+<h3 id="v850-decompiler">V850 Decompiler</h3>
+<p>IDA 9.3 introduces decompiler support for the Renesas V850 (aka NEC850 aka RH850) architecture, a popular 32-bit RISC processor used extensively in automotive ECUs and industrial applications. It supports both the modern RH850 ABI and the legacy GCC V850 ABI.</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="kr">__fastcall</span><span class="w"> </span><span class="n">matgen</span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">a1</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a2</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a3</span><span class="p">,</span><span class="w"> </span><span class="n">_DWORD</span><span class="w"> </span><span class="o">*</span><span class="n">a4</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a5</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a6</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a7</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a8</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">a9</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">v9</span><span class="p">;</span><span class="w"> </span><span class="c1">// r27</span>
+<span class="w">  </span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">v10</span><span class="p">;</span><span class="w"> </span><span class="c1">// r28</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">v11</span><span class="p">;</span><span class="w"> </span><span class="c1">// r29</span>
+<span class="w">  </span><span class="kt">float</span><span class="w"> </span><span class="n">v12</span><span class="p">;</span><span class="w"> </span><span class="c1">// r10</span>
+<span class="w">  </span><span class="kt">float</span><span class="w"> </span><span class="n">v13</span><span class="p">;</span><span class="w"> </span><span class="c1">// r11</span>
+<span class="w">  </span><span class="n">_DWORD</span><span class="w"> </span><span class="o">*</span><span class="n">v14</span><span class="p">;</span><span class="w"> </span><span class="c1">// r11</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">;</span><span class="w"> </span><span class="c1">// r10</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="p">;</span><span class="w"> </span><span class="c1">// r24</span>
+<span class="w">  </span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">v17</span><span class="p">;</span><span class="w"> </span><span class="c1">// r27</span>
+<span class="w">  </span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">v18</span><span class="p">;</span><span class="w"> </span><span class="c1">// r29</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="p">;</span><span class="w"> </span><span class="c1">// r28</span>
+<span class="w">  </span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">v20</span><span class="p">;</span><span class="w"> </span><span class="c1">// [sp+18h] [-10h]</span>
+<span class="w">  </span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">v21</span><span class="p">;</span><span class="w"> </span><span class="c1">// [sp+1Ch] [-Ch]</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">v22</span><span class="p">;</span><span class="w"> </span><span class="c1">// [sp+20h] [-8h]</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">v23</span><span class="p">;</span><span class="w"> </span><span class="c1">// [sp+24h] [-4h]</span>
+
+<span class="w">  </span><span class="o">*</span><span class="n">a9</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">a3</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">v20</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a1</span><span class="p">;</span>
+<span class="w">    </span><span class="n">v23</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">a2</span><span class="p">;</span>
+<span class="w">    </span><span class="n">v21</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a1</span><span class="p">;</span>
+<span class="w">    </span><span class="n">v22</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="n">v9</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1325</span><span class="p">;</span>
+<span class="w">    </span><span class="k">do</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="n">v10</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v21</span><span class="p">;</span>
+<span class="w">      </span><span class="n">v11</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">      </span><span class="k">do</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="o">++</span><span class="n">v11</span><span class="p">;</span>
+<span class="w">        </span><span class="n">v9</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)(</span><span class="mi">3125</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">((</span><span class="mi">3125</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">v9</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x8000FFFF</span><span class="p">))</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mh">0x10000</span><span class="p">;</span>
+<span class="w">        </span><span class="n">v12</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="kt">double</span><span class="p">)</span><span class="n">v9</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">32768.0</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.00006103515625</span><span class="p">;</span>
+<span class="w">        </span><span class="o">*</span><span class="n">v10</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v12</span><span class="p">;</span>
+<span class="w">        </span><span class="n">v13</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v12</span><span class="p">;</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">v12</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="o">*</span><span class="n">a9</span><span class="w"> </span><span class="p">)</span>
+<span class="w">          </span><span class="n">v13</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">a9</span><span class="p">;</span>
+<span class="w">        </span><span class="o">*</span><span class="n">a9</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v13</span><span class="p">;</span>
+<span class="w">        </span><span class="o">++</span><span class="n">v10</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">      </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">v11</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">a3</span><span class="w"> </span><span class="p">);</span>
+<span class="w">      </span><span class="o">++</span><span class="n">v22</span><span class="p">;</span>
+<span class="w">      </span><span class="n">v21</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="p">)((</span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">v21</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">v23</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">v22</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">a3</span><span class="w"> </span><span class="p">);</span>
+<span class="w">    </span><span class="n">v14</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a4</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">a3</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="w"> </span><span class="p">)</span>
+<span class="w">      </span><span class="o">*</span><span class="n">v14</span><span class="o">++</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">a3</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">j</span><span class="w"> </span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="n">v17</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v20</span><span class="p">;</span>
+<span class="w">      </span><span class="n">v18</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">a4</span><span class="p">;</span>
+<span class="w">      </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">a3</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">k</span><span class="w"> </span><span class="p">)</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="o">*</span><span class="n">v18</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">v18</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="o">*</span><span class="n">v17</span><span class="o">++</span><span class="p">;</span>
+<span class="w">        </span><span class="o">++</span><span class="n">v18</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">      </span><span class="n">v20</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="p">)((</span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">v20</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">v23</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="microcode-manipulation">Microcode Manipulation</h3>
+<p>The Microcode Viewer now supports deleting instructions and specifying values for registers and local variables to influence the decompilation process.</p>
+<h3 id="fine-grained-control-of-assignment-propagation">Fine Grained Control of Assignment Propagation</h3>
+<p>Added user-controllable "Forbid assignment propagation" option (available from the context menu).</p>
+<h3 id="value-range-optimization">Value Range Optimization</h3>
+<p>The analysis of conditionals now includes enhanced value range tracking.\
+For instance, in a conditional such as <code>(unsigned int)(a2 - 1) &lt;= 5</code>, we can determine that <code>a2</code> falls within the interval <code>[1, 6]</code>.</p>
+<p><strong>Real-world example</strong>:</p>
+<div class="codehilite"><pre><span></span><code>    if ( (unsigned int)v7 &gt;= 0xA000 )
+    {
+      ...
+      if ( (unsigned int)(v7 - 0x1000) &gt; 0x1000 )
+      {
+</code></pre></div>
+
+<p>The second <code>if</code> statement is now discarded since its condition will always be true.</p>
+<h3 id="decompile-all-now-in-ida-home-ida-pro-essential">"Decompile all" now in IDA Home &amp; IDA Pro Essential</h3>
+<p>Now available in IDA Home &amp; Essential editions</p>
+<hr />
+<h2 id="debuggers">Debuggers</h2>
+<h3 id="android-14-native-debugging">Android 14+ native debugging</h3>
+<p>The Android debugger now properly handles Android 14 (and more recent) apps. Since PAC is becoming more prevalent also in the Android world, we also added support for properly stepping over protected indirect control flow transfer instructions (RETAA, ...).</p>
+<p><img alt="Android 14+ native debugging" src="../../../gitbook/assets/android_debugging.png" /></p>
+<h3 id="stack-view-dereferencing">Stack View Dereferencing</h3>
+<p>The debugger stack view now supports automatic dereferencing, matching the functionality previously available only in the register widget. View pointed-to values directly in the stack view during debugging sessions. You can enable this option via the context menu, under Data format → Addresses with dereferencing.</p>
+<p><img alt="Stack View Dereferencing" src="../../../gitbook/assets/stack_view_deref.png" /></p>
+<hr />
+<h2 id="user-interface">User Interface</h2>
+<h3 id="faster-dirtree-widgets">Faster Dirtree Widgets</h3>
+<p>We have done a first pass of speed improvements. While IDA 9.2 could at times take a very long time to respond (esp. with large selections), IDA 9.3 will be much more pleasant to work with.</p>
+<ul>
+<li>Widgets exposing tabular data should be behaving considerably better with large datasets</li>
+<li>Search operations are now much snappier for widgets with huge amounts of entries (100k+)</li>
+<li>Sorting &amp; filtering (e.g., <code>Ctrl</code>+ <code>F</code>) have been improved along the way</li>
+</ul>
+<p>Further performance optimizations are planned, so stay tuned!</p>
+<h3 id="xref-tree">Xref Tree</h3>
+<p>The Xref Tree widget introduced in IDA 9.2 has been significantly enhanced. The tree can now leverage the register tracker and decompiler to display known function argument values at call sites, providing immediate insight into the parameters being passed to functions without needing to navigate to each individual call site.</p>
+<p><img alt="Xref Tree with Parameter Values" src="../../../gitbook/assets/xref_tree_93.png" /></p>
+<p>Additional improvements include:</p>
+<ul>
+<li>Multi-selection support with standard <code>Shift</code> and <code>Ctrl</code> modifiers for batch operations</li>
+<li>Search functionality: press <code>/</code> to open search, then use <code>F3</code> to jump between matches (only works with data that has already been expanded in the tree)</li>
+<li>Column management: columns can be reordered and resized, with a context menu on column headers to control which columns are displayed</li>
+<li>Action system integration: xref tree actions can now be mapped and customized just like any other IDA GUI action, allowing for personalized keyboard shortcuts and workflow integration</li>
+<li>Improved dark theme support on macOS</li>
+</ul>
+<h3 id="xref-graph">Xref Graph</h3>
+<p>This release improves mostly the graph interaction.</p>
+<ul>
+<li>Now, you don't need to chase the nodes anymore, as they won't move when the cursor is hovering over them. Additionally, <strong>it's now possible to pin the nodes in place</strong> so you can always know exactly where they are - just press <code>P</code> to do so.</li>
+<li>Furthermore, in order to keep the graph responsive, we've added a warning that will pop up when the graph's capacity is exceeded. This way, you won't accidentally overload the graph and cause it to slow down. The capacity can be adjusted in the configuration file.</li>
+<li>Graph management is now located in a logical place: View → Graphs → Manage... and a lot of tiny improvements done.</li>
+<li>Finally, the Xref Graph now <strong>supports a dark theme</strong>. Your eyes will thank us!</li>
+</ul>
+<p><img alt="Xref Graph Default Theme" src="../../../gitbook/assets/xref_graph_default.png" /> <img alt="Xref Graph Dark Theme" src="../../../gitbook/assets/xref_graph_dark.png" /></p>
+<h3 id="jump-anywhere-improvements">Jump Anywhere Improvements</h3>
+<ul>
+<li>Faster parallel search for large databases (improved search responsiveness)</li>
+<li>Added support for demangled names</li>
+<li>Improved search ranking algorithm</li>
+<li>Better integration with the "undo" mechanism</li>
+</ul>
+<h3 id="platform-specific">Platform-Specific</h3>
+<ul>
+<li><strong>Linux Wayland</strong>: Fixed app icon display, improved docking behavior</li>
+<li><strong>macOS</strong>: Dark mode toggle in toolbar, <code>.i64</code> bundle type extension, DockMenu with recent files</li>
+</ul>
+<h3 id="general-improvements">General Improvements</h3>
+<ul>
+<li>System shortcuts for listing start/end navigation (<code>Ctrl</code>+ <code>Home</code>/<code>End</code>)</li>
+<li>License borrowing calendar selector</li>
+<li>Local Types: Removed redundant "Parse declarations" command</li>
+</ul>
+<hr />
+<h2 id="minor_1">Minor</h2>
+<ul>
+<li>arm: detect objc stubs padding (brk #1 instructions)</li>
+<li>ui: output: add possibility to control auto scrolling (registry setting)</li>
+<li>ui: output: shift-click to set selections</li>
+<li>ui: jumpanywhere: efficient indexer search algorithm</li>
+</ul>
+<hr />
+<h2 id="sdk-build">SDK &amp; Build</h2>
+<ul>
+<li><strong>Simplified build process for developers</strong>:</li>
+<li>The C++ SDK now supports CMake for building</li>
+<li>The IDAPython build process has been simplified to work with SWIG 4.2 and 4.3 from default package managers (apt on Linux, winget on Windows, brew on macOS), eliminating the need for manually-built SWIG</li>
+<li><strong>Direct Lumina API access</strong> via lumina.hpp (C++) and ida_lumina (Python), enabling devs to extract and apply Lumina metadata programmatically from within IDA.</li>
+<li><strong>Other Enhancements</strong>:</li>
+<li>Added <code>get_import_entry()</code> public function (for PE files only!)</li>
+<li><strong>Hex-Rays SDK</strong>: Split <code>hexrays.hpp</code> into 4 files for better modularity:</li>
+<li><code>hexrays.hpp</code> (main header, reduced size)</li>
+<li><code>hexrays_ctree.hpp</code> (C tree definitions)</li>
+<li><code>hexrays_defs.hpp</code> (definitions and constants)</li>
+<li><code>hexrays_micro.hpp</code> (microcode definitions)</li>
+</ul>
+<hr />
+<h2 id="idalib">idalib</h2>
+<ul>
+<li><code>idat -v</code> option for verbose output</li>
+<li>Prevent idat from deleting existing IDBs</li>
+<li>Allow batch mode for temporary databases</li>
+<li><code>-S</code> command line switch enabled for IDA Home</li>
+</ul>
+<hr />
+<h2 id="security-third-party-dependencies">Security &amp; Third Party Dependencies</h2>
+<ul>
+<li>llvm: update llvm to 21.1.5</li>
+<li>z3: update z3 to 4.15.3</li>
+<li>pcre: update pcre to 10.47 (fixes CVE-2025-58050)</li>
+<li>clp: update to clp 1.17.10 / CoinUtils 2.11.12</li>
+<li>libdwarf: update libdwarf to 2.2.0</li>
+</ul>
+<h2 id="known-issues">Known Issues</h2>
+<ul>
+<li>PySide6 crashes under Python 3.14</li>
+</ul>
+<div class="hint hint-info"><p><strong>Share your feedback</strong></p>
+<p>Spotted a bug or have a suggestion to the IDA 9.3 beta release? Let us know and contribute to IDA evolution:</p>
+<ul>
+<li>via <a href="https://support.hex-rays.com">support</a> (<em>Early access</em> feedback form), or</li>
+<li>at <a href="mailto:support@hex-rays.com">support@hex-rays.com</a></li>
+</ul></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../release-notes/9/9_3/9_3.html"><span>Previous</span>IDA 9.3</a><a class="pager-next" href="../../../release-notes/9/9_2/9_2.html"><span>Next</span>IDA 9.2</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="release-notes/9/9_3beta/9_3beta.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

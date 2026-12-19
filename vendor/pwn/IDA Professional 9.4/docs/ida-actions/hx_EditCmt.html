@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_EditCmt · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="edit-comment">Edit comment...</h1>
+<h2 id="description">Description</h2>
+<p>This command edits the indented comment for the current line or the current variable. It can be applied to the local variable definition area (at the top of the output) and to the function statement area (at the bottom of the output).</p>
+<p>If applied to the local variable definition area, this command edits the comment for the current local variable. Otherwise the comment for the current line will be edited.</p>
+<p>Please note that due to the highly dynamic nature of the output, the decompiler uses a rather complex <a href="http://hexblog.com/2007/08/coordinate_system_for_hexrays.html">coordinate system</a> to attach comments. Some output lines will not have a coordinate in this system. You cannot edit comments for these lines. We will try to overcome this limitation in the future but it might take some time and currently we do not have a clear idea how to improve the existing coordinate system.</p>
+<p>Each time the output text changes the decompiler will rearrange the entered comments so they are displayed close to their original locations. However, if the output changes too much, the decompiler could fail to display some comments. Such comments are called "<strong>orphan comments</strong>". All orphan comments are printed at the very end of the output text.</p>
+<p>You can cut and paste them to the correct locations or you can delete them with the "<strong>Delete orphan comments</strong>" command using the right-click menu.</p>
+<p>The starting line position for indented comments can be configured by the user. Please check the COMMENT_INDENT parameter in the <a href="../core/decompiler/reference/config.html">configuration</a> file. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_EditBlockCmt.html"><span>Previous</span>hx\_EditBlockCmt</a><a class="pager-next" href="../ida-actions/hx_EditType.html"><span>Next</span>hx\_EditType</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_EditCmt.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

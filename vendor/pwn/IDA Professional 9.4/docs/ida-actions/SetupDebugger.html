@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SetupDebugger · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="debugger-options">Debugger options...</h1>
+<h2 id="description">Description</h2>
+<p>Open Debugger setup dialog.
+This dialog box allows to specify different settings related to the debugger.</p>
+<h3 id="events">Events</h3>
+<ul>
+<li>
+<p><strong>Suspend on debugging start</strong></p>
+<p>If selected, the debugger will suspend directly once the debugging starts.
+*   <strong>Evaluate event condition on exit</strong></p>
+<p>If selected, the debugger will evaluate the event condition immediately before closing the debugging session (once we receive PROCESS_EXITED or PROCESS_DETACHED event)
+*   <strong>Suspend on process entry point</strong></p>
+<p>If selected, the debugger will insert a temporary breakpoint at the main entry point of the debugged application.
+*   <strong>Suspend on thread start/exit</strong></p>
+<p>If selected, the debugger will suspend if a new thread starts or if an existing thread terminates.
+*   <strong>Suspend on library load/unload</strong></p>
+<p>If selected, the debugger will suspend if a new library is loaded or if a previously loaded library is unloaded.
+*   <strong>Suspend on debugging message</strong></p>
+<p>If selected, the debugger will suspend if the debugged application generates a message destined to the debugger.</p>
+</li>
+</ul>
+<h3 id="event-condition">Event condition</h3>
+<p>When one or more debug events (see above) are checked, then this option is used to specify a condition. In the following example, the debugger will suspend the process whenever a module with the name test.dll is loaded:</p>
+<div class="codehilite"><pre><span></span><code>    get_event_id() == LIB_LOADED &amp;&amp; strstr(get_event_module_name(), &quot;test.dll&quot;) != -1
+</code></pre></div>
+
+<h3 id="log">Log</h3>
+<ul>
+<li>
+<p><strong>Segment modifications</strong></p>
+<p>If selected, the debugger will print information regarding segment modifications (creation, deletion, or resizing of segments) since the last event. Note that the debugger doesn't continuously track segment modifications, but detects those only if a debugging event occurs.
+*   <strong>Thread start/exit</strong></p>
+<p>If selected, the debugger will print a message if a new thread starts or if an existing thread terminates.
+*   <strong>Library load/unload</strong></p>
+<p>If selected, the debugger will print a message if a new library is loaded or if a previously loaded library is unloaded.
+*   <strong>Breakpoint</strong></p>
+<p>If selected, the debugger will print a message if the debugged process reaches a breakpoint.
+*   <strong>Debugging message</strong></p>
+<p>If selected, the debugger will print debugging messages from the application.</p>
+</li>
+</ul>
+<h3 id="options">Options</h3>
+<ul>
+<li>
+<p><strong>Reconstruct the stack</strong></p>
+<p>If selected, the debugger will try to reconstruct the chain of stack frames, based on information available on the stack and in the function stack variables.
+*   <strong>Show debugger breakpoint instructions</strong></p>
+<p>If selected, the debugger will show breakpoint instructions inserted by the debugger itself. This function is mainly useful if the user wants to see the real content of the memory.
+*   <strong>Use hardware temporary breakpoints</strong></p>
+<p>If selected, IDA will try to use hardware breakpoints for the temporary breakpoints used to implement the "step over" and "run to" functionality. This feature is useful when debugging read-only or self-modifying code, since it does not change the contents of the memory. IDA will fall back to software breakpoints if the attempt to set a hardware breakpoint fails.
+*   <strong>Autoload PDB files</strong></p>
+<p>If selected, IDA will invoke the PDB plugin to try to load PDB symbols for every new module loaded into process.
+*   <strong>Optimize single-stepping</strong></p>
+<p>Prevent debugger memory refreshes when single-stepping. See debugger_t::DBG_FLAG_FAST_STEP
+*   <strong>Disable ASLR</strong></p>
+<p>Disable Address space layout randomization (ASLR). Optional, valid if debugger declares this option is supported, see debugger_t::DBG_FLAG_DISABLE_ASLR
+*   <strong>Set as just-in-time debugger</strong></p>
+<p>If changed from off to on, IDA will try to register itself as a just-in-time debugger (invoked by the system in case of application crashes) on dialog close. Optional, valid only for Windows OS.</p>
+</li>
+</ul>
+<h3 id="buttons">Buttons</h3>
+<ul>
+<li>
+<p><strong>Edit exceptions</strong></p>
+<p>This button allows the user to setup exceptions (#exceptions) how the debugger will react to specific exceptions.
+*   <strong>Reload exceptions</strong></p>
+<p>This button reloads the exception table from the exceptions.cfg file.
+*   <strong>Set specific options</strong></p>
+<p>Set debugger options (parameters that are specific to the debugger module). Optional, valid if debugger has the additional specific options. See debugger_t::ev_set_dbg_options</p>
+</li>
+</ul>
+<h3 id="exceptions">Exceptions</h3>
+<p>This dialog box allows to setup how the debugger will react to specific exceptions. For each exception, two settings can be specified, simply by selecting the desired exception, and clicking the 'Edit' button in the popup menu.</p>
+<ul>
+<li>
+<p><strong>Suspend program</strong>: Specify whether the debugger will suspend when the exception occurs. If 'Passed to' == application and the application handles the exception successfully, the execution will not be suspended regardless of the 'Suspend' value.</p>
+</li>
+<li>
+<p><strong>Passed to</strong>: Specify whether the exception will be passed to the application itself or handled by the debugger. If the debugged program contains exception handling code, it is better to select 'Application'.</p>
+</li>
+</ul>
+<p><strong>Report</strong>:
+- <strong>Warn</strong>: Show a warning message with the exception information.
+- <strong>Log</strong>: Instead of displaying a warning message, log to the output window the exception information.
+- <strong>Silent</strong>: Do not show a warning message nor log to the output window.</p>
+<p>For new exceptions being added by the "Insert" command, you have to specify the exception name and code. These values must be unique, the name cannot be empty, and the code cannot be zero.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/SetupData.html"><span>Previous</span>SetupData</a><a class="pager-next" href="../ida-actions/SetupHidden.html"><span>Next</span>SetupHidden</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/SetupDebugger.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hx\_InvertSign · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="invert-sign">Invert sign</h1>
+<h2 id="description">Description</h2>
+<p>It negates the constant and resets the enum/char flag if it was set.
+When this command is applied the first time to a negative constant, the output will seemingly stay the same. However, the list of symbolic constants available to the <kbd>M<kbd/> hotkey changes. For example, if the constant is '-2', then before inverting the sign the symbolic constants corresponding to '-2' are available. After inverting the sign the symbolic constants corresponding to '2' are available.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/hx_InvertIf.html"><span>Previous</span>hx\_InvertIf</a><a class="pager-next" href="../ida-actions/hx_JmpLocalType.html"><span>Next</span>hx\_JmpLocalType</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/hx_InvertSign.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

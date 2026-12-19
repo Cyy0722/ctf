@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BreakpointEdit · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="breakpointedit">BreakpointEdit</h1>
+<h2 id="description">Description</h2>
+<p>Edit breakpoint settings. This command opens a dialog to edit an existing breakpoint.</p>
+<p><img alt="Breakpoint settings dialog" src="../gitbook/assets/Breakpoint-settings.png" /></p>
+<h2 id="location">Location</h2>
+<p>The breakpoint location: either an absolute address, a symbol name, a module+offset combination, or a source file name and a line number. The exact location syntax depends on the breakpoint kind: absolute, module relative, symbolic, or source code.</p>
+<h2 id="condition">Condition</h2>
+<p>This IDC expression will be evaluated each time the breakpoint is reached. If the expression returns true (non-zero), the debugger will execute the selected actions. Please note that you can use the register names in the IDC scripts when the debugger is active.</p>
+<p><strong>Example conditions:</strong></p>
+<ul>
+<li><code>EAX == EBX+5</code></li>
+<li><code>get_wide_dword(ESP+0x10) == 34</code></li>
+</ul>
+<p>You can also use the "..." button to enter a multiline condition, or specify another scripting language to use.</p>
+<h3 id="breakpoint-conditions">Breakpoint conditions</h3>
+<p>You can use the "Condition" field of the breakpoint properties to enter an expression which is evaluated when the breakpoint is hit. It can be either an actual condition or just any valid code in <a href="https://idc.docs.hex-rays.com/Bpts.html">IDC</a> or another supported scripting language syntax. By using the "..." button, you can open a multi-line editor for the condition and switch the scripting language used for evaluating it.</p>
+<p><strong>Expressions</strong></p>
+<p>If you enter an expression, the result will be used to determine whether the selected actions are executed. Some examples of IDC expressions:</p>
+<p>Check if EAX is equal to 5:</p>
+<div class="codehilite"><pre><span></span><code>EAX==5
+</code></pre></div>
+
+<p>Check if the first argument to the function is 1:</p>
+<div class="codehilite"><pre><span></span><code>get_wide_dword(ESP)==1
+</code></pre></div>
+
+<p>Interpret the second argument to the function as a pointer to Unicode string, print it, and return 0 (so that the execution continues immediately):</p>
+<div class="codehilite"><pre><span></span><code>msg(&quot;Filename: %s\n&quot;, get_strlit_contents(get_wide_dword(ESP+4), -1, STRTYPE_UNICODE)), 0
+</code></pre></div>
+
+<p>Set EAX to 0 and continue:</p>
+<div class="codehilite"><pre><span></span><code>EAX=0,0
+</code></pre></div>
+
+<p><strong>Statements</strong>.</p>
+<p>You can enter several statements in the multi-line editor. If the last one is a 'return' statement, it is used as the result of the condition. Otherwise the condition is assumed to return 0.</p>
+<p>See also</p>
+<ul>
+<li><a href="https://idc.docs.hex-rays.com">Index of IDC functions</a></li>
+</ul>
+<h2 id="settings">Settings</h2>
+<ul>
+<li><strong>Enabled</strong>: If the breakpoint is enabled or disabled. Disabled breakpoints are not written to the debugged process.</li>
+<li><strong>Hardware</strong>: If enabled, IDA will use a hardware breakpoint. The breakpoint mode and size must be specified for them (see below).</li>
+<li><strong>Module relative</strong>: The breakpoint location is stored as a combination of a module name and an offset. This kind of breakpoint is useful for DLLs that are loaded to various addresses because their addresses cannot be calculated in advance. Example: kernel32+0x1234</li>
+<li><strong>Symbolic</strong>: The breakpoint location is stored as a combination of a symbol name and a possible offset. This kind of breakpoint is useful for symbols that can be imported from different DLLs because their addresses cannot be calculated in advance. Example: myfunc+44</li>
+<li><strong>Source code</strong>: The breakpoint location is stored as a combination of a source file name and a line number. Can be used only if the source code of the debugged application is available. Example: myfile.cpp:55</li>
+<li><strong>Low level condition</strong>: Evaluate the condition on the remote computer. Such conditions are faster, especially during remote debugging, because there is no network traffic between IDA and the remote computer on each breakpoint hit.</li>
+</ul>
+<h2 id="low-level-breakpoint-conditions">Low level breakpoint conditions</h2>
+<p>Low level breakpoint conditions can be used to speed up the debugger. They are evaluated like this:</p>
+<ul>
+<li>In case of remote debugging, the condition is evaluated on the remote computer. The following actions are bypassed:</li>
+<li>sending of the breakpoint event to the local computer</li>
+<li>switching from debthread to the main thread</li>
+<li>updating internal IDA structures and caches</li>
+<li>updating the screen</li>
+<li>In case of local debugging, the condition is evaluated at low level. The following actions are bypassed:</li>
+<li>switching from debthread to the main thread</li>
+<li>updating internal IDA structures and caches</li>
+<li>updating the screen</li>
+</ul>
+<p>In both cases, there is a significant speed up. This improvement imposes some limitations on the breakpoint condition:</p>
+<ul>
+<li>only <a href="../developer/idc/core-concepts/expressions.html">IDC</a> expressions can be used for low level conditions</li>
+<li>only functions marked as 'thread-safe' may be called</li>
+<li>only entire registers can be accessed (e.g. EAX is ok but AL is not) Essentially this means that the only available functions are:</li>
+<li>read/write process registers</li>
+<li>read/write process memory</li>
+<li>file i/o</li>
+<li>auxiliary string and object functions</li>
+<li>msg() function (for debugging the breakpoint conditions)</li>
+</ul>
+<h2 id="actions">Actions</h2>
+<ul>
+<li><strong>Break</strong>: Suspend the debugged application.</li>
+<li><strong>Trace</strong>: Add a new entry to the trace log.</li>
+<li><strong>Refresh debugger memory</strong>: By default, IDA does not refresh the memory config before evaluating a breakpoint condition. This option enables the refresh. To refresh it manually, call <a href="https://idc.docs.hex-rays.com/DebEvents.html?_gl=1*1cpj6g0*_ga*MzE4MzM4MzQxLjE3NTY5MDg3OTc.*_ga_Y2G1VBHRDB*czE3NjM0NjQ2OTAkbzEyMiRnMSR0MTc2MzQ2NDg2OSRqNTYkbDAkaDA.">refresh_debugger_memory</a>.</li>
+<li><strong>Enable tracing</strong>: Enable tracing when the breakpoint hits. This is different from trace breakpoints (where only a new entry is added to the trace log).</li>
+<li><strong>Disable tracing</strong>: Disable tracing when the breakpoint fires.</li>
+<li><strong>Tracing type</strong>:</li>
+<li>Instruction (Action <code>ToggleTraceInstructions</code>)</li>
+<li>Function (Action <code>ToggleTraceFunctions</code>)</li>
+<li>Basic block level (Action <code>ToggleTraceBasicBlocks</code>)</li>
+</ul>
+<p>Tracing types can be selected for breakpoints where enable/disable tracing have been selected.</p>
+<h2 id="size">Size</h2>
+<p>Number of bytes to watch: 1, 2 or 4 bytes for normal hardware breakpoints. Any size for page breakpoints.</p>
+<h2 id="hardware-breakpoint-mode">Hardware breakpoint mode</h2>
+<p>The access type the breakpoint will react: read/write, write, execute.</p>
+<p>In the case of Intel hardware breakpoints, some limitations are enforced (in contrast with page breakpoints). It is impossible to create more than 4 hardware breakpoints. The address of the breakpoint must be aligned appropriately:</p>
+<ul>
+<li>2-byte breakpoints must be word-aligned.</li>
+<li>4-byte breakpoints must be dword-aligned.</li>
+</ul>
+<p>Please note that hardware breakpoints occur AFTER the instruction execution while software breakpoints occur BEFORE the instruction.</p>
+<p>Usually, it is easier to use software breakpoints, except if:</p>
+<ul>
+<li>we want to be sure the memory is not modified by the debugger (instruction breakpoints modify the debugged process memory)</li>
+<li>we want to detect accesses to data bytes</li>
+<li>the specified address is write protected (really rare!)</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/BreakpointDisable.html"><span>Previous</span>BreakpointDisable</a><a class="pager-next" href="../ida-actions/BreakpointEnable.html"><span>Next</span>BreakpointEnable</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/BreakpointEdit.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

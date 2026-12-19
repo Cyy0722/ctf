@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SetColors · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="setcolors">SetColors</h1>
+<h2 id="description">Description</h2>
+<p>Setup colors. The IDA Colors dialog lets you change the active theme or fine-tune the one currently in use. Each tab lets you customize specific parts of the UI.</p>
+<p><img alt="IDA Colors" src="../gitbook/assets/colors.png" /></p>
+<p>IDA keeps the color configuration in the registry. There are 3 predefined schemes. The user can modify the existing schemes or add his own schemes. New schemes should be added to the "themes" subdirectory in IDA.</p>
+<h3 id="windows-11-style-contrast">Windows 11 style contrast</h3>
+<p>By default, IDA uses the "out-of-the-box" Qt style - named <code>windows11</code>.</p>
+<p>That style mimics the core Microsoft Windows 11 theme, with which some users have reported some discomfort due to low-contrast hints.</p>
+<p>This is observable especially in "tabular" widgets, where the selection painted using an somewhat discrete overlay:</p>
+<p><img alt="Windows 11 style tabular view selection" src="../gitbook/assets/windows11_contrast.png" /></p>
+<p>Addressing this naïvely (e.g., by overriding the selection entries through CSS) might do more harm than good though, so we have decided against that.</p>
+<p>Instead, we recommend using the Qt "Fusion" style, which offers significantly better contrast:</p>
+<p><img alt="Fusion style tabular view selection" src="../gitbook/assets/fusion_contrast.png" /></p>
+<p>This is achievable by <a href="https://learn.microsoft.com/en-us/windows/win32/procthread/environment-variables">opening the "Environment variables" dialog</a>, and adding an entry called <code>QT_STYLE_OVERRIDE</code> with the value <code>fusion</code>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/SelectUnionMember.html"><span>Previous</span>SelectUnionMember</a><a class="pager-next" href="../ida-actions/SetDemangledNames.html"><span>Next</span>SetDemangledNames</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/SetColors.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

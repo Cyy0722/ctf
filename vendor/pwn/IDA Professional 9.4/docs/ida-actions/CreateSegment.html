@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CreateSegment · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="create-segment">Create segment...</h1>
+<h2 id="description">Description</h2>
+<p>This command allows you to create a new segment. </p>
+<p>If you select a range using the anchor, IDA will propose the start address and the end address of the selection as defaults for the segment bounds.</p>
+<p>You need to specify at least:
+- the segment start address
+- the segment end address (excluded from the range)
+- the segment base</p>
+<p>Click <a href="../core/disassembler/concepts/segment-address-space.html">here</a> to learn about addressing model used in IDA.</p>
+<p>If "sparse storage" is set, IDA will use special sparse storage method for the segment. This method is recommended for huge segments. Later, it is possible to change the storage method of any region using <a href="https://idc.docs.hex-rays.com/set_storage_type.html">set_storage_type</a> IDC function.</p>
+<p>If another segment already exists at the specified address, the existing segment is truncated and the new segment lasts from the specified start address to the next segment (or specified end address, whichever is lower). If the old and the new segments have the same base address, instructions/data will not be discarded by IDA. Otherwise, IDA will discard all instructions/data of the new segment.</p>
+<p>An additional segment may be created by IDA to cover the range after the end of the new segment. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/CpuregsZeroRegister.html"><span>Previous</span>CpuregsZeroRegister</a><a class="pager-next" href="../ida-actions/CreateStructFromData.html"><span>Next</span>CreateStructFromData</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/CreateSegment.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

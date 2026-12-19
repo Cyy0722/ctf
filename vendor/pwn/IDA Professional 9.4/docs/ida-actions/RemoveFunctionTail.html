@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RemoveFunctionTail · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="remove-function-tail">Remove function tail...</h1>
+<h2 id="description">Description</h2>
+<p>Remove function tail.
+This command removes the function tail at the cursor from a function definition.
+If there are several parent functions for the current function tail range, IDA will ask to select the parent function(s) to remove the tail from.
+After the confirmation, the current function tail range will be removed from the selected function definition.
+If the parent was the only owner of the current tail, then the tail will be destroyed. Otherwise it will still be present in the database. If the removed parent was the owner of the tail, then another function will be selected as the owner. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/ReloadFile.html"><span>Previous</span>ReloadFile</a><a class="pager-next" href="../ida-actions/RenameRegister.html"><span>Next</span>RenameRegister</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/RemoveFunctionTail.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

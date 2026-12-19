@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDA 9.0sp1 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="ida-90sp1">IDA 9.0sp1</h1>
+<p><strong>IDA 9.0.20241216 (SP1)</strong> December 19, 2024</p>
+<p>This Service Pack of IDA 9.0 focuses on bugfixes, along with IDAPython API and SDK enhancements, introducing new, simplified endpoints. You can download the latest IDA installer from <a href="https://my.hex-rays.com/dashboard/download-center/downloads">My Hex-Rays portal</a>.</p>
+<h2 id="ida-feeds-improvements">IDA Feeds improvements</h2>
+<p>We streamlined the IDA Feeds plugin execution and resolved issues with loading when idalib could not be located or was not correctly installed. Last but not least, we delivered UI enhancements to make the plugin experience more intuitive.</p>
+<p><strong>See also:</strong></p>
+<ul>
+<li>Take a look at the <a href="../../../extensions/plugins/concepts/plugins-shipped-with-ida/ida-feeds/">IDA Feeds installation and configuration guide</a></li>
+</ul>
+<p><strong>Complete IDA Feeds changelist:</strong></p>
+<ul>
+<li>added undo/redo context menu options for standalone app</li>
+<li>allow running the plugin without having to install and configure the idapro python module</li>
+<li>fall back to sequential probing when rpyc module is not available</li>
+<li>fill the already applied signatures on plugin initialization</li>
+<li>various usability and performance improvements</li>
+</ul>
+<h2 id="idapython-sdk-improvements">IDAPython / SDK improvements</h2>
+<p>We've added several helpers to improve the user experience using our APIs. These new endpoints, among other things, streamline managing and operating on types.</p>
+<p>In the spirit of further improving accessibility &amp; usage of our API, we also:</p>
+<ul>
+<li>updated the <a href="../../../developer/idapython/how-tos/idapython-porting-guide-ida-9.html">Porting Guide</a>, considering recent API improvements.</li>
+<li>prepared new <a href="../../../developer/idapython/idapython-examples.html">examples</a>, mostly under <strong>Working with types</strong> category.</li>
+<li>revamped the IDAPython <a href="https://python.docs.hex-rays.com/">reference documentation</a> to improve cross-referencing.</li>
+</ul>
+<p>We've also added support for <strong>Python 3.13</strong>.</p>
+<p><strong>IDAPython / SDK changes:</strong></p>
+<ul>
+<li>addded support for Python 3.13</li>
+<li>added <code>tinfo_t</code> convenience constructors</li>
+<li><code>tinfo_t(c_decl:str)</code> (to parse a C type definition)</li>
+<li><code>tinfo_t(ordinal=N:int)</code> to fetch by ordinal</li>
+<li><code>tinfo_t(name=N:str)</code> to fetch by name</li>
+<li><code>tinfo_t(tid=N:int)</code> to fetch by <code>tid_t</code></li>
+<li>added <code>tinfo_t.add_edm</code> to simplify building enumerations</li>
+<li>added <code>tinfo_t.add_udm</code> convenience methods</li>
+<li>added <code>tinfo_t.get_udm</code> (either by name, or by index)</li>
+<li>added <code>tinfo_t.get_udm_by_offset</code></li>
+<li>added <code>tinfo_t</code> iterators, for easy member manipulation:</li>
+<li><code>tinfo_t.iter_struct</code></li>
+<li><code>tinfo_t.iter_union</code></li>
+<li><code>tinfo_t.iter_udt</code></li>
+<li><code>tinfo_t.iter_enum</code></li>
+<li>added <code>til_t.get_named_type</code> and <code>til_t.get_numbered_type</code>, making it more idiomatic to retrieve types from a library</li>
+<li>added <code>til_t.named_types</code> and <code>til_t.numbered_types</code> generators</li>
+<li>added <code>udt_type_data_t.get_best_fit_member</code></li>
+<li>added convenience <code>funcarg_t</code> constructors</li>
+<li>added convenience <code>udm_t</code> constructors</li>
+<li>added convenience <code>edm_t</code> constructor</li>
+<li>added many new examples of using core API functions into <code>examples/types/</code></li>
+<li>added <code>empty()</code> method to udt member type (<code>udm_t</code>) and enum constant type (<code>edm_t</code>)</li>
+<li><code>func_type_data_t</code> now defaults to <code>CM_CC_UNKNOWN</code> calling convention</li>
+<li>added <code>append()</code> and <code>extend()</code> to all <code>qvector</code>-based types</li>
+<li>added <code>get_process_options2</code> to retrieve the list of environment variables</li>
+<li>the <code>displayhook</code> now uses <code>__repr__</code>, and not <code>__str__</code>, to print information</li>
+<li>expose <code>get_undo_action_label()</code>, <code>get_redo_action_label()</code></li>
+<li>expose needed functions for checking if a file is a startup signature</li>
+</ul>
+<h2 id="ui-improvements">UI improvements</h2>
+<p><strong>Complete UI changelist:</strong></p>
+<ul>
+<li>do not offer to apply startup signatures by default</li>
+<li>local types: allow adding comments on gaps by creating a dummy field automatically</li>
+<li>local types: enabled "Remove gap" action on padding bytes at the end of fixed layout struct</li>
+<li>local types: removed "repeatable" checkbox from the comment form since all such comments are repeatable</li>
+</ul>
+<h2 id="other-improvements">Other improvements</h2>
+<ul>
+<li>installer: install <code>defs.h</code> header with decompiler helpers into <code>include/</code></li>
+<li>kernel: added new parameters REGTRACK_MAX_XREFS, REGTRACK_MAX_BBLK_INSNS, REGTRACK_MAX_VALS to limit tracking in complex binaries</li>
+<li>licensing: show the number of floating license seats available in the "License manager" dialog</li>
+<li>lumina: improved the <code>lumina_server</code>'s <code>--recreate-schema</code> help text</li>
+</ul>
+<h2 id="complete-list-of-bugfixes">Complete list of bugfixes:</h2>
+<ul>
+<li>BUGFIX: decompiler: fixed multiple interrs</li>
+<li>BUGFIX: decompiler: <code>hxe_flowchart</code> event would have the wrong argument 'fc'</li>
+<li>BUGFIX: decompiler: in rare cases a goto label would be misplaced</li>
+<li>BUGFIX: decompiler: <code>refresh_ctext()</code> would not refresh the function name if it was renamed</li>
+<li>BUGFIX: decompiler: split <code>__asm</code> blocks when there are interleaved instructions that have been optimized out</li>
+<li>BUGFIX: DWARF: fixed interr 2766 during debugger session</li>
+<li>BUGFIX: DWARF: bitfield members could be missing in types imported from binaries with DWARF5 debug info</li>
+<li>BUGFIX: eh34: make exception blocks boundaries more precise</li>
+<li>BUGFIX: elf: deliberately misleading info about section headers could confuse IDA</li>
+<li>BUGFIX: IDA Free/Home: fix misleading message when opening .idb files</li>
+<li>BUGFIX: ida_feeds: fixed mismatch in number of matchess when probing vs applying</li>
+<li>BUGFIX: ida_feeds: popup menu action was not displayed before running plugin once</li>
+<li>BUGFIX: idalib: a program using the C++ idalib API could crash on Windows</li>
+<li>BUGFIX: idalib: fixed crash when calling <code>open_database()</code> multiple times without closing</li>
+<li>BUGFIX: idalib: python activation script was not working with relative paths in Python 3.8</li>
+<li>BUGFIX: idalib: write informational messages to the default logging location instead of the console</li>
+<li>BUGFIX: IDAPython: <code>Hexrays_Hooks.collect_warnings</code> was not usable</li>
+<li>BUGFIX: IDAPython: <code>IDP_Hooks.ev_get_abi_info</code> was not usable</li>
+<li>BUGFIX: IDAPython: <code>set_process_options()</code> could not be used to set environment variables for debugging</li>
+<li>BUGFIX: IDAPython: using <code>mop_t.make_insn</code> could result in a double-free, and crash IDA</li>
+<li>BUGFIX: IDC: appcall could report an error instead of the function's return value</li>
+<li>BUGFIX: IDT: fixed potential crash when parsing corrupted ids files</li>
+<li>BUGFIX: installer: IDA Free for Linux was missing the local debugger</li>
+<li>BUGFIX: kernel: index comments for arrays inside structures would be wrong</li>
+<li>BUGFIX: kernel: fix stack overflow when parsing some incomplete types</li>
+<li>BUGFIX: kernel: fixed crash when parsing an invalid .sig file format</li>
+<li>BUGFIX: kernel: fixed crash when printing type with invalid base type</li>
+<li>BUGFIX: kernel: <code>get_udm_tid()</code> could crash if wrong idx was passed to it</li>
+<li>BUGFIX: kernel: parsing an ill-formed type could crash IDA</li>
+<li>BUGFIX: kernel: <code>tinfo_t::get_innermost_udm()</code> could crash with division by 0 if zero-sized members were present</li>
+<li>BUGFIX: kernel: TID was not preserved for renamed enum constant</li>
+<li>BUGFIX: lumina_server: the server could reject creating of new users in case local authentication was used</li>
+<li>BUGFIX: lumina_server: the <code>-L</code> argument (to point at a license file) was not honored</li>
+<li>BUGFIX: makesig: "Create SIG file..." could lead to IDA exiting on some binaries</li>
+<li>BUGFIX: merge: merging of a large fixed structure whith a small one was buggy</li>
+<li>BUGFIX: PC: disabling "Locate and create jump tables" analysis option was not honored by the processor module</li>
+<li>BUGFIX: PyQt5: IDA could crash or exit with iterr 1442 when using PyQt5 on Linux with Python 3.12</li>
+<li>BUGFIX: teams: vault_server could crash at the initialization or login time if it failed to open the sqlite database</li>
+<li>BUGFIX: UI: .wasm files were not listed in the "Open file" dialog by default</li>
+<li>BUGFIX: UI: IDA could fail to rename stack frame members from the disasembly view</li>
+<li>BUGFIX: UI: it was not possible to select the first line in hex view if it did't start on 16-alined address</li>
+<li>BUGFIX: UI: Local Types: do not apply filtering and ordering of the types chooser (the left pane) to the listing (the right pane) when "Show selection only" is off</li>
+<li>BUGFIX: UI: opening IDA without an IDB or a license and performing a check-for-update operation, could cause INTERR 41270</li>
+<li>BUGFIX: UI: pulling graph nodes too far up, could result in rendering glitches)</li>
+<li>BUGFIX: UI: switching between CLI interpreters didn't work if "new shortcuts" were enabled</li>
+<li>BUGFIX: UI: text search results in graph mode displayed labels instead of instructions</li>
+<li>BUGFIX: WASM: fix "out of order subsection" loader error on some files</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../release-notes/9/9_1/9_1.html"><span>Previous</span>IDA 9.1</a><a class="pager-next" href="../../../release-notes/9/9_0/9_0.html"><span>Next</span>IDA 9.0</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="release-notes/9/9_0sp1/9_0sp1.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RenameRegister · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="rename-register">Rename register...</h1>
+<h2 id="description">Description</h2>
+<p>Rename a general processor register.
+This command allows you to rename a processor general register to some meaningful name. While this is not used very often on IBM PCs, it is especially useful on RISC processors with lots of registers. For example, a general register R9 is not very meaningful and a name like 'CurrentTime' is much better.</p>
+<p>This command can be used to define a new register name as well as to remove it. Just move the cursor on the register name and press enter. If you enter the new register name as an empty string, then the definition will be deleted.</p>
+<p>If you have selected a range before using this command, then the definition will be restricted to the selected range. But in any case, the definition cannot cross the function boundaries.</p>
+<p>You cannot use this command if the current instruction does not belong to any function. </p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../ida-actions/RemoveFunctionTail.html"><span>Previous</span>RemoveFunctionTail</a><a class="pager-next" href="../ida-actions/RepeatLastPaletteCommand.html"><span>Next</span>RepeatLastPaletteCommand</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="ida-actions/RenameRegister.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>
