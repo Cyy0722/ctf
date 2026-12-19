@@ -1,0 +1,48 @@
+扫描 978 个文件 | 可执行 753 | 共享库 49 | 跳过 176
+去重后题目 747 道（每目录取一个可执行样本）
+
+架构: {'x86-64/64': 541, 'i386/32': 181, 'arm/32': 15, 'aarch64/64': 5, 'mips/32': 5}
+
+保护组合 TOP6
+   183  PIE=1 NX=1 Canary=1 RELRO=full
+   168  PIE=0 NX=1 Canary=1 RELRO=partial
+   147  PIE=0 NX=1 Canary=0 RELRO=partial
+    40  PIE=0 NX=1 Canary=1 RELRO=full
+    35  PIE=1 NX=1 Canary=1 RELRO=partial
+    34  PIE=0 NX=0 Canary=0 RELRO=partial
+
+入口轴首选（静态，未动态验证）
+   382  entry:heap
+   268  entry:stack_overflow
+    37  entry:fmtstr
+    34  entry:shellcode
+    26  None
+
+目标轴出现次数
+   535  target:libc_leak
+    81  target:direct_call
+    60  target:shellcode
+    39  target:syscall
+    30  target:system_direct
+    24  target:system_string
+     2  target:decoy_call
+
+弱标签 112 道
+  覆盖率    90 (80%)  ← 想到没有
+  首选命中  61 (54%)  ← 排对没有
+    漏: 标签=rop       实测=['entry:fmtstr', 'target:system_direct'] babyrop
+    漏: 标签=shellcode 实测=[] rctf_2019_shellcoder
+    漏: 标签=ret2text  实测=['entry:stack_overflow', 'entry:fmtstr', 'target:libc_leak'] babystack
+    漏: 标签=shellcode 实测=['entry:heap', 'entry:fmtstr', 'entry:stack_overflow', 'target:libc_leak'] pwn3
+    漏: 标签=ret2text  实测=['entry:stack_overflow', 'target:libc_leak'] bs
+    漏: 标签=ret2text  实测=['entry:stack_overflow', 'target:libc_leak'] babystack
+    序: 标签=ret2libc  实测序=['entry:stack_overflow', 'target:libc_leak'] ret2libc
+    序: 标签=ret2text  实测序=['entry:stack_overflow', 'target:system_direct'] pwn1
+    序: 标签=heap      实测序=['entry:shellcode', 'entry:heap'] huxiangbei_2019_hacknote
+    序: 标签=fmtstr    实测序=['entry:heap', 'entry:stack_overflow'] suctf_2019_playfmt
+    序: 标签=fmtstr    实测序=['entry:stack_overflow', 'entry:fmtstr'] axb_2019_fmt32
+    序: 标签=fmtstr    实测序=['entry:stack_overflow', 'entry:fmtstr'] axb_2019_fmt64
+
+平均实测事实数 40.1 | 含未知项 100%
+
+明细已写入 devtools/out/brief_report.json
