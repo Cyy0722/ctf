@@ -1,0 +1,5 @@
+elasticsearch>=9,<10
+connexion[uvicorn]>=3,<4
+gunicorn
+starlette
+httpx2

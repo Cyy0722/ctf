@@ -1,0 +1,10 @@
+.App {
+  padding: 1rem;
+  font-size: 0.95rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.findbutton {
+  margin-top: 0.25rem;
+}
