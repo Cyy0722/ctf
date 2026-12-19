@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrate from Legacy Hex-Rays License Server · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="migrate-from-legacy-hex-rays-license-server">Migrate from Legacy Hex-Rays License Server</h1>
+<h2 id="introduction">Introduction</h2>
+<p>Up to 9.0 release, our floating license management has been based around the following components:</p>
+<ul>
+<li>the license server manager, lmadmin, provided by Flexera</li>
+<li>the vendor daemon, hexrays, provided by Hex-Rays</li>
+</ul>
+<p>As of the IDA Pro new release (9.0) and its new licensing model these have been replaced by:</p>
+<ul>
+<li>The Hex-Rays License Server, and</li>
+<li>lsadm command line tool</li>
+</ul>
+<p>Both components are provided by Hex-Rays.</p>
+<h2 id="differences-between-the-servers">Differences between the servers</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Flexera</th>
+<th>Hex-Rays</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Server setup</strong></td>
+<td>Two binaries and processes: <code>lmadmin</code> or <code>lmdrd</code> server + <code>hexrays</code> vendor daemon</td>
+<td>Single binary (<code>license_server</code>)</td>
+</tr>
+<tr>
+<td><strong>Ports required</strong></td>
+<td>Two ports required, plaintext communication</td>
+<td>Single TCP port, communication protected by TLS</td>
+</tr>
+<tr>
+<td><strong>OS supported</strong></td>
+<td>Server available for Windows, Linux, or macOS x64. Manual service configuration on Linux.</td>
+<td>Server available for Linux x64 only. Automatic configuration of systemd service at install time.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="migration-steps">Migration steps</h2>
+<p>Moving from the 8.4 to the 9.0 license server management infrastructure is really easy:</p>
+<ul>
+<li>First make sure that you have the license server admin guide at hand.</li>
+<li>Follow the installation steps (section 2 of the admin guide).</li>
+<li>Install an IDA 9.0 instance and test your installation by trying to connect to the license server, to select a license, borrow and finally return it.</li>
+</ul>
+<p>You are now ready to switch.</p>
+<h2 id="attention-points-for-the-switch">Attention points for the switch</h2>
+<p>Since an 8.4 client will not be able to connect to the new license server (and a 9.0 client won't be able to connect to the 8.4 license server), you should make sure that all users are using the new clients which are configured with the correct server and port. If your workflow requires using 8.4, you can keep the old server running until all users have switched to the new IDA version. Then you can stop and decommission the old server.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../add-ons/floating-license/admin/license-server/license-server-checklist.html"><span>Previous</span>Installation Checklist</a><a class="pager-next" href="../../../add-ons/floating-license/admin/license-server-on-wsl.html"><span>Next</span>Configure Hex-Rays License Server on WSL</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="add-ons/floating-license/admin/hex-rays-license-server-migration-guide.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

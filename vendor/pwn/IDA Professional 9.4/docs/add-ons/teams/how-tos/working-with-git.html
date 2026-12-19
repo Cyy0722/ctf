@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working with Git · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="working-with-git">Working with Git</h1>
+<p>This tutorial covers the most common, day-to-day tasks you will want to perform on your IDBs with the Git backend.</p>
+<div class="hint hint-success"><p>Using Vault already? See the <a href="migrating-from-vault-to-git.html">Vault to Git Migration</a> tutorial to get started.</p></div>
+<p>All the commands described here live under the <strong>Teams</strong> menu. When a Git repository is open, the IDA status bar also shows the current workspace, remote, branch, user, and the version of the <code>git-ida</code> driver in use, so you always know what context you are working in.</p>
+<div class="hint hint-info"><p>To drive the repository from a terminal or a script, see <a href="git_ida_cli.html">Using <code>git-ida</code> from the command line</a> tutorial.</p></div>
+<hr />
+<h2 id="before-you-begin">Before you begin</h2>
+<p>Not set up yet? Start with the <a href="../getting-started/getting-started-git.html#setup">Git backend setup</a> first.</p>
+<hr />
+<h2 id="committing">Committing</h2>
+<p>A commit captures the current state of your IDB in the repository history.</p>
+<ol>
+<li>From the <strong>Teams</strong> menu, choose <strong>Commit</strong>.</li>
+<li>Enter a short message describing what changed (e.g. <em>"Renamed crypto helpers and annotated the dispatcher"</em>). The commit message field keeps a history, so previously used messages are available from a drop-down.</li>
+</ol>
+<p><img alt="Commit message" src="../../../gitbook/assets/IDA_Teams_Git_commit.png" /></p>
+<ol start="3">
+<li>Click <strong>Commit</strong>, or — if the repository has a remote — <strong>Commit and Push</strong> to also publish the commit to the server in one step.</li>
+</ol>
+<p>Behind the scenes IDA:</p>
+<ul>
+<li>Saves the database to disk.</li>
+<li>Stages the IDB file.</li>
+<li>Records a commit authored by your configured Git identity.</li>
+<li>Optionally pushes the new commit to the remote.</li>
+</ul>
+<p>If you ever just want to publish commits you already made (for example, because you chose <strong>Commit</strong> without pushing), use <strong>Teams → Push</strong>. If the remote has moved forward in the meantime, the push will fail and IDA will suggest that you pull first — see the next section.</p>
+<div class="hint hint-info"><p>There is no separate "stage files" step. IDA always commits the current IDB. Auxiliary files such as <code>.gitignore</code> and <code>.gitattributes</code> are managed automatically when the repository is created or cloned.</p></div>
+<hr />
+<h2 id="synchronizing-files">Synchronizing files</h2>
+<p>Synchronizing means making sure your local copy and the remote both have each other's latest commits. IDA exposes two complementary operations:</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Direction</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Teams → Pull</strong></td>
+<td>server → you</td>
+<td>The current IDB only.</td>
+</tr>
+<tr>
+<td><strong>Teams → Push</strong></td>
+<td>you → server</td>
+<td>All local commits on the current branch.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="pulling">Pulling</h3>
+<p>When you choose <strong>Teams → Pull</strong>:</p>
+<ol>
+<li>IDA saves your current database so nothing in memory is lost.</li>
+<li>IDA fetches from the remote. If you are already up to date, the operation finishes immediately.</li>
+<li>If the remote has new commits for this IDB, IDA extracts three versions side by side:
+   * <strong>local</strong> — your current working copy,
+   * <strong>remote</strong> — the latest version on the server,
+   * <strong>base</strong> — the last common ancestor of the two.</li>
+<li>A second IDA instance is launched in the background to attempt an <strong>automatic three-way merge</strong>. If it succeeds, the merged result is saved back as a new merge commit on top of your branch, and your IDB is reloaded with the merged content.</li>
+<li>If automatic merging fails because of conflicts, IDA offers to open the interactive merge view — see <a href="working-with-git.html#resolving-conflicts">Resolving conflicts</a> below.</li>
+</ol>
+<h3 id="pushing">Pushing</h3>
+<p><strong>Teams → Push</strong> publishes your local commits to the remote branch. If this is the first time you push from a freshly created repository, IDA also configures the upstream tracking branch for you.</p>
+<p>If the push is rejected because the remote has diverged from your local copy, pull first to integrate the remote changes, then push again.</p>
+<h3 id="managing-several-repositories-at-once">Managing several repositories at once</h3>
+<p>If you work on multiple repositories, <strong>Teams → Manage Repositories</strong> opens a chooser listing every repository IDA knows about (path, branch, and remote).</p>
+<p><img alt="Manage Repositories" src="../../../gitbook/assets/IDA_Teams_Git_manage_repositories.png" /></p>
+<p>Right-clicking a row lets you <strong>Pull</strong> or <strong>Push</strong> that repository without having to open one of its databases first. The <strong>Delete</strong> entry removes the repository from disk and from IDA's list (it is disabled if a database from that repository is currently open).</p>
+<hr />
+<h2 id="viewing-the-history-of-an-idb">Viewing the history of an IDB</h2>
+<p>To browse past versions of the currently open IDB, use <strong>Teams → History</strong>.</p>
+<p>The dialog lists up to 100 most recent commits that touched this IDB, with columns for:</p>
+<ul>
+<li><strong>Commit</strong> — short hash,</li>
+<li><strong>Date</strong> — commit date,</li>
+<li><strong>Author</strong> and <strong>Email</strong>,</li>
+<li><strong>Message</strong> — your commit summary.</li>
+</ul>
+<p><img alt="Commits History" src="../../../gitbook/assets/IDA_Teams_Git_history_for_idb.png" /></p>
+<p>From this view you can:</p>
+<ul>
+<li><strong>Compare two revisions.</strong> Select two commits (<kbd>Ctrl</kbd> + click in the chooser) and press <kbd>Enter</kbd>, or right-click and pick <strong>Compare revisions</strong>. IDA extracts the two versions of the IDB and launches a side-by-side comparison in a new IDA window, using the same diff view used for decompiler comparisons.</li>
+<li><strong>Compare a revision with your current work.</strong> Select a single commit, right-click and pick <strong>Compare with working copy</strong>. IDA saves your current database, extracts the chosen revision, and opens a diff window between them.</li>
+</ul>
+<p>The comparison runs in a separate IDA instance, so your current session is never disturbed.</p>
+<div class="hint hint-info"><p>For a quick check of what you have changed since your last commit, you don't need to go through the <strong>History</strong> dialog — see <a href="working-with-git.html#local-changes-at-a-glance"><strong>Local Changes</strong></a> below.</p></div>
+<h3 id="local-changes-at-a-glance">Local changes at a glance</h3>
+<p><strong>Teams → Local Changes</strong> is a shortcut for comparing your current unsaved/uncommitted IDB against the last committed version (<code>HEAD</code>). IDA saves the database, extracts the HEAD version, and opens the diff view between them. This is the fastest way to review what is about to go into your next commit.</p>
+<p><img alt="Local Changes" src="../../../gitbook/assets/IDA_Teams_Git_local_changes.png" /></p>
+<hr />
+<h2 id="reverting-changes">Reverting changes</h2>
+<p>If you want to discard everything you have done since the last commit and start again from a clean slate, use <strong>Teams → Revert Local Changes</strong>.</p>
+<ol>
+<li>IDA asks you to confirm. The current uncommitted state of the IDB is about to be thrown away, and <strong>the operation cannot be undone</strong>.</li>
+</ol>
+<p><img alt="Revert Local changes - confirmation dialog" src="../../../gitbook/assets/IDA_Teams_Git_revert_local_changes.png" /></p>
+<ol start="2">
+<li>On confirmation, IDA restores the IDB file from the last commit (<code>HEAD</code>) and automatically reopens the database so you immediately see the reverted version.</li>
+</ol>
+<p>Reverting only affects the <em>current</em> IDB; other files in the repository are not touched. If you need a more selective rollback (for example, going back to a much older revision), use <strong>History</strong> to extract the revision you want and overwrite the current IDB by hand, then commit the result.</p>
+<hr />
+<h2 id="resolving-conflicts">Resolving conflicts</h2>
+<p>A conflict happens when the same IDB has been changed both locally and on the remote since you last synchronized. IDA tries hard to resolve conflicts for you, and only asks for help when it really cannot decide.</p>
+<p>The conflict flow is triggered automatically when you <strong>Pull</strong>:</p>
+<ol>
+<li><strong>Automatic merge.</strong> IDA launches a background IDA instance that attempts a fully automatic three-way merge between your local copy, the remote copy, and their common ancestor. Most everyday conflicts — distinct renames, comments on different addresses, non-overlapping type changes, etc. — are resolved at this stage without any user interaction.</li>
+<li><strong>Interactive merge.</strong> If the automatic merge cannot decide, IDA shows a message saying <em>"Automatic merge failed due to conflicts. Do you want to resolve conflicts manually?"</em>. Choosing <strong>Yes</strong> opens the standard IDA merge view in a new window, showing the three versions side by side:
+   * <strong>(local)</strong> — your current database,
+   * <strong>(remote)</strong> — the version from the server,
+   * <strong>(base)</strong> — the common ancestor.</li>
+</ol>
+<p><img alt="Resolving conflicts" src="../../../gitbook/assets/IDA_Teams_Git_resolving_conflicts.png" /></p>
+<ol start="3">
+<li><strong>Resolve each conflict.</strong> Work through the conflicting items in the merge view, selecting the version you want to keep (or editing the result) for each one. Use the same merge tooling you would use for any other IDA database merge.</li>
+<li><strong>Finish the merge.</strong> Save and close the merge window when you are done. IDA picks up the merged database, records a merge commit on top of your branch (<code>Merge origin/&lt;branch&gt; into &lt;branch&gt;</code>), and reopens the merged IDB in your main session.</li>
+</ol>
+<p>If you decide <em>not</em> to merge after all — for example, you would rather review the remote changes more carefully first — answer <strong>No</strong> at the prompt. Nothing is committed, and your local IDB is left untouched.</p>
+<h3 id="avoiding-conflicts-in-the-first-place">Avoiding conflicts in the first place</h3>
+<ul>
+<li><strong>Commit often.</strong> Small, focused commits give Git (and IDA) the best chance of merging automatically.</li>
+<li><strong>Pull before you start a longer session.</strong> Bringing the remote changes in early keeps the divergence window short.</li>
+<li><strong>Coordinate on large refactors.</strong> If you are about to restructure a big portion of a binary (mass renames, big struct rewrites, etc.), let your team know so others can pull first.</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../add-ons/teams/how-tos/index.html"><span>Previous</span>How-Tos</a><a class="pager-next" href="../../../add-ons/teams/how-tos/git_ida_cli.html"><span>Next</span>Using git-ida from the command line</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="add-ons/teams/how-tos/working-with-git.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floating point support · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="floating-point-support">Floating point support</h1>
+<p>The x86 decompiler supports floating point instructions. While everything works automatically, the following points are worth noting:</p>
+<ul>
+<li>The decompiler knows about all floating point types, including: <strong>float, double, long double</strong>, and <strong>_TBYTE</strong> (the extended floating format used by x86 FPU). We introduced <strong>_TBYTE</strong> because sizeof(long double) is often different from the size of <strong>_TBYTE</strong>. While sizeof(long double) can be configured in the compiler settings, the size of <strong>_TBYTE</strong> is always equal to 10 bytes.</li>
+<li>The decompiler performs FPU stack analysis, which is similar to the <a href="http://hexblog.com/2006/06/simplex_method_in_ida_pro.html">simplex method</a> performed by IDA. If it fails, the decompiler represents FPU instructions using inline assembler statements. In this case the decompiler adds one more prefix column to the disassembly listing, next to the stack pointer values. This column shows the calculated state of the FPU stack and may help to determine where exactly the FPU stack tracing went wrong.</li>
+<li>Wrong prototypes of the called functions returning a value on the FPU stack may lead to a failure of the FPU stack analysis, leading to inline assembly as explain in the previous bullet point.</li>
+<li>The decompiler ignores all manipulations with the floating point control word. In practice this means that it may miss an unusual rounding mode.</li>
+<li>SSE floating point instructions are represented by <a href="intrinsics.html">intrinsic functions</a>. Scalar SSE instructions are however directly mapped to floating point operations in pseudocode.</li>
+<li>Casts from integers types to floating point types and vice versa are always displayed in the listing, even if the output has the same meaning without them.</li>
+<li>Feel free to report all anomalies and problems with floating point support using the <a href="#" class="unavailable" title="Not included in this offline build">Send database</a> command. This will help us to improve the decompiler and make it more robust. Thank you!</li>
+</ul>
+<p>See also: <a href="../failures.html">Failures and troubleshooting</a></p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/decompiler/concepts/exception-handler.html"><span>Previous</span>Exception handler</a><a class="pager-next" href="../../../core/decompiler/concepts/intrinsics.html"><span>Next</span>Intrinsic functions support</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/decompiler/concepts/fpu.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

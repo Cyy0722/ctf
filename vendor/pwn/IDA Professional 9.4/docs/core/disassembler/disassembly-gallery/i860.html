@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>i860 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="i860">i860</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:000011C0
+.text:000011C0 // =============== S U B R O U T I N E =======================================
+.text:000011C0
+.text:000011C0
+.text:000011C0                 // public _main
+.text:000011C0 _main:                                  // CODE XREF: __main+120↓p
+.text:000011C0                 addu            -0x20, r2, r2
+.text:000011C4                 st.l            0x11(r2), r3
+.text:000011C8                 addu            0x10, r2, r3
+.text:000011CC                 st.l            5(r3), r1
+.text:000011D0                 orh             0, r0, r31
+.text:000011D4                 call            _printf
+.text:000011D8                 or              0xA000, r31, r16
+.text:000011DC                 adds            0x10, r3, r31
+.text:000011E0                 ld.l            4(r3), r1
+.text:000011E4                 ld.l            0(r3), r3
+.text:000011E8                 bri             r1
+.text:000011EC                 shl             r0, r31, r2
+.text:000011EC // End of function _main
+.text:000011EC
+.text:000011F0 // ---------------------------------------------------------------------------
+.text:000011F0                 shl             r0, r0, r0
+.text:000011F4                 shl             r0, r0, r0
+.text:000011F8                 shl             r0, r0, r0
+.text:000011FC                 shl             r0, r0, r0
+.text:00001200
+.text:00001200 // =============== S U B R O U T I N E =======================================
+.text:00001200
+.text:00001200
+.text:00001200                 // public _fclose
+.text:00001200 _fclose:                                // CODE XREF: ___cleanup+68↓p
+.text:00001200                 addu            -0x50, r2, r2
+.text:00001204                 st.l            1(r2), r1
+.text:00001208                 st.l            0x39(r2), r4
+.text:0000120C                 st.l            0x3D(r2), r5
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/i51.html"><span>Previous</span>i51</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/intel-i960.html"><span>Next</span>Intel i960</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/i860.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

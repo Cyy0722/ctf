@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlapped variables · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="overlapped-variables">Overlapped variables</h1>
+<p>In some cases the decompiler cannot produce nice output because the variable allocation fails. It happens because the input contains overlapped variables (or the decompiler mistakenly lumps together memory reads and writes). Overlapped variables are displayed in red so they conspicuously visible. Let us consider some typical situations.</p>
+<h2 id="there-are-readwrite-accesses-that-involve-two-or-more-variables">There are read/write accesses that involve two or more variables</h2>
+<p>For example, consider the following output:</p>
+<div class="codehilite"><pre><span></span><code>  __int64 v1; // qax@2 OVERLAPPED
+  int v2; // ecx@2 OVERLAPPED
+  __int64 result; // qax@4
+
+  if ( *(_BYTE *)(a1 + 5) &amp; 1 )
+  {
+    HIDWORD(v1) = *(_DWORD *)(a1 + 7);
+    v2 = *(_DWORD *)(a1 + 11);
+  }
+  else
+  {
+    HIDWORD(v1) = 0;
+    v2 = 0;
+  }
+  v1 = *(__int64 *)((char *)&amp;v1 + 4); // ODD ASSIGNMENT!
+</code></pre></div>
+
+<p>The last assignment to <strong>v1</strong> reads beyond <strong>v1</strong> boundaries. In fact, it also reads <strong>v2</strong>. See the assembly code:</p>
+<div class="codehilite"><pre><span></span><code>test    byte ptr [eax+5], 1
+                 jz      short loc_409521
+                 mov     edx, [eax+7]
+                 mov     ecx, [eax+0Bh]
+                 jmp     short loc_409525
+
+loc_409521:
+                 xor     edx, edx
+                 xor     ecx, ecx
+
+loc_409525:
+                 mov     eax, edx
+                 mov     edx, ecx
+</code></pre></div>
+
+<p>Unfortunately, the decompiler cannot handle this case and reports overlapped variables.</p>
+<h2 id="there-is-an-array-function-argument">There is an array function argument</h2>
+<p>Arrays cannot be passed to functions by value, so this will lead to a warning. Just get rid of such an array (embed it into a structure type, for example)</p>
+<h2 id="there-are-too-many-function-arguments">There are too many function arguments</h2>
+<p>The decompiler can handle up to 64 function arguments. It is very unlikely to encounter a function with a bigger number of arguments. If so, just embed some of them into a structure passed by value.</p>
+<p>The corrective actions include:</p>
+<ul>
+<li>Check the stack variables and fix them if necessary. A wrongly variable can easily lead to a lvar allocation failure.</li>
+<li>Define a big structure that covers the entire stack frame or part of it. Such a big variable will essentially turn off variables lumping (if you are familiar with compiler jargon, the decompiler builds a web of lvars during lvar allocation and some web elements become too big, this is why variable allocation fails). Instead, all references will be done using the structure fields.</li>
+<li>Check the function argument area of the stack frame and fix any wrong variables. For example, this area should not containt any arrays (arrays cannot be passed by value in C). It is ok to pass structures by value, the decompiler accepts it.</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/decompiler/concepts/intrinsics.html"><span>Previous</span>Intrinsic functions support</a><a class="pager-next" href="../../../core/decompiler/concepts/number-representation.html"><span>Next</span>Number Representation</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/decompiler/concepts/overvars.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

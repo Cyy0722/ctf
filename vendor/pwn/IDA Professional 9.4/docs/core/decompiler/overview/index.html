@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="overview">Overview</h1>
+<h2 id="what-are-ida-decompilers">What are IDA decompilers?</h2>
+<p>IDA decompilers transform low-level machine code into clear, C-like pseudocode, enabling faster and more intuitive binary analysis directly on top of disassembly. By reconstructing program structure, types, and logic, they significantly reduce the effort required to understand complex binaries.&#x20;</p>
+<p>The decompiler output is generated in seconds and is fully interactive: you can rename variables, adjust types, and refine the pseudocode as your understanding evolves. With a rich type system, recognition of compiler idioms, and a highly extensible SDK, IDA decompilers adapt to a wide range of analysis tasks.</p>
+<h2 id="local-vs-cloud-decompilers">Local vs. cloud decompilers</h2>
+<p>IDA decompilers are available as <strong>cloud-based</strong> or <strong>local</strong>, depending on your IDA plan.</p>
+<p>Local decompilers run entirely on your machine, so you can decompile offline, with no network dependency. Cloud decompilers require an internet connection, since part of the decompilation is performed remotely.</p>
+<p>IDA automatically loads the appropriate decompiler based on the input file. If no suitable decompiler is found, none will be loaded.</p>
+<h2 id="decompiler-typesflavors">Decompiler types/flavors</h2>
+<p>IDA Decompilers come in 12 different flavors:</p>
+<ul>
+<li>x86 decompiler (32-bit code)</li>
+<li>x64 decompiler (64-bit code)</li>
+<li>ARM decompiler (32-bit code)</li>
+<li>ARM64 decompiler (64-bit code)</li>
+<li>PowerPC decompiler (32-bit code)</li>
+<li>PowerPC64 decompiler (64-bit code)</li>
+<li>MIPS decompiler (O32 and N32 ABI)</li>
+<li>MIPS64 decompiler (N64 ABI)</li>
+<li>RISC-V decompiler (32-bit code)</li>
+<li>RISC-V 64 decompiler (64-bit code)</li>
+<li>ARC decompiler (32-bit code)</li>
+<li>V850 decompiler (32-bit code)</li>
+</ul>
+<h2 id="where-to-find-it">Where to find it</h2>
+<h3 id="pseudocode-view">Pseudocode View</h3>
+<p>The Pseudocode View is the primary interface for analyzing decompiled code. It presents the binary program as high-level, C-like pseudocode that is easy to read and understand.</p>
+<h3 id="microcode-view">Microcode View</h3>
+<p>The Microcode View provides access to the intermediate representation (IR) used internally by the decompiler. This low-level view exposes the step-by-step transformations and operations that bridge the gap between assembly and pseudocode.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/decompiler/index.html"><span>Previous</span>Decompiler</a><a class="pager-next" href="../../../core/decompiler/overview/introduction-to-decompilation-vs-disassembly.html"><span>Next</span>Introduction to Decompilation vs. Disassembly</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/decompiler/overview/index.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

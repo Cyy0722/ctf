@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ST 9 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="st-9">ST 9</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.init:00000107
+.init:00000107 ; =============== S U B R O U T I N E =======================================
+.init:00000107
+.init:00000107
+.init:00000107                 .global ___Reset
+.init:00000107                 .desc ___Reset, near
+.init:00000107                 .proc ___Reset
+.init:00000107 ___Reset:
+.init:00000107                 spp     #0              ; Alternative name is &#39;___Reset&#39;
+.init:00000107                                         ; __Reset
+.init:00000109 ; Register page: 0
+.init:00000109                 ld      R252, #0x40 ; &#39;@&#39; ; Wait Control Register
+.init:0000010C                 ld      R235, #0x20 ; &#39; &#39; ; Mode Register
+.init:0000010F                 ld      R230, #0x8F ; Central Interrupt Control Register
+.init:00000112                 srp     #0x1A           ; r0 -&gt; R208, r1 -&gt; R209, r2 -&gt; R210, r3 -&gt; R211, r4 -&gt; R212, r5 -&gt; R213, r6 -&gt; R214, r7 -&gt; R215,
+.init:00000112                                         ; r8 -&gt; R216, r9 -&gt; R217, r10 -&gt; R218, r11 -&gt; R219, r12 -&gt; R220, r13 -&gt; R221, r14 -&gt; R222, r15 -&gt; R223
+.init:00000114 ; Register window: (26, 26)
+.init:00000114                 sdm
+.init:00000115                 ldw     RR238, #0x284 ; System Stack Pointer
+.init:00000119                 spp     #0x15           ; Registers R240-R255 will now be referred to the page 21 of paged registers
+.init:0000011B ; Register page: 21
+.init:0000011B                 ld      r0, #0x88 ; &#39;ˆ&#39;
+.init:0000011D                 or      r0, r0
+.init:0000011F                 jpeq    loc_190
+.init:00000122                 ld      R242, #0 ; Data Page Register 2
+.init:00000125                 ldw     rr10, #0x28C
+.init:00000129                 or      r10, #0x80 ; &#39;€&#39;
+.init:0000012C
+.init:0000012C loc_12C:                                ; CODE XREF: ___Reset:loc_190↓j
+.init:0000012C                 ld      r8, (rr10)+
+.init:0000012F                 btjf    r8.1, loc_149
+.init:00000132                 ld      R240, (rr10)+ ; Data Page Register 0
+.init:00000135                 ldw     rr0, (rr10)+
+.init:00000138                 ldw     rr4, (rr10)+
+.init:0000013B                 ld      R241, (rr10)+ ; Data Page Register 1
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/st-7.html"><span>Previous</span>ST 7</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/toshiba-tlcs-900.html"><span>Next</span>Toshiba TLCS 900</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/st-9.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

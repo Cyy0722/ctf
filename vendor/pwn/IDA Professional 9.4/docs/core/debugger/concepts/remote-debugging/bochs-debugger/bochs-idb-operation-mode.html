@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bochs IDB operation mode · IDA Help</title>
+<link rel="stylesheet" href="../../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="bochs-idb-operation-mode">Bochs IDB operation mode</h1>
+<p>The IDB operation mode, as its name implies, takes the current database as the input and runs it under the Bochs debugger. This mode can be used to debug any x86 32 or 64-bit code. Please note that the code executes with privilege ring 3.</p>
+<p>The following parameters can be specified in the IDB operation mode:</p>
+<div class="codehilite"><pre><span></span><code>  - Entry address: the address where the execution starts.
+    This parameter can be specified in three ways (listed in order of
+    precedence):
+      - by renaming the desired location as &quot;ENTRY&quot; (global name)
+      - by selecting an address range with the mouse or keyboard.
+        The selection start address is used as the entry point
+      - by positioning the cursor at a given position and running the
+        debugger
+
+  - Exit address (optional): the address where the execution ends.
+    This parameter can be specified in two ways:
+      - by renaming the desired location as &quot;EXIT&quot; (global name). Please note that
+        the emulation will stop at the item following the exit label.
+      - by selecting an address range with the mouse or keyboard
+        The selection end address is used as the exit point
+    If the exit address is not specified, the execution will continue until
+    an exception occurs. However, if the exit address is reached, the debugger
+    will ask the user if emulation should be continued or not.
+
+  - Startup stack size: number of KBs to allocate for the stack segment.
+    The stack segment is automatically created and named as &quot;STACK&quot;.
+</code></pre></div>
+
+<p>It may also prove useful to enable the "Debugger Setup/Suspend on debugging start" so that IDA automatically suspends the process before executing the first instruction.</p>
+<p>While debugging, exceptions may occur and are caught by IDA. Please note that these exceptions are raw machine exceptions. For example, instead of an access violation exception, a page fault exception is generated.</p>
+<p>See also:</p>
+<ul>
+<li><a href="./">Bochs debugger</a></li>
+<li><a href="bochs-debugger-faq.html">Bochs plugin operation mode FAQ</a></li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../../core/debugger/concepts/remote-debugging/bochs-debugger/bochs-disk-image-operation-mode.html"><span>Previous</span>Bochs Disk Image operation mode</a><a class="pager-next" href="../../../../../core/debugger/concepts/remote-debugging/bochs-debugger/bochs-pe-operation-mode.html"><span>Next</span>Bochs PE operation mode</a></nav>
+</main>
+<script>var DOCROOT="../../../../../";var PAGE="core/debugger/concepts/remote-debugging/bochs-debugger/bochs-idb-operation-mode.html";</script>
+<script src="../../../../../_assets/nav.js"></script>
+</body>
+</html>

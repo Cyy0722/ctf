@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARM Processor: Windows CE COFF Format · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="arm-processor-windows-ce-coff-format">ARM Processor: Windows CE COFF Format</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:00000078                 MOVS            R3, R0
+.text:0000007C                 BNE             loc_58
+.text:00000080                 MOV             R0, #0x200
+.text:00000084                 ADD             R0, SP, R0
+.text:00000088                 BL              OutputDebugStringW
+.text:0000008C                 CMP             R6, #0
+.text:00000090                 MOV             R0, R6
+.text:00000094                 MOVLE           R0, #0
+.text:00000098                 ADD             SP, SP, #0x600
+.text:0000009C                 LDMFD           SP, {R4-R6,SP,PC}
+.text:0000009C ; ---------------------------------------------------------------------------
+.text:000000A0 off_A0          DCD __imp_vsprintf      ; DATA XREF: DbgPrint:$M4755↑r
+.text:000000A0 ; End of function DbgPrint
+.text:000000A0
+.text:000000A0 ; .text         ends
+.text:000000A0
+.pdata:000000A4 ; ===========================================================================
+.pdata:000000A4
+.pdata:000000A4 ; Segment type: Pure data
+.pdata:000000A4                 AREA .pdata, DATA, READONLY
+.pdata:000000A4                 ; ORG 0xA4
+.pdata:000000A4 ; COMDAT (pick associative to section at 10)
+.pdata:000000A4 $T4757          DCD DbgPrint            ; Function start
+.pdata:000000A8                 DCD 0x40002504          ; Function end: A4, prolog end: 20, 32-bit: 1, has EH: 0
+.pdata:000000A8 ; .pdata        ends
+.pdata:000000A8
+UNDEF:000000B0 ; ===========================================================================
+UNDEF:000000B0
+UNDEF:000000B0 ; Segment type: Externs
+UNDEF:000000B0                 IMPORT OutputDebugStringW
+UNDEF:000000B0                                         ; CODE XREF: DbgPrint+78↑p
+UNDEF:000000B4                 IMPORT __imp_vsprintf   ; DATA XREF: DbgPrint:$M4755↑o
+UNDEF:000000B4                                         ; DbgPrint:off_A0↑o
+UNDEF:000000B4
+UNDEF:000000B4                 END
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/arm-processor-aof-sdk.html"><span>Previous</span>ARM Processor: AOF SDK</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/arm-processor-windows-ce-pe-format.html"><span>Next</span>ARM Processor: Windows CE PE Format</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/arm-processor-windows-ce-coff-format.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golang plugin · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="golang-plugin">Golang plugin</h1>
+<p>Golang binaries are by default statically linked and full of metadata therefore a lot can be gained from annotating a Golang binary's contents using recovered metadata.</p>
+<h2 id="detection">Detection</h2>
+<p>The golang plugin's analysis only happens by default if the input file is detected as a Golang file. There are multiple mechanisms in place to detect that:</p>
+<div class="codehilite"><pre><span></span><code> - if a Golang startup signature matches the entry point (PC-only)
+ - if the Golang plugin detects a Golang-specific segment name
+ - if the elf loader finds a &quot;Go&quot; note in the input file
+ - on PE files: if certain Golang symbol names or a Go build id signature is found
+</code></pre></div>
+
+<h2 id="analysis">Analysis</h2>
+<p>The metadata parsed by the golang plugin falls under two main categories:</p>
+<div class="codehilite"><pre><span></span><code> - function information (e.g. name, package, range) retrieved from the pclntab
+ - type information (e.g. name, package, layout, size) retrieved from the typelinks table
+</code></pre></div>
+
+<p>The package paths of functions and types are used to create folders. This analysis will occur upon `ev_newfile` (when a new file has been loaded) if Golang has been detected.</p>
+<h2 id="actions">Actions</h2>
+<div class="codehilite"><pre><span></span><code>  `golang:detect_and_parse` (Edit&gt;Other)
+</code></pre></div>
+
+<p>This action is useful to force a full search of the binary for Golang metadata. It will first attempt to parse a pclntab at the current address, if this is unsuccessful it will perform a full search of the binary for the pclntab's signature and parse it if found. In addition, it will also attempt to locate and parse the type information.</p>
+<h2 id="calling-conventions">Calling Conventions</h2>
+<p>Golang has its own calling convention(s), denoted in IDA as `__golang`. In fact, Golang has two different calling conventions: a stack-based CC (abi0) and a newer register-based CC (abiinternal). The version of Golang and thus which calling convention to use will be automatically inferred from metadata structures; It is also controllable through the `force_regabi` command line option.</p>
+<h2 id="list-of--ogolang-options">List of `-Ogolang` options</h2>
+<p>Command line options take precedence over config file options.</p>
+<div class="codehilite"><pre><span></span><code>  force                         try to force the analysis
+                                (no detection step needed)
+  off                           disable the plugin
+  no_rtypes                     do not import any types
+  rname_len2                    force the reflect type name format to go1.17
+                                and later (varint encoding: 1-10 bytes)
+  rname_len1                    force the reflect type name format to before
+                                go1.17 (2 bytes)
+  import_lnnums                 recover file names &amp; line numbers from pclntab
+  no_func_end_from_pcval_tabs   do not derive a function&#39;s end from pclntab
+                                metadata
+  force_regabi[=on|=off]        override calling convention version
+                                 `=off`: will force the stack-based CC
+                                 `=on`/no value: will force
+                                 the register-based CC
+</code></pre></div>
+
+<p>See cfg/golang.cfg for available configuration options.</p>
+<h2 id="examples">Examples</h2>
+<p>forcing analysis and register-based calling convention</p>
+<div class="codehilite"><pre><span></span><code>  -Ogolang:force:force_regabi
+</code></pre></div>
+
+<p>disabling the plugin</p>
+<div class="codehilite"><pre><span></span><code>  -Ogolang:off
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/plugins/concepts/plugins-shipped-with-ida/swift-plugin.html"><span>Previous</span>Swift plugin</a><a class="pager-next" href="../../../../add-ons/plugins/concepts/plugins-shipped-with-ida/rust-plugin.html"><span>Next</span>Rust plugin</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/plugins/concepts/plugins-shipped-with-ida/golang-plugin.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

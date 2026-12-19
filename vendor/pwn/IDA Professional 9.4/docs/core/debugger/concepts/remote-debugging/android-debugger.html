@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android debugger · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="android-debugger">Android debugger</h1>
+<p>The Android debugger has the following particularities and limitations:</p>
+<p>- ARM32, AArch64, x86 and x64 Android native debugging is supported</p>
+<p>- Both ARM and Thumb mode code is supported</p>
+<p>- Multithreaded applications can be debugged. However, since the operating system does not report thread deaths, they are reported only when the debugger notices that the thread is missing (for example, because there is an error when we try to suspend it)</p>
+<p>- Apparently Android reports applications that are currently executing a system call as executing "LDMFD SP!, {R4,R7}" before the syscall. Once the syscall completes, the next instruction is reached.</p>
+<p>- Hardware breakpoints for ARM32 and AArch64 are not supported.</p>
+<p>See also:</p>
+<ul>
+<li><a href="../../../user-interface/reference/menu-bar/debugger/common-actions.html">Debugger menu</a></li>
+<li><a href="./">How to launch remote debugging</a></li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/concepts/remote-debugging/remote-ios-debugger.html"><span>Previous</span>Remote iOS Debugger</a><a class="pager-next" href="../../../../core/debugger/concepts/remote-debugging/dalvik-debugger.html"><span>Next</span>Dalvik debugger</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/concepts/remote-debugging/android-debugger.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

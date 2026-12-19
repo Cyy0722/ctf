@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>80×86 Architecture: GNU COFF Format · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="8086-architecture-gnu-coff-format">80×86 Architecture: GNU COFF Format</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:00000178
+.text:00000178 loc_178:                                ; CODE XREF: XDPSCreateStandardColormaps+53↑j
+.text:00000178                 test    esi, esi
+.text:0000017A                 jnz     short loc_19C
+.text:0000017C                 lea     eax, [ebp+var_84]
+.text:00000182                 push    eax
+.text:00000183                 push    [ebp+arg_4]
+.text:00000186                 push    [ebp+arg_0]
+.text:00000189                 call    XGetWindowAttributes
+.text:0000018E                 add     esp, 0Ch
+.text:00000191                 test    eax, eax
+.text:00000193                 jz      loc_21C
+.text:00000199                 mov     esi, [ebp+var_6C]
+.text:0000019C
+.text:0000019C loc_19C:                                ; CODE XREF: XDPSCreateStandardColormaps+57↑j
+.text:0000019C                                         ; XDPSCreateStandardColormaps+62↑j
+.text:0000019C                 cmp     dword ptr [edi], 0
+.text:0000019F                 jnz     short loc_1A7
+.text:000001A1                 cmp     [ebp+arg_4], 0
+.text:000001A5                 jz      short loc_21C
+.text:000001A7
+.text:000001A7 loc_1A7:                                ; CODE XREF: XDPSCreateStandardColormaps+87↑j
+.text:000001A7                 push    [ebp+arg_0]
+.text:000001AA                 call    FindDpyRec
+.text:000001AF                 mov     large ds:75E4h, eax
+.text:000001B4                 add     esp, 4
+.text:000001B7                 test    eax, eax
+.text:000001B9                 jz      loc_570
+.text:000001BF                 push    esi
+.text:000001C0                 call    XVisualIDFromVisual
+.text:000001C5                 mov     [ebp+var_24], eax
+.text:000001C8                 lea     eax, [ebp+var_88]
+.text:000001CE                 push    eax
+.text:000001CF                 lea     eax, [ebp+var_28]
+.text:000001D2                 push    eax
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/80-86-architecture-geos-lib.html"><span>Previous</span>80×86 Architecture: Geos LIB</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/80-86-architecture-os-2-linear-executable-format.html"><span>Next</span>80×86 Architecture: OS/2 Linear Executable Format</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/80-86-architecture-gnu-coff-format.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

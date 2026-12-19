@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setting Up Gitea as a Self-Hosted Git Server · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="recommended-on-premise-git-server-setup">Recommended On-Premise Git Server Setup</h1>
+<p>If you don't already have a git server (GitLab, GitHub Enterprise, etc.),
+we recommend <strong><a href="https://about.gitea.com/products/gitea/">Gitea</a></strong> — a lightweight, self-hosted git service that runs in a single Docker container with minimal resources.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Linux server (Ubuntu 22.04+ recommended)</li>
+<li>1 GB RAM minimum</li>
+<li>Storage: plan for at least 2x your total IDA database sizes</li>
+<li>Docker</li>
+</ul>
+<h2 id="step-1-install-docker">Step 1: Install Docker</h2>
+<div class="codehilite"><pre><span></span><code>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>docker.io<span class="w"> </span>docker-compose-v2
+sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>docker
+</code></pre></div>
+
+<h2 id="step-2-configure-and-start-gitea">Step 2: Configure and Start Gitea</h2>
+<div class="codehilite"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/gitea
+<span class="nb">cd</span><span class="w"> </span>/opt/gitea
+</code></pre></div>
+
+<p>Create a <code>.env</code> file with your server's IP address:</p>
+<div class="codehilite"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span><span class="s1">&#39;SERVER_IP=192.168.1.100&#39;</span><span class="w"> </span>&gt;<span class="w"> </span>.env
+</code></pre></div>
+
+<p>Create <code>docker-compose.yml</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="nt">services</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">gitea</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gitea/gitea:latest</span>
+<span class="w">    </span><span class="nt">container_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gitea</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">USER_UID=1000</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">USER_GID=1000</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GITEA__database__DB_TYPE=sqlite3</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GITEA__server__ROOT_URL=http://${SERVER_IP}:3000/</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GITEA__server__SSH_DOMAIN=${SERVER_IP}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GITEA__server__SSH_PORT=2222</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GITEA__server__DOMAIN=${SERVER_IP}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GITEA__server__LFS_START_SERVER=true</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GITEA__service__DISABLE_REGISTRATION=true</span>
+<span class="w">    </span><span class="nt">restart</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unless-stopped</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./data:/data</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/etc/timezone:/etc/timezone:ro</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/etc/localtime:/etc/localtime:ro</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&#39;3000:3000&#39;</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&#39;2222:22&#39;</span>
+</code></pre></div>
+
+<p>Docker Compose reads <code>.env</code> automatically. Start it:</p>
+<div class="codehilite"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
+</code></pre></div>
+
+<h2 id="step-3-initial-setup">Step 3: Initial Setup</h2>
+<p>Open <code>http://&lt;SERVER_IP&gt;:3000</code> in a browser. Fill in the
+<strong>Administrator Account</strong> at the bottom of the setup page and click
+<strong>Install Gitea</strong>.</p>
+<h2 id="step-4-create-a-repository">Step 4: Create a Repository</h2>
+<p>Log in and click <strong>+ → New Repository</strong>. Give it a name and
+<strong>do not</strong> initialize it (no README, no .gitignore).</p>
+<p>Optionally, create an <strong>Organization</strong> first (<strong>+ → New Organization</strong>)
+to group repositories under a shared namespace instead of a personal
+account. For example, with an organization named <code>ida</code>, repos are
+accessible as <code>git@idbs-repo:ida/my-project.git</code>.</p>
+<h2 id="step-5-configure-ssh-access-for-clients">Step 5: Configure SSH Access (for clients)</h2>
+<p>On each client machine that needs to push to Gitea, add an SSH
+host alias so that regular SSH to the server is not affected.</p>
+<p>Edit your SSH config file:
+- Linux / macOS: <code>~/.ssh/config</code>
+- Windows: <code>C:\Users\&lt;username&gt;\.ssh\config</code></p>
+<p>Add the following:</p>
+<div class="codehilite"><pre><span></span><code>Host idbs-repo
+  HostName 192.168.1.100
+  Port 2222
+</code></pre></div>
+
+<p>This maps the alias <code>gitea</code> to the server's SSH on port 2222.
+Regular <code>ssh user@&lt;SERVER_IP&gt;</code> connections remain on port 22.</p>
+<p>Add the client's public SSH key in Gitea: <strong>User Settings → SSH / GPG Keys → Add Key</strong>.</p>
+<p>Verify access:</p>
+<div class="codehilite"><pre><span></span><code>git<span class="w"> </span>ls-remote<span class="w"> </span>git@idbs-repo:USERNAME/REPO.git
+</code></pre></div>
+
+<h2 id="using-a-dedicated-disk">Using a Dedicated Disk</h2>
+<p>To store repositories on a separate disk (recommended for large repos),
+mount it before starting Gitea and point the data volume to it:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: mount /dev/sdb to /mnt/gitea-data</span>
+sudo<span class="w"> </span>mkfs.ext4<span class="w"> </span>/dev/sdb
+sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/mnt/gitea-data
+sudo<span class="w"> </span>mount<span class="w"> </span>/dev/sdb<span class="w"> </span>/mnt/gitea-data
+
+<span class="c1"># Add to /etc/fstab for persistence</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s1">&#39;/dev/sdb /mnt/gitea-data ext4 defaults 0 2&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span>-a<span class="w"> </span>/etc/fstab
+</code></pre></div>
+
+<p>Then update <code>docker-compose.yml</code> to use the mounted path:</p>
+<div class="codehilite"><pre><span></span><code><span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/mnt/gitea-data:/data</span>
+</code></pre></div>
+
+<h2 id="maintenance">Maintenance</h2>
+<div class="codehilite"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/gitea
+
+<span class="c1"># Update Gitea</span>
+docker<span class="w"> </span>compose<span class="w"> </span>pull<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
+
+<span class="c1"># Stop Gitea</span>
+docker<span class="w"> </span>compose<span class="w"> </span>down
+
+<span class="c1"># Backup (creates a zip archive)</span>
+docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-u<span class="w"> </span><span class="m">1000</span><span class="w"> </span>gitea<span class="w"> </span>gitea<span class="w"> </span>dump<span class="w"> </span>-c<span class="w"> </span>/data/gitea/conf/app.ini
+</code></pre></div>
+
+<p>All data lives in the <code>data</code> volume and survives container restarts
+and upgrades.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<h3 id="ssh-connection-refused"><strong>SSH connection refused</strong></h3>
+<p>Verify the container is running and port 2222 is open:</p>
+<div class="codehilite"><pre><span></span><code>docker<span class="w"> </span>ps<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>gitea
+ss<span class="w"> </span>-tlnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="m">2222</span>
+</code></pre></div>
+
+<h3 id="push-rejected-protected-branch"><strong>Push rejected (protected branch)</strong></h3>
+<p>Go to the repository <strong>Settings → Branches</strong> and remove branch protection.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../add-ons/teams/admin/index.html"><span>Previous</span>Admin</a><a class="pager-next" href="../../../add-ons/teams/admin/teams-server/index.html"><span>Next</span>Vault Server Administration</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="add-ons/teams/admin/git-backend-on-premise-setup.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

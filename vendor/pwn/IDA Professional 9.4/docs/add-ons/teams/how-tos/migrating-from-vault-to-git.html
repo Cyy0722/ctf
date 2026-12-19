@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrating from Vault to Git · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="migrating-from-vault-to-git">Migrating from Vault to Git</h1>
+<p>This tutorial walks you through migrating from a legacy Hex-Rays Vault repository to a new Git-based repository.</p>
+<p>During the migration, you can choose to move all IDBs into a single repository, or migrate each IDB individually into its own repo.</p>
+<div class="hint hint-info"><p>The legacy Vault backend is planned for deprecation in future releases.</p></div>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>A Git client installed</li>
+<li>The <strong>Vault to Git migration utility</strong> — available from the <a href="https://my.hex-rays.com/dashboard/download-center/installers/release/sdk-and-utilities/9.4">Download Center</a> under <em>SDK and Utilities</em></li>
+<li>An active IDA Pro subscription with the Teams Add-on</li>
+<li>The <code>git-ida</code> clean filter on <code>PATH</code>. It ships with IDA Pro 9.4+; verify with:</li>
+</ul>
+<p><code>bash
+  git-ida version</code></p>
+<ul>
+<li>Read access to your existing Vault server's data:</li>
+<li>The vault SQLite database file (typically <code>hexvault.sqlite3</code>)</li>
+<li>
+<p>The vault file storage directory — the same path your Vault server was launched with (the value of its <code>-d</code> / <code>--vault-dir</code> flag)</p>
+</li>
+<li>
+<p>A destination Git server you can push to (GitHub, GitLab, Gitea, Bitbucket, etc.). </p>
+</li>
+</ul>
+<div class="hint hint-warning"><p>The migration replays Vault history from scratch, so each destination repository must be <strong>empty</strong> — no <code>README</code>, no <code>.gitignore</code>, no initial commit.</p></div>
+<div class="hint hint-success"><p>If you don't already run a Git server on-premise, see <a href="../admin/git-backend-on-premise-setup.html">Recommended Git Server Setup</a> for a lightweight Gitea-based option.</p></div>
+<ul>
+<li>A machine to run <code>vault2git</code> on with:</li>
+<li>Enough free disk space for the output Git repository — plan for <strong>roughly 2× the size of your vault data</strong></li>
+<li>Enough RAM to comfortably hold the largest single IDB in memory while the <code>git-ida</code> clean filter processes it (16 GB is comfortable for typical vaults; very large vaults benefit from more)</li>
+</ul>
+<h2 id="before-you-begin">Before You Begin</h2>
+<ol>
+<li>
+<p><strong>Stop active vault sessions.</strong> No analyst should be checking files into the vault while the migration runs — any check-ins made during the run will not be captured.</p>
+</li>
+<li>
+<p><strong>Decide on a migration layout.</strong></p>
+</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Layout</th>
+<th>When to use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>All IDBs in one repository</strong></td>
+<td>Smaller teams, related projects, simplest workflow</td>
+</tr>
+<tr>
+<td><strong>One IDB per repository</strong></td>
+<td>Independent projects with separate access controls or different teams</td>
+</tr>
+</tbody>
+</table>
+<ol start="3">
+<li>
+<p><strong>Prepare the destination Git server.</strong> Create one empty repository (single-repo layout) or one empty repository per IDB (per-IDB layout).</p>
+</li>
+<li>
+<p><strong>Verify SSH (or HTTPS) access</strong> to the destination from the machine that will run <code>vault2git</code>:</p>
+</li>
+</ol>
+<p><code>bash
+   git ls-remote git@your-git-server:org/repo.git</code></p>
+<h2 id="migration-steps">Migration Steps</h2>
+<p>The examples below assume you've set a few environment variables to keep commands short:</p>
+<div class="codehilite"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">VAULT_DIR</span><span class="o">=</span>/path/to/vault/files
+<span class="nb">export</span><span class="w"> </span><span class="nv">VAULT_DB</span><span class="o">=</span>/path/to/hexvault.sqlite3
+<span class="nb">export</span><span class="w"> </span><span class="nv">GIT_REPO</span><span class="o">=</span>/path/to/output/git-repo
+<span class="nb">export</span><span class="w"> </span><span class="nv">REMOTE_URL</span><span class="o">=</span>git@your-git-server:org/repo.git
+</code></pre></div>
+
+<h3 id="1-inspect-the-vault">1. Inspect the vault</h3>
+<p>List every IDB tracked in the vault. This is read-only — it makes no changes:</p>
+<div class="codehilite"><pre><span></span><code>vault2git<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--vault-dir<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$VAULT_DIR</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--db<span class="w">        </span><span class="s2">&quot;</span><span class="nv">$VAULT_DB</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--list-files
+</code></pre></div>
+
+<p>You should see entries like:</p>
+<div class="codehilite"><pre><span></span><code>//project-a/binary1.i64
+//project-a/binary2.i64
+//project-b/firmware.i64
+</code></pre></div>
+
+<p>If the listing is empty or doesn't match what you expect, double-check <code>--vault-dir</code> and <code>--db</code> against your Vault server configuration before continuing.</p>
+<h3 id="2-run-the-migration">2. Run the migration</h3>
+<p>Pick the option that matches the layout you decided on.</p>
+<h4 id="option-a-all-idbs-into-a-single-repository">Option A — All IDBs into a single repository</h4>
+<div class="codehilite"><pre><span></span><code>vault2git<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--vault-dir<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$VAULT_DIR</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--db<span class="w">        </span><span class="s2">&quot;</span><span class="nv">$VAULT_DB</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--git-repo<span class="w">  </span><span class="s2">&quot;</span><span class="nv">$GIT_REPO</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--push<span class="w">      </span><span class="s2">&quot;</span><span class="nv">$REMOTE_URL</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--log<span class="w">       </span>migration.log
+</code></pre></div>
+
+<p>The utility will:</p>
+<ol>
+<li>Initialize a fresh Git repository at <code>$GIT_REPO</code>.</li>
+<li>Walk the Vault history chronologically.</li>
+<li>Create one Git commit per Vault check-in, preserving the original author, timestamp, and commit message.</li>
+<li>Push each commit to the remote as it completes (<code>--push</code>).</li>
+</ol>
+<p>A full transcript is written to <code>migration.log</code> and also streamed to your terminal.</p>
+<h4 id="option-b-one-idb-per-repository">Option B — One IDB per repository</h4>
+<p>For this layout, run <code>vault2git --file &lt;vault-path&gt;</code> once per IDB, each into its own output directory and remote:</p>
+<div class="codehilite"><pre><span></span><code>vault2git<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--vault-dir<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$VAULT_DIR</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--db<span class="w">        </span><span class="s2">&quot;</span><span class="nv">$VAULT_DB</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--git-repo<span class="w">  </span>/path/to/git-repos/project-a-binary1<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--file<span class="w">      </span><span class="s2">&quot;//project-a/binary1.i64&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--push<span class="w">      </span>git@your-git-server:org/project-a-binary1.git<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--log<span class="w">       </span>project-a-binary1.log
+</code></pre></div>
+
+<p>Repeat for each IDB you saw in step 1. A small shell loop driven by the output of <code>--list-files</code> is the easiest way to script this.</p>
+<h3 id="3-useful-options">3. Useful options</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--verbose</code></td>
+<td>Print extra per-commit progress, including the file currently being reconstructed. Recommended for large vaults.</td>
+</tr>
+<tr>
+<td><code>--log PATH</code></td>
+<td>Tee all output to a log file in addition to the terminal. Recommended for any non-trivial migration.</td>
+</tr>
+<tr>
+<td><code>--lfs</code></td>
+<td>Initialize the output repository with <a href="https://git-lfs.com">Git LFS</a>. Use only if your Git server supports LFS and your team is set up to work with it.</td>
+</tr>
+<tr>
+<td><code>--resume</code></td>
+<td>Resume an interrupted migration; see <a href="#resuming-a-migration">Resuming a Migration</a> below.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="4-verify-the-result">4. Verify the result</h3>
+<p>When <code>vault2git</code> reports <code>Migration complete</code>, sanity-check the new repository.</p>
+<p>Count commits and inspect the most recent ones:</p>
+<div class="codehilite"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$GIT_REPO</span><span class="s2">&quot;</span>
+git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l<span class="w">         </span><span class="c1"># total commits</span>
+git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>-10<span class="w">             </span><span class="c1"># last 10 commits</span>
+</code></pre></div>
+
+<p>Spot-check the history of an individual IDB:</p>
+<div class="codehilite"><pre><span></span><code>git<span class="w"> </span>log<span class="w"> </span>--<span class="w"> </span>path/to/binary.i64
+</code></pre></div>
+
+<p>Finally, clone the remote into a fresh directory and open the IDB in IDA Pro through the Teams Git integration to confirm everything works end-to-end.</p>
+<h3 id="5-switch-your-team-to-the-git-workflow">5. Switch your team to the Git workflow</h3>
+<p>Once you're satisfied with the verification:</p>
+<ol>
+<li>Decommission the old Vault server, or set it to read-only.</li>
+<li>Have each analyst clone the new Git repository.</li>
+<li>Open IDBs through the IDA Pro Teams Git integration. From this point on, all check-ins go to Git rather than the Vault.</li>
+</ol>
+<h2 id="resuming-a-migration">Resuming a Migration</h2>
+<p>Migrations of large vaults can take many hours. If <code>vault2git</code> is interrupted (system reboot, network drop, etc.), restart it with <code>--resume</code>:</p>
+<div class="codehilite"><pre><span></span><code>vault2git<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--vault-dir<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$VAULT_DIR</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--db<span class="w">        </span><span class="s2">&quot;</span><span class="nv">$VAULT_DB</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--git-repo<span class="w">  </span><span class="s2">&quot;</span><span class="nv">$GIT_REPO</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--push<span class="w">      </span><span class="s2">&quot;</span><span class="nv">$REMOTE_URL</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--log<span class="w">       </span>migration.log<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--resume
+</code></pre></div>
+
+<p><code>--resume</code> reads the small state file <code>.git/vault2git-state</code> inside the output repository, skips every Vault commit that's already been replayed, and picks up exactly where it left off. Always prefer <code>--resume</code> over starting from scratch — unless you've upgraded the <code>vault2git</code> binary mid-migration, in which case start fresh.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<h3 id="error---vault-dir-does-not-contain-expected-file-directories"><strong><code>Error: --vault-dir does not contain expected file directories.</code></strong></h3>
+<p>The path passed to <code>--vault-dir</code> must be the same path your Vault server was launched with. The utility prints a hint listing candidate subdirectories — follow the hint.</p>
+<h3 id="error-git-ida-is-not-installed-or-not-in-path"><strong><code>Error: git-ida is not installed or not in PATH.</code></strong></h3>
+<p>The <code>git-ida</code> clean filter ships with IDA Pro 9.4+. Make sure the directory containing it is on your <code>PATH</code>, then verify with <code>git-ida version</code>.</p>
+<h3 id="error-remote-is-not-reachable"><strong><code>Error: remote is not reachable.</code></strong></h3>
+<p>Verify access with <code>git ls-remote $REMOTE_URL</code>. Common causes: the SSH key on the migration machine isn't authorized on the destination server, or the destination repository doesn't exist yet.</p>
+<h3 id="initial-push-rejected"><strong>Initial push rejected</strong></h3>
+<p>The destination repository must be empty. Re-create it without auto-initialization (no README, no <code>.gitignore</code>), then re-run with <code>--resume</code>.</p>
+<h3 id="warning-removing-stale-indexlock-previous-vault2git-run-was-interrupted"><strong><code>WARNING: removing stale index.lock (previous vault2git run was interrupted)</code></strong></h3>
+<p>This is normal recovery output when restarting after a previous run was killed mid-stage. No action required.</p>
+<h3 id="a-few-files-failed-to-stage"><strong>A few files failed to stage</strong></h3>
+<p>If the migration log shows messages like <code>IDB file(s) failed to stage (clean filter error?)</code>, the corresponding <code>git add failed:</code> lines immediately above identify the affected files and the underlying error. Fix the cause (typically missing or corrupt vault blobs) and re-run with <code>--resume</code> to retry only the missing commits.</p>
+<h2 id="command-reference">Command Reference</h2>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--vault-dir DIR</code></td>
+<td>yes</td>
+<td>Vault file storage directory</td>
+</tr>
+<tr>
+<td><code>--db PATH</code></td>
+<td>yes</td>
+<td>Path to the Vault SQLite database</td>
+</tr>
+<tr>
+<td><code>--git-repo DIR</code></td>
+<td>yes (unless <code>--list-files</code>)</td>
+<td>Output Git repository directory</td>
+</tr>
+<tr>
+<td><code>--push URL</code></td>
+<td>no</td>
+<td>Push to a remote after each commit</td>
+</tr>
+<tr>
+<td><code>--file PATH</code></td>
+<td>no</td>
+<td>Migrate a single Vault path (e.g., <code>//project/file.i64</code>)</td>
+</tr>
+<tr>
+<td><code>--list-files</code></td>
+<td>no</td>
+<td>Print every Vault file path and exit</td>
+</tr>
+<tr>
+<td><code>--lfs</code></td>
+<td>no</td>
+<td>Initialize Git LFS in the output repository</td>
+</tr>
+<tr>
+<td><code>--resume</code></td>
+<td>no</td>
+<td>Resume an interrupted migration</td>
+</tr>
+<tr>
+<td><code>--log PATH</code></td>
+<td>no</td>
+<td>Tee all output to a log file</td>
+</tr>
+<tr>
+<td><code>--verbose</code></td>
+<td>no</td>
+<td>Detailed progress output</td>
+</tr>
+<tr>
+<td><code>--version</code></td>
+<td>no</td>
+<td>Print version and exit</td>
+</tr>
+<tr>
+<td><code>--help</code></td>
+<td>no</td>
+<td>Print usage and exit</td>
+</tr>
+</tbody>
+</table>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../add-ons/teams/how-tos/git_ida_cli.html"><span>Previous</span>Using git-ida from the command line</a><a class="pager-next" href="../../../add-ons/teams/how-tos/working-with-vault/index.html"><span>Next</span>Working with Vault</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="add-ons/teams/how-tos/migrating-from-vault-to-git.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary String Format · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="binary-string-format">Binary string format</h1>
+<p>It is possible to enter a sequence of the following items:</p>
+<ul>
+<li>a number in the selected radix (hexadecimal, decimal or octal)</li>
+<li>a string constant: <code>"string"</code></li>
+<li>a Unicode string constant: <code>L"unicode string"</code></li>
+<li>a question mark <code>?</code> to ignore variable bytes</li>
+</ul>
+<p>The sequence must be separated by a space or a comma.</p>
+<p>An entered number will occupy the minimal number of bytes it fits in with the restriction that the number of bytes is a power of 2 (1, 2, or 4 bytes).</p>
+<p>Two question marks without a space between them are the same as one question mark. One question mark corresponds to one CPU byte. One CPU byte may consist of multiple octets for a wide-byte CPU, like TMS320C28.</p>
+<p><strong>Example</strong>:</p>
+<div class="codehilite"><pre><span></span><code>CD 21          - bytes 0xCD, 0x21
+21CD           - bytes 0xCD, 0x21 (the order depends on the endiannes)
+&quot;Hello&quot;, 0     - the null terminated string &quot;Hello&quot;
+L&quot;Hello&quot;       - &#39;H&#39;, 0, &#39;e&#39;, 0, &#39;l&#39;, 0, &#39;l&#39;, 0, &#39;o&#39;, 0
+B8 ? ? ? ? 90  - byte 0xB8, 4 bytes with any value, byte 0x90
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/concepts/regular-expression-syntax-summary.html"><span>Previous</span>Regular Expressions</a><a class="pager-next" href="../../../core/disassembler/concepts/bitfields.html"><span>Next</span>Bitfields</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/concepts/binary-string-format.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

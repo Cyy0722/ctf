@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X-Box Disassembler · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="x-box-disassembler">X-Box Disassembler</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:00402E61
+.text:00402E61     loc_402E61:                             ; CODE XREF: sub_402DC4+8C↑j
+.text:00402E61                                             ; sub_402DC4+98↑j
+.text:00402E61 218                 lea     edi, [ebp+var_20C]
+.text:00402E67 218                 or      ecx, 0FFFFFFFFh
+.text:00402E6A 218                 xor     eax, eax
+.text:00402E6C 218                 mov     esi, offset asc_401634 ; &quot;)&quot;
+.text:00402E71 218                 repne scasb
+.text:00402E73 218                 dec     edi
+.text:00402E74 218                 movsw
+.text:00402E76 218                 jmp     short loc_402E8E
+.text:00402E78     ; ---------------------------------------------------------------------------
+.text:00402E78
+.text:00402E78     loc_402E78:                             ; CODE XREF: sub_402DC4+55↑j
+.text:00402E78 218                 push    esi
+.text:00402E79 21C                 push    offset aS       ; &quot;%s&quot;
+.text:00402E7E
+.text:00402E7E     loc_402E7E:                             ; CODE XREF: sub_402DC4+31↑j
+.text:00402E7E 220                 lea     eax, [ebp+var_20C]
+.text:00402E84 220                 push    eax
+.text:00402E85 224                 call    ds:sprintf
+.text:00402E8B 224                 add     esp, 0Ch
+.text:00402E8E
+.text:00402E8E     loc_402E8E:                             ; CODE XREF: sub_402DC4+B2↑j
+.text:00402E8E 218                 mov     ecx, [ebp+var_4]
+.text:00402E91 218                 lea     eax, [ebp+var_20C]
+.text:00402E97 218                 push    eax             ; const char *
+.text:00402E98 21C                 call    sub_402EA3
+.text:00402E9D 218                 pop     edi
+.text:00402E9E 214                 pop     esi
+.text:00402E9F 210                 leave
+.text:00402EA0 000                 retn    8
+.text:00402EA0     sub_402DC4      endp
+.text:00402EA0
+.text:00402EA3
+.text:00402EA3     ; =============== S U B R O U T I N E =======================================
+.text:00402EA3
+.text:00402EA3
+.text:00402EA3     ; int __cdecl sub_402EA3(const char *)
+.text:00402EA3     sub_402EA3      proc near               ; CODE XREF: sub_402DC4+D4↑p
+.text:00402EA3                                             ; sub_4030B2:loc_403381↓p
+.text:00402EA3
+.text:00402EA3     arg_0           = dword ptr  8
+.text:00402EA3
+.text:00402EA3 000                 push    esi
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/80-86-architecture-windows-16-bits-dll.html"><span>Previous</span>80×86 Architecture: Windows 16 bits DLL</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/pdp-11-sav-file.html"><span>Next</span>PDP 11: SAV File</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/x-box-disassembler.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

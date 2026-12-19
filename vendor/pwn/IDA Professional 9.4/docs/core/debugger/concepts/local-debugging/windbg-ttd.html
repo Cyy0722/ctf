@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinDbg: Time Travel Debugging · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="windbg-time-travel-debugging">WinDbg: Time Travel Debugging</h1>
+<p>IDA supports WinDbg Time-Travel debugging. When used with a compatible version of WinDbg, you can load a <code>.run</code> file into IDA, similarly to a crash dump.</p>
+<h2 id="installation">Installation</h2>
+<p>Only the standalone version of WinDbg supports Time Travel Debugging. The version of WinDbg from Debugging Tools for Windows can not be used to load TTD traces.</p>
+<h3 id="downloading-windbg">Downloading WinDbg</h3>
+<p>You can find the list of current ways to download WinDbg here: https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/</p>
+<p>You can either install WinDbg onto your system or extract it manually.</p>
+<h3 id="copying-windbg-files">Copying WinDbg files</h3>
+<p>WinDbg is an AppX package, and Windows by default forbids the execution of files in its installation folder. It is required to copy the files to another directory to use them with IDA.</p>
+<p>You can find the installation directory for WinDbg by opening a PowerShell window and running:</p>
+<div class="codehilite"><pre><span></span><code>Get-AppxPackage Microsoft.WinDbg | select InstallLocation
+</code></pre></div>
+
+<p>For example, for version 1.2410.110001.0 the path might be <code>C:\Program Files\WindowsApps\Microsoft.WinDbg_1.2410.11001.0_x64__8wekyb3d8bbwe</code>. In general, users do not have access to list the <code>C:\Program Files\WindowsApps</code> folder by default, however it is possible to navigate to the WinDbg subfolder directly by pasting the path into Explorer.</p>
+<p>Please copy the <code>amd64</code> subdirectory into a directory of your choice and update the <code>DBGTOOLS</code> path in <code>ida.cfg</code> to point to the copied folder. The folder pointed to by <code>DBGTOOLS</code> should contain a <code>dbgeng.dll</code> file.</p>
+<h3 id="manually-extracting-windbg-files">Manually extracting WinDbg files</h3>
+<p>If you do not want to install WinDbg onto your system, you can instead download and extract it manually by doing the following:</p>
+<ol>
+<li>Download the .appinstaller file from https://aka.ms/windbg/download</li>
+<li>Open the .appinstaller file as xml in a text editor. Take the value of <code>Uri=</code> on the line containing the <code>&lt;MainBundle</code> definition and download the file specified by it, e.g., from <code>&lt;MainBundle Name="Microsoft.WinDbg" Version="1.2410.11001.0" Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US" Uri="https://windbg.download.prss.microsoft.com/dbazure/prod/1-2410-11001-0/windbg.msixbundle" /&gt;</code> download the <code>https://windbg.download.prss.microsoft.com/dbazure/prod/1-2410-11001-0/windbg.msixbundle</code> file.</li>
+<li>Extract the <code>windbg_win-x64.msix</code> file from the downloaded .msixbundle (it is a zip file with a custom extension)</li>
+<li>Extract the <code>amd64</code> folder from the <code>windbg_win-x64.msix</code> file (it is a zip file with a custom extension)</li>
+</ol>
+<p>Once you have followed these steps, update the <code>DBGTOOLS</code> path in <code>ida.cfg</code> to point to the copied folder. The folder pointed to by <code>DBGTOOLS</code> should contain a <code>dbgeng.dll</code> file.</p>
+<h2 id="features">Features</h2>
+<h3 id="time-travel">Time travel</h3>
+<p>The WinDbg time travel implementation uses a trace file that you later load. Unlike a crash dump you can still continue execution, however this works by navigating through a recorded instruction log. You cannot change registers or affect the program behavior.</p>
+<p>Additional UI actions are available when loading a time travel log. You can use the UI to continue the execution both forwards and backwards by selecting either the normal "Continue" action, or the "Continue backwards" action. Additionally, the "Step into (backwards)", "Step over (backwards)", "Run to cursor (backwards)" actions become available, however they do not work with source-level debugging.</p>
+<p>You can access these actions either using the toolbar or from the "Debugger" menu.</p>
+<p><img alt="Screenshot with the new actions highlighted" src="../../../../gitbook/assets/ttd_91.png" /></p>
+<h3 id="commands">Commands</h3>
+<p>The <code>!positions</code> command can be used to show the current position in the trace.</p>
+<p>The <code>!tt</code> command can be used to travel to a specific position in the trace that you have obtained before.</p>
+<p>For more details, please see <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/time-travel-debugging-extension-commands">the Microsoft documentation page</a>.</p>
+<p>The <code>dx</code> command can be used to query information about the trace, such as memory writes or reads to a specific address. <a href="https://github.com/microsoft/WinDbg-Samples/blob/master/TTDQueries/tutorial-instructions.md#using-queries-to-monitor-memory-and-data-structures">See this tutorial for how to use it</a>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/concepts/local-debugging/windbg-debugger.html"><span>Previous</span>WinDbg Debugger</a><a class="pager-next" href="../../../../core/debugger/concepts/local-debugging/linux-debugger.html"><span>Next</span>Linux debugger</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/concepts/local-debugging/windbg-ttd.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

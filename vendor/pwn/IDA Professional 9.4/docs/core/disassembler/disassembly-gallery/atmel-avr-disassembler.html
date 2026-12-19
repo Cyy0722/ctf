@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATMEL AVR Disassembler · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="atmel-avr-disassembler">ATMEL AVR Disassembler</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:0000003B
+.text:0000003B ; =============== S U B R O U T I N E =======================================
+.text:0000003B
+.text:0000003B
+.text:0000003B                 ; public qsort
+.text:0000003B qsort:                                  ; CODE XREF: sub_41+1DE↓p
+.text:0000003B                 ldi     r26, 0xA
+.text:0000003C                 ldi     r27, 0
+.text:0000003D                 ldi     r30, (sub_41 &amp; 0xFF)
+.text:0000003E                 ldi     r31, (sub_41 &gt;&gt; 8)
+.text:0000003F                 jmp     __prologue_saves__
+.text:0000003F ; End of function qsort
+.text:0000003F
+.text:00000041
+.text:00000041 ; =============== S U B R O U T I N E =======================================
+.text:00000041
+.text:00000041
+.text:00000041 sub_41:                                 ; DATA XREF: qsort+2↑o
+.text:00000041                                         ; qsort+3↑o
+.text:00000041                 movw    r4, r24
+.text:00000042                 movw    r8, r22
+.text:00000043                 movw    r6, r20
+.text:00000044                 movw    r2, r18
+.text:00000045                 std     Y+5, r20
+.text:00000046                 std     Y+6, r7
+.text:00000047                 clr     r18
+.text:00000048                 clr     r19
+.text:00000049                 sub     r18, r20
+.text:0000004A                 sbc     r19, r21
+.text:0000004B                 std     Y+8, r19
+.text:0000004C                 std     Y+7, r18
+.text:0000004D
+.text:0000004D loc_4D:                                 ; CODE XREF: sub_41+1EB↓j
+.text:0000004D                 ldi     r19, 7
+.text:0000004E                 cp      r8, r19
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/arm-processor-windows-ce-pe-format.html"><span>Previous</span>ARM Processor: Windows CE PE Format</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/c166-processor.html"><span>Next</span>C166 Processor</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/atmel-avr-disassembler.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

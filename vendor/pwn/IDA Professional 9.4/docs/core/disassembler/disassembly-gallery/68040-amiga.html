@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>68040, Amiga · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="68040-amiga">68040, Amiga</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>CODE:00010390 ; ===========================================================================
+CODE:00010390
+CODE:00010390 ; Segment type: Pure code
+CODE:00010390 ; segment &quot;CODE&quot;
+CODE:00010390
+CODE:00010390 ; =============== S U B R O U T I N E =======================================
+CODE:00010390
+CODE:00010390 ; Attributes: noreturn bp-based frame
+CODE:00010390
+CODE:00010390 _main:                                  ; CODE XREF: startup+CA↑p
+CODE:00010390                                         ; startup:domain↑p
+CODE:00010390
+CODE:00010390 var_4           = -4
+CODE:00010390
+CODE:00010390                 link    a6,#-4
+CODE:00010394                 jsr     _Init
+CODE:0001039A                 jsr     _InitTrace
+CODE:000103A0
+CODE:000103A0 loc_103A0:                              ; CODE XREF: _main+182↓j
+CODE:000103A0                                         ; _main+18C↓j
+CODE:000103A0                 jsr     _WaitToAnimate
+CODE:000103A6                 jsr     _ClearControl
+CODE:000103AC                 moveq   #2,d0
+CODE:000103AE                 move.l  d0,-(sp)
+CODE:000103B0                 jsr     sub_1E88C
+CODE:000103B6                 addq.l  #4,sp
+CODE:000103B8                 moveq   #4,d0
+CODE:000103BA                 move.l  d0,-(sp)
+CODE:000103BC                 jsr     sub_1E88C
+CODE:000103C2                 addq.l  #4,sp
+CODE:000103C4                 jsr     _PollJoy
+CODE:000103CA                 jsr     _UserIn
+CODE:000103D0                 tst.l   (dword_2052A).l
+CODE:000103D6                 bne.s   loc_103EA
+CODE:000103D8                 movea.l (_aniObj).l,a0
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/6301-6303-6800-6801-and-6803-disassembler.html"><span>Previous</span>6301, 6303, 6800, 6801 and 6803 Disassembler</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/6805-disassembler.html"><span>Next</span>6805 Disassembler</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/68040-amiga.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

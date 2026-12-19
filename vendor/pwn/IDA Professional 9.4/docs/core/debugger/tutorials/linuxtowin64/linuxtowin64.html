@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux to Win64 Debugging · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="linux-to-win64-debugging">Linux to Win64 Debugging</h1>
+<p>One of the fanciest options offered by the IDA 4.8 debugger is the debugging of Windows executables from a Linux machine. The 64 bits remote debugging server is started on the Windows64 machine.</p>
+<p><img alt="" src="../../../../gitbook/assets/12_start_win64_server.gif" /></p>
+<p>and IDA for Linux is started with the following command line</p>
+<p>idat -rwin32@192.168.1.56+</p>
+<p>the command line switch specifies the debugger type (windows in this case), the machine name/IP (192.168.1.56) and the last + specifies that a list of running processes will be requested from the target machine. IDA will then display that list and you'll be able to connect to processes on the Windows64 machine.</p>
+<p><img alt="" src="../../../../gitbook/assets/04_attach_to_win64_process.gif" /></p>
+<p>and here is the 64 bit program, ready to be debugged under Linux.</p>
+<p><img alt="" src="../../../../gitbook/assets/05_attached_to_win64_process.gif" /></p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/tutorials/debugger_linux_local/debugger_linux_local.html"><span>Previous</span>Linux Local Debugging</a><a class="pager-next" href="../../../../core/debugger/tutorials/wintolinux/wintolinux.html"><span>Next</span>Windows to Linux Debugging</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/tutorials/linuxtowin64/linuxtowin64.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpha Processor – NT COFF · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="alpha-processor-nt-coff">Alpha Processor – NT COFF</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:0000000080900A90
+.text:0000000080900A90 # =============== S U B R O U T I N E =======================================
+.text:0000000080900A90
+.text:0000000080900A90
+.text:0000000080900A90 sub_80900A90:                           # CODE XREF: start+360↑p
+.text:0000000080900A90                                         # start+3A4↑p ...
+.text:0000000080900A90                 beq     $17, locret_80900B2C
+.text:0000000080900A94                 subq    $17, 4, $20
+.text:0000000080900A98                 ldq_u   $28, 0($18)
+.text:0000000080900A9C                 addq    $17, $18, $27
+.text:0000000080900AA0                 andnot  $16, 3, $19
+.text:0000000080900AA4                 bge     $20, loc_80900B30
+.text:0000000080900AA8                 ldq_u   $27, -1($27)
+.text:0000000080900AAC                 and     $16, 3, $16
+.text:0000000080900AB0                 ldl     $17, 0($19)
+.text:0000000080900AB4                 addq    $20, $16, $20
+.text:0000000080900AB8                 extql   $28, $18, $28
+.text:0000000080900ABC                 bgt     $20, loc_80900AF0
+.text:0000000080900AC0                 extqh   $27, $18, $27
+.text:0000000080900AC4                 addq    $20, 4, $20
+.text:0000000080900AC8                 or      $27, $28, $28
+.text:0000000080900ACC                 insql   $28, $16, $28
+.text:0000000080900AD0                 mskql   $17, $16, $18
+.text:0000000080900AD4                 mskql   $28, $20, $28
+.text:0000000080900AD8                 mskqh   $17, $20, $17
+.text:0000000080900ADC                 or      $18, $28, $28
+.text:0000000080900AE0                 or      $17, $28, $28
+.text:0000000080900AE4                 stl     $28, 0($19)
+.text:0000000080900AE8                 addq    $19, $20, $16
+.text:0000000080900AEC                 ret     $31, ($26), 4
+.text:0000000080900AF0 # ---------------------------------------------------------------------------
+.text:0000000080900AF0
+.text:0000000080900AF0 loc_80900AF0:                           # CODE XREF: sub_80900A90+2C↑j
+.text:0000000080900AF0                 extqh   $27, $18, $27
+.text:0000000080900AF4                 ldl     $18, 4($19)
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/analog-devices-218x..html"><span>Previous</span>Analog Devices 218x.</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/alpha-processor-unix-elf.html"><span>Next</span>Alpha Processor – Unix ELF</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/alpha-processor-nt-coff.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File · IDA Help</title>
+<link rel="stylesheet" href="../../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="file-menu-actions-for-common">File menu actions for Common</h1>
+<p>Below is an overview of all actions that can be accessed from this menu.</p>
+<table>
+<thead>
+<tr>
+<th>UI Action Name</th>
+<th>Action Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../../../ida-actions/NewInstance.html">New instance</a></td>
+<td><code>NewInstance</code></td>
+<td>Open a new IDA instance</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/LoadNewFile.html">Open...</a></td>
+<td><code>LoadNewFile</code></td>
+<td>Load a new file or database</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ReloadFile.html">Reload the input file</a></td>
+<td><code>ReloadFile</code></td>
+<td>Reload the input file.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/LoadFile.html">Additional binary file...</a></td>
+<td><code>LoadFile</code></td>
+<td>Load additional binary file.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/LoadIdsFile.html">IDS/IDT file...</a></td>
+<td><code>LoadIdsFile</code></td>
+<td>Load a symbol file (IDS).</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/LoadPdbFile.html">PDB file...</a></td>
+<td><code>LoadPdbFile</code></td>
+<td>Load a debug information file (PDB).</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/LoadDbgFile.html">DBG file...</a></td>
+<td><code>LoadDbgFile</code></td>
+<td>Load a debug information file (DBG).</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/LoadTdsFile.html">TDS file...</a></td>
+<td><code>LoadTdsFile</code></td>
+<td>Load a debug information file (TDS).</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/LoadSigFile.html">FLIRT signature file...</a></td>
+<td><code>LoadSigFile</code></td>
+<td>Load a FLIRT signature file.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/LoadHeaderFile.html">Parse C header file...</a></td>
+<td><code>LoadHeaderFile</code></td>
+<td>This command allows you to apply type declarations from a C header file to the program.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ProduceMap.html">Create MAP file...</a></td>
+<td><code>ProduceMap</code></td>
+<td>Create a map information file.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ProduceAsm.html">Create ASM file...</a></td>
+<td><code>ProduceAsm</code></td>
+<td>Create an assembler file.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ProduceInc.html">Create INC file...</a></td>
+<td><code>ProduceInc</code></td>
+<td>Create an include file.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ProduceLst.html">Create LST file...</a></td>
+<td><code>ProduceLst</code></td>
+<td>Create a listing file.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ProduceExe.html">Create EXE file...</a></td>
+<td><code>ProduceExe</code></td>
+<td>Create an executable file.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ProduceDiff.html">Create DIF file...</a></td>
+<td><code>ProduceDiff</code></td>
+<td>Create a difference file.</td>
+</tr>
+<tr>
+<td>Create C file...</td>
+<td><code>hx:CreateCFile</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ProduceHtml.html">Create HTML file...</a></td>
+<td><code>ProduceHtml</code></td>
+<td>Create a HTML file.</td>
+</tr>
+<tr>
+<td>Create SIG file...</td>
+<td><code>makesig:create_signature</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ProduceFuncGdl.html">Create flow chart GDL...</a></td>
+<td><code>ProduceFuncGdl</code></td>
+<td>Create flow chart GDL.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ProduceCallGdl.html">Create call graph GDL...</a></td>
+<td><code>ProduceCallGdl</code></td>
+<td>Create call graph GDL.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ProduceHeader.html">Create C header file...</a></td>
+<td><code>ProduceHeader</code></td>
+<td>Creates a header file from local types.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/DumpDatabase.html">Dump database to IDC file...</a></td>
+<td><code>DumpDatabase</code></td>
+<td>Dump database to IDC file. This command saves current IDA database into a text file.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/DumpTypes.html">Dump typeinfo to IDC file...</a></td>
+<td><code>DumpTypes</code></td>
+<td>Dump type information to IDC file. This command saves information about the user-defined types from the IDA database into a text file.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/Execute.html">Script file...</a></td>
+<td><code>Execute</code></td>
+<td>Prompts for a script file on disk and executes it. Executed files are tracked in the <strong>Recent scripts</strong> tab of the <a href="../../../concepts/scripts-window.html">Scripts window</a>.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ExecuteLine.html">Script command...</a></td>
+<td><code>ExecuteLine</code></td>
+<td>Executes a one-off script command through the command-line input line at the bottom of the IDA window.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SaveBase.html">Save</a></td>
+<td><code>SaveBase</code></td>
+<td>Save the database</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SaveBaseAs.html">Save as...</a></td>
+<td><code>SaveBaseAs</code></td>
+<td>Save the database as...</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SaveBaseSnap.html">Take database snapshot...</a></td>
+<td><code>SaveBaseSnap</code></td>
+<td>Take database snapshot.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/CloseBase.html">Close</a></td>
+<td><code>CloseBase</code></td>
+<td>Close</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/QuickStart.html">Quick start</a></td>
+<td><code>QuickStart</code></td>
+<td>Display the quick start window</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/QuitIDA.html">Exit</a></td>
+<td><code>QuitIDA</code></td>
+<td>Save everything and exit IDA</td>
+</tr>
+</tbody>
+</table>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../../core/user-interface/reference/menu-bar-actions.html"><span>Previous</span>Menu Bar Actions</a><a class="pager-next" href="../../../../../core/user-interface/reference/menu-bar-actions/edit/index.html"><span>Next</span>Edit</a></nav>
+</main>
+<script>var DOCROOT="../../../../../";var PAGE="core/user-interface/reference/menu-bar/file/common-actions.html";</script>
+<script src="../../../../../_assets/nav.js"></script>
+</body>
+</html>

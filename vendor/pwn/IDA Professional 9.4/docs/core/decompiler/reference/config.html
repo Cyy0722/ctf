@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration File · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="configuration-file">Configuration File</h1>
+<p>The decompiler has a configuration file. It is installed into the 'cfg' subdirectory of the IDA installation. The configuration file is named 'hexrays.cfg'. It is a simple text file, which can be edited to your taste. Currently the following keywords are defined:</p>
+<h2 id="loctype_bgcolor">LOCTYPE_BGCOLOR</h2>
+<p>Background color of local type declarations. Currently this color is not used.\
+Default: default background of the disassembly view</p>
+<h2 id="vardecl_bgcolor">VARDECL_BGCOLOR</h2>
+<p>Background color of local variable declarations. It is specified as a hexadecimal number 0xBBGGRR where BB is the blue component, GG is the green component, and RR is the red component. Color -1 means the default background color (usually white).\
+Default: default background of the disassembly view</p>
+<h2 id="funcbody_bgcolor">FUNCBODY_BGCOLOR</h2>
+<p>Background color of the function body. It is specified the same way as VARDECL_BGCOLOR.\
+Default: default background of the disassembly view</p>
+<h2 id="mark_bgcolor">MARK_BGCOLOR</h2>
+<p>Background color of the function if it is <a href="../../../ida-actions/hx_MarkDecompiled.html">marked as decompiled</a>. It is specified the same way as VARDECL_BGCOLOR.\
+Default: very light green</p>
+<h2 id="block_indent">BLOCK_INDENT</h2>
+<p>Number of spaces to use for block indentations.\
+Default: 2</p>
+<h2 id="comment_indent">COMMENT_INDENT</h2>
+<p>The position to start indented comments.\
+Default: 48</p>
+<h2 id="right_margin">RIGHT_MARGIN</h2>
+<p>As soon as the line length approaches this value, the decompiler will try to split it. However, it some cases the line may be longer.\
+Default: 120</p>
+<h2 id="max_ncommas">MAX_NCOMMAS</h2>
+<p>In order to keep the expressions relatively simple, the decompiler limits the number of comma operators in an expression. If there are too many of them, the decompiler will add a goto statement and replace the expression with a block statement. For example, instead of</p>
+<div class="codehilite"><pre><span></span><code>   if ( cond || (x=*p,y=func(),x+y0) )
+     body;
+</code></pre></div>
+
+<p>we may end up with:</p>
+<div class="codehilite"><pre><span></span><code>   if ( cond )
+     goto LABEL;
+   x = *p;
+   y = func();
+   if ( x + y  0 )
+ LABEL:
+     body;
+</code></pre></div>
+
+<p>\
+Default: 8</p>
+<h2 id="default_radix">DEFAULT_RADIX</h2>
+<p>Specifies the default radix for numeric constants. Possible values: 0, 10, 16. Zero means "decimal for signed, hex for unsigned".\
+Default: 0</p>
+<h2 id="max_funcsize">MAX_FUNCSIZE</h2>
+<p>Specifies the maximal decompilable function size, in KBs. Only reachable basic blocks are taken into consideration.\
+Default: 64</p>
+<h2 id="opt_valrng_switch_ncases">OPT_VALRNG_SWITCH_NCASES</h2>
+<p>This option controls the ARM decompiler's switch statement optimization that eliminates unreachable cases from the decompiler output. The value specifies the maximum number of cases a switch statement can have before this optimization is skipped. To disable this optimization entirely, set it to <code>0</code>.</p>
+<p>Default: 32</p>
+<h2 id="hexoptions">HEXOPTIONS</h2>
+<p>Combination of various analysis and display options:</p>
+<h3 id="ho_jumpout_helpers">HO_JUMPOUT_HELPERS</h3>
+<p>If enabled, the decompiler will handle out-of-function jumps by generating a call to the JUMPOUT() function. If disables, such functions will not be decompiled.\
+Default: enabled</p>
+<h3 id="ho_display_casts">HO_DISPLAY_CASTS</h3>
+<p>If enabled, the decompiler will display cast operators in the output listing.\
+Default: enabled</p>
+<h3 id="ho_hide_unordered">HO_HIDE_UNORDERED</h3>
+<p>If enabled, the decompiler will hide unordered floating point comparisons. If this option is turned off, unordered comparisons will be displayed as calls to a helper function: __UNORDERED__(a, b)\
+Default: enabled</p>
+<h3 id="ho_sse_intrinsics">HO_SSE_INTRINSICS</h3>
+<p>If enabled, the decompiler will generate <a href="../concepts/intrinsics.html">intrinsic functions</a> for SSE instructions that use XMM/MMX registers. If this option is turned off, these instructions will be displayed using inline assembly.\
+Default: enabled</p>
+<h3 id="ho_ignore_overlaps">HO_IGNORE_OVERLAPS</h3>
+<p>If enabled, the decompiler will produce output even if the local variable allocation has failed. In this case the output may be wrong and will contain some <a href="../concepts/overvars.html">overlapped variables</a>.\
+Default: enabled</p>
+<h3 id="ho_fast_structural">HO_FAST_STRUCTURAL</h3>
+<p>If enabled, fast structural analysis will be used. It generates less number of nested if-statements but may occasionally produce some unnecessary gotos. It is much faster on huge functions.</p>
+<h3 id="ho_const_strings">HO_CONST_STRINGS</h3>
+<p>Only print string literals if they reside in read-only memory (e.g. .rodata segment). When off, all strings are printed as literals. You can override decompiler's decision by adding 'const' or 'volatile' to the string variable's type declaration.</p>
+<h3 id="ho_signbit_checks">HO_SIGNBIT_CHECKS</h3>
+<p>Convert signed comparisons of unsigned variables with zero into bit checks.\
+Before:</p>
+<div class="codehilite"><pre><span></span><code>   (signed int)x &lt; 0
+</code></pre></div>
+
+<p>After:</p>
+<div class="codehilite"><pre><span></span><code>   (x &amp; 0x80000000) != 0
+</code></pre></div>
+
+<p>For signed variables, perform the opposite conversion.</p>
+<h3 id="ho_unmerge_tails">HO_UNMERGE_TAILS</h3>
+<p>Reverse effects of branch tail optimizations: reduce number of gotos by duplicating code</p>
+<h3 id="ho_keep_curlies">HO_KEEP_CURLIES</h3>
+<p>Keep curly braces for single-statement blocks</p>
+<h3 id="ho_del_addr_cmps">HO_DEL_ADDR_CMPS</h3>
+<p>Optimize away address comparisons.\
+Example:</p>
+<div class="codehilite"><pre><span></span><code>   &amp;a &lt; &amp;b
+</code></pre></div>
+
+<p>will be replaced by 0 or 1.\
+This optimization works only for non-relocatable files.</p>
+<h3 id="ho_show_cstr_casts">HO_SHOW_CSTR_CASTS</h3>
+<p>Print casts from string literals to pointers to <strong>char</strong>/<strong>uchar</strong>. For example:</p>
+<div class="codehilite"><pre><span></span><code>   (unsigned __int8 *)&quot;Hello&quot;
+</code></pre></div>
+
+<h3 id="ho_esc_closes_view">HO_ESC_CLOSES_VIEW</h3>
+<p>Pressing <strong>Esc</strong> closes the pseudocode view</p>
+<h3 id="ho_spoil_flagregs">HO_SPOIL_FLAGREGS</h3>
+<p>Assume all functions spoil flag registers ZF,CF,SF,OF,PF (including functions with explicitly specified spoiled lists)</p>
+<h3 id="ho_keep_indirect_reads">HO_KEEP_INDIRECT_READS**</h3>
+<p>Keep all indirect memory reads (even with unused results) so as not to lose possible invalid address access</p>
+<h3 id="ho_keep_eh_code">HO_KEEP_EH_CODE</h3>
+<p>Keep exception related code (e.g. calls to _Unwind_SjLj_Register)</p>
+<h3 id="ho_show_pac_insns">HO_SHOW_PAC_INSNS</h3>
+<p>Translate ARMv8.3 Pointer Authentication instructions into intrinsic function calls (otherwise ignore all PAC instructions)</p>
+<h3 id="ho_keep_potential_div0">HO_KEEP_POTENTIAL_DIV0</h3>
+<p>Preserve potential divisions by zero (if not set, all unused divisions will be deleted)</p>
+<h3 id="ho_mips_addsub_trap">HO_MIPS_ADDSUB_TRAP</h3>
+<p>Generate the integer overflow trap call for 'add', 'sub', 'neg' insns</p>
+<h3 id="ho_mips_ign_div0_trap">HO_MIPS_IGN_DIV0_TRAP</h3>
+<p>Ignore the division by zero trap generated by the compiler (only for MIPS)</p>
+<h3 id="ho_honest_readflags">HO_HONEST_READFLAGS</h3>
+<p>Consider __readflags as depending on cpu flags default: off, because the result is correct but awfully unreadable</p>
+<h3 id="ho_non_fatal_interr">HO_NON_FATAL_INTERR</h3>
+<p>Permit decompilation after an internal error (normally the decompiler does not permit new decompilations after an internal error in the current session)</p>
+<h3 id="ho_single_line_proto">HO_SINGLE_LINE_PROTO</h3>
+<p>Never use multiline function declarations, even for functions with a long argument list</p>
+<h3 id="ho_decompile_libfuncs">HO_DECOMPILE_LIBFUNCS</h3>
+<p>Decompile library functions too (in batch mode)</p>
+<h3 id="ho_prop_volatile_ldx">HO_PROP_VOLATILE_LDX</h3>
+<p>Propagate ldx instructions without checking for volatile memory access</p>
+<h2 id="warnings">WARNINGS</h2>
+<p>Specifies the warning messages that should be displayed after decompilation. Please refer to hexrays.cfg file for the details.\
+Default: all warnings are on</p>
+<h2 id="cmpfuncs">CMPFUNCS</h2>
+<p>Specified list of function names that are considered "strcmp-like". For them the decompiler will prefer to use comparison against zero like</p>
+<div class="codehilite"><pre><span></span><code>    strcmp(a, b) == 0
+</code></pre></div>
+
+<p>as a condition. Underscores, j_ prefixes and _NN suffixes will be ignored when comparing function names</p>
+<h2 id="msvc-control-flow-guard-names">MSVC Control Flow Guard names</h2>
+<h3 id="cfguard_check">CFGUARD_CHECK</h3>
+<p>Name of Control Flow Guard check function. Calls of this function will not be included into the pseudocode.\
+Default: <em>"guard_check_icall_fptr"</em></p>
+<h3 id="cfguard_dispatch">CFGUARD_DISPATCH</h3>
+<p>Name of Control Flow Guard dispatch function. Each call of this function will be replaced by 'call rax' instruction when generating pseudocode.\
+Default: <em>"guard_dispatch_icall_fptr"</em></p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/decompiler/reference/index.html"><span>Previous</span>Reference</a><a class="pager-next" href="../../../core/decompiler/reference/decompiler-actions.html"><span>Next</span>Decompiler Actions</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/decompiler/reference/config.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

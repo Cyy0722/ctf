@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exceptions · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="exceptions">Exceptions</h1>
+<p>Any runtime error generates an exception. Exceptions terminate the execution. It is possible to catch an exception instead of terminating the execution:</p>
+<div class="codehilite"><pre><span></span><code>    auto e;
+    try
+    {
+      ... some statements that cause a runtime error...
+    }
+    catch ( e )
+    {
+      // e holds the exception information
+      // it is an instance of the exception class
+    }
+</code></pre></div>
+
+<p>See the details of <a href="classes.html">classes</a>. </p>
+<p>The try/catch blocks can be nested. If the current function has no try/catch blocks, the calling function will be examined, and so on, until we find a try/catch block or exit the main function. If no try/catch block is found, an unhandled exception is reported.</p>
+<p>It is also possible to throw an exception explicitly. Any object can be thrown. For example:</p>
+<div class="codehilite"><pre><span></span><code>    throw 5;
+</code></pre></div>
+
+<p>will throw value '5'.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../developer/idc/core-concepts/constants.html"><span>Previous</span>Constants</a><a class="pager-next" href="../../../developer/idc/core-concepts/classes.html"><span>Next</span>Classes</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="developer/idc/core-concepts/exceptions.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

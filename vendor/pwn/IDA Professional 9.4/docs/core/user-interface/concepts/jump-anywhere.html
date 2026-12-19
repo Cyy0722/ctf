@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jump Anywhere · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="jump-anywhere">Jump Anywhere</h1>
+<p>Jump Anywhere is IDA's unified navigation dialog — a single entry point for jumping to any location in the IDB. It accepts a broader range of inputs: names, addresses, expressions, tokens, and identifiers from multiple namespaces.</p>
+<p><img alt="Jump anywhere dialog" src="assets/jumpanywhere_search.png" /></p>
+<h2 id="invocation">Invocation</h2>
+<ul>
+<li>Press <kbd>G</kbd> to open <a href="../../../ida-actions/JumpAnywhere.html">Jump Anywhere</a> from any view, or navigate to <strong>Jump → Jump anywhere...</strong>.</li>
+<li>Press <kbd>G</kbd> <kbd>↓</kbd> <kbd>↵</kbd> to jump back to the last address visited via Jump Anywhere.</li>
+<li>If you prefer the legacy <kbd>G</kbd> shortcut behavior bound with <a href="../../../ida-actions/JumpAsk.html">Jump to address</a>, you can enable it under <strong>Options → Feature Flags</strong>.</li>
+</ul>
+<p>The dialog opens in history mode — your previous jumps, with their results, one keystroke away (entries from other databases collapse to grey query-only rows).</p>
+<p><img alt="Jump anywhere - history mode" src="assets/jumpanywhere_history.png" /></p>
+<p><img alt="Jump anywhere - cross binary history mode" src="assets/jumpanywhere_history_cross_binary.png" /></p>
+<h2 id="what-you-can-type">What You Can Type</h2>
+<h3 id="numbers">Numbers</h3>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hex with <code>0x</code> prefix</td>
+<td><code>0x401000</code></td>
+</tr>
+<tr>
+<td>Hex without prefix (default base)</td>
+<td><code>401000</code></td>
+</tr>
+<tr>
+<td>Decimal</td>
+<td><code>4198400</code></td>
+</tr>
+<tr>
+<td>Octal</td>
+<td><code>0777</code></td>
+</tr>
+<tr>
+<td>Binary</td>
+<td><code>0b101010</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="named-symbols">Named Symbols</h3>
+<ul>
+<li>Regular names: <code>main</code>, <code>printf</code>, etc.</li>
+<li>Dummy names: <code>sub_401000</code>, <code>loc_4010A0</code>, <code>byte_402000</code>, …</li>
+<li><code>seg+offset</code></li>
+</ul>
+<h3 id="current-ip-tokens">Current-IP Tokens</h3>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$</code></td>
+<td>Current address</td>
+</tr>
+<tr>
+<td><code>.</code></td>
+<td>Current address (alias)</td>
+</tr>
+<tr>
+<td><code>_</code></td>
+<td>Current address (alias)</td>
+</tr>
+<tr>
+<td><code>ash.a_curip</code></td>
+<td>Processor-dependent current-IP token</td>
+</tr>
+</tbody>
+</table>
+<h3 id="address-interpretation">Address Interpretation</h3>
+<p>When the input parses to a number, Jump Anywhere presents it as up to three candidates:</p>
+<ul>
+<li><strong>VA</strong> — virtual address</li>
+<li><strong>RVA</strong> — relative to image base</li>
+<li><strong>File offset</strong></li>
+</ul>
+<h3 id="segment-relative-addresses">Segment-Relative Addresses</h3>
+<p><code>seg:off</code> form — for example, <code>fs:30</code> during debugging.</p>
+<h3 id="arithmetic">Arithmetic</h3>
+<p>You can combine any of the above with arithmetic:</p>
+<div class="codehilite"><pre><span></span><code>main + 0x10
+loc_4010A0 - loc_401000
+$ + 4
+</code></pre></div>
+
+<h3 id="frame-function-local-identifiers">Frame / Function-Local Identifiers</h3>
+<ul>
+<li>Stack-frame variables of the current function</li>
+<li>Local labels of the current function</li>
+</ul>
+<h3 id="type-system-identifiers">Type-System Identifiers</h3>
+<ul>
+<li>Enum symbolic constants</li>
+<li>Local-type names — UDM members are resolvable when Jump Anywhere is invoked from a type listing</li>
+</ul>
+<h3 id="expression-language-identifiers">Expression-Language Identifiers</h3>
+<ul>
+<li>IDC / current extlang expressions: <code>cpu.EIP</code>, etc.</li>
+<li>User-defined extlang globals — IDC <code>extern</code> variables, Python globals, etc. Usable inside arithmetic: <code>main + kq</code> where <code>kq</code> is a user-defined symbol</li>
+</ul>
+<div class="hint hint-warning"><p>The kernel's active extlang is <strong>not</strong> controlled by the CLI dropdown. Python globals are only visible to Jump Anywhere if Python is enabled as the active extlang — call <code>idaapi.enable_extlang_python(1)</code> to do so, typically from <code>idapythonrc.py</code>.</p></div>
+<h2 id="result-list">Result List</h2>
+<ul>
+<li>Use <kbd>↑</kbd> / <kbd>↓</kbd> / <kbd>PageUp</kbd> / <kbd>PageDown</kbd> / <kbd>Home</kbd> / <kbd>End</kbd> to navigate the list.</li>
+</ul>
+<p>History rows preview their recorded destination, in the view they were jumped to; entries from other databases show a blank pane.</p>
+<h3 id="preview-pane">Preview pane</h3>
+<p>Every navigable row previews live as you move through the list — <strong>Disassembly</strong>, <strong>Pseudocode</strong> (already-decompiled functions only), or <strong>Hex</strong>.</p>
+<p><img alt="Preview pane - Pseudocode" src="assets/jumpanywhere_pseudocode_preview.png" />
+<img alt="Preview pane - Hex" src="assets/jumpanywhere_hex_preview.png" /></p>
+<p>The segmented buttons next to the input pick the view and remember your preference. Local-type results preview as a type listing; expression results preview their resolved target.</p>
+<p>The preview pane can be disabled under <strong>Options → Feature Flags</strong>.</p>
+<h2 id="configuration">Configuration</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>File</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>JUMP_ANYWHERE_MAX_RESULTS</code></td>
+<td><code>idagui.cfg</code></td>
+<td>Maximum number of result rows shown</td>
+</tr>
+<tr>
+<td><code>JUMP_ANYWHERE_MAX_HISTORY</code></td>
+<td><code>idagui.cfg</code></td>
+<td>Maximum number of past queries kept in history</td>
+</tr>
+<tr>
+<td><code>ENABLE_INDEXER</code></td>
+<td><code>ida.cfg</code></td>
+<td>Enables the indexer subsystem that powers the search. Enabled by default.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li>Search relies on the indexer. With <code>ENABLE_INDEXER=NO</code>, the dialog still parses literal inputs (addresses, names) but doesn't perform similarity search.</li>
+<li>Names defined after the index was built may not appear in results until the index catches up. The indexer runs asynchronously after the database changes.</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/user-interface/concepts/desktops.html"><span>Previous</span>Desktops</a><a class="pager-next" href="../../../core/user-interface/concepts/scripts-window.html"><span>Next</span>Scripts window</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/user-interface/concepts/jump-anywhere.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

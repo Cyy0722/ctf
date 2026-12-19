@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>80×86 Architecture: Geos LIB · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="8086-architecture-geos-lib">80×86 Architecture: Geos LIB</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>seg001:02BA                 call    near ptr VisCheckIfVisGrown
+seg001:02BD                 jnb     short loc_C3B
+seg001:02BF                 push    di
+seg001:02C0                 push    es
+seg001:02C1                 mov     di, seg seg087
+seg001:02C4                 mov     es, di
+seg001:02C6                 assume es:seg087
+seg001:02C6                 mov     di, 1548h
+seg001:02C9                 call    ObjIsObjectInClass
+seg001:02CE                 pop     es
+seg001:02CF                 assume es:nothing
+seg001:02CF                 pop     di
+seg001:02D0                 jb      short loc_C1A
+seg001:02D2                 call    FatalError
+seg001:02D7                 mov     ax, 31h ; &#39;1&#39;
+seg001:02DA
+seg001:02DA loc_C1A:                                ; CODE XREF: GenClass_24967+2F↑j
+seg001:02DA                 mov     di, [si]
+seg001:02DC                 add     di, [di+4]
+seg001:02DF                 test    byte ptr [di+9], 1
+seg001:02E3                 jz      short loc_C3B
+seg001:02E5                 push    cx
+seg001:02E6                 mov     cx, 0FFFFh
+seg001:02E9                 push    cs
+seg001:02EA                 call    near ptr GenClass_24967
+seg001:02ED                 pop     cx
+seg001:02EE                 jb      short loc_C38
+seg001:02F0                 call    FatalError
+seg001:02F5                 mov     ax, 31h ; &#39;1&#39;
+seg001:02F8
+seg001:02F8 loc_C38:                                ; CODE XREF: GenClass_24967+4D↑j
+seg001:02F8                 stc
+seg001:02F9                 jnz     short loc_C60
+seg001:02FB
+seg001:02FB loc_C3B:                                ; CODE XREF: GenClass_24967+16↑j
+seg001:02FB                                         ; GenClass_24967+1C↑j ...
+seg001:02FB                 mov     ax, si
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/80-86-architecture-geos-drv.html"><span>Previous</span>80×86 Architecture: Geos DRV</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/80-86-architecture-gnu-coff-format.html"><span>Next</span>80×86 Architecture: GNU COFF Format</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/80-86-architecture-geos-lib.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

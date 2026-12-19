@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dyld Shared Cache · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="dsc-workflow">DSC Workflow</h1>
+<p>This page walks through how IDA 9.4 lets you analyse a Dyld Shared Cache: opening one, navigating its contents from the <strong>DSC Index</strong>, loading the bits you actually care about, and locating things across the cache without having to load everything first.</p>
+<h2 id="opening-a-dsc">Opening a DSC</h2>
+<p>When IDA loads a Dyld Shared Cache, the loader's only job is to map the cache header into the database and prepare the internal data structures needed to navigate the cache. Every image, branch mapping, GOT and gap is left for the user to load on demand, through the workflow described below.</p>
+<figure><img src="../../../../gitbook/assets/dsc_open_dialog.png" alt="DSC open dialog"><figcaption><p>The initial DSC open dialog</p></figcaption></figure>
+
+<h2 id="the-dsc-index">The DSC Index</h2>
+<p>The <strong>DSC Index</strong> is the entry point to everything else. It is a tree showing every region of the cache (images, branch islands, branch mappings, GOTs, gaps) along with their sizes, addresses, and whether they're currently loaded.</p>
+<figure><img src="../../../../gitbook/assets/dsc_index_collapsed.png" alt="DSC Index widget, all regions collapsed"><figcaption><p>The DSC Index widget, top-level kinds visible</p></figcaption></figure>
+
+<p>If you ever close the panel, reopen it through the <a href="../../../../ida-actions/OpenDSCIndex.html">Dyld Shared Cache (DSC) index</a> action under <strong>View &gt; Open subviews</strong>.</p>
+<h3 id="region-kinds">Region kinds</h3>
+<ul>
+<li><strong>Images</strong> — the actual dylibs and frameworks. By far the most interesting set of regions in the cache, and typically what reversers will look at first.</li>
+<li><strong>Branch islands</strong> — trampolines for long branches. They are an artefact of older caches; recent caches don't use them, so you will likely never encounter any (the screenshot above shows none for that very reason).</li>
+<li><strong>Branch mappings</strong> — <code>__stubs</code> shared between subcaches. The modern equivalent of branch islands: just trampolines, vastly uninteresting to a reverser. IDA may need to auto-load some of them to satisfy an image's dependencies, so don't be surprised to see branch mappings get loaded without you explicitly asking.</li>
+<li><strong>GOTs</strong> — global offset tables (iOS 16+ on arm64). Mostly pointers and jumps, mostly uninteresting; like branch mappings, may be auto-loaded as needed.</li>
+<li><strong>Gaps</strong> — regions the DSC loader couldn't classify when it scanned the cache.</li>
+</ul>
+<p>Once expanded, every region carries its address, size, and loaded state:</p>
+<figure><img src="../../../../gitbook/assets/dsc_index_full.png" alt="DSC Index widget, expanded with addresses and sizes"><figcaption><p>The DSC Index with /usr/lib/system expanded; libxpc.dylib loaded</p></figcaption></figure>
+
+<h2 id="on-demand-loading">On-demand loading</h2>
+<p>The whole workflow is built on the assumption that any address may or may not be backed by loaded bytes at any given moment. Cross-references to unmapped addresses do not break, decompilation does not abort, and the user is free to load more whenever they want. Several entry points trigger a load:</p>
+<ul>
+<li>the <a href="#the-dsc-index">DSC Index</a> context menu (described in <a href="#loading-images">Loading images</a> below);</li>
+<li><strong>in-listing prompts</strong> — when navigating the disassembly, unmapped targets are decorated with a <code>⇗</code> marker. Double-clicking, or pressing Enter on, such a span prompts to load the target image.</li>
+</ul>
+<figure><img src="../../../../gitbook/assets/dsc_listing_arrow_disasm.png" alt="In-listing arrow (disassembly)"><figcaption><p>The "⇗" marker in disassembly, on a pointer targeting an unmapped library</p></figcaption></figure>
+
+<p>The same arrow appears in the decompiler — here on a thunk whose only purpose is to call a routine in another (still-unmapped) image:</p>
+<figure><img src="../../../../gitbook/assets/dsc_decompilation.png" alt="In-listing arrow (decompiler)"><figcaption><p>The "↗" marker in the decompiler, on a thunk to an unmapped library</p></figcaption></figure>
+
+<p>The purpose, throughout, is to give the user a hook (a double-click, an Enter key) and have IDA offer to load whatever needs to be loaded, seamlessly.</p>
+<h2 id="loading-images">Loading images</h2>
+<p>The DSC Index context menu offers three actions to load regions:</p>
+<ul>
+<li><a href="../../../../ida-actions/DSCLoadRegions.html">Selected modules</a> — load whatever is selected, as-is.</li>
+<li><a href="../../../../ida-actions/DSCLoadDeps.html">Selection with dependencies...</a> — load the selection plus its dependencies, with a dialog to control depth and per-dependency inclusion.</li>
+<li><a href="../../../../ida-actions/DSCLoadDepsExternal.html">From external Mach-O...</a> — match the load commands of an off-cache Mach-O against this DSC and load the matching dependencies. See the action page for the full walkthrough.</li>
+</ul>
+<p>In addition to the in-listing prompts mentioned in <a href="#on-demand-loading">On-demand loading</a>, the normal navigation actions of the disassembly and the decompiler may invite the user to load further images as needed.</p>
+<figure><img src="../../../../gitbook/assets/dsc_load_deps_dialog.png" alt="Load with dependencies dialog"><figcaption><p>The dependencies picker dialog</p></figcaption></figure>
+
+<h3 id="double-clicking-and-reload-prompts">Double-clicking and reload prompts</h3>
+<p>Double-clicking a region in the DSC Index jumps to its start address; if the region is not yet loaded, a confirmation dialog asks whether to load it first.</p>
+<p>If you ask to load something that is already loaded, IDA prompts with <code>&lt;region&gt; is already loaded. Do you want to load it again?</code> (default: <strong>No</strong>).</p>
+<h2 id="locating-important-information">Locating important information</h2>
+<p>Depending on the user's workflow, you may need to look up a symbol or a string literal coming from a log, a stack trace, an external tool. IDA provides three locator actions for that, all under the DSC Index context menu, all working across the entire cache without loading anything first:</p>
+<ul>
+<li><a href="../../../../ida-actions/DSCLocateSymbol.html">Symbol</a> — substring search across the cache's local symbol table and per-image export tables.</li>
+<li><a href="../../../../ida-actions/DSCLocateString.html">String</a> — substring search across the cache's bytes, scoped to images or full files.</li>
+<li><a href="../../../../ida-actions/DSCLocateAddress.html">Region by address</a> — given an address, highlight the matching region in the index.</li>
+</ul>
+<p>The two substring locators work the same way: choosing the action first opens a <strong>query prompt</strong> (with a history of past queries and a collapsible <strong>Options</strong> group); confirming opens the <strong>DSC symbols</strong> / <strong>DSC strings</strong> results panel. The panel keeps the same query field and Options, so further searches can be refined in place — press Enter or click the <strong>Search</strong> button. The two prompts and panels look near-identical; the <strong>DSC strings</strong> prompt and panel below illustrate both. See each action page for the result tree's specifics.</p>
+<figure><img src="../../../../gitbook/assets/dsc_locate_string_prompt.png" alt="DSC strings query prompt"><figcaption><p>The query prompt, with the Options group expanded</p></figcaption></figure>
+
+<figure><img src="../../../../gitbook/assets/dsc_locate_string.png" alt="DSC strings panel"><figcaption><p>The DSC strings panel after a search</p></figcaption></figure>
+
+<h2 id="scripting-dscu_svc_t-api">Scripting (<code>dscu_svc_t</code> API)</h2>
+<p>The entire DSC workflow is driven by a public C++ service, <code>dscu_svc_t</code>, exposed through the <a href="https://cpp.docs.hex-rays.com/dscu_8h.html"><code>&lt;dscu.h&gt;</code></a> SDK header and the <a href="https://python.docs.hex-rays.com/ida_dscu.html"><code>ida_dscu</code></a> Python module. The same calls the UI makes are available to scripts and plugins: enumerate regions, query symbols, find strings, load images.</p>
+<p>A worked IDAPython example shipping with IDA — <a href="https://github.com/HexRaysSA/IDAPython/tree/9.4/examples/disassembler/dscu_query.py"><code>dscu_query.py</code></a> (under <code>python/examples/disassembler/</code>) — touches the main highlights: cache layout, image lookup, dependency walk, symbol search, string search.</p>
+<blockquote>
+<p>FIXME: confirm the C++ and Python reference URLs above resolve once 9.4 docs are published.</p>
+</blockquote>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/disassembler/concepts/hexagon.html"><span>Previous</span>Hexagon support</a><a class="pager-next" href="../../../../core/disassembler/how-tos/index.html"><span>Next</span>How-tos</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/disassembler/concepts/dsc/dsc-workflow.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

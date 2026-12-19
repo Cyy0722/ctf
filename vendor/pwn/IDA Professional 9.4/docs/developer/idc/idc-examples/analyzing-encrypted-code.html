@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analyzing encrypted code · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="analyzing-encrypted-code">Analyzing encrypted code</h1>
+<p>This small tutorial demonstrates how to use IDC to decrypt part of a program at analysis time. The sample file is a portion of the Ripper virus.</p>
+<h3 id="1st-step">1st step</h3>
+<p>The binary image of the virus is loaded into IDA and analysis is started at the entry point</p>
+<p><img alt="" src="../../../gitbook/assets/ida_decrypt_tutorial001.gif" /></p>
+<p>Obviously, the bytes right after the call don’t make sense, but the call gives us a clue: it is a decryption routine.</p>
+<p><img alt="" src="../../../gitbook/assets/ida_decrypt_tutorial002.gif" /></p>
+<h3 id="2nd-step">2nd step</h3>
+<p>We create a small IDC program that mimicks the decryption routine.</p>
+<div class="codehilite"><pre><span></span><code>static decrypt(from, size, key ) {
+  auto i, x;           // we define the variables
+  for ( i=0; i &lt; size; i=i+1 ) { 
+    x = Byte(from);    // fetch the byte
+    x = (x^key);       // decrypt it
+    PatchByte(from,x); // put it back
+    from = from + 1;   // next byte
+  } 
+}
+</code></pre></div>
+
+<p>Save it on disk and press F2 to load it into IDA's interpreter.</p>
+<p><img alt="" src="../../../gitbook/assets/ida_decrypt_tutorial003.gif" /></p>
+<h3 id="3rd-step">3rd step</h3>
+<p>Then, we press shift-F2 to call it with the appropriate values. Please note the linear address used for the starting point. Pressing OK executes the statement.</p>
+<p><img alt="" src="../../../gitbook/assets/ida_decrypt_tutorial004.gif" /></p>
+<p>The bytes are now decrypted</p>
+<p><img alt="" src="../../../gitbook/assets/ida_decrypt_tutorial005.gif" /></p>
+<h3 id="4th-step">4th step</h3>
+<p>We move the cursor to offset 0x50 and press C to inform IDA that there is now code at that location.</p>
+<p><img alt="" src="../../../gitbook/assets/ida_decrypt_tutorial006.gif" /></p>
+<p>And the code to allocate memory for the virus appears, along with a rather impolite message... The analysis may now resume.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../developer/idc/idc-examples.html"><span>Previous</span>Examples</a><a class="pager-next" href="../../../developer/publishing-plugins/index.html"><span>Next</span>Publishing Plugins</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="developer/idc/idc-examples/analyzing-encrypted-code.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

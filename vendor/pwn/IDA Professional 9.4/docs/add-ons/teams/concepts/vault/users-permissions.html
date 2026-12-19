@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Users Permissions · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="users-permissions">Users Permissions</h1>
+<h2 id="passwords-storage-in-the-oss-keychain">Passwords storage in the OS's keychain</h2>
+<p>While hosts, user names &amp; <a href="site.html#site">site names</a> are persisted to the <a href="site.html#the-registry">registry</a>, passwords are stored securely in the operating system's keychain.</p>
+<ul>
+<li>On Windows, the Windows Credential Store is used (therefore requiring Windows 7 or newer)</li>
+<li>On macOS, the macOS Keychain is used</li>
+<li>On Linux, the "Secret service" is used (through <code>libsecret-1</code>)</li>
+</ul>
+<h2 id="managing-permissions-on-a-vault">Managing permissions on a vault</h2>
+<p>The vault_server includes a way to restrict the access of users and groups to the data stored in the vault_server.</p>
+<p>The permission file is a text file that contains the permission table. The file consists of lines that grant or deny access to certain path patterns in the vault. The syntax for an entry is the following:</p>
+<p><code>grant/deny group/user NAME PERMISSION VAULT_PATH_PATTERN</code></p>
+<p>Possible <code>PERMISSION</code> values are: <code>list</code>, <code>read</code> and <code>write</code>. <code>read</code> includes <code>list</code>, <code>write</code> includes <code>read</code> (and thus also includes <code>list</code>).</p>
+<p>Example of a permission file:</p>
+<div class="codehilite"><pre><span></span><code># deny everything to everyone. no need to specify it explicitly,
+# it is the default for a non-empty permission table:
+# deny  user *      list  //*
+
+deny  user *      list  //secret/   # nobody can see //secret. this line is superfluous
+                                    # because everything is denied by default.
+grant user hughes write //secret/   # but hughes can write to secret and its subdirs
+grant user john   read  //secret/   # and john can read the entire directory.
+deny  user *      list  //secret/supersecret # supersecret is not visible to anyone
+grant user hughes write //secret/supersecret # but hughes can modify it (john cannot)
+grant user *      write //local_files/ # everyone can work with &#39;local_files&#39;
+deny group remote list //local_files/  # except that the &#39;remote&#39; group cannot see &#39;local_files&#39;
+</code></pre></div>
+
+<p>An empty permission table means that no permissions are enforced rendering all files accessible by everyone. As soon as a non-empty permission table is specified, all access is denied to everyone by default.</p>
+<p>Path patterns may refer to (yet) unexisting files. Users and groups too may refer to unexisting users and groups.</p>
+<p>The order of the permission file is important as the last lines will take precedence over the preceding lines (if there are conflicts).</p>
+<p>Admins are not affected by the permission table, they are granted all access.</p>
+<p>To install a new permission table, use <code>perm set</code> command (See <a href="../../reference/hv-commands.html">HV Reference</a>). The current permissions can be retrieved using <code>perm get</code>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/teams/concepts/vault/diffing-and-merging.html"><span>Previous</span>Diffing &amp; Merging</a><a class="pager-next" href="../../../../add-ons/teams/concepts/vault/merge-steps.html"><span>Next</span>Merge Process</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/teams/concepts/vault/users-permissions.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>80196 Processor · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="80196-processor">80196 Processor</h1>
+<p>IDA is probably the most powerful disassembler available for the INTEL 80196 line of micro-processors. IDA disassemble the Intel 80196, 80196NP and its variations.</p>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>INTMEM:007C                 db 0FFh ; ÿ
+INTMEM:007D                 db 0FFh ; ÿ
+INTMEM:007E                 db 0FFh ; ÿ
+INTMEM:007F                 db 0FFh ; ÿ
+INTMEM:0080 ; ---------------------------------------------------------------------------
+INTMEM:0080                 skip    INTMEM_FF
+INTMEM:0082                 clr     INTMEM_20
+INTMEM:0084                 not     INTMEM_20
+INTMEM:0086                 neg     INTMEM_20
+INTMEM:0088                 xch     INTMEM_20, INTMEM_20
+INTMEM:008B                 dec     INTMEM_20
+INTMEM:008D                 ext     INTMEM_22
+INTMEM:008F                 inc     INTMEM_20
+INTMEM:0091                 shr     INTMEM_20, #8
+INTMEM:0094                 shr     INTMEM_20, INTMEM_FF
+INTMEM:0097                 shl     INTMEM_20, INTMEM_FF
+INTMEM:009A                 shra    INTMEM_20, INTMEM_FF
+INTMEM:009D                 xch     INTMEM_20, 55h[INTMEM_20]
+INTMEM:00A1                 xch     INTMEM_20, 3030h[INTMEM_20]
+INTMEM:00A6                 shrl    INTMEM_22, INTMEM_FF
+INTMEM:00A9                 shll    INTMEM_22, INTMEM_FF
+INTMEM:00AC                 shral   INTMEM_22, INTMEM_FF
+INTMEM:00AF                 norml   INTMEM_22, INTMEM_FF
+INTMEM:00B2                 clrb    INTMEM_FF
+INTMEM:00B4                 notb    INTMEM_FF
+INTMEM:00B6                 negb    INTMEM_FF
+INTMEM:00B8                 xchb    INTMEM_FF, INTMEM_FF
+INTMEM:00BB                 decb    INTMEM_FF
+INTMEM:00BD                 extb    INTMEM_20
+INTMEM:00BF                 incb    INTMEM_FF
+INTMEM:00C1                 shrb    INTMEM_FF, INTMEM_FF
+INTMEM:00C4                 shlb    INTMEM_FF, INTMEM_FF
+INTMEM:00C7                 shrab   INTMEM_FF, INTMEM_FF
+INTMEM:00CA                 xchb    INTMEM_FF, 55h[INTMEM_20]
+INTMEM:00CE                 sjmp    INTMEM_D2
+INTMEM:00CE ; ---------------------------------------------------------------------------
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/nec-78k0-and-78k0s-processor.html"><span>Previous</span>NEC 78k0 and 78k0s Processor</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/8051-disassembler.html"><span>Next</span>8051 Disassembler</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/80196-processor.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

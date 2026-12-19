@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu Bar Actions · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="menu-bar-actions">Menu Bar Actions</h1>
+<div class="hint hint-info"><p>The menu bar in IDA gives you access to whole range of commands. <strong>All menus are always available, but some adapt their content based on your current view and your cursor position</strong>.</p></div>
+<h2 id="context-independent-menus">Context-Independent Menus</h2>
+<p>These menus provide the same options regardless of which view you're working in:</p>
+<ul>
+<li><a href="menu-bar/file/common-actions.html">File</a>: Handles opening and loading binaries, importing/exporting data, and producing output files.</li>
+<li><a href="menu-bar/view/common-actions.html">View</a>: Provides fast access and options to show and organize views, graphs, and toolbars.</li>
+<li><a href="menu-bar/debugger/common-actions.html">Debugger</a>: Provides controls for running, stepping through, and analyzing programs in real-time.</li>
+<li><a href="menu-bar/lumina/common-actions.html">Lumina</a>: Connects to Private or Public Lumina service to share and retrieve function metadata across different binaries.</li>
+<li><a href="menu-bar/options/common-actions.html">Options</a>: Configures IDA's appearance, fonts, colors, disassembly preferences, and more.</li>
+<li><a href="menu-bar/windows/common-actions.html">Windows</a>: Opens various tool windows and manages desktops.</li>
+<li><a href="menu-bar/help/common-actions.html">Help</a>: Your gateway to various help resources and license manager.</li>
+</ul>
+<h2 id="view-dependent-menus">View-Dependent Menus</h2>
+<p>The following top-level menus (1) <strong>dynamically change their content based on your active view</strong> (2) and cursor location.</p>
+<ul>
+<li><strong>Edit</strong> - Provides context-sensitive editing operations like patching bytes, modifying instructions, renaming symbols, and changing data types.</li>
+<li><strong>Jump</strong> - Navigates to addresses, functions, cross-references, and other locations within the binary.</li>
+<li><strong>Search</strong> - Search for strings, patterns, instructions, constants, and references in the disassembly.</li>
+</ul>
+<p><img alt="View-Dependent Menus" src="../../../gitbook/assets/menu-bar-views.png" /></p>
+<table>
+<thead>
+<tr>
+<th>Icon</th>
+<th>Current View</th>
+<th>Context-Sensitive Menu Actions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/GraphFlatView.svg" /></td>
+<td>Disassembly/IDA View</td>
+<td><p>• <a href="menu-bar/edit/ida-view-actions.html">Edit</a><br>• <a href="menu-bar/jump/ida-view-actions.html">Jump</a><br>• <a href="menu-bar/search/ida-view-actions.html">Search</a></p></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/ToggleDump.svg" /></td>
+<td>Hex View</td>
+<td><p>• <a href="menu-bar/edit/hex-view-actions.html">Edit</a><br>• <a href="menu-bar/jump/hex-view-actions.html">Jump</a><br>• <a href="menu-bar/search/hex-view-actions.html">Search</a></p></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/GraphFlatView.svg" /></td>
+<td>Pseudocode</td>
+<td><p>• <a href="menu-bar/edit/pseudocode-actions.html">Edit</a><br>• <a href="menu-bar/jump/pseudocode-actions.html">Jump</a><br>• <a href="menu-bar/search/pseudocode-actions.html">Search</a></p></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/GraphFlatView.svg" /></td>
+<td>Microcode</td>
+<td><p>• <a href="menu-bar/edit/microcode-actions.html">Edit</a><br>• <a href="menu-bar/jump/microcode-actions.html">Jump</a><br>• <a href="menu-bar/search/microcode-actions.html">Search</a></p></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenLocalTypes.svg" /></td>
+<td>Local Types</td>
+<td><p>• <a href="menu-bar/edit/local-types-actions.html">Edit</a><br>• <a href="menu-bar/jump/local-types-actions.html">Jump</a><br>• <a href="menu-bar/search/local-types-actions.html">Search</a></p></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenFunctions.svg" /></td>
+<td>Functions</td>
+<td><p>• <a href="menu-bar/edit/functions-actions.html">Edit</a><br>• <a href="menu-bar/jump/functions-actions.html">Jump</a><br>• <a href="menu-bar/search/functions-actions.html">Search</a></p></td>
+</tr>
+</tbody>
+</table>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/user-interface/reference/index.html"><span>Previous</span>Reference</a><a class="pager-next" href="../../../core/user-interface/reference/menu-bar/file/common-actions.html"><span>Next</span>File</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/user-interface/reference/menu-bar-actions.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

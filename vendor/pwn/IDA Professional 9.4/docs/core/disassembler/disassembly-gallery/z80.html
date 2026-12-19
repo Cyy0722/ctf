@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Z80 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="z80">Z80</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>ROM:02A0
+ROM:02A0 ; =============== S U B R O U T I N E =======================================
+ROM:02A0
+ROM:02A0
+ROM:02A0 sub_2A0:
+ROM:02A0                 ld      a, 7Fh
+ROM:02A2                 in      a, (0FEh)
+ROM:02A4                 rra
+ROM:02A5                 jr      c, loc_2B2
+ROM:02A7                 ld      a, 7Fh
+ROM:02A9                 in      a, (0FEh)
+ROM:02AB                 rra
+ROM:02AC                 jr      c, loc_2B2
+ROM:02AE                 ld      a, 14h
+ROM:02B0                 scf
+ROM:02B1                 ret
+ROM:02B2 ; ---------------------------------------------------------------------------
+ROM:02B2
+ROM:02B2 loc_2B2:                                ; CODE XREF: sub_2A0+5↑j
+ROM:02B2                                         ; sub_2A0+C↑j
+ROM:02B2                 or      a
+ROM:02B3                 ret
+ROM:02B3 ; End of function sub_2A0
+ROM:02B3
+ROM:02B3 ; ---------------------------------------------------------------------------
+ROM:02B4                 db    0
+ROM:02B5                 db    0
+ROM:02B6                 db    0
+ROM:02B7                 db    0
+ROM:02B8                 db    0
+ROM:02B9                 db    0
+ROM:02BA                 db    0
+ROM:02BB                 db    0
+ROM:02BC                 db    0
+ROM:02BD                 db    0
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/z8.html"><span>Previous</span>Z8</a><a class="pager-next" href="../../../core/disassembler/concepts/index.html"><span>Next</span>Concepts</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/z80.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

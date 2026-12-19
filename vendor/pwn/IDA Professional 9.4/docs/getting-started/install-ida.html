@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDA Installation · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="ida-installation">IDA Installation</h1>
+<p>By following the steps in this guide, you can successfully install your IDA instance on macOS, Linux, and Windows.</p>
+<div class="hint hint-info"><p>For automatic, non-interactive installation in unattended mode, check the <a href="install-ida/ida-installer-commandline-options.html">installer command-line options</a>.</p></div>
+<p>The installation steps are valid for all product versions: IDA Pro, IDA Home, or IDA Free.</p>
+<p>This installation guide is dedicated to individual users.</p>
+<h2 id="minimum-system-requirements">Minimum system requirements</h2>
+<div class="tabs"><input type="radio" name="tg-1" id="tg-1-0" checked><input type="radio" name="tg-1" id="tg-1-1"><input type="radio" name="tg-1" id="tg-1-2"><div class="tab-labels"><label for="tg-1-0">macOS</label><label for="tg-1-1">Linux</label><label for="tg-1-2">Windows</label></div><div class="tab-panels"><div class="panel"><p>macOS 12 (Monterey) or later (x64 or ARM64)</p></div><div class="panel"><p>x64 (x86_64) CentOS 7 or later, Ubuntu 16.04 or later. Other equivalent distributions may work but not guaranteed.</p></div><div class="panel"><p>Windows 8 or later (x64)</p></div></div></div>
+<h2 id="pre-installation-steps">Pre-installation steps</h2>
+<p>Activate your <a href="licensing.html#named-licenses-activation">named</a> or <a href="licensing.html#computer-licenses-activation">computer</a> license via My Hex-Rays portal.</p>
+<h3 id="installation-on-macos"><strong>Installation on macOS</strong></h3>
+<p><strong>Prerequisites:</strong></p>
+<ul>
+<li>Ensure that you have <a href="licensing.html#license-activation">activated your computer/named license</a> and downloaded your license file (<em>ida.hexlic</em>) locally.</li>
+<li>Make sure Python 3 or later is installed on your computer for the IDAPython API to function properly.</li>
+</ul>
+<p><strong>Step 1: Download the installer</strong></p>
+<ul>
+<li>Download the macOS version of IDA Pro from Download Center in <a href="https://my.hex-rays.com/">My Hex-Rays</a> portal.</li>
+</ul>
+<p><strong>Quick alternative</strong></p>
+<div class="hint hint-success"><p><strong>HCLI Commands |</strong> <a href="https://hcli.docs.hex-rays.com/"><strong>See HCLI Docs</strong></a></p>
+<p><code>hcli download</code></p></div>
+<p><strong>Step 2: Run the installer</strong></p>
+<ul>
+<li>Extract the .zip archive.</li>
+<li>Double-click on the extracted file to run the installation wizard.</li>
+<li>Follow the wizard's instructions to complete the installation:</li>
+<li>accept the license agreement and installation directory;</li>
+<li>copy your <code>ida.hexlic</code> file to IDA installation directory or to <code>$HOME/.idapro</code> directory before launching IDA.</li>
+</ul>
+<p><strong>Quick alternative</strong></p>
+<div class="hint hint-success"><p><strong>HCLI Commands |</strong> <a href="https://hcli.docs.hex-rays.com/"><strong>See HCLI Docs</strong></a></p>
+<p><code>hcli ida install &lt;path-to-installer&gt;</code></p></div>
+<p><strong>Step 3: Launch IDA Pro for the first time</strong></p>
+<ul>
+<li>Double-click on the IDA Pro icon to launch the application.</li>
+</ul>
+<p><strong>Step 4: Point to your named/computer license</strong></p>
+<div class="hint hint-info"><p>The step below is valid for named and computer licenses for individual use. If you are going to use floating licenses, check <a href="install-ida.html#use-floating-license-server">this</a> alternative step.</p></div>
+<ul>
+<li>In the License manager pop-up window, specify the path of your license file and click <strong>OK.</strong></li>
+</ul>
+<p><img alt="License manager" src="../gitbook/assets/license_manager.png" /></p>
+<div class="hint hint-info"><p>You won't be asked about your license again unless the subscription period expires or you move your license file to a different location.</p></div>
+<hr />
+<h3 id="installation-on-linux"><strong>Installation on Linux</strong></h3>
+<p><strong>Prerequisites:</strong></p>
+<ul>
+<li>Ensure that you have <a href="licensing.html#license-activation">activated your computer/named license</a> and downloaded your license file (<em>ida.hexlic</em>) locally.</li>
+<li>Make sure Python 3 or later is installed on your computer for the IDAPython API to function properly.</li>
+<li>Verify that you have the required libraries installed. Use your package manager to install any missing dependencies. Common dependencies include <code>libx11</code>, <code>libxext</code>, <code>libxrender</code>, and <code>libglib2.0</code>.</li>
+</ul>
+<p><strong>Step 1: Download the installer</strong></p>
+<ul>
+<li>Download the Linux version of IDA Pro from Download Center in <a href="https://my.hex-rays.com/">My Hex-Rays</a> portal.</li>
+</ul>
+<p><strong>Quick alternative</strong></p>
+<div class="hint hint-success"><p><strong>HCLI Commands |</strong> <a href="https://hcli.docs.hex-rays.com/"><strong>See HCLI Docs</strong></a></p>
+<p><code>hcli download</code></p></div>
+<p><strong>Step 2: Run the installer</strong></p>
+<ul>
+<li>Navigate to the directory containing your IDA installer, and make it executable.</li>
+<li>Run the installer by double-click it or enter <code>./&lt;your_IDA_version_&gt;linux.run</code> in the terminal to execute it.</li>
+<li>Follow the wizard's instructions to complete the installation:</li>
+<li>accept the license agreement and installation directory;</li>
+<li>copy your <code>ida.hexlic</code> file to IDA installation directory or to <code>$HOME/.idapro</code> directory before launching IDA.</li>
+</ul>
+<p><strong>Quick alternative</strong></p>
+<div class="hint hint-success"><p><strong>HCLI Commands |</strong> <a href="https://hcli.docs.hex-rays.com/"><strong>See HCLI Docs</strong></a></p>
+<p><code>hcli ida install &lt;path-to-installer&gt;</code></p></div>
+<p><strong>Step 3: Launch IDA Pro for the first time</strong></p>
+<ul>
+<li>Go to the directory where IDA is installed and run the command: <code>./ida90</code></li>
+</ul>
+<p><strong>Step 4: Point to your named/computer license</strong></p>
+<div class="hint hint-info"><p>The step below is valid for named and computer licenses for individual use. If you are going to use floating licenses, check <a href="install-ida.html#use-floating-license-server">this</a> alternative step.</p></div>
+<ul>
+<li>In the License manager pop-up window, specify the path of your license file and click <strong>OK.</strong></li>
+</ul>
+<div class="hint hint-info"><p>You won't be asked about your license again unless the subscription period expires or you move your license file to a different location.</p></div>
+<hr />
+<h3 id="installation-on-windows"><strong>Installation on Windows</strong></h3>
+<ul>
+<li>Ensure that you have <a href="licensing.html#license-activation">activated your computer/named license</a> and downloaded your license file (<em>ida.hexlic</em>) locally.</li>
+<li>Make sure Python 3 or later is installed on your computer for the IDAPython API to function properly.</li>
+</ul>
+<p><strong>Step 1: Download the installer</strong></p>
+<ul>
+<li>Download the Windows version of IDA Pro from Download Center in <a href="https://my.hex-rays.com/">My Hex-Rays</a> portal.</li>
+</ul>
+<p><strong>Quick alternative</strong></p>
+<div class="hint hint-success"><p><strong>HCLI Commands |</strong> <a href="https://hcli.docs.hex-rays.com/"><strong>See HCLI Docs</strong></a></p>
+<p><code>hcli download</code></p></div>
+<p><strong>Step 2: Run the installer</strong></p>
+<ul>
+<li>Locate the downloaded <code>.exe</code> file and double-click it to run the installer.</li>
+<li>Follow the installation wizard's instructions to complete the installation:</li>
+<li>accept the license agreement and installation directory;</li>
+<li>copy your <code>ida.hexlic</code> file to IDA installation directory or to <code>%APPDATA%/Hex-Rays/IDA Pro</code> directory before launching IDA.</li>
+</ul>
+<p><strong>Quick alternative</strong></p>
+<div class="hint hint-success"><p><strong>HCLI Commands |</strong> <a href="https://hcli.docs.hex-rays.com/"><strong>See HCLI Docs</strong></a></p>
+<p><code>hcli ida install &lt;path-to-installer&gt;</code></p></div>
+<p><strong>Step 3: Launch IDA Pro for the first time</strong></p>
+<ul>
+<li>Navigate to the Start Menu or desktop shortcut and launch IDA Pro.</li>
+</ul>
+<p><strong>Step 4:</strong> <strong>Point to your named/computer license</strong></p>
+<div class="hint hint-info"><p>The step below is valid for named and computer licenses for individual use. If you are going to use floating licenses, check <a href="install-ida.html#use-floating-license-server">this</a> alternative step.</p></div>
+<ul>
+<li>In the License Manager pop-up window, specify the path of your license file and click <strong>OK.</strong></li>
+</ul>
+<div class="hint hint-info"><p>You won't be asked about your license again unless the subscription period expires or you move your license file to a different location.</p></div>
+<hr />
+<h4 id="use-floating-license-server">Use floating license server</h4>
+<p><strong>Step 1:</strong> In the License manager pop-up window, select the option <em>Use floating license server</em> and then type a <strong>license server</strong> hostname provided by your administrator.</p>
+<p><strong>Step 2:</strong> Borrow one of the licenses visible under the <strong>available licenses</strong> list and click <strong>OK.</strong></p>
+<p>Note that you don't need a license file stored on your machine locally while using floating licenses.</p>
+<hr />
+<h4 id="common-post-installation-steps">Common Post-Installation Steps</h4>
+<p><strong>Step 1: Update IDA Pro</strong></p>
+<ul>
+<li>After installation, check for any available updates. Hex-Rays often releases patches and updates for IDA Pro. You can check for updates within the application via <strong>Help -&gt; Check for free update</strong> or download the latest version from <a href="https://my.hex-rays.com/dashboard/download-center/downloads">My Hex-Rays</a> portal.</li>
+</ul>
+<p><strong>Step 2: Configure environment (optional)</strong></p>
+<ul>
+<li>Customize your IDA Pro environment settings to suit your preferences. This can include configuring hotkeys, and adjusting appearance settings.</li>
+</ul>
+<p><strong>Step 3: Install additional plugins (optional)</strong></p>
+<ul>
+<li>You can extend the functionality of IDA Pro by installing additional plugins that can be found on the official <a href="https://plugins.hex-rays.com/">Hex-Rays repository</a> or other trusted sources in the reverse engineering community.</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../readme/whats-new.html"><span>Previous</span>What&#x27;s new?</a><a class="pager-next" href="../getting-started/install-ida/ida-installer-commandline-options.html"><span>Next</span>Installer command-line options</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="getting-started/install-ida.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

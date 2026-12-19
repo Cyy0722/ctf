@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting Started · IDA Help</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+<link rel="stylesheet" href="../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="getting-started">Getting Started</h1>
+<h2 id="activation-installation-and-setup">Activation, installation and setup</h2>
+<p><strong>What steps are required to enable floating licenses?</strong></p>
+<p><strong>Admin level</strong>:</p>
+<ol>
+<li>Activate your license server license and your IDA instance at <a href="https://my.hex-rays.com/">My Hex-Rays Portal</a>. Download your license files locally, as well as the server installer -&gt; check <a href="../../getting-started/licensing.html">Licensing Guide</a></li>
+<li>Install and set up your license server -&gt; see <a href="admin/license-server/">Admin Guide</a>.</li>
+<li>Install IDA Pro on your workstations -&gt; read how to <a href="../../getting-started/install-ida.html">install IDA</a></li>
+<li>Provide your users with a license server hostname</li>
+</ol>
+<p><strong>User level</strong>:</p>
+<ol>
+<li>Run IDA on your machine and <a href="getting-started.html#how-to-check-out-a-license">check out one of the available license</a> to start working</li>
+</ol>
+<h2 id="how-to-check-out-a-license">How to check out a license?</h2>
+<ol>
+<li>Connect to the network where your license server is available and run IDA.</li>
+<li>Navigate to <strong>Help -&gt; License manager</strong>.</li>
+<li>In the License manager dialog, select the option <strong>Use floating license server</strong> and then type the license server hostname provided by your administrator. Click <strong>Connect</strong> (1).</li>
+</ol>
+<p><img alt="Check out a license" src="../../gitbook/assets/check-out-license.png" /></p>
+<ol start="4">
+<li>Check out one of the licenses: select a license visible under the available licenses list and click <strong>OK</strong> (2). You can continue working with IDA now.</li>
+<li>When you exit IDA, the license will be automatically checked in (returned to the server) and becomes free to use for another user/session.</li>
+</ol>
+<h2 id="offline-usage-and-license-borrowing">Offline usage and license borrowing</h2>
+<p>Floating licenses can function in air-gapped environments, as long as the license server is placed inside that isolated network.\
+This setup is ideal for users working on-site in a specific physical location. For offsite use, you must borrow a license in advance to access it offline or in a different, remote location.</p>
+<h3 id="how-to-borrow-a-license">How to borrow a license?</h3>
+<p>Borrow a license to temporarily "check it out" and use IDA without connection to the license server for a fixed period of time.</p>
+<p>If your selected IDA license has multiple seats available, borrowing the license temporarily check-out only one of the available seats.</p>
+<ol>
+<li>Connect workstation to the network with your license server. Run IDA and go to <strong>Help -&gt; License manager</strong>.</li>
+<li>In the License manager dialog, right click on the selected license to open a context menu and click <strong>Borrow license...</strong>.</li>
+</ol>
+<p><img alt="Borrow a license" src="../../gitbook/assets/borrow-license.png" /></p>
+<ol start="3">
+<li>In the <strong>Borrow or return a license</strong> dialog, specify the borrow period end date and click <strong>OK</strong>.</li>
+</ol>
+<p><img alt="Specify the end period" src="../../gitbook/assets/end-period.png" /></p>
+<ol start="4">
+<li>You should see the confirmation dialog that the license was successfully borrowed, as well as info in the Output window.</li>
+</ol>
+<p><img alt="Confirmation dialog" src="../../gitbook/assets/successfully-borrowed.png" /></p>
+<ol start="5">
+<li>Right now, you can disconnect with the server and work offline.</li>
+</ol>
+<p>Once borrowed, the license remain checked out. That means it stays unavailable for others until the end of the borrow period or explicit manual return.</p>
+<h3 id="returning-a-borrowed-license-early">Returning a borrowed license early</h3>
+<p>Normally, there is no need to return the borrowed license explicitly as it will be returned to the server pool automatically at the end of the borrow period.\
+However, you can return a borrowed license earlier than its declared end date to free it up for other users.</p>
+<ol>
+<li>Reconnect to the network with your license server.</li>
+<li>Go to <strong>Help -&gt; License manager</strong>.</li>
+<li>In the License manager dialog, right-click on the selected license to open a context menu and click <strong>Return license</strong>.</li>
+</ol>
+<p><img alt="Return a license" src="../../gitbook/assets/return-license.png" /></p>
+<ol start="4">
+<li>In the Output window, you should see the notification about successfully returned IDA license.</li>
+</ol>
+<p>You can seamlessly continue your work after returning a borrowed license, as it will automatically be checked out for online use from the server in the background.</p>
+<p><strong>Key notes</strong>:</p>
+<ul>
+<li>Borrowing reduces the number of available floating license seats.</li>
+<li>After the borrowing period ends, the license automatically returns to the server.</li>
+<li>Be mindful of the borrowing duration, as it locks that license/seat for the entire period, even if you no longer need it.</li>
+<li>You can return the license manually before the fixed period but only while connected to the network with the license server.</li>
+</ul>
+<h2 id="faq">FAQ</h2>
+<h3 id="how-can-i-know-whos-occupying-the-seats">How can I know who's occupying the seats?</h3>
+<p>If all seats are occupied, regular users cannot directly see who is using them. To get details about active users, your administrator can use the <code>lsadm</code> tool shipped with the server.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../add-ons/floating-license/overview.html"><span>Previous</span>Overview</a><a class="pager-next" href="../../add-ons/floating-license/admin/index.html"><span>Next</span>Admin</a></nav>
+</main>
+<script>var DOCROOT="../../";var PAGE="add-ons/floating-license/getting-started.html";</script>
+<script src="../../_assets/nav.js"></script>
+</body>
+</html>

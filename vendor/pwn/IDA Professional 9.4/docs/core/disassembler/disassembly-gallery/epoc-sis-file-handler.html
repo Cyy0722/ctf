@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EPOC SIS File Handler · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="epoc-sis-file-handler">EPOC SIS File Handler</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:100001CC                 BL      Open__5RFileR3RFsRC6TDesC8Ui ; RFile::Open(RFs &amp;,TDesC8 const &amp;,uint)
+.text:100001D0                 CMP     R0, #0
+.text:100001D4                 BEQ     loc_100001E8
+.text:100001D8                 MOV     R0, R10
+.text:100001DC                 BL      Close__11RHandleBase ; RHandleBase::Close(void)
+.text:100001E0
+.text:100001E0 loc_100001E0                            ; CODE XREF: sub_1000014C+6C↑j
+.text:100001E0                                         ; sub_1000014C+F8↓j
+.text:100001E0                 MOV     R0, #0xFFFFFFFF
+.text:100001E4                 B       loc_100007C4
+.text:100001E8 ; ---------------------------------------------------------------------------
+.text:100001E8
+.text:100001E8 loc_100001E8                            ; CODE XREF: sub_1000014C+88↑j
+.text:100001E8                 ADD     R5, R10, #0xC
+.text:100001EC                 ADD     R1, R10, #0x124
+.text:100001F0                 MOV     R0, R5
+.text:100001F4                 BL      Modified__C5RFileR5TTime ; RFile::Modified(TTime &amp;)
+.text:100001F8                 MOV     R3, #0x18
+.text:100001FC                 STR     R3, [SP,#0x94+var_24]
+.text:10000200                 ADD     R2, SP, #0x94+var_24
+.text:10000204                 MOV     R1, #1
+.text:10000208                 MOV     R0, R5
+.text:1000020C                 BL      Seek__C5RFile5TSeekRi ; RFile::Seek(TSeek,int &amp;)
+.text:10000210                 ADD     R4, SP, #0x94+var_30
+.text:10000214                 MOV     R3, #4
+.text:10000218                 MOV     R2, R3
+.text:1000021C                 ADD     R1, R10, #0x1C
+.text:10000220                 MOV     R0, R4
+.text:10000224                 BL      __5TPtr8PUcii
+.text:10000228                 MOV     R1, R4
+.text:1000022C                 MOV     R0, R5
+.text:10000230                 BL      Read__C5RFileR5TDes8 ; RFile::Read(TDes8 &amp;)
+.text:10000234                 LDR     R0, [R10,#0x1C]
+.text:10000238                 BL      __builtin_vec_new
+.text:1000023C                 STR     R0, [R10,#0x20]
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/arm-processor-epoc-romfile.html"><span>Previous</span>ARM Processor EPOC ROMFile</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/arm-processor-ios-iphone-unlock.html"><span>Next</span>ARM Processor iOS (iPhone): Unlock</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/epoc-sis-file-handler.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loading Qualcomm MBN containers · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="loading-qualcomm-mbn-containers">Loading Qualcomm MBN containers</h1>
+<p>MBN is Qualcomm's signed firmware-container format. Qualcomm does not expand the acronym in its public documentation; for this boot-image family it is usually read as multi-image binary, after the multi-image boot scheme the format was built for and the <code>MI_</code> prefix in Qualcomm's own packaging tools. (The <code>.mbn</code> extension is also reused for modem carrier-configuration blobs, where it reads as modem configuration binary, but those are not what this loader targets.) A container prepends a boot or hash-segment header to an embedded ELF image, and follows it with a signature, a certificate chain, and metadata. The embedded image can be almost any piece of device firmware: the secondary bootloaders and TrustZone (ARM and AArch64), the hypervisor (AArch64), the resource power manager (a Cortex-M core), or the modem and DSP images (Hexagon). The loader parses the container and hands the embedded image to the matching processor: QDSP6 for the DSP and modem images, ARM or AArch64 otherwise.</p>
+<p>This is why the loader is documented on its own, outside any one processor's pages. If you open a DSP image you get Hexagon; if you open <code>sbl1.mbn</code> or <code>tz.mbn</code> you get ARM or AArch64. The container is the same either way.</p>
+<h2 id="recognizing-a-container">Recognizing a container</h2>
+<p>The MBN loader handles any file whose extension is <code>.mbn</code>, <code>.mdn</code>, <code>.melf</code>, or <code>.pbn</code>, and any file that begins with a recognizable MBN or SBL header. It reads header versions 3, 5, 6, and 7, and the 80-byte SBL header that begins with the magic words <code>0x844BDCD1</code> and <code>0x73D71034</code>. For the MBN-family extensions it is the default choice in the loader-selection dialog.</p>
+<p>To load a container, open the file and confirm the <code>Qualcomm MBN (...)</code> entry in the loader-selection dialog. The processor is preset from the embedded image: QDSP6 for a Hexagon image, ARM or AArch64 otherwise.</p>
+<p>The loader also recognizes the container layouts that appear in real flash images: GPT-partitioned images, 256-byte-aligned MBN concatenation, the SBL1 layout that inserts a 12-byte magic cookie every 128 KB (the loader stitches the segment back together across the cookies), and <code>XBL_SEC</code> segments that embed a complete inner ELF. An embedded inner ELF, such as a TrustZone image, is extracted and loaded.</p>
+<h2 id="selecting-an-image">Selecting an image</h2>
+<p>A container can hold several concatenated images. When it does, the loader labels it <code>Qualcomm MBN (Multi-ELF: N images)</code> and lists every image in the Output window with its offset, machine type, bitness, and, for Hexagon images, the ISA version. It then prompts you for the index of the image to load, and marks your choice with <code>[LOADING]</code>. To examine a different image, reload the file and pick another index.</p>
+<h2 id="what-the-loader-reports">What the loader reports</h2>
+<p>After loading, read the Output window. The loader logs the decoded header: its version or SBL form, the image type, the code and image sizes, and the signature, certificate-chain, and metadata sizes. Version 7 adds SoC, serial, and OEM fields. It also reports whether the image is marked relocatable, in which case it suggests a rebase alignment, and for a Hexagon image it logs the ISA version.</p>
+<p>Segments are created from the ELF program headers. A segment is named after the matching ELF section when one is present, and otherwise after its MBN segment type (<code>AMSS</code>, <code>HASH</code>, <code>BOOT</code>, <code>SWAPPED</code>, and so on) or a generic <code>seg_N</code>. Permissions and the code/data class come from the program-header flags or the MBN access bits. Hash and program-header metadata segments are created read-only as data so they are not mistaken for code.</p>
+<p>The entry point is set automatically. When the image records a physical (load) entry address, the loader translates it to the virtual address and adds a <code>start</code> entry point there; the log notes the translation as <code>physical -&gt; virtual</code>.</p>
+<p>Watch the log for two notices that affect what you see. An <code>XML metadata header detected</code> or <code>image may be encrypted</code> message means the bytes may not be real code, so the disassembly can be noise. Hash and signature integrity is reported but never required: when a hash table and a matching code segment are found, the loader prints the result of a code-hash check (SHA-1, SHA-256, or SHA-384) as OK or with a mismatch count.</p>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="../concepts/hexagon.html">Hexagon support</a>, for the DSP images these containers carry</li>
+<li><a href="../specification/supported-processors.html">Supported processors</a></li>
+<li><a href="../../user-interface/concepts/t-switch-loader-selection.html">-T switch loader selection</a></li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/how-tos/hiding-and-collapsing.html"><span>Previous</span>Hiding and collapsing output</a><a class="pager-next" href="../../../core/decompiler/index.html"><span>Next</span>Decompiler</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/how-tos/loading-qualcomm-mbn.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

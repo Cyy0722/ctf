@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · IDA Help</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+<link rel="stylesheet" href="../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="overview">Overview</h1>
+<h2 id="introduction-to-ida-floating-licenses">Introduction to IDA floating licenses</h2>
+<p>Floating licenses allow organizations with multiple IDA users to install IDA across many different machines while limiting the number of concurrent IDA active sessions. One floating license (or one floating license seat, if multiple seats are available) permits one concurrent use of IDA Pro. The licenses are managed by a Hex-Rays license server.</p>
+<div class="hint hint-info"><p>To use floating licenses, IDA needs to maintain a permanent connection to your organization's license server, but you can borrow licenses to work offline.</p></div>
+<p>Users don't need to store license files locally on their machines while using floating licenses.</p>
+<h3 id="one-server-different-ida-licenses">One server, different IDA licenses</h3>
+<p>You can have several IDA Pro licenses available on the same license server, each with a different set of decompilers assigned.\
+You can switch between those licenses depending on your needs (e.g., the architecture of the file you're working on).</p>
+<h3 id="seats-and-seat-allocation">Seats and seat allocation</h3>
+<p>A "seat" represents an active session of IDA for the user+machine pair.\
+If your IDA Pro license has 3 seats available, it means that up to 3 different users or machines can run IDA at the same time.\
+When you open IDA, the License Manager displays all available licenses and their number of seats.\
+One seat is taken (checked out) from the pool when you start working with a file in IDA.\
+When you close IDA, the seat is released back to the pool for others to use.</p>
+<div class="hint hint-info"><p>When you run multiple instances of IDA on the same computer, only one seat is used up from the license pool on the server.</p></div>
+<h3 id="license-check-out">License check-out</h3>
+<p>Checking out the license allows the user to work with IDA (maintaining an active IDA session), while keeping a connection to the license server. IDA Pro checks out a license when launched and returns it when closed.</p>
+<h3 id="license-borrowing">License borrowing</h3>
+<p>Borrowing allows the user to check out the license for a fixed period and work offline (without connection to the license server). At the end of the borrow period, the license is released automatically by the server and returned to the common license pool.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../add-ons/floating-license/index.html"><span>Previous</span>Floating License</a><a class="pager-next" href="../../add-ons/floating-license/getting-started.html"><span>Next</span>Getting Started</a></nav>
+</main>
+<script>var DOCROOT="../../";var PAGE="add-ons/floating-license/overview.html";</script>
+<script src="../../_assets/nav.js"></script>
+</body>
+</html>

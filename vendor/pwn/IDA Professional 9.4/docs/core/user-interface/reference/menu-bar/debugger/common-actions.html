@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugger · IDA Help</title>
+<link rel="stylesheet" href="../../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="debugger-menu-actions-for-common">Debugger menu actions for Common</h1>
+<p>Below is an overview of all actions that can be accessed from this menu.</p>
+<table>
+<thead>
+<tr>
+<th>UI Action Name</th>
+<th>Action Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../../../ida-actions/QuickDbgView.html">Quick debug view</a></td>
+<td><code>QuickDbgView</code></td>
+<td>Quickly open a debug view</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/Debugger.html">Debugger window</a></td>
+<td><code>Debugger</code></td>
+<td>Open debugging window.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/Threads.html">Thread list</a></td>
+<td><code>Threads</code></td>
+<td>Open threads window.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/Modules.html">Module list</a></td>
+<td><code>Modules</code></td>
+<td>Open modules window.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/Locals.html">Locals</a></td>
+<td><code>Locals</code></td>
+<td>Open local variables window</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/StackView.html">Stack view</a></td>
+<td><code>StackView</code></td>
+<td>Stack view</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/StackTrace.html">Stack trace</a></td>
+<td><code>StackTrace</code></td>
+<td>Open the stack trace window.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/WatchView.html">Watch view</a></td>
+<td><code>WatchView</code></td>
+<td>Open a new watch window</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/Breakpoints.html">Breakpoint list</a></td>
+<td><code>Breakpoints</code></td>
+<td>Open breakpoints window. In this window, you can view information related to existing breakpoints. Breakpoints are saved in the database, and restored as soon as possible (once the memory becomes writeable).</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/BreakpointAdd.html">Add breakpoint</a></td>
+<td><code>BreakpointAdd</code></td>
+<td>Add a breakpoint to the current address.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/BreakpointDel.html">Delete breakpoint</a></td>
+<td><code>BreakpointDel</code></td>
+<td>Delete the breakpoint at the current address</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/WatchList.html">Watch list</a></td>
+<td><code>WatchList</code></td>
+<td>Open the watch list window.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/AddWatch.html">Add watch</a></td>
+<td><code>AddWatch</code></td>
+<td>Add a variable to watch. This command adds a watch at the current address. The watch is visible in the Watch list window (accessible via the <code>WatchList</code> action).</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/DelWatch.html">Delete watch</a></td>
+<td><code>DelWatch</code></td>
+<td>Delete an existing watch.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/TracingWindow.html">Tracing window</a></td>
+<td><code>TracingWindow</code></td>
+<td>Open tracing window. In this window, you can view some information related to all traced events. The tracing events are the information saved during the execution of a program. Different type of trace events are available:</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ClearTrace.html">Clear trace</a></td>
+<td><code>ClearTrace</code></td>
+<td>This command removes all trace events from the Tracing window. It also removes any loaded trace file used for diffing against the currently loaded trace.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ToggleTraceInstructions.html">Instruction tracing</a></td>
+<td><code>ToggleTraceInstructions</code></td>
+<td>Toggle instruction tracing.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ToggleTraceBasicBlocks.html">Basic block tracing</a></td>
+<td><code>ToggleTraceBasicBlocks</code></td>
+<td>Toggle basic block tracing.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ToggleTraceFunctions.html">Function tracing</a></td>
+<td><code>ToggleTraceFunctions</code></td>
+<td>Toggle function tracing.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/WriteTraceAdd.html">Add write trace</a></td>
+<td><code>WriteTraceAdd</code></td>
+<td>Add a write trace to the current address.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ReadWriteTraceAdd.html">Add read/write trace</a></td>
+<td><code>ReadWriteTraceAdd</code></td>
+<td>Add a read/write trace to the current address.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ExecTraceAdd.html">Add execution trace</a></td>
+<td><code>ExecTraceAdd</code></td>
+<td>Add an execution trace to the current address.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SetupTracing.html">Tracing options...</a></td>
+<td><code>SetupTracing</code></td>
+<td>This command opens a dialog box that allows you to specify different settings related to the tracing features.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ProcessStart.html">Start process</a></td>
+<td><code>ProcessStart</code></td>
+<td>Start a new process in the debugger or continue a debugged process.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ProcessAttach.html">Attach to process...</a></td>
+<td><code>ProcessAttach</code></td>
+<td>Attach the debugger to a running process</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SetupProcess.html">Process options...</a></td>
+<td><code>SetupProcess</code></td>
+<td>Open the Process options dialog. It allows to specify different settings related to the process being debugged.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ProcessPause.html">Pause process</a></td>
+<td><code>ProcessPause</code></td>
+<td>Pause or continue the debugged process</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ProcessExit.html">Terminate process</a></td>
+<td><code>ProcessExit</code></td>
+<td>Terminate the debugged process</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ProcessDetach.html">Detach from process</a></td>
+<td><code>ProcessDetach</code></td>
+<td>Detach the debugger from the debugged process</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/RefreshMemcfg.html">Refresh memory</a></td>
+<td><code>RefreshMemcfg</code></td>
+<td>Refresh memory.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/TakeSnapshot.html">Take memory snapshot</a></td>
+<td><code>TakeSnapshot</code></td>
+<td>Take memory snapshot.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ThreadStepInto.html">Step into</a></td>
+<td><code>ThreadStepInto</code></td>
+<td>Execute each instruction</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ThreadStepOver.html">Step over</a></td>
+<td><code>ThreadStepOver</code></td>
+<td>Execute instructions without entering into functions</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ThreadRunUntilReturn.html">Run until return</a></td>
+<td><code>ThreadRunUntilReturn</code></td>
+<td>Run until execution returns from the current function.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ThreadRunToCursor.html">Run to cursor</a></td>
+<td><code>ThreadRunToCursor</code></td>
+<td>Execute instructions until instruction under the cursor is reached</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ProcessGoBackwards.html">Continue backwards</a></td>
+<td><code>ProcessGoBackwards</code></td>
+<td>Continue execution backwards in a trace (with supported debuggers)</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ThreadStepIntoBackwards.html">Step into (backwards)</a></td>
+<td><code>ThreadStepIntoBackwards</code></td>
+<td>Execute each instruction backwards</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ThreadStepOverBackwards.html">Step over (backwards)</a></td>
+<td><code>ThreadStepOverBackwards</code></td>
+<td>Execute instructions backwards without entering into functions.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ThreadRunToCursorBackwards.html">Run to cursor (backwards)</a></td>
+<td><code>ThreadRunToCursorBackwards</code></td>
+<td>Execute instructions backwards until instruction under the cursor is reached</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SwitchToSource.html">Switch to source</a></td>
+<td><code>SwitchToSource</code></td>
+<td>Switch from disassembly to source view</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ToggleSourceDebug.html">Use source-level debugging</a></td>
+<td><code>ToggleSourceDebug</code></td>
+<td>Use source-level debugging</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/OpenSourceFile.html">Open source file...</a></td>
+<td><code>OpenSourceFile</code></td>
+<td>Open a source file</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SetupDebugger.html">Debugger options...</a></td>
+<td><code>SetupDebugger</code></td>
+<td>Open Debugger setup dialog.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SwitchDebugger.html">Switch debugger...</a></td>
+<td><code>SwitchDebugger</code></td>
+<td>Select debugger.</td>
+</tr>
+</tbody>
+</table>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../../core/user-interface/reference/menu-bar/view/common-actions.html"><span>Previous</span>View</a><a class="pager-next" href="../../../../../core/user-interface/reference/menu-bar/lumina/common-actions.html"><span>Next</span>Lumina</a></nav>
+</main>
+<script>var DOCROOT="../../../../../";var PAGE="core/user-interface/reference/menu-bar/debugger/common-actions.html";</script>
+<script src="../../../../../_assets/nav.js"></script>
+</body>
+</html>

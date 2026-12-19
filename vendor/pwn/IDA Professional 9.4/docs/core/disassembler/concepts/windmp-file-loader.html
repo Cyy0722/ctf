@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windmp file loader · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="windmp-file-loader">Windmp file loader</h1>
+<p>The Windmp loader module can load *.dmp files into IDA for static analysis.</p>
+<p>For the Windmp loader to function properly, one needs to specify the path to MS Debugger Engine Library (dbgeng.dll). This option can be set in CFG\IDA.CFG under the DBGTOOLS key. If this value is not set then Windmp will try to detect the path.</p>
+<p>Windmp can be used to load big dump files, however that will result in a huge database, therefore it is possible to manually load a given input file:</p>
+<ul>
+<li>Load modules segments only: If used, Windmp will only load segments related to the loaded modules and skips all other memory segments.</li>
+<li>Do not load symbol names: If the symbol path is configured properly, then Windmp will fetch and rename all known addresses; you can skip this step by not loading symbol names.</li>
+<li>Skip segments greater than: It skips segments with a given size, resulting in faster loading speed. If this value is zero then this option will not be used.</li>
+</ul>
+<p>In addition to static analysis it is possible to run the dump file under the <a href="../../debugger/concepts/local-debugging/windbg-debugger.html">WinDbg debugger module</a>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/concepts/bitfields.html"><span>Previous</span>Bitfields</a><a class="pager-next" href="../../../core/disassembler/concepts/hexagon.html"><span>Next</span>Hexagon support</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/concepts/windmp-file-loader.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merge Process · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="merge-process">Merge Process</h1>
+<p>This section provides a detailed overview of the steps involved in the merge process. The list of predefined merge steps is defined in <code>merge.hpp</code> of the IDA SDK:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">enum</span><span class="w"> </span><span class="n">merge_kind_t</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">MERGE_KIND_NETNODE</span><span class="p">,</span><span class="w">           </span><span class="c1">///&lt; netnode (no merging, to be used in idbunits)</span>
+<span class="w">  </span><span class="n">MERGE_KIND_AUTOQ</span><span class="p">,</span><span class="w">             </span><span class="c1">///&lt; auto queues</span>
+<span class="w">  </span><span class="n">MERGE_KIND_INF</span><span class="p">,</span><span class="w">               </span><span class="c1">///&lt; merge the inf variable (global settings)</span>
+<span class="w">  </span><span class="n">MERGE_KIND_ENCODINGS</span><span class="p">,</span><span class="w">         </span><span class="c1">///&lt; merge encodings</span>
+<span class="w">  </span><span class="n">MERGE_KIND_ENCODINGS2</span><span class="p">,</span><span class="w">        </span><span class="c1">///&lt; merge default encodings</span>
+<span class="w">  </span><span class="n">MERGE_KIND_SCRIPTS2</span><span class="p">,</span><span class="w">          </span><span class="c1">///&lt; merge scripts common info</span>
+<span class="w">  </span><span class="n">MERGE_KIND_SCRIPTS</span><span class="p">,</span><span class="w">           </span><span class="c1">///&lt; merge scripts</span>
+<span class="w">  </span><span class="n">MERGE_KIND_CUSTDATA</span><span class="p">,</span><span class="w">          </span><span class="c1">///&lt; merge custom data type and formats</span>
+<span class="w">  </span><span class="n">MERGE_KIND_STRUCTS</span><span class="p">,</span><span class="w">           </span><span class="c1">///&lt; merge structs (globally: add/delete structs entirely)</span>
+<span class="w">  </span><span class="n">MERGE_KIND_STRMEM</span><span class="p">,</span><span class="w">            </span><span class="c1">///&lt; merge struct members</span>
+<span class="w">  </span><span class="n">MERGE_KIND_ENUMS</span><span class="p">,</span><span class="w">             </span><span class="c1">///&lt; merge enums</span>
+<span class="w">  </span><span class="n">MERGE_KIND_TILS</span><span class="p">,</span><span class="w">              </span><span class="c1">///&lt; merge type libraries</span>
+<span class="w">  </span><span class="n">MERGE_KIND_TINFO</span><span class="p">,</span><span class="w">             </span><span class="c1">///&lt; merge tinfo</span>
+<span class="w">  </span><span class="n">MERGE_KIND_UDTMEM</span><span class="p">,</span><span class="w">            </span><span class="c1">///&lt; merge UDT members (local types)</span>
+<span class="w">  </span><span class="n">MERGE_KIND_SELECTORS</span><span class="p">,</span><span class="w">         </span><span class="c1">///&lt; merge selectors</span>
+<span class="w">  </span><span class="n">MERGE_KIND_STT</span><span class="p">,</span><span class="w">               </span><span class="c1">///&lt; merge flag storage types</span>
+<span class="w">  </span><span class="n">MERGE_KIND_SEGMENTS</span><span class="p">,</span><span class="w">          </span><span class="c1">///&lt; merge segments</span>
+<span class="w">  </span><span class="n">MERGE_KIND_SEGGRPS</span><span class="p">,</span><span class="w">           </span><span class="c1">///&lt; merge segment groups</span>
+<span class="w">  </span><span class="n">MERGE_KIND_SEGREGS</span><span class="p">,</span><span class="w">           </span><span class="c1">///&lt; merge segment registers</span>
+<span class="w">  </span><span class="n">MERGE_KIND_ORPHANS</span><span class="p">,</span><span class="w">           </span><span class="c1">///&lt; merge orphan bytes</span>
+<span class="w">  </span><span class="n">MERGE_KIND_BYTEVAL</span><span class="p">,</span><span class="w">           </span><span class="c1">///&lt; merge byte values</span>
+<span class="w">  </span><span class="n">MERGE_KIND_FIXUPS</span><span class="p">,</span><span class="w">            </span><span class="c1">///&lt; merge fixups</span>
+<span class="w">  </span><span class="n">MERGE_KIND_MAPPING</span><span class="p">,</span><span class="w">           </span><span class="c1">///&lt; merge manual memory mapping</span>
+<span class="w">  </span><span class="n">MERGE_KIND_EXPORTS</span><span class="p">,</span><span class="w">           </span><span class="c1">///&lt; merge exports</span>
+<span class="w">  </span><span class="n">MERGE_KIND_IMPORTS</span><span class="p">,</span><span class="w">           </span><span class="c1">///&lt; merge imports</span>
+<span class="w">  </span><span class="n">MERGE_KIND_PATCHES</span><span class="p">,</span><span class="w">           </span><span class="c1">///&lt; merge patched bytes</span>
+<span class="w">  </span><span class="n">MERGE_KIND_FLAGS</span><span class="p">,</span><span class="w">             </span><span class="c1">///&lt; merge flags_t</span>
+<span class="w">  </span><span class="n">MERGE_KIND_EXTRACMT</span><span class="p">,</span><span class="w">          </span><span class="c1">///&lt; merge extra next or prev lines</span>
+<span class="w">  </span><span class="n">MERGE_KIND_AFLAGS_EA</span><span class="p">,</span><span class="w">         </span><span class="c1">///&lt; merge aflags for mapped EA</span>
+<span class="w">  </span><span class="n">MERGE_KIND_IGNOREMICRO</span><span class="p">,</span><span class="w">       </span><span class="c1">///&lt; IM (&quot;$ ignore micro&quot;) flags</span>
+<span class="w">  </span><span class="n">MERGE_KIND_HIDDENRANGES</span><span class="p">,</span><span class="w">      </span><span class="c1">///&lt; merge hidden ranges</span>
+<span class="w">  </span><span class="n">MERGE_KIND_SOURCEFILES</span><span class="p">,</span><span class="w">       </span><span class="c1">///&lt; merge source files ranges</span>
+<span class="w">  </span><span class="n">MERGE_KIND_FUNC</span><span class="p">,</span><span class="w">              </span><span class="c1">///&lt; merge func info</span>
+<span class="w">  </span><span class="n">MERGE_KIND_FRAMEMGR</span><span class="p">,</span><span class="w">          </span><span class="c1">///&lt; merge frames (globally: add/delete frames entirely)</span>
+<span class="w">  </span><span class="n">MERGE_KIND_FRAME</span><span class="p">,</span><span class="w">             </span><span class="c1">///&lt; merge function frame info (frame members)</span>
+<span class="w">  </span><span class="n">MERGE_KIND_STKPNTS</span><span class="p">,</span><span class="w">           </span><span class="c1">///&lt; merge SP change points</span>
+<span class="w">  </span><span class="n">MERGE_KIND_FLOWS</span><span class="p">,</span><span class="w">             </span><span class="c1">///&lt; merge flows</span>
+<span class="w">  </span><span class="n">MERGE_KIND_CREFS</span><span class="p">,</span><span class="w">             </span><span class="c1">///&lt; merge crefs</span>
+<span class="w">  </span><span class="n">MERGE_KIND_DREFS</span><span class="p">,</span><span class="w">             </span><span class="c1">///&lt; merge drefs</span>
+<span class="w">  </span><span class="n">MERGE_KIND_BPTS</span><span class="p">,</span><span class="w">              </span><span class="c1">///&lt; merge breakpoints</span>
+<span class="w">  </span><span class="n">MERGE_KIND_WATCHPOINTS</span><span class="p">,</span><span class="w">       </span><span class="c1">///&lt; merge watchpoints</span>
+<span class="w">  </span><span class="n">MERGE_KIND_BOOKMARKS</span><span class="p">,</span><span class="w">         </span><span class="c1">///&lt; merge bookmarks</span>
+<span class="w">  </span><span class="n">MERGE_KIND_TRYBLKS</span><span class="p">,</span><span class="w">           </span><span class="c1">///&lt; merge try blocks</span>
+<span class="w">  </span><span class="n">MERGE_KIND_DIRTREE</span><span class="p">,</span><span class="w">           </span><span class="c1">///&lt; merge std dirtrees</span>
+<span class="w">  </span><span class="n">MERGE_KIND_VFTABLES</span><span class="p">,</span><span class="w">          </span><span class="c1">///&lt; merge vftables</span>
+<span class="w">  </span><span class="n">MERGE_KIND_SIGNATURES</span><span class="p">,</span><span class="w">        </span><span class="c1">///&lt; signatures</span>
+<span class="w">  </span><span class="n">MERGE_KIND_PROBLEMS</span><span class="p">,</span><span class="w">          </span><span class="c1">///&lt; problems</span>
+<span class="w">  </span><span class="n">MERGE_KIND_UI</span><span class="p">,</span><span class="w">                </span><span class="c1">///&lt; UI</span>
+<span class="w">  </span><span class="n">MERGE_KIND_NOTEPAD</span><span class="p">,</span><span class="w">           </span><span class="c1">///&lt; notepad</span>
+<span class="w">  </span><span class="n">MERGE_KIND_LOADER</span><span class="p">,</span><span class="w">            </span><span class="c1">///&lt; loader data</span>
+<span class="w">  </span><span class="n">MERGE_KIND_DEBUGGER</span><span class="p">,</span><span class="w">          </span><span class="c1">///&lt; debugger data</span>
+<span class="w">  </span><span class="n">MERGE_KIND_LAST</span><span class="p">,</span><span class="w">              </span><span class="c1">///&lt; last predefined merge handler type.</span>
+<span class="w">                                </span><span class="c1">///&lt; please note that there can be more merge handler types,</span>
+<span class="w">                                </span><span class="c1">///&lt; registered by plugins and processor modules.</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<p>The list of merge steps is not final. If for example there is a conflict in structure members then the new merge phase to resolve this conflict will be created. The same is hold for UDT, functions, frames and so on. In other words in general case the exact number of merge steps is undefined and depends on the databases.</p>
+<p>Each item in a merge step is assigned to a difference position named <code>diffpos</code>. It may be an EA (effective address), enum id, structure member offset, artificial index and so on. In other words, a <code>diffpos</code> is a way of addressing something in the database.</p>
+<p>Every merge step starts with the calculation of differences and conflicts between items at the corresponding difference positions. As the result there is a list of <code>diffpos</code> with differences or conflicts. The <code>diffpos`s without differences are not included in the list. Adjacent `diffpos`s are combined into a difference range called `diffrange</code>.</p>
+<p>The merging process operates on a difference range <code>diffrange</code>. For one <code>diffrange</code>, a single merge policy can be selected.</p>
+<h2 id="global-settingsdatabase-attributes">Global settings/Database attributes</h2>
+<p>Merging of global database attributes. These attributes are mainly stored in the <code>idainfo</code> structure. This phase has two subphases:</p>
+<ul>
+<li>Global settings/Database attributes/Graph mode</li>
+<li>Global settings/Database attributes/Text mode</li>
+</ul>
+<p>The "Detail" pane is absent.</p>
+<h2 id="global-settingsprocessor-specific">Global settings/Processor specific</h2>
+<p>Merging of global processor options. Usually these options are stored in the <code>idpflags</code> netnode.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="encodingsregistry">Encodings/Registry</h2>
+<p>Merging of registered string literal encodings. These encodings are used to properly display string literal in the disassembly listing.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="encodingssettings">Encodings/Settings</h2>
+<p>Merging of default string encodings: what string encoding among the registered ones are considered as the default ones.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="scriptsregistry">Scripts/Registry</h2>
+<p>Merging of embedded script snippets.</p>
+<p>When merging of embedded script snippets, the script name/language is displayed, and the "Detail" pane contains the script source with the highlighted differences:</p>
+<h2 id="scriptssettings">Scripts/Settings</h2>
+<p>Merging of the default snippet and tabulation size.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="custom-datatypes-and-custom-dataformats">Custom data/Types and Custom data/Formats</h2>
+<p>Merging of the registered custom data types and formats.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="typesenums">Types/Enums</h2>
+<p>Merging of assembler level enums (<code>enum_t</code>). Ghost enums are skipped in this phase, they will be merged when handling local types.</p>
+<p>To calculate <code>diffpos</code>, the Teams add-on for IDA Pro matches enum members by name and maps all enums with common member names into one <code>diffpos</code>.</p>
+<p>An example of enum merging:</p>
+<div class="codehilite"><pre><span></span><code>local_idb
+  ;--------------------------
+  ; enum enum_1, mappedto_1
+  A                = 0
+  B                = 1
+
+remote_idb
+  ;--------------------------
+  ; enum enum_1, mappedto_1
+  A                = 0
+  ;--------------------------
+  ; enum enum_2, mappedto_2
+  B                = 1
+</code></pre></div>
+
+<p>In both idbs, enum constant "B" is present. However, in the remote idb "B" has a different parent enum, "enum_2". Therefore enum_1 in the local idb corresponds to enum_1 and enum_2 in the remote idb. The user can select either enum_1 from the local idb or enum_1 and enum_2 from the remote idb.</p>
+<p>In other words, IDA will display both enum_1 and enum_2 in the Remote pane, indicating that the difference between the Local and Remote databases corresponds to two separate enums, but they are treated as a single difference location. The "Detail" pane will display the full enum definitions, with the differences highlighted:</p>
+<h2 id="typesstructs">Types/Structs</h2>
+<p>Merging of assembler level structures (<code>struc_t</code>).</p>
+<p>To calculate <code>diffpos</code>, the Teams add-on for IDA Pro matches structs by the following attributes, in this order:</p>
+<ol>
+<li>the structure name</li>
+<li>the structure <code>tid</code> and size</li>
+</ol>
+<p>If no match is found for a structure, it stays unmatched. Such an unmatched structure will have it own <code>diffpos</code>, allowing the user to copy it to the other idb or to delete it altogether.</p>
+<p>This merge phase deals with the entire structure types and their attributes. Entire structure types may be added or deleted, and/or conflicts in the structure attributes are resolved.</p>
+<p>If members of matched structures (at the same <code>diffpos</code>) differ, the conflict will be resolved later, during the <strong>Types/Struct members/…​</strong> merge phase.</p>
+<p>In the UI, IDA will display the list of structure names, with the "Detail" pane showing the structure attributes:</p>
+<h2 id="typestype-libraries">Types/Type libraries</h2>
+<p>Merging of the loaded type libraries.</p>
+<p>This merge phase uses the standard "Type libraries" widget.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="typeslocal-types">Types/Local types</h2>
+<p>Merging of local types.</p>
+<p>To calculate <code>diffpos</code>, the Teams add-on for IDA Pro matches local types by the following attributes, in this order:</p>
+<ol>
+<li>the type name</li>
+<li>the ordinal number and base type</li>
+</ol>
+<p>If no match is found for a type, it stays unmatched. Such an unmatched type will have it own <code>diffpos</code>, allowing the user to copy it to the other idb or to delete it altogether.</p>
+<p>This merge phase deals with entire types and their attributes. Entire local types may be added or deleted, and/or conflicts in their attributes are resolved. Differences in type members (e.g., struct members) will be resolved in a separate phase: <strong>Types/Local type members</strong></p>
+<p>This merge phase uses the standard "Local types" widget. The "Detail" pane displays the type definition and its attributes.</p>
+<h2 id="typesstruct-members-and-typeslocal-type-members">Types/Struct members/…​ and Types/Local type members/…​</h2>
+<p>For example:</p>
+<ul>
+<li>Types/Struct members/struct_t</li>
+<li>Types/Local type members/struct conflict_t</li>
+</ul>
+<p>These merge phases merges the conflicting members of a structure or a local type.</p>
+<p>The "Detail" pane displays full information about the current member along with its attributes.</p>
+<h2 id="typesghost-struct-comments">Types/Ghost struct comments</h2>
+<p>Ghost structs may have comments attached to them.</p>
+<p>This merge phase handles these comments:</p>
+<p>We need a separate phase for these comments in order not to lose them during merging because by default ghost types are considered secondary to the corresponding non-ghost type. Normally during merge ghost types may be overwritten. However, local types cannot have comments at all. This is why ghost structure comments, if created, are valuable.</p>
+<h2 id="typesstruct-members-comments">Types/Struct members comments/…​</h2>
+<p>Similarly to comments attached to entire structures, each structure member may have a comment.</p>
+<p>The same logic applies to ghost struct member comments:</p>
+<h2 id="addressingselectors">Addressing/Selectors</h2>
+<p>Merging of selectors.</p>
+<p>This merge phase uses the standard widget "Selectors".</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="addressingstorage-types">Addressing/Storage types</h2>
+<p>IDA Pro allocates so-called <code>flags</code> for each program address. These flags describe how to display the corresponding bytes in the disassembly listing: as instruction or data.</p>
+<p>There are two different storage methods for <code>flags</code>: virtual array (VA) and sparse storage (MM). The virtual array method is the default one, it allocates 32 bits for each program address. However, for huge segments this method is not efficient and may lead to unnecessarily huge databases. Therefore for huge segments IDA Pro uses sparse storage.</p>
+<p>This merge phase handles the defined program ranges and their storage types.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="addressingsegmentation">Addressing/Segmentation</h2>
+<p>This merge phase handles the program segmentation.</p>
+<p>When merging segments, IDA combines them into non-overlapping groups. Each group will have its own <code>diffpos</code>. For example, the following segmentations:</p>
+<div class="codehilite"><pre><span></span><code>local_idb
+  seg000:00000000
+  ...
+  seg000:00000020
+  ...
+
+remote_idb
+  seg000:00000000
+  ...
+  seg001:00000010
+  ...
+  seg001:00000020
+</code></pre></div>
+
+<p>will result in a single <code>diffpos</code>:</p>
+<p>The "Detail" pane displays segments in the combined group with their attributes.</p>
+<p>When merging segment, IDA tries to move the segment boundaries in a way that preserves the segment contents. If it fails to do so, the conflicting segments are deleted and new ones are created.</p>
+<h2 id="addressingsegment-groups">Addressing/Segment groups</h2>
+<p>Merging of segment groups. Segment groups are used only in OMF files. They correspond to the <code>group</code> keyword in assembler.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="addressingsegment-register">Addressing/Segment register/…​</h2>
+<p>Some processor have so-called segment registers. IDA Pro knows about them and can remember their value (one value per address range).</p>
+<p>For example, the x86 processor has <code>ds</code>, <code>ss</code>, and many other registers. IDA Pro can remember that, say, <code>ds</code> has the value of 1000 at the range 401000..402000.</p>
+<p>This merge phase handles segment registers. For each register, a separate merge phase is created. It contains address ranges: inside each address range the value of the segment register stays the same.</p>
+<p>To prepare <code>diffpos</code>, the Teams add-on for IDA Pro combines segment register ranges into non-overlapping ranges. <code>diffpos</code> is a range number.</p>
+<p>The "Detail" pane displays segment register ranges in <code>diffpos</code> with the value and the suffix that denotes the range type (u-user defined, a-automatically inherited from the previous range)</p>
+<h2 id="addressingorphan-bytes">Addressing/Orphan bytes</h2>
+<p>The database may have bytes that do not belong to any segment.</p>
+<p>To prepare <code>diffpos</code>, the Teams add-on for IDA Pro groups orphan bytes in the databases into nonintersecting ranges. <code>diffpos</code> is a range number.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="addressingpatched">Addressing/Patched</h2>
+<p>Merging of the patched bytes.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="addressingbyte-values">Addressing/Byte values</h2>
+<p>Byte values in segments may differ even for non-patched addresses, for example if a snapshot of the process memory was taken during a debugger session.</p>
+<p>The Teams add-on for IDA Pro combines the sequential bytes in one <code>diffpos</code>.</p>
+<p>This merge phase uses the standard "IDA-View" widget.</p>
+<p>The "Detail" pane displays the conflicting byte values.</p>
+<h2 id="addressingfixups">Addressing/Fixups</h2>
+<p>Merging of fixup records.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="addressingmanual-memory-mapping">Addressing/Manual memory mapping</h2>
+<p>Merging of memory mappings.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="symbolsexports">Symbols/Exports</h2>
+<p>Merging of exported symbols.</p>
+<p>Merge phase uses the standard "Exports" widget.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="symbolsimports">Symbols/Imports</h2>
+<p>Merging of imported symbols.</p>
+<p>Merge phase uses the standard "Imports" widget.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="disassemblyitems">Disassembly/Items</h2>
+<p>When merging, the Teams add-on for IDA Pro compares disassembly items (instructions and data). The Teams add-on for IDA Pro compares disassembly items by length, flags, opinfo, name, comment, and netnode information (NALT_* and NSUP_* flags).</p>
+<p>This merge step uses the standard "IDA-View" widget so that items can be viewed in their context. For example:</p>
+<h2 id="commentsanterior-lines-and-commentsposterior-lines">Comments/Anterior lines and Comments/Posterior lines</h2>
+<p>Merging of extra comments.</p>
+<p>This merge phase uses the standard "IDA-View" widget.</p>
+<p>The "Detail" pane displays comment content.</p>
+<h2 id="disassemblyea-additional-flags">Disassembly/EA additional flags</h2>
+<p>Merging of additional flags <code>aflags_t</code>.</p>
+<p>Each disassembly item may have additional flags that further describe it.</p>
+<p>This merge phase uses the standard "IDA-View" widget.</p>
+<p>The "Detail" pane displays additional flags.</p>
+<h2 id="disasemblyhidden-ranges">Disasembly/Hidden ranges</h2>
+<p>To prepare <code>diffpos</code>, the Teams add-on for IDA Pro groups hidden ranges into nonintersecting ranges. <code>diffpos</code> is a range number.</p>
+<p>The "Detail" pane displays the hidden range description.</p>
+<h2 id="disassemblysource-file-ranges">Disassembly/Source file ranges</h2>
+<p>To prepare <code>diffpos</code>, the Teams add-on for IDA Pro groups source file ranges into nonintersecting ranges. <code>diffpos</code> is a range number.</p>
+<p>The "Detail" pane displays source file definition.</p>
+<h2 id="functionsregistry">Functions/Registry</h2>
+<p>Function definitions (<code>func_t</code>) are merged using the standard "Functions" widget, while the "Detail" pane displays function attributes:</p>
+<h2 id="functionsim-flags">Functions/IM flags</h2>
+<p>Merging of instruction kinds.</p>
+<p>To simplify decompilation, IDA has the notion of the instruction kind:</p>
+<ul>
+<li>PROLOG instruction</li>
+<li>EPILOG instruction</li>
+<li>SWITCH instruction</li>
+</ul>
+<p>This merge phase uses the standard "IDA-View" widget.</p>
+<p>The "Detail" pane displays instruction kind.</p>
+<h2 id="functionsframes-global">Functions/Frames (global)</h2>
+<p>This merge phase deals with the entire function frames. Function frame may be added or deleted.</p>
+<p>If members of the matched function frame differ, the conflict will be resolved later during the <strong>Functions/Frame/…​</strong> merge phase. Each differing frame will be assigned its own merge step.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="functionsframe">Functions/Frame</h2>
+<p>Merging of function frame details.</p>
+<p>A separate phase is created for each function. For example:</p>
+<ul>
+<li><strong>Functions/Frames/sub_401200 at 401200</strong></li>
+<li><strong>Functions/Frames/_main at 4014E0</strong></li>
+</ul>
+<p>Every of these phases merges the conflicting members of the function frame.</p>
+<p>The "Detail" pane displays the detailed information about the current function frame member.</p>
+<h2 id="functionssp-change-points">Functions/SP change points</h2>
+<p>Merging of function SP change points.</p>
+<p>This merge phase uses the standard "IDA-View" widget.</p>
+<p>The "Detail" pane displays the SP change point details.</p>
+<h2 id="cross-referencesflow">Cross-references/Flow</h2>
+<p>Merging of regular execution flow from the previous instruction. IDA stores cross-references that correspond to regular execution flow in a special format, different from other cross-reference types.</p>
+<p>This merge phase uses the standard "IDA-View" widget.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="cross-referencescode">Cross-references/Code</h2>
+<p>Merging of code cross-references.</p>
+<p>This merge phase uses the standard "IDA-View" widget.</p>
+<p>The "Detail" pane displays code references to address (<code>diffpos</code>).</p>
+<h2 id="cross-referencesdata">Cross-references/Data</h2>
+<p>Merging of data cross-references.</p>
+<p>This merge phase uses the standard "IDA-View" widget.</p>
+<p>The "Detail" pane displays data references to address (<code>diffpos</code>).</p>
+<h2 id="marked-positions">Marked positions/…​</h2>
+<p>The following merge phases exist:</p>
+<ul>
+<li><strong>Marked positions/structplace_t</strong></li>
+<li><strong>Marked positions/enumplace_t</strong></li>
+<li><strong>Marked position/idaplace_t</strong></li>
+</ul>
+<p>They deal with merging of bookmarks for:</p>
+<ul>
+<li>structures</li>
+<li>enums</li>
+<li>addresses</li>
+</ul>
+<p>The "Detail" pane is absent.</p>
+<h2 id="debugbreakpoints">Debug/Breakpoints/…​</h2>
+<p>The following merge phases exist:</p>
+<ul>
+<li><strong>Breakpoints/Absolute bpts</strong></li>
+<li><strong>Breakpoints/Relative bpts</strong></li>
+<li><strong>Breakpoints/Symbolic bpts</strong></li>
+<li><strong>Breakpoints/Source level bpts</strong></li>
+</ul>
+<p>They deal with merging of various debugger breakpoints.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="debugwatchpoints">Debug/Watchpoints</h2>
+<p>Merging of watch points.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="dirtree-dirtree">Dirtree/$ dirtree/…​</h2>
+<p>The following merge phases exist:</p>
+<ul>
+<li><strong>Dirtree/$ dirtree/tinfos</strong></li>
+<li><strong>Dirtree/$ dirtree/structs</strong></li>
+<li><strong>Dirtree/$ dirtree/enums</strong></li>
+<li><strong>Dirtree/$ dirtree/funcs</strong></li>
+<li><strong>Dirtree/$ dirtree/names</strong></li>
+<li><strong>Dirtree/$ dirtree/imports</strong></li>
+<li><strong>Dirtree/$ dirtree/bookmarks_idaplace_t</strong></li>
+<li><strong>Dirtree/$ dirtree/bookmarks_structplace_t</strong></li>
+<li><strong>Dirtree/$ dirtree/bookmarks_enumplace_t</strong></li>
+<li><strong>Dirtree/$ dirtree/bpts</strong></li>
+</ul>
+<p>They deal with merging of the standard dirtrees.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="misctry-blocks">Misc/Try blocks</h2>
+<p>Merging of try and catch block info.</p>
+<p>The "Detail" pane describes try block.</p>
+<h2 id="miscvirtual-function-tables">Misc/Virtual function tables</h2>
+<p>Merging of virtual function tables.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="miscnotepad">Misc/Notepad</h2>
+<p>Merging of database notepads. Each line of text is a <code>diffpos</code>.</p>
+<p>The "Detail" pane is absent.</p>
+<h2 id="processor-specific">Processor specific/…​</h2>
+<p>Each processor plugin creates its own merge steps to handle the processor plugin’s specific data.</p>
+<p>For example, the PC processor module adds the following merge steps:</p>
+<ul>
+<li><strong>Processor specific/Analyze ea for a possible offset</strong></li>
+<li><strong>Processor specific/Frame pointer info</strong></li>
+<li><strong>Processor specific/Pushinfo</strong></li>
+<li><strong>Processor specific/VXD info 2</strong></li>
+<li><strong>Processor specific/Callee EA|AH value</strong></li>
+<li>…​</li>
+</ul>
+<h2 id="pluginsdecompiler">Plugins/Decompiler/…​</h2>
+<p>Merging of the decompiler data starts with the global configuration parameters from hexrays.cfg:</p>
+<p>To handle decompilation of specific functions, IDA stores the decompilation data in a database netnode named <strong>Hexrays node</strong>.</p>
+<p>The merge step <strong>Plugins/Decompiler/Hexrays nodes</strong> adds or deletes netnodes, indicating which functions have or haven’t been decompiled in each databases:</p>
+<p>The decompilation data for matching functions is compared using the following attributes:</p>
+<ul>
+<li><strong>Plugins/Decompiler/…​/Numforms</strong></li>
+<li><strong>Plugins/Decompiler/…​/mflags</strong></li>
+<li><strong>Plugins/Decompiler/…​/User-defined funcargs</strong></li>
+<li><strong>Plugins/Decompiler/…​/User-defined variable mapping</strong></li>
+<li><strong>Plugins/Decompiler/…​/User-defined lvar info</strong></li>
+<li><strong>Plugins/Decompiler/…​/lvar settings</strong></li>
+<li><strong>Plugins/Decompiler/…​/IFLAGS</strong></li>
+<li><strong>Plugins/Decompiler/…​/User labels</strong></li>
+<li><strong>Plugins/Decompiler/…​/User unions</strong></li>
+<li><strong>Plugins/Decompiler/…​/User comments</strong></li>
+<li><strong>Plugins/Decompiler/…​/User-defined call</strong></li>
+</ul>
+<p>If there is a difference, each comparison criteria will be assigned its own merge step. Each step will use the standard "Pseudocode" widget so that differences can be viewed in-context with the full pseudocode:</p>
+<h2 id="loader-data-merge-phases">Loader data merge phases</h2>
+<p>The file loader that was used to create the database may have stored some data in the database that is specific to the loader itself.</p>
+<p>There are merge phases for each loader, for example:</p>
+<ul>
+<li><strong>Loader/PE file/…​</strong></li>
+<li><strong>Loader/NE file/…​</strong></li>
+<li><strong>Loader/ELF file/…​</strong></li>
+<li><strong>Loader/TLS/…​</strong></li>
+<li><strong>Loader/ARM segment flags/…​</strong></li>
+</ul>
+<h2 id="debugger-data-merge-phases">Debugger data merge phases</h2>
+<p>To handle the differences in debugger data the following merge steps may be created:</p>
+<ul>
+<li><strong>Debugger/pin</strong></li>
+<li><strong>Debugger/gdb</strong></li>
+<li><strong>Debugger/xnu</strong></li>
+<li><strong>Debugger/ios</strong></li>
+<li><strong>Debugger/bochs</strong></li>
+<li><strong>Debugger/windbg</strong></li>
+<li><strong>Debugger/rmac_arm</strong></li>
+<li><strong>Debugger/lmac_arm</strong></li>
+<li><strong>Debugger/rmac</strong></li>
+<li><strong>Debugger/lmac</strong></li>
+</ul>
+<p>As can be deduced by their names, they handle debugger-specific data in the database.</p>
+<h2 id="other-plugins-merge-phases">Other plugins merge phases</h2>
+<p>There are a number of IDA plugins that need to merge their data.</p>
+<p>For example:</p>
+<ul>
+<li><strong>Plugins/PDB</strong></li>
+<li><strong>Plugins/golang</strong></li>
+<li><strong>Plugins/EH_PARSE</strong></li>
+<li><strong>Plugins/Callgraph</strong></li>
+<li><strong>Plugins/swift</strong></li>
+</ul>
+<p>Any third party plugin may add merge phases using the IDA SDK. We provide sample plugins that illustrate how to add support for merging into third party plugins.</p>
+<h2 id="using-ida-sdk-to-add-merge-functionality-to-plugin">Using IDA SDK to add merge functionality to plugin</h2>
+<h3 id="overview">Overview</h3>
+<p>Any plugin that stores its data in the database must implement the logic for merging its data. For that, the plugin must provide the description of its data and ask the kernel to create merge handlers based on these descriptions.</p>
+<p>The kernel will use the created handlers to perform merging and to display merged data to the users. The plugin can implement callback functions to modify some aspects of merging, if necessary.</p>
+<p>The plugin may have two kinds of data with permanent storage:</p>
+<ol>
+<li>Data that applies to entire database (e.g. the options). To describe this data, the <code>idbattr_info_t</code> type is used.</li>
+<li>Data that is tied to a particular address. To describe this data, the <code>merge_node_info_t</code> type is used.</li>
+</ol>
+<p>The kernel will notify the plugin using the <code>processor_t::ev_create_merge_handlers</code> event. On receiving it, the plugin should create the merge handlers, usually by calling the <code>create_merge_handlers()</code> function.</p>
+<h3 id="plugin">Plugin</h3>
+<p>The IDA SDK provides several sample plugins to demonstrate how to add merge functionality to third party plugins:</p>
+<ul>
+<li>mex1/</li>
+<li>mex2/</li>
+<li>mex3/</li>
+<li>mex4/</li>
+</ul>
+<p>The sample plugin without the merge functionality consists of two files:</p>
+<ul>
+<li>mex.hpp</li>
+<li>mex_impl.cpp</li>
+</ul>
+<p>It is a regular implementation of a plugin that stores some data in the database. Please check the source files for more info.</p>
+<p>We demonstrate several approaches to add the merge functionality. They are implemented in different directories mex1/, mex2/, and so on.</p>
+<p>The <code>MEX_N</code> macros that are defined in makefile are used to parameterize the plugin implementation, so that all plugin examples may be used simultaneously.</p>
+<p>You may check the merge results for the plugins in one session of IDA Pro. Naturally, you should prepare databases by running plugins before launching of IDA Pro session.</p>
+<h3 id="merge-functionality">Merge functionality</h3>
+<p>The merge functionality is implemented in the merge.cpp file. It contains <code>create_merge_handlers()</code>, which is responsible for the creation of the merge handlers.</p>
+<p>Variants:</p>
+<p>mex1/\
+Merge values are stored in netnodes. The kernel will read the values directly from netnodes, merge them, and write back. No further actions are required from the plugin. If the data is stored in a simple way using altvals or supvals, this simple approach is recommended.</p>
+<p>mex2/\
+Merge values are stored in variables (in the memory). For more complex data that is not stored in a simple way in netnodes, (for example, data that uses database blobs), the previous approach cannot be used. This example shows how to merge the data that is stored in variables, like fields of the plugin context structure. The plugin provides the field descriptions to the kernel, which will use them to merge the data in the memory. After merging, the plugin must save the merged data to the database.</p>
+<p>mex3/\
+Uses mex1 example and illustrates how to improve the UI look.</p>
+<p>mex4/\
+Merge data that is stored in a netnode blob. Usually blob data is displayed as a sequence of hexadecimal digits in a merge chooser column. We show how to display blob contents in detail pane.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/teams/concepts/vault/users-permissions.html"><span>Previous</span>Users Permissions</a><a class="pager-next" href="../../../../add-ons/teams/getting-started/index.html"><span>Next</span>Getting Started</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/teams/concepts/vault/merge-steps.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

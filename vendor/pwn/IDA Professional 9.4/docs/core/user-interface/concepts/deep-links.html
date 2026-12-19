@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Links · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="deep-links">Deep Links</h1>
+<p>Deep links are URLs that point to a specific location inside an IDA database.
+They use the custom <code>ida://</code> scheme and can be:</p>
+<ul>
+<li><strong>copied to the clipboard</strong> from any list or code view in IDA,</li>
+<li><strong>pasted into chat, tickets, mail, or browser</strong> so a teammate can click
+  through and land at the exact same place,</li>
+<li><strong>followed from anywhere on your system</strong> — clicking an <code>ida://</code> link in a
+  browser launches IDA (or jumps to an already-running instance) on the
+  right database, at the right address, in the right view,</li>
+<li><strong>generated and consumed programmatically</strong> from IDAPython or C/C++ plugins.</li>
+</ul>
+<p>A deep link identifies:</p>
+<ul>
+<li>the <strong>source</strong> the database lives in (a named directory of IDBs, optional),</li>
+<li>the <strong>database</strong> the link refers to (by file name, optional),</li>
+<li>the <strong>resource</strong> to navigate to (a function, an address, a string, a type, …),</li>
+<li>the exact <strong>target</strong> within that resource (typically an RVA or an EA, or a
+  name for types),</li>
+<li>and, optionally, the <strong>view</strong> in which to display it (disassembly,
+  pseudocode, hex dump, graph, …).</li>
+</ul>
+<h2 id="how-it-fits-together">How it fits together</h2>
+<p>There are two halves to the system. They are useful independently, but they
+combine to make <code>ida://</code> links a first-class navigation mechanism across IDA,
+the operating system, and your team.</p>
+<h3 id="inside-ida">Inside IDA</h3>
+<p>The IDA Pro GUI generates and consumes <code>ida://</code> URLs natively:</p>
+<ul>
+<li><strong><a href="../../../ida-actions/CopyLink.html">Copy link</a></strong> (action from contextual menu) on any list or code view produces a deep link to the current
+  selection.</li>
+<li><strong>Jump → <a href="../../../ida-actions/JumpIdaLink.html">Jump to link…</a></strong> asks for an <code>ida://</code> URL and navigates to it.</li>
+<li>The <code>open_ida_link()</code> API (C/C++ and IDAPython) lets plugins and scripts
+  perform the same navigation programmatically.</li>
+</ul>
+<p>Inside one IDA instance, this works without any extra setup.</p>
+<h3 id="across-processes-hcli">Across processes — HCLI</h3>
+<p>When you click an <code>ida://</code> link in a <em>different</em> application (a browser, a
+chat client, a ticket), the OS needs to know who handles the <code>ida</code> scheme.
+That role is filled by <strong>HCLI</strong>, the Hex-Rays command-line companion tool
+(<a href="https://hcli.docs.hex-rays.com/">Learn more about HCLI</a>).</p>
+<p>Once <code>hcli ida protocol register</code> has been run, every <code>ida://</code> link clicked
+anywhere on the system goes through <code>hcli</code>, which then:</p>
+<ol>
+<li>Connects to a small <strong>IPC server</strong> that runs in every IDA 9.4+ instance (over Unix
+   sockets on Linux/macOS and named pipes on Windows). Each instance
+   advertises which IDB it has open.</li>
+<li><strong>Discovers running instances</strong> and finds one whose IDB matches the link.
+   If it does, the link is forwarded into that instance via IPC and the
+   navigation happens in place — no new window.</li>
+<li>If no instance has the IDB, <strong>launches IDA</strong> with the right IDB file, then
+   waits for auto-analysis and forwards the link.</li>
+</ol>
+<p>This is the part that makes deep links shareable across machines, teams, and
+external tools — not just inside one IDA window.</p>
+<h2 id="url-format">URL format</h2>
+<div class="codehilite"><pre><span></span><code>ida://&lt;source&gt;/&lt;idb-name&gt;/&lt;resource&gt;?&lt;params&gt;
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source</code></td>
+<td>Optional. A named source registered with <code>hcli</code> (see below). Empty for the local machine.</td>
+</tr>
+<tr>
+<td><code>idb-name</code></td>
+<td>The basename of the database file (e.g. <code>myfile.i64</code>). Optional in some forms.</td>
+</tr>
+<tr>
+<td><code>resource</code></td>
+<td>One of the resource names from the table below.</td>
+</tr>
+<tr>
+<td><code>params</code></td>
+<td>A standard URL query string (<code>?key=value&amp;key=value</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>The accepted forms are:</p>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ida:///&lt;resource&gt;?…</code></td>
+<td>"Whichever IDA is open." Routed to the only running instance with an IDB loaded.</td>
+</tr>
+<tr>
+<td><code>ida:///&lt;idb-name&gt;/&lt;resource&gt;?…</code></td>
+<td>Specific IDB by name. <code>hcli</code> searches all configured sources (and running instances).</td>
+</tr>
+<tr>
+<td><code>ida://&lt;source&gt;/&lt;idb-name&gt;/&lt;resource&gt;?…</code></td>
+<td>Specific IDB inside a named source. <code>hcli</code> resolves the source to a directory.</td>
+</tr>
+<tr>
+<td><code>ida://&lt;host[:port]&gt;/api/v1/buckets/&lt;bucket&gt;/assets/&lt;key&gt;</code></td>
+<td>A Knowledge Exchange link. <code>hcli</code> downloads the asset and opens it.</td>
+</tr>
+</tbody>
+</table>
+<p><code>hcli</code> accepts the special source name <strong><code>localhost</code></strong> to mean "search the
+local machine, but write the URL in the absolute (non-relative) form" — useful
+when an embedding context dislikes the <code>ida:///</code> triple-slash.</p>
+<p>When an <code>ida://</code> link is <em>handled inside a running IDA instance</em> and an
+<code>idb-name</code> is present that does not match the open database, IDA prints a
+warning to the <em>Output</em> window but still attempts the navigation.</p>
+<h2 id="query-parameters">Query parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Used by</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rva</code></td>
+<td>All resources except <code>types</code></td>
+<td>Target address as relative virtual address (image-base relative).</td>
+</tr>
+<tr>
+<td><code>ea</code></td>
+<td>All resources except <code>types</code></td>
+<td>Target address as absolute effective address.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>types</code></td>
+<td>Type name.</td>
+</tr>
+<tr>
+<td><code>view</code></td>
+<td>All resources</td>
+<td>Selects which view to open (see <a href="#views">Views</a>).</td>
+</tr>
+</tbody>
+</table>
+<p><code>ea</code> and <code>rva</code> are mutually exclusive. <strong><code>rva</code> is the recommended form for
+shareable links</strong> because it is independent of ASLR and rebasing — the same
+RVA resolves correctly on a teammate's machine even if the binary loaded at
+a different base address.</p>
+<p>Numbers may be written in decimal or hexadecimal (<code>0x</code> prefix).</p>
+<h2 id="resources">Resources</h2>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Refers to</th>
+<th>Required key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>functions</code></td>
+<td>A function (resolved by start address).</td>
+<td><code>rva</code>/<code>ea</code></td>
+</tr>
+<tr>
+<td><code>addresses</code></td>
+<td>Any mapped address.</td>
+<td><code>rva</code>/<code>ea</code></td>
+</tr>
+<tr>
+<td><code>strings</code></td>
+<td>A string literal at the given address.</td>
+<td><code>rva</code>/<code>ea</code></td>
+</tr>
+<tr>
+<td><code>segments</code></td>
+<td>The segment containing the given address.</td>
+<td><code>rva</code>/<code>ea</code></td>
+</tr>
+<tr>
+<td><code>names</code></td>
+<td>A named location.</td>
+<td><code>rva</code>/<code>ea</code></td>
+</tr>
+<tr>
+<td><code>imports</code></td>
+<td>An import entry.</td>
+<td><code>rva</code>/<code>ea</code></td>
+</tr>
+<tr>
+<td><code>exports</code></td>
+<td>An export entry point.</td>
+<td><code>rva</code>/<code>ea</code></td>
+</tr>
+<tr>
+<td><code>types</code></td>
+<td>A local type by name.</td>
+<td><code>name</code></td>
+</tr>
+<tr>
+<td><code>bookmarks</code></td>
+<td>A bookmarked address.</td>
+<td><code>rva</code>/<code>ea</code></td>
+</tr>
+</tbody>
+</table>
+<p>If the resource cannot be resolved (e.g. <code>functions?rva=…</code> pointing outside
+any function, or <code>types?name=…</code> referring to an unknown type), the link is
+reported as invalid in the <em>Output</em> window and no navigation happens.</p>
+<h2 id="views">Views</h2>
+<p>The optional <code>view</code> parameter chooses which window IDA should open or focus
+when navigating. Each resource has a default view, listed below.</p>
+<table>
+<thead>
+<tr>
+<th>View name</th>
+<th>Target window</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>disasm</code></td>
+<td>Disassembly (flat listing).</td>
+</tr>
+<tr>
+<td><code>graph</code></td>
+<td>Disassembly (graph mode).</td>
+</tr>
+<tr>
+<td><code>pseudocode</code></td>
+<td>Decompiler pseudocode.</td>
+</tr>
+<tr>
+<td><code>hexdump</code></td>
+<td>Hex dump.</td>
+</tr>
+<tr>
+<td><code>functions</code></td>
+<td>Functions list.</td>
+</tr>
+<tr>
+<td><code>segments</code></td>
+<td>Segments list.</td>
+</tr>
+<tr>
+<td><code>names</code></td>
+<td>Names list.</td>
+</tr>
+<tr>
+<td><code>imports</code></td>
+<td>Imports list.</td>
+</tr>
+<tr>
+<td><code>exports</code></td>
+<td>Exports list.</td>
+</tr>
+<tr>
+<td><code>strings</code></td>
+<td>Strings list.</td>
+</tr>
+<tr>
+<td><code>types</code></td>
+<td>Local Types.</td>
+</tr>
+<tr>
+<td><code>bookmarks</code></td>
+<td>Bookmarks list.</td>
+</tr>
+</tbody>
+</table>
+<p>Not every view is meaningful for every resource. The compatibility table
+below reflects the validation IDA performs:</p>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Default view</th>
+<th>Allowed views</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>functions</code></td>
+<td><code>functions</code></td>
+<td><code>disasm</code>, <code>graph</code>, <code>hexdump</code>, <code>pseudocode</code>, <code>functions</code></td>
+</tr>
+<tr>
+<td><code>addresses</code></td>
+<td><code>disasm</code></td>
+<td><code>disasm</code>, <code>hexdump</code></td>
+</tr>
+<tr>
+<td><code>strings</code></td>
+<td><code>strings</code></td>
+<td><code>disasm</code>, <code>hexdump</code>, <code>strings</code></td>
+</tr>
+<tr>
+<td><code>segments</code></td>
+<td><code>segments</code></td>
+<td><code>disasm</code>, <code>hexdump</code>, <code>segments</code></td>
+</tr>
+<tr>
+<td><code>names</code></td>
+<td><code>names</code></td>
+<td><code>disasm</code>, <code>hexdump</code>, <code>names</code></td>
+</tr>
+<tr>
+<td><code>imports</code></td>
+<td><code>imports</code></td>
+<td><code>disasm</code>, <code>hexdump</code>, <code>imports</code></td>
+</tr>
+<tr>
+<td><code>exports</code></td>
+<td><code>exports</code></td>
+<td><code>disasm</code>, <code>hexdump</code>, <code>exports</code></td>
+</tr>
+<tr>
+<td><code>types</code></td>
+<td><code>types</code></td>
+<td><code>types</code></td>
+</tr>
+<tr>
+<td><code>bookmarks</code></td>
+<td><code>disasm</code></td>
+<td><code>disasm</code>, <code>graph</code>, <code>hexdump</code>, <code>pseudocode</code>, <code>bookmarks</code></td>
+</tr>
+</tbody>
+</table>
+<p>If <code>view</code> is omitted, IDA uses the default view for the resource. If <code>view</code>
+is incompatible with the resource, the link is rejected with an error message
+that lists the allowed views.</p>
+<h2 id="examples">Examples</h2>
+<div class="codehilite"><pre><span></span><code># Inside one IDA instance: jump from script or &quot;Jump to link…&quot;
+ida:///functions?rva=0x1240
+ida:///functions?rva=0x1240&amp;view=pseudocode
+ida:///addresses?ea=0x401000
+ida:///myfile.i64/strings?rva=0x21a0
+ida:///types?name=MyStruct
+ida:///bookmarks?rva=0x1240&amp;view=graph
+
+# Routed through hcli — uses a named source registered on the recipient&#39;s machine
+ida://malware-samples/trojan1.i64/functions?rva=0x1000
+ida://malware-samples/trojan1.i64/functions?rva=0x1000&amp;view=pseudocode
+
+# Knowledge Exchange — hcli downloads the asset before opening it
+ida://ke.example.com/api/v1/buckets/mybucket/assets/mykey
+</code></pre></div>
+
+<h2 id="whats-next">What's next?</h2>
+<p>For a practical tutorial covering typical use cases, such as copying your links, configuring HCLI for system-wide handling, or generating links from a script — see <a href="../how-tos/using-deep-links.html">Using Deep Links</a>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/user-interface/concepts/configuration-files.html"><span>Previous</span>Configuration files</a><a class="pager-next" href="../../../core/user-interface/concepts/licenses/index.html"><span>Next</span>Third-Party Licenses</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/user-interface/concepts/deep-links.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

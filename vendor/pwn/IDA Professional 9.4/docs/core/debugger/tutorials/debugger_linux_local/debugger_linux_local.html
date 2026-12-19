@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux Local Debugging · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="linux-local-debugging">Linux Local Debugging</h1>
+<p>You may already know that IDA lets you debug an application from an already existing IDB, by selecting the debugger using the drop-down debugger list.</p>
+<figure><img src="../../../../gitbook/assets/drop-down-debugger-list.png" alt="drop down debugger list"><figcaption></figcaption></figure>
+
+<p>However, it is also possible to start IDA in a way that it will initially create an empty IDB, and then either:</p>
+<ul>
+<li>start a new process under its control</li>
+<li>attach to an existing process</li>
+</ul>
+<h2 id="launch-ida-with-a-fresh-new-process">Launch IDA with a fresh new process</h2>
+<p>To do so, you will have to launch IDA from the command line, like so:</p>
+<div class="codehilite"><pre><span></span><code>ida<span class="w"> </span>-rlinux<span class="w"> </span>/bin/ls
+</code></pre></div>
+
+<p>IDA will then launch the <strong>/bin/ls</strong> program, and break at its entrypoint</p>
+<figure><img src="../../../../gitbook/assets/starting-new-process.png" alt="starting new process"><figcaption></figcaption></figure>
+
+<h2 id="attaching-ida-to-an-existing-process">Attaching IDA to an existing process</h2>
+<p>For this example, we’ll launch, from a shell, a <strong>/usr/bin/yes</strong> process, and attach to.</p>
+<p>Now, we’ll launch IDA so it offers a selection of processes to (and use quick filtering (<strong>Ctrl+F</strong>) to quickly find our process):</p>
+<div class="codehilite"><pre><span></span><code>ida<span class="w"> </span>-rlinux+
+</code></pre></div>
+
+<figure><img src="../../../../gitbook/assets/attaching-to-process.png" alt="attaching to process"><figcaption></figcaption></figure>
+
+<p>IDA will then attach to the selected process, and leave it suspended at the place it was when it was attached to:</p>
+<figure><img src="../../../../gitbook/assets/attached-to-process.png" alt="attached to process"><figcaption></figcaption></figure>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/tutorials/win_local/win_local.html"><span>Previous</span>Windows Local Debugging</a><a class="pager-next" href="../../../../core/debugger/tutorials/linuxtowin64/linuxtowin64.html"><span>Next</span>Linux to Win64 Debugging</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/tutorials/debugger_linux_local/debugger_linux_local.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

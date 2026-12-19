@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Objective-C Analysis Plugin · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="objective-c-analysis-plugin">Objective-C Analysis Plugin</h1>
+<p>The objc plugin performs Objective-C specific analysis on the database.</p>
+<p>For an overview of what the plugin can do, see the menu options in Edit&gt;Other&gt;Objective-C, or the config options in objc.cfg.</p>
+<p><strong>Type Information</strong></p>
+<p>The bulk of the plugin's work is done at file load time, when it will parse all Objective-C type information embedded in the binary, and use this to create tinfo_t structures for all known classes and construct prototypes for all known methods.</p>
+<p>This analysis can be invoked manually at any time with:</p>
+<div class="codehilite"><pre><span></span><code>  Edit&gt;Other&gt;Objective-C&gt;Reload Objective-C info
+</code></pre></div>
+
+<p>Or:</p>
+<div class="codehilite"><pre><span></span><code>  idaapi.load_and_run_plugin(&quot;objc&quot;, 1)
+</code></pre></div>
+
+<p>You can also disable objc analysis at load time with command line option:</p>
+<div class="codehilite"><pre><span></span><code>  -Oobjc:+l
+</code></pre></div>
+
+<p>Or check the "Lazy mode" option in:</p>
+<div class="codehilite"><pre><span></span><code>  Edit&gt;Other&gt;Objective-C&gt;Objective-C Options...
+</code></pre></div>
+
+<p><strong>Decompilation</strong></p>
+<p>The plugin will also perform Objective-C analysis during decompilation.</p>
+<p>When a function is decompiled, the plugin will analyze any calls to objc_msgSend, and use the arguments to determine if objc_msgSend will ultimately invoke one of the methods in the current database.</p>
+<p>If such a situation is detected, the plugin will replace the call to objc_msgSend with a call to the target method, and add an xref to the method. This is done in the hopes that continued use of the decompiler will improve call graphs for Objective-C binaries.</p>
+<p>If the target method has type information, then the return type can be used to refine the types of local variables in the pseudocode, which in turn could lead to more method calls being detected, and so on.</p>
+<p>You can disable objc analysis in the pseudocode with command line option:</p>
+<div class="codehilite"><pre><span></span><code>  -Oobjc:-h
+</code></pre></div>
+
+<p>Or uncheck the "Enable decompiler plugin for Objective-C" option in:</p>
+<div class="codehilite"><pre><span></span><code>  Edit&gt;Other&gt;Objective-C&gt;Objective-C Options...
+</code></pre></div>
+
+<p><strong>Debugging</strong></p>
+<p>objc also provides tools for dynamic analysis.</p>
+<p>During debugging, you can analyze objc info for a specific library by right-clicking in the Modules window and selecting "Load debug info".</p>
+<p>This operation can also be performed programmatically with:</p>
+<div class="codehilite"><pre><span></span><code>  n = idaapi.netnode()
+  n.create(&quot;$ objc&quot;)
+  n.supset(1, &quot;/module/path&quot;, &#39;R&#39;)
+  idaapi.load_and_run_plugin(&quot;objc&quot;, 3)
+</code></pre></div>
+
+<p>If you prefer that objc does not perform analysis during "Load debug info", (say if DWARF information is available for a module and you prefer that), you can disable this functionality with command line option:</p>
+<div class="codehilite"><pre><span></span><code>  -Oobjc:-s
+</code></pre></div>
+
+<p>Or by unchecking the "Enable SIP for Objective-C" option in:</p>
+<div class="codehilite"><pre><span></span><code>  Edit&gt;Other&gt;Objective-C&gt;Objective-C Options...
+</code></pre></div>
+
+<p><strong>Step Into Message</strong></p>
+<p>The plugin also implements a "step into" debugger action for Objective-C.</p>
+<p>If you use this action before a call to objc_msgSend, objc will try to calculate the address of method that is being invoked, and break at the method address rather than step into the objc_msgSend function itself.</p>
+<p>You can perform this action with shortcut:</p>
+<div class="codehilite"><pre><span></span><code>  Shift+O
+</code></pre></div>
+
+<p>Or via the menu option:</p>
+<div class="codehilite"><pre><span></span><code>  Debugger&gt;Run until message received
+</code></pre></div>
+
+<p>Or programmatically with:</p>
+<div class="codehilite"><pre><span></span><code>  idaapi.load_and_run_plugin(&quot;objc&quot;, 2)
+</code></pre></div>
+
+<p>This action can be very useful, but you must be careful. When invoked, the action will automatically run to the address of objc_msgSend, analyze its arguments, then continue to the target method.</p>
+<p>If there is no subsequent call to objc_msgSend in the program, you will lose control of the process. It is best to use this action only when you are sure that IP is in the vicinity of an objc_msgSend call.</p>
+<p><strong>NSConcreteStackBlock</strong></p>
+<p>The objc plugin can also be used to analyze Apple binaries that make heavy use of blocks: <a href="https://clang.llvm.org/docs/Block-ABI-Apple.html">https://clang.llvm.org/docs/Block-ABI-Apple.html</a></p>
+<p>The analysis involves identifying NSConcreteStackBlock instances on the stack, and creating a specialized Block_layout structure to apply to the function's stack frame.</p>
+<p>The end result transforms the following sequence of statements:</p>
+<div class="codehilite"><pre><span></span><code>  loc_BF60:                                 Block_layout_BF60 v1;
+    v1 = _NSConcreteStackBlock;             v1.isa        = _NSConcreteStackBlock;
+    v2 = 0x...;                             v1.flags      = 0x...;
+    v3 = 0;                                 v1.reserved   = 0;
+    v4 = __block_invoke;             =&gt;     v1.invoke     = __block_invoke;
+    v5 = &amp;__block_descriptor_tmp;           v1.descriptor = &amp;__block_descriptor_tmp;
+    v6 = ...                                v1.lvar1      = ...
+    v7 = ...                                v1.lvar2      = ...
+    ...                                     ...
+    func(&amp;v1);                              func(&amp;v1);
+</code></pre></div>
+
+<p>Already this cleans up the analysis quite a lot, but more importantly this new Block_layout_BF60 structure will be applied to the prototype of __block_invoke, which can heavily improve the pseudocode.</p>
+<p>Block analysis can be performed on the database with:</p>
+<div class="codehilite"><pre><span></span><code>  Edit&gt;Other&gt;Objective-C&gt;Analyze stack-allocated blocks (entire database)
+</code></pre></div>
+
+<p>Or programmatically with:</p>
+<div class="codehilite"><pre><span></span><code>  idaapi.load_and_run_plugin(&quot;objc&quot;, 5)
+</code></pre></div>
+
+<p>You can also perform block analysis on a specific function:</p>
+<div class="codehilite"><pre><span></span><code>  Edit&gt;Other&gt;Objective-C&gt;Analyze stack-allocated blocks (current function)
+</code></pre></div>
+
+<p>Or with shortcut:</p>
+<div class="codehilite"><pre><span></span><code>  Ctrl+Shift+S
+</code></pre></div>
+
+<p>Or programmatically:</p>
+<div class="codehilite"><pre><span></span><code>  n = idaapi.netnode()
+  n.create(&quot;$ objc&quot;)
+  n.altset(1, 0xBF60, &#39;R&#39;) # the address can be any address within the function
+  idaapi.load_and_run_plugin(&quot;objc&quot;, 5)
+</code></pre></div>
+
+<p>These actions work in both the disassembly and pseudocode windows, but note that you must refresh the pseudocode with F5 for the changes to take full effect.</p>
+<p>Also, please note that this feature makes use of the microcode in the Hex-Rays SDK, so you must have the decompiler in order to use it.</p>
+<p><strong>NSConcreteGlobalBlock</strong></p>
+<p>Global blocks (i.e. blocks that don't make use of local variables) are much easier to analyze, and simply involve identifying references to NSConcreteGlobalBlock in the __const segment.</p>
+<p>Global blocks are analyzed automatically at load time, but the analysis can be performed manually at any time with:</p>
+<div class="codehilite"><pre><span></span><code>  Edit&gt;Other&gt;Objective-C&gt;Re-analyze global block functions
+</code></pre></div>
+
+<p>Or:</p>
+<div class="codehilite"><pre><span></span><code>  idaapi.load_and_run_plugin(&quot;objc&quot;, 4)
+</code></pre></div>
+
+<p><strong>Command Line</strong></p>
+<p>Here's a summary of the command-line arguments that can be passed to objc:</p>
+<p>objc features can be enabled or disabled using '+' or '-', followed by one of the following characters:</p>
+<div class="codehilite"><pre><span></span><code>  v: verbose mode
+  s: source info provider
+  h: hexrays decompiler analysis
+  l: lazy mode
+</code></pre></div>
+
+<p>For example, -Oobjc:+v:+l:-s will enable verbose and lazy mode, and will disable the objc SIP.</p>
+<p>See also</p>
+<ul>
+<li><a href="../../../../core/debugger/concepts/local-debugging/intel-arm-macos-debugger.html">Debugger for macOS</a></li>
+<li><a href="../../../../core/debugger/concepts/remote-debugging/remote-ios-debugger.html">Remote iOS debugger</a></li>
+<li><a href="dyld-shared-cache-utils.html">DYLD Shared Cache Utils</a></li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/plugins/concepts/plugins-shipped-with-ida/picture_search.html"><span>Previous</span>picture\_search</a><a class="pager-next" href="../../../../add-ons/plugins/concepts/plugins-shipped-with-ida/dyld-shared-cache-utils.html"><span>Next</span>DYLD Shared Cache Utils</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/plugins/concepts/plugins-shipped-with-ida/objective-c-analysis-plugin.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

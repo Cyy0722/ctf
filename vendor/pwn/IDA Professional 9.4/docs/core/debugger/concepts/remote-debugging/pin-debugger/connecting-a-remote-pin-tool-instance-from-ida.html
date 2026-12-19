@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connecting a remote PIN tool instance from IDA · IDA Help</title>
+<link rel="stylesheet" href="../../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="connecting-a-remote-pin-tool-instance-from-ida">Connecting a remote PIN tool instance from IDA</h1>
+<p>For local debugging the PIN tool can be automatically launched by IDA. For remote debugging it must be launched manually, as in the following example:</p>
+<div class="codehilite"><pre><span></span><code>  $ /path/to/pin -t /path/to/idadbg/lib -p PORT -- APPLICATION [ARGUMENTS]
+</code></pre></div>
+
+<p>Where PORT is the port that the PIN tool will listen for incoming connections from IDA. APPLICATION is the target application to be traced and the optional parameter ARGUMENTS are the arguments to be passed to the target application. Please note that on Win64 it may be required to specify the path to specific x64 binary instead to the pin.bat batch file.</p>
+<p>To attach to an already running process instead of starting a new one a command like the following one must be executed:</p>
+<div class="codehilite"><pre><span></span><code>  $ /path/to/pin -pid PID -t /full/path/to/idadbg/lib/with.extension -p PORT
+</code></pre></div>
+
+<p>Where PID is the pid of the running process to attach and PORT the port that the PIN tool will listen for incoming connections.</p>
+<p>The hostname and port where the PIN tool is listening for incoming connections should be specified in IDA. See the Debugger, Process options dialog.</p>
+<p>After successfully launching the PIN tool the IDA debugger can be launched by pressing F9 or selecting Debugger, Start Process.</p>
+<p>PIN accepts the following optional environment variables and command line arguments:</p>
+<div class="codehilite"><pre><span></span><code>  - Environment variables:
+    IDAPIN_DEBUG: Set this environment variable to 1 or higher to print
+    debugging information.
+
+  - Command line arguments:
+    -p number: Port where the PIN tool will listen for incoming connections from IDA
+    -idadbg [0|1|2]: Same as the IDAPIN_DEBUG environment variable
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../../core/debugger/concepts/remote-debugging/pin-debugger/building-the-pin-tool.html"><span>Previous</span>Building the PIN tool</a><a class="pager-next" href="../../../../../core/debugger/concepts/remote-debugging/pin-debugger/pin-support-for-macosx.html"><span>Next</span>PIN support for MacOSX</a></nav>
+</main>
+<script>var DOCROOT="../../../../../";var PAGE="core/debugger/concepts/remote-debugging/pin-debugger/connecting-a-remote-pin-tool-instance-from-ida.html";</script>
+<script src="../../../../../_assets/nav.js"></script>
+</body>
+</html>

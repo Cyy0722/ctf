@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working with Microcode · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="microcode-view">Microcode view</h1>
+<p>The Microcode view displays the decompiler's intermediate representation (microcode) at various maturity levels, allowing you to explore and adjust how the pseudocode is generated step-by-step.</p>
+<h2 id="opening-the-microcode-view">Opening the Microcode view</h2>
+<p>You can open the Microcode view in two ways:</p>
+<ul>
+<li>Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F8</kbd> while viewing a function</li>
+<li>Navigate to <strong>View → Open subviews → Microcode</strong></li>
+</ul>
+<h2 id="maturity-levels">Maturity levels</h2>
+<p>During decompilation, the microcode progresses through different maturity levels. To navigate between maturity levels, you can use the context menu or the <kbd>&gt;</kbd> and <kbd>&lt;</kbd> keys to increase or decrease the currently displayed maturity level.</p>
+<h2 id="microcode-manipulation">Microcode manipulation</h2>
+<p>The Microcode view allows you to modify the decompilation process by manipulating microcode instructions.</p>
+<p>These modifications will propagate to higher maturity levels and ultimately affect the final pseudocode output.</p>
+<h3 id="deleting-instructions">Deleting instructions</h3>
+<p>To delete an instruction from the microcode, position the cursor on the instruction you want to delete and press the <kbd>Delete</kbd> key or select <strong>Delete instruction</strong> from the context menu.</p>
+<p>After deleting an instruction, you can restore it by right-clicking it in the Microcode view and selecting <strong>Restore instruction</strong> from the context menu.</p>
+<h3 id="specifying-operand-values">Specifying operand values</h3>
+<p>You can specify values for operands of microcode instructions to influence the decompilation process. To do this, right-click on the operand you want to specify and select <strong>Specify value...</strong> from the context menu.</p>
+<p>This action inserts a new <code>mov</code> instruction that assigns the specified value to the selected operand. A dialog will open with the following fields:</p>
+<ul>
+<li><strong>Operand</strong>: Pre-filled with the current operand, if one exists. You can modify it if needed.</li>
+<li><strong>Value</strong>: The value you want to assign to the operand.</li>
+<li><strong>Insert after</strong>: Check this option to insert the new <code>mov</code> instruction after the current instruction; uncheck it to insert before.</li>
+</ul>
+<h2 id="analysis-tools">Analysis tools</h2>
+<p>The Microcode view provides several analysis and visualization tools accessible from the context menu.</p>
+<h3 id="structural-analysis">Structural analysis</h3>
+<p>Reduces the control flow graph (CFG) into high-level control structures such as <code>if</code>, <code>while</code>, <code>do</code>, and <code>switch</code> statements. A graph of each intermediate reduction step is displayed, followed by a final tree showing the resulting control structure hierarchy. Edges that could not be structured are represented as <code>goto</code> regions.</p>
+<h3 id="display-chains">Display chains</h3>
+<p>Computes and displays def-use (DU) and use-def (UD) chains for the current microcode. DU chains track where a value defined at one point is subsequently used; UD chains track where a value used at one point was previously defined.</p>
+<p>Two chooser windows open:</p>
+<ul>
+<li><strong>du-ud chains</strong>: chains for register operands</li>
+<li><strong>stkvar du-ud</strong>: chains for stack variable operands</li>
+</ul>
+<h3 id="display-local-types">Display local types</h3>
+<p>Opens a chooser showing types encountered during decompilation.</p>
+<p>The chooser has the following columns:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>N</strong></td>
+<td>Row index</td>
+</tr>
+<tr>
+<td><strong>id</strong></td>
+<td>Address identifier for the type</td>
+</tr>
+<tr>
+<td><strong>source/deps</strong></td>
+<td>How the type was introduced (NONE, WEAK, FUNC, or DATA) and addresses of dependent functions</td>
+</tr>
+<tr>
+<td><strong>type</strong></td>
+<td>The type declaration</td>
+</tr>
+</tbody>
+</table>
+<h3 id="display-microcode-graph">Display microcode graph</h3>
+<p>Shows the control flow graph, where each node is a basic block containing its microcode instructions.</p>
+<h3 id="display-ctree">Display ctree</h3>
+<p>Converts the microcode into a ctree (the decompiler's C-level AST) and displays it as a tree graph. The node nearest to the current cursor position is highlighted in green.</p>
+<div class="hint hint-info"><p>This action is only available when the microcode maturity level is <strong>MMAT_LVARS</strong> or higher, since the ctree requires local variable allocation to have been performed.</p></div>
+<h2 id="display-options">Display options</h2>
+<p>The Microcode view has several toggles that control what information is shown. These are available from the context menu and their settings are persisted across sessions.</p>
+<h3 id="short-view">Short view</h3>
+<p>Switches between a compact (<strong>short</strong>) and a <strong>detailed</strong> display of the microcode.</p>
+<p>In detailed mode, each basic block includes additional information:</p>
+<ul>
+<li><strong>Block headers</strong> with use-def information, predecessor/successor lists, and block attributes</li>
+<li><strong>Instruction metadata</strong> such as flags, split sizes, and operand properties</li>
+</ul>
+<h3 id="show-number-origins">Show number origins</h3>
+<p>Shows where numeric constants originate. For example, <code>#3.8</code> becomes <code>#3@3B0A.8</code>, where <code>@3B0A</code> is the origin.</p>
+<h3 id="show-value-numbers">Show value numbers</h3>
+<p>Displays Global Value Numbering (GVN) identifiers on operands. GVN assigns the same number to operands that are known to hold the same computed value. For example, <code>mov rax.8{5}, r8.8{5}</code>, where <code>{5}</code> indicates both operands hold the same computed value.</p>
+<h3 id="show-addresses">Show addresses</h3>
+<p>Displays addresses at the beginning of each line, before the block and instruction numbers.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/decompiler/how-tos/running-in-batch-mode.html"><span>Previous</span>Running in Batch Mode</a><a class="pager-next" href="../../../core/decompiler/reference/index.html"><span>Next</span>Reference</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/decompiler/how-tos/microcode-view.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

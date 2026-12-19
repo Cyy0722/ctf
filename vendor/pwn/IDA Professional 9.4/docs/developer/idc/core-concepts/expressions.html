@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expressions · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="expressions">Expressions</h1>
+<p>In the IDC expressions you can use almost all C operations except:</p>
+<div class="codehilite"><pre><span></span><code>  complex assignment operations as &#39;+=&#39;
+</code></pre></div>
+
+<p><a href="constants.html">Constants</a> are defined more or less like in C, with some minor differences.</p>
+<p>There are four type conversion operations:</p>
+<div class="codehilite"><pre><span></span><code>  long(expr)  floating point numbers are truncated during conversion
+  char(expr)
+  float(expr)
+  __int64(expr)
+</code></pre></div>
+
+<p>However, explicit type conversions are rarely required because all type conversions are made automatically:</p>
+<div class="codehilite"><pre><span></span><code>  - addition:
+        if both operands are strings,
+          string addition is performed (strings are concatenated);
+        if both operands are objects,
+          object combination is performed (a new object is created)
+        if floating point operand exists,
+          both operands are converted to floats;
+        otherwise
+          both operands are converted to longs;
+
+  - subtraction/multiplication/division:
+        if floating point operand exists,
+          both operands are converted to floats;
+        if both operands are objects and the operation is subtraction,
+          object subtraction is performed (a new object is created)
+        otherwise
+          both operands are converted to longs;
+
+  - comparisons (==,!=, etc):
+        if both operands are strings, string comparison is performed;
+        if floating point operand exists,
+          both operands are converted to floats;
+        otherwise
+          both operands are converted to numbers;
+
+  - all other operations:
+        operand(s) are converted to longs;
+</code></pre></div>
+
+<p>If any of the long operands is 64bit, the other operand is converted to 64bit too.</p>
+<p>There is one notable exception concerning type conversions: if one operand is a string and the other is zero (0), then a string operation is performed. Zero is converted to an empty string in this case.</p>
+<p>The &amp; operator is used to take a reference to a variable. References themselves cannot be modified once created. Any assignment to them will modify the target variable. For example:</p>
+<div class="codehilite"><pre><span></span><code>        auto x, r;
+        r = &amp;x;
+        r = 1;   // x is equal to 1 now
+</code></pre></div>
+
+<p>References to references are immediately resolved:</p>
+<div class="codehilite"><pre><span></span><code>        auto x, r1, r2;
+        r1 = &amp;x;
+        r2 = &amp;r1; // r2 points to x
+</code></pre></div>
+
+<p>Since all non-object arguments are passed to functions by value, references are a good way to pass arguments by reference.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../developer/idc/core-concepts.html"><span>Previous</span>Concepts</a><a class="pager-next" href="../../../developer/idc/core-concepts/statements.html"><span>Next</span>Statements</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="developer/idc/core-concepts/expressions.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

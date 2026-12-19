@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swift plugin · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="swift-plugin">Swift plugin</h1>
+<h2 id="demangling">Demangling</h2>
+<p>The swift plugin uses libSwiftDemangle to demangle Swift names. Note that IDA already had a built-in swift demangler, but it was becoming difficult to maintain. In the long-term we hope to fully deprecate IDA's custom swift demangler in favor of libSwiftDemangle.</p>
+<p>However, the new approach still hasn't been fully integrated into IDA, so there may be times when IDA's old swift demangler produces more desirable results.</p>
+<p>'cfg/swift.cfg' file presents all the options</p>
+<p>'-Oswift' command line switches can be used to enable or disable some plugin options.</p>
+<h2 id="list-of-options">List of options</h2>
+<div class="codehilite"><pre><span></span><code>  - &lt;demangler_path&gt; : use specific libSwiftDemangle library
+  - -d : use the built-in IDA swift demangler (legacy)
+  - +d : use libSwiftDemangle swift demangler
+  - -m : don&#39;t present metadata in nice way
+  - +m : present metadata in nice way
+  - -e : don&#39;t import enumeration types
+  - +e : import enumeration types
+  - -s : don&#39;t import structure types
+  - +s : import structure types
+  - -v : don&#39;t set variable type based on mangled names
+  - +v : set variable type based on mangled names
+  - -f : don&#39;t set function prototype based on mangled names
+  - +f : set function prototype based on mangled names
+  - -g : don&#39;t group functions in folders corresponding to modules
+  - +g : group functions in folders corresponding to modules
+</code></pre></div>
+
+<h2 id="examples">Examples</h2>
+<div class="codehilite"><pre><span></span><code>  -Oswift:-g
+</code></pre></div>
+
+<p>Do not group functions into folders.</p>
+<div class="codehilite"><pre><span></span><code>  -Oswift:/tmp/libSwiftDemangle_custom.dylib
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/plugins/concepts/plugins-shipped-with-ida/index.html"><span>Previous</span>Plugins shipped with IDA</a><a class="pager-next" href="../../../../add-ons/plugins/concepts/plugins-shipped-with-ida/golang-plugin.html"><span>Next</span>Golang plugin</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/plugins/concepts/plugins-shipped-with-ida/swift-plugin.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

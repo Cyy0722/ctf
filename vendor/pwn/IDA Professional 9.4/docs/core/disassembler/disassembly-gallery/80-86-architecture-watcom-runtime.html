@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>80×86 Architecture: Watcom Runtime · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="8086-architecture-watcom-runtime">80×86 Architecture : Watcom Runtime</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>0010600C                 jmp     loc_105F29
+00106011 ; ---------------------------------------------------------------------------
+00106011
+00106011 loc_106011:                             ; DATA XREF: .text:00105E2E↑o
+00106011                 mov     edx, offset aNew ; &quot;new&quot;
+00106016                 jmp     loc_105F29
+0010601B ; ---------------------------------------------------------------------------
+0010601B
+0010601B loc_10601B:                             ; DATA XREF: .text:00105E66↑o
+0010601B                 mov     edx, offset aNew_0 ; &quot;new []&quot;
+00106020                 jmp     loc_105F29
+00106025 ; ---------------------------------------------------------------------------
+00106025
+00106025 loc_106025:                             ; DATA XREF: .text:00105E32↑o
+00106025                 mov     edx, offset aDelete ; &quot;delete&quot;
+0010602A                 jmp     loc_105F29
+0010602F ; ---------------------------------------------------------------------------
+0010602F
+0010602F loc_10602F:                             ; DATA XREF: .text:00105E62↑o
+0010602F                 mov     edx, offset aDelete_0 ; &quot;delete []&quot;
+00106034                 jmp     loc_105F29
+00106039 ; ---------------------------------------------------------------------------
+00106039
+00106039 loc_106039:                             ; DATA XREF: .text:00105E36↑o
+00106039                 movzx   edx, byte_10D7FC
+00106040                 jmp     loc_105EC9
+00106045 ; ---------------------------------------------------------------------------
+00106045
+00106045 loc_106045:                             ; DATA XREF: .text:00105E56↑o
+00106045                 test    byte ptr [ecx+34h], 8
+00106049                 jz      short loc_106052
+0010604B                 mov     eax, ecx
+0010604D                 call    sub_105D68
+00106052
+00106052 loc_106052:                             ; CODE XREF: .text:00106049↑j
+00106052                 mov     edx, offset asc_10D83F ; &quot;::&quot;
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/80-86-architecture-dos-extender.html"><span>Previous</span>80×86 Architecture: DOS Extender</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/80-86-architecture-geos-app.html"><span>Next</span>80×86 Architecture: Geos APP</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/80-86-architecture-watcom-runtime.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

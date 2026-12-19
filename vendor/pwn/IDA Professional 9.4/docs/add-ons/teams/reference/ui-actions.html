@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vault UI Actions · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="vault-ui-actions">Vault UI Actions</h1>
+<p>The following actions are available in the context menu of Teams widgets, accessible from the top-level Teams menu.</p>
+<p>Note that most actions are "contextualized" in the sense that they require certain conditions to be met, in order to work:</p>
+<ul>
+<li>the widget being operated on,</li>
+<li>whether or not a selection is available,</li>
+<li>the state of the selected file(s),</li>
+<li>…​</li>
+</ul>
+<h2 id="get-the-latest-revision">Get the latest revision</h2>
+<p>Sync the selected file(s) (or the entire server contents), to the latest revision.</p>
+<p>This effectively updates all local copies of the files, except for those that are currently opened for edition, addition or deletion: those will be left untouched in order to not risk losing user modifications made to them.</p>
+<h2 id="commit">Commit…​</h2>
+<p>Prompts the user for a commit description, and submits the files that are part of the current worklist, to the server.</p>
+<p>Once successfully committed, a worklist will disappear and a new entry will be added to the list of <a href="../concepts/vault/teams-ui.html#commits">commits</a>.</p>
+<p>Committed changes (modifications, additions and deletions) are available for all users that can access those files.</p>
+<h2 id="scan-and-commit">Scan and commit</h2>
+<p>Scan the selected files/folders (or the entire <a href="../concepts/vault/site.html#root-directory">root directory</a>), and create a worklist with all changes that were found: files that have been added, removed, modified, …​</p>
+<p>Unless you explicitly tell it not to (by checking the "Do not show this dialog anymore" checkbox), this action will first offer the possibility to refine what exactly the scan should be looking for:</p>
+<p>Spotting new or deleted files is fairly straightforward, but when it comes to existing files, hvui will also perform a <code>md5</code> checksum comparison.</p>
+<p>If differences are found, IDA will prepare a new worklist with those.</p>
+<p>This is especially useful if one had to work on some files while no connection to the server was available (e.g., on a plane).</p>
+<p>The files found will be filtered by <a href="../concepts/vault/hvignore.html">hvignore</a>.</p>
+<h2 id="details-on-commits-widget">Details…​ (on "Commits" widget)</h2>
+<p>Opens a detailed view of the commit details, including a list of the files that were modified:</p>
+<h2 id="sync-to-this-revision">Sync to this revision</h2>
+<p>Retrieve the specified revision from the server, and replace the local file with it.</p>
+<h2 id="diff-against-previous-revision">Diff against previous revision</h2>
+<p>For each selected file, perform a diff of the selected file, against its previous revision.</p>
+<p>NOTE: If a file is opened and has been modified, those yet-unsubmitted modifications will not be part of the diff: only those between the two recorded revisions, will be visible.</p>
+<h2 id="diff-against">Diff against…​</h2>
+<p>A more powerful version of <a href="ui-actions.html#diff-against-previous-revision">diff</a>, that lets the user pick for each "side" of the diff:</p>
+<ul>
+<li>either the current revision, any revision number, or to the local file on disk</li>
+<li>the path to the file (it is therefore possible to diff entirely unrelated files together)</li>
+</ul>
+<h2 id="checkout-for-edit">Checkout for edit</h2>
+<p>Informs the server that we will be working on those files in the near future.</p>
+<p>They will be added to the worklist number 1 (which will be created if it doesn't exist), and will turn <a href="../how-tos/working-with-vault/#font-styles">bold</a>, to draw attention to them.</p>
+<h2 id="add-to-vault">Add to vault</h2>
+<p>Informs the server that we wish to add the selected file(s) to the list of files managed by the server.</p>
+<p>They will be added to the worklist number 1 (which will be created if it doesn't exist), and will turn <a href="../how-tos/working-with-vault/#font-styles">bold</a>, to draw attention to them.</p>
+<p>The files selected will be filtered by <a href="../concepts/vault/hvignore.html">hvignore</a>.</p>
+<h2 id="checkout-for-delete">Checkout for delete</h2>
+<p>Informs the server that we wish to delete the selected file(s) from the list of files managed by the server.</p>
+<p>They will be added to the worklist number 1 (which will be created if it doesn't exist), and will turn <a href="../how-tos/working-with-vault/#font-styles">bold</a>, to draw attention to them.</p>
+<h2 id="checkout-for-moverename">Checkout for move/rename…​</h2>
+<p>For each selected file (or directory), prompt the user for a new name to rename to.</p>
+<p>This is the equivalent of executing <a href="ui-actions.html#checkout-for-copy">Checkout for copy...</a>, followed by <a href="ui-actions.html#checkout-for-delete">Checkout for delete...</a>.</p>
+<h2 id="checkout-for-copy">Checkout for copy…​</h2>
+<p>For each selected file or directory, prompt the user for a new name to create a copy into.</p>
+<p>The copied files will be added to the worklist number 1 (which will be created if it doesn't exist).</p>
+<h2 id="open-this-revision">Open this revision</h2>
+<p>For each selected file, launch the <a href="../how-tos/working-with-vault/#file-associations">associated application.</a></p>
+<p>NOTE: The file is retrieved from the server, and downloaded into a temporary location. It is cleaned after the application exits.</p>
+<h2 id="file-history">File history</h2>
+<p>For each selected file, open a <a href="ui-actions.html#file-history">history</a> widget showing the list of modifications that were made to the file.</p>
+<h2 id="revert">Revert…​</h2>
+<p>Reverts the selection - that is: remove from the worklist(s), and restore the current revision from the server.</p>
+<div class="hint hint-info"><p>This action will lose all changes made to the selected file(s), and thus will first prompt for confirmation.</p></div>
+<p>See also <a href="ui-actions.html#revert-if-unchanged">Revert if unchanged</a>.</p>
+<h2 id="revert-if-unchanged">Revert if unchanged</h2>
+<p>A "safe" version of <a href="ui-actions.html#revert">Revert</a>, that will first verify if files have been modified, before reverting them.</p>
+<p>Files that have not been modified, will be reverted. Those that have been, will remain untouched.</p>
+<p>Since this is a safe operation (in the sense that no data can be lost), this action will not ask for confirmation.</p>
+<h2 id="open">Open</h2>
+<p>For each entry in the selection, launch the <a href="../how-tos/working-with-vault/#file-associations">associated "View" application.</a></p>
+<p>If no association is present for a specific file extension (or if the file does not have an extension), the default <code>*</code> association will be used.</p>
+<h2 id="open-the-containing-folder">Open the containing folder</h2>
+<p>For each folder in the selection, asks the OS to open a file browser at the corresponding place.</p>
+<p>What file browser is opened, depends on the OS's settings.</p>
+<h2 id="resolve-actions">Resolve actions</h2>
+<p>Teams comes with many strategies to resolve files:</p>
+<ul>
+<li><a href="ui-actions.html#auto-resolve-if-no-conflicts">Auto resolve (if no conflicts)…​</a></li>
+<li><a href="ui-actions.html#auto-resolve-prefer-local">Auto resolve, prefer local…​</a></li>
+<li><a href="ui-actions.html#auto-resolve-prefer-remote">Auto resolve, prefer remote…​</a></li>
+<li><a href="ui-actions.html#interactive-merge">Interactive merge</a></li>
+<li><a href="ui-actions.html#use-local-discard-remote">Use local, discard remote…​</a></li>
+<li><a href="ui-actions.html#use-remote-discard-local">Use remote, discard local…​</a></li>
+</ul>
+<h2 id="resolve-actions-prolog">Resolve actions prolog</h2>
+<p>The first thing that happens is that the last revision of the file is retrieved from the server (and stored in a temporary location).</p>
+<p>Then (for all but <a href="ui-actions.html#use-local-discard-remote">Use local, discard remote...</a> and <a href="ui-actions.html#use-remote-discard-local">Use remote, discard local...</a>) IDA will be launched in a special mode, and with different set of parameters that depend on the exact nature of the operation.</p>
+<h2 id="auto-resolve-if-no-conflicts">Auto resolve (if no conflicts)…​</h2>
+<p>Perform <a href="ui-actions.html#resolve-actions">the "resolve actions" prolog</a>, then launch IDA non-interactively: IDA will attempt merging the changes made to the local file with those that were made to the last revision of the file, and succeed if no conflicting changes were found.</p>
+<p>This is a safe operation in the sense that, should there be any conflict, it will not touch the local file.</p>
+<h2 id="auto-resolve-prefer-local">Auto resolve, prefer local…​</h2>
+<p>Perform <a href="ui-actions.html#resolve-actions">the "resolve actions" prolog</a>, then launch IDA non-interactively: IDA will merge the changes made to the local file with those that were made to the last revision of the file. Each time a conflict is found, automatically pick the local change.</p>
+<h2 id="auto-resolve-prefer-remote">Auto resolve, prefer remote…​</h2>
+<p>Perform <a href="ui-actions.html#resolve-actions">the "resolve actions" prolog</a>, then launch IDA non-interactively: IDA will merge the changes made to the local file with those that were made to the last revision of the file. Each time a conflict is found, automatically pick the other change.</p>
+<h2 id="interactive-merge">Interactive merge</h2>
+<p>Perform <a href="ui-actions.html#resolve-actions">the "resolve actions" prolog</a>, then launch IDA interactively: the user will be presented with a 3-panel IDA instance, where it will be possible to manually pick either the local, or the remote change, for each conflict.</p>
+<p>Once the user is done and exits IDA saving the resulting database, the file will be considered resolved.</p>
+<h2 id="use-local-discard-remote">Use local, discard remote…​</h2>
+<p>Perform <a href="ui-actions.html#resolve-actions">the "resolve actions" prolog</a>, then just consider that our local version of the file is the correct one.</p>
+<h2 id="use-remote-discard-local">Use remote, discard local…​</h2>
+<p>Perform <a href="ui-actions.html#resolve-actions">the "resolve actions" prolog</a>, then replace the local version of the file with the other one.</p>
+<h2 id="diff-against-the-local-file">Diff against the local file</h2>
+<p>Retrieve the specified file(s) from the server (and store them in a temporary location), then launch the <a href="../how-tos/working-with-vault/#file-associations">associated "Diff" application</a> to compare them against their local versions.</p>
+<h2 id="find-in-vault">Find in vault…​</h2>
+<p>Prompt the user for a pattern/substring to be looking for, and queries the server.</p>
+<p>If a match is found, it will be selected in the <a href="../concepts/vault/teams-ui.html#vault-files">vault files</a> widget. It is then possible to move <a href="ui-actions.html#next-search-result">forward</a>/<a href="ui-actions.html#previous-search-result">backward</a> in the search results.</p>
+<h2 id="next-search-result">Next search result</h2>
+<p>Move forward in the result set of a <a href="ui-actions.html#find-in-vault">find</a> operation.</p>
+<h2 id="previous-search-result">Previous search result</h2>
+<p>Move backward in the result set of a <a href="ui-actions.html#find-in-vault">find</a> operation.</p>
+<h2 id="refresh">Refresh</h2>
+<p>Clears the local caches of all the data that was retrieved from the local filesystem &amp; the Hex-Rays Vault server, and force a refresh of all widgets.</p>
+<h2 id="show-in-vault-filesshow-in-local-files">Show in Vault files/Show in Local files</h2>
+<p>Find the corresponding selection in the other view, select it, and give focus to that view.</p>
+<p>This is helpful to navigate between <a href="../concepts/vault/teams-ui.html#vault-files">vault files</a> and <a href="../concepts/vault/teams-ui.html#local-files">local files</a>.</p>
+<h2 id="show-deleted-files">Show deleted files</h2>
+<p>Toggle the visibility of files that have been deleted.</p>
+<p>When a file is deleted in revision <code>#N</code>, its revisions up to <code>#N-1</code> are still kept on the server (but not visible by default.)</p>
+<p>This offers the opportunity to view (and possibly resurrect) such deleted files.</p>
+<h2 id="add-new-site">Add new site…​</h2>
+<p>Create a new site.</p>
+<p>While logged in as a non-administrator, you won't have the choice but to associate the site to the current user. However, when logged in as an administrator, it is necessary to provide the user's name as well.</p>
+<h2 id="edit-site">Edit site…​</h2>
+<p>Offers the ability to modify the following properties of a site:</p>
+<ul>
+<li>Its root directory</li>
+<li>The client's host</li>
+<li>Optional site filters</li>
+</ul>
+<h2 id="delete-site">Delete site…​</h2>
+<p>Delete the selected site (after prompting for confirmation.)</p>
+<p>Naturally, deleting a site will also delete the worklists that were associated with that site. The commits that were made from that site will not be deleted.</p>
+<h2 id="use-this-site">Use this site…​</h2>
+<p>Make IDA switch to the selected site.</p>
+<p>This can be useful if you have more than one site on your machine.</p>
+<p>Switching to a site requires that the client host matches that of the current machine, and that the site belongs to the user who's currently logged-in.</p>
+<h2 id="add-new-user">Add new user…​</h2>
+<p>Prompts the administrator for various bits of information about the user: login, real name, license ID, password, …​ and registers that information on the server.</p>
+<h2 id="edit-user">Edit user…​</h2>
+<p>Lets an administrator change all information about a particular user, with the exception of their login (immutable) and password (use <a href="ui-actions.html#set-password">the dedicated action</a> to do that.)</p>
+<h2 id="delete-user">Delete user…​</h2>
+<p>Asks the administrator for confirmation, then deletes the user from the server.</p>
+<p>Deleting a user also deletes the worklists that belonged to the user. The commits made by that user won't be impacted.</p>
+<h2 id="set-password">Set password…​</h2>
+<p>Prompts for a new password (and its confirmation), and applies the changes on the server.</p>
+<h2 id="add-new-worklist">Add new worklist…​</h2>
+<p>Prompts the user for a brief worklist description (which can remain empty at this point), and create a new, empty worklist.</p>
+<h2 id="edit-worklist">Edit worklist…​</h2>
+<p>Shows worklist details, and offers to edit its description.</p>
+<p>This action can only be performed on worklists that belong to the current user.</p>
+<h2 id="view-worklist">View worklist…​</h2>
+<p>Shows other users' worklists details, in read-only mode.</p>
+<h2 id="delete-worklist">Delete worklist…​</h2>
+<p>Prompts for confirmation, and deletes the worklist.</p>
+<p>All modifications (including additions &amp; deletions of files), will be abandoned/reverted.</p>
+<h2 id="migrate-to-another-worklist">Migrate to another worklist…​</h2>
+<p>Lets the user pick another one of his pending worklists (or, alternatively, create a new one), then moves the files to that worklist.</p>
+<h2 id="show-other-users-worklists">Show other users' worklists</h2>
+<p>Toggle between the two following states:</p>
+<ol>
+<li>show this user's worklists on this site,</li>
+<li>show all worklists (from all users, and on all sites)</li>
+</ol>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../add-ons/teams/reference/index.html"><span>Previous</span>Reference</a><a class="pager-next" href="../../../add-ons/teams/reference/hv-commands.html"><span>Next</span>hv Command Reference</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="add-ons/teams/reference/ui-actions.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

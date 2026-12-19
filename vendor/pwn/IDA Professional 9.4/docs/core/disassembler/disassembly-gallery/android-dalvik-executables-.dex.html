@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android Dalvik Executables (.dex) · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="android-dalvik-executables-dex">Android Dalvik Executables (.dex)</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>CODE:000065D0 # Source file: AlarmReceiver.java
+CODE:000065D0 public void com.android.alarmclock.AlarmReceiver.onReceive(
+CODE:000065D0       android.content.Context p0,
+CODE:000065D0       android.content.Intent p1)
+CODE:000065D0 this = v11
+CODE:000065D0 p0 = v12
+CODE:000065D0 p1 = v13
+CODE:000065D0                 const/4                         v2, -1
+CODE:000065D2                 const/4                         v8, 0
+CODE:000065D4                 const-class                     v10, &lt;t: AlarmAlert&gt;
+CODE:000065D8                 const-string                    v9, aIntentExtraAla # &quot;intent.extra.alarm&quot;
+CODE:000065DC                 .prologue_end
+CODE:000065DC                 .line 45
+CODE:000065DC                 const-string                    v0, aAlarmKilled # &quot;alarm_killed&quot;
+CODE:000065E0                 +invoke-virtual-quick           {p1}, [0x12]
+CODE:000065E6                 move-result-object              v1
+CODE:000065E8                 +execute-inline                 {v0, v1}, [3]
+CODE:000065EE                 move-result                     v0
+CODE:000065F0                 if-eqz                          v0, loc_6618
+CODE:000065F4                 const-string                    v0, aIntentExtraAla # &quot;intent.extra.alarm&quot;
+CODE:000065F8                 +invoke-virtual-quick           {p1, v9}, [0x32]
+CODE:000065FE                 move-result-object              v0
+CODE:00006600                 check-cast                      v0, &lt;t: Alarm&gt;
+CODE:00006604                 const-string                    v1, aAlarmKilledTim # &quot;alarm_killed_timeout&quot;
+CODE:00006608                 +invoke-virtual-quick           {p1, v1, v2}, [0x2B]
+CODE:0000660E                 move-result                     v1
+CODE:00006610                 invoke-direct                   {this, p0, v0, v1}, &lt;void AlarmReceiver.updateNotification(ref, ref, int) AlarmReceiver_updateNotification@VLLI&gt;
+CODE:00006616
+CODE:00006616 locret:                                 # CODE XREF: AlarmReceiver_onReceive@VLL+6A↓j
+CODE:00006616                                         # AlarmReceiver_onReceive@VLL+B4↓j ...
+CODE:00006616                 .line 154
+CODE:00006616                 return-void
+CODE:00006618 # ---------------------------------------------------------------------------
+CODE:00006618
+CODE:00006618 loc_6618:                               # CODE XREF: AlarmReceiver_onReceive@VLL+20↑j
+CODE:00006618                 .line 51
+CODE:00006618                 const-string                    v0, aCancelSnooze # &quot;cancel_snooze&quot;
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/cr16.html"><span>Previous</span>CR16</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/microsoft-.net-cli-disassembler.html"><span>Next</span>Microsoft .NET CLI Disassembler</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/android-dalvik-executables-.dex.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classes · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="classes">Classes</h1>
+<p>Classes can be declared the following way:</p>
+<div class="codehilite"><pre><span></span><code>  class name
+  {
+    method1(...) {}
+    ...
+  };
+</code></pre></div>
+
+<p>Inside the class, method functions are declared without the 'static' keyword. The method with the name of the class is the class constructor. For example:</p>
+<div class="codehilite"><pre><span></span><code>  class myclass
+  {
+     myclass(x,y)
+     {
+       print(&quot;myclass constructor has been called with two arguments: &quot;, x, y);
+       this.x = x;
+       this.y = x;
+     }
+     ~myclass()
+     {
+       print(&quot;destructor has been called: &quot;, this);
+     }
+  };
+</code></pre></div>
+
+<p>Inside the class methods, the 'this' variable can be used to refer to the current object.</p>
+<p>Only one constructor per class is allowed.</p>
+<p>Class instances are created like this:</p>
+<div class="codehilite"><pre><span></span><code>  o = myclass(1, 2);
+</code></pre></div>
+
+<p>And object attributes (or fields) are accessed like this:</p>
+<div class="codehilite"><pre><span></span><code>  print(o.x);
+  o.y = o.x + 1;
+</code></pre></div>
+
+<p>A new attribute is created upon assigning to it:</p>
+<div class="codehilite"><pre><span></span><code>  o.new_attr = 1;
+</code></pre></div>
+
+<p>Accessing an unexisting attribute generates an exception, which can be <a href="exceptions.html">caught</a>.</p>
+<p>The following special method names exist:</p>
+<div class="codehilite"><pre><span></span><code>  __setattr__(attr, value)
+    This method is called when an object attribute is assigned a new value.
+    Instead of assigning a value, this method can do something else.
+    To modify a class attribute from this method, please use the setattr()
+    global function.
+    Compare with: Python _setattr_ method
+
+  __getattr__(attr)
+    This method is called when an object attribute is accessed for reading.
+    Instead of simply returning a value, this method can do something else,
+    for example to calculate the attribute on the fly. To retrieve a
+    attribute from this function, use the getattr() global function.
+    Compare with: Python _getattr_ method
+</code></pre></div>
+
+<p>Simple class inheritance is support. Derived classed are declared like this:</p>
+<div class="codehilite"><pre><span></span><code>  class derived : base
+  {
+    ...
+  };
+</code></pre></div>
+
+<p>Here we declare the 'derived' class that is derived from the 'base' class. For derived classes, the base class constructor can be called explicitly:</p>
+<div class="codehilite"><pre><span></span><code>  class derived : base
+  {
+    derived() : base(args...)
+    {
+    }
+  };
+</code></pre></div>
+
+<p>If the base class constructor is not called explicitly, IDA will call it implicitly, without any arguments.</p>
+<p>It is possible to call base class methods using full names:</p>
+<div class="codehilite"><pre><span></span><code>    base::func(this, args...);
+</code></pre></div>
+
+<p>The 'this' argument must be passed explicitly in this case.</p>
+<p>When there are no more references to an object, it is automatically destroyed. We use a simple reference count algorithm to track the object use. Circularly dependent objects are not detected: they are never destroyed.</p>
+<p>The following built-in object classes exist:</p>
+<div class="codehilite"><pre><span></span><code>  - object: the default base class for all new classes. When the base class
+    is not specified, the new class will inherit from &#39;object&#39;
+    This class has no fields and no special constructor. It has the following
+    methods:
+</code></pre></div>
+
+<ul>
+<li><a href="https://idc.docs.hex-rays.com/object_store.html">void object.store(typeinfo, ea, flags)</a></li>
+<li>
+<p><a href="https://idc.docs.hex-rays.com/object_retrieve.html">void object.retrieve(typeinfo, ea, flags)</a></p>
+<p>```
+- exception: class used to report exceptions. It has the following attributes:</p>
+<p>file - source file name where the exception occurred
+  func - current function name
+  line - line number
+  pc   - program counter value (internal to idc)</p>
+<p>Runtime errors are reported as exceptions too. They are two more fields:</p>
+<p>qerrno      - runtime error code
+  description - printable error description</p>
+<p>This class has no special constructor and has no methods.</p>
+<ul>
+<li>typeinfo: class used to represent type info. It has the following attributes:</li>
+</ul>
+<p>type        - binary encoded type string
+  fields      - field names for the type (e.g. structure member names)
+  name        - (optional) variable/function name
+```</p>
+</li>
+</ul>
+<p>Human readable form of the typeinfo can be obtained by calling the <a href="https://idc.docs.hex-rays.com/typeinfo_print.html">print()</a> method. The type size can be calculated using the <a href="https://idc.docs.hex-rays.com/typeinfo_size.html">size()</a> method.</p>
+<ul>
+<li><a href="https://idc.docs.hex-rays.com/open_loader_input.html">loader_input_t</a>: class to read files.</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../developer/idc/core-concepts/exceptions.html"><span>Previous</span>Exceptions</a><a class="pager-next" href="../../../developer/idc/core-concepts/predefined-symbols.html"><span>Next</span>Predefined symbols</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="developer/idc/core-concepts/classes.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

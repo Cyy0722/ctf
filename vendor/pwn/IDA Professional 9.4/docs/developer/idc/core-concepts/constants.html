@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constants · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="constants">Constants</h1>
+<p>The following constants can be used in IDC:</p>
+<div class="codehilite"><pre><span></span><code> - long numbers (32-bit for 32-bit version of IDA
+            and 64-bit for 64-bit version of IDA)
+
+    12345 - decimal constants
+    0x444 - hex constants
+    01236 - octal constants
+    0b110 - binary constants
+    &#39;c&#39;   - character constants
+
+  Any numeric constant may have &#39;u&#39; and &#39;l&#39; suffixes, they are ignored.
+
+ - 64-bit numbers. To declare a 64-bit constant, use &#39;i64&#39; suffix:
+
+   123i64
+
+   Also, if a constant does not fit 32-bits, it will automatically be
+   stored as a 64-bit constant.
+
+ - strings. Strings are declared using the double quotes. The backslash
+   character can be used to as an escape:
+
+   &quot;string&quot;
+   &quot;string\nwith four embedded \x0\x00\000\0 zeroes&quot;
+
+   Multiple string constants in a row will be automatically concatenated:
+
+   &quot;this&quot; &quot; is&quot; &quot; one &quot; &quot;string&quot;
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../developer/idc/core-concepts/variables.html"><span>Previous</span>Variables</a><a class="pager-next" href="../../../developer/idc/core-concepts/exceptions.html"><span>Next</span>Exceptions</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="developer/idc/core-concepts/constants.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

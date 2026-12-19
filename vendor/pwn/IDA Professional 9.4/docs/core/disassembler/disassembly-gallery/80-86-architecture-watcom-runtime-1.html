@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>80×86 Architecture: Watcom Runtime · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="8086-architecture-watcom-runtime">80×86 Architecture: Watcom Runtime</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>cseg01:1044
+cseg01:1044 ; =============== S U B R O U T I N E =======================================
+cseg01:1044
+cseg01:1044 ; Attributes: library function
+cseg01:1044
+cseg01:1044 __MemFree       proc far                ; CODE XREF: _ffree_+1A↓p
+cseg01:1044                                         ; _nfree_+31↓p ...
+cseg01:1044
+cseg01:1044 ; FUNCTION CHUNK AT cseg01:1041 SIZE 00000003 BYTES
+cseg01:1044
+cseg01:1044                 push    si
+cseg01:1045                 push    di
+cseg01:1046                 push    cx
+cseg01:1047                 push    ds
+cseg01:1048                 mov     ds, dx
+cseg01:104A                 or      ax, ax
+cseg01:104C                 jz      short loc_1041
+cseg01:104E                 mov     si, ax
+cseg01:1050                 sub     si, 2
+cseg01:1053                 mov     ax, [si]
+cseg01:1055                 test    al, 1
+cseg01:1057                 jz      short loc_1041
+cseg01:1059                 and     al, 0FEh
+cseg01:105B                 mov     di, si
+cseg01:105D                 add     di, ax
+cseg01:105F                 test    word ptr [di], 1
+cseg01:1063                 jnz     short loc_1084
+cseg01:1065                 cmp     di, [bx+6]
+cseg01:1068                 jnz     short loc_106D
+cseg01:106A                 mov     [bx+6], si
+cseg01:106D
+cseg01:106D loc_106D:                               ; CODE XREF: __MemFree+24↑j
+cseg01:106D                 add     ax, [di]
+cseg01:106F                 mov     [si], ax
+cseg01:1071                 push    bx
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/80-86-architecture-qnx-executable.html"><span>Previous</span>80×86 Architecture: QNX Executable</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/80-86-architecture-windows-omf.html"><span>Next</span>80×86 Architecture: Windows OMF</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/80-86-architecture-watcom-runtime-1.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

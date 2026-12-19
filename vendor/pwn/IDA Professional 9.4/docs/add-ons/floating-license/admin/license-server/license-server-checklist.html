@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation Checklist · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="installation-checklist">Installation Checklist</h1>
+<h2 id="new-license-server">New license server</h2>
+<p>Follow these steps if you do not re-use an already existing license server.</p>
+<ul>
+<li>[ ] Create the license server in the <a href="https://my.hex-rays.com/">My Hex-Rays portal</a>. See: <a href="../../../../getting-started/licensing.html#add-servers">Add servers</a></li>
+<li>[ ] Activate your floating license and assign it to the new license server. See: <a href="../../../../getting-started/licensing.html#floating-licenses-activation">Floating license activation</a></li>
+</ul>
+<h3 id="download-the-required-files">Download the required files</h3>
+<ul>
+<li>[ ] Download the <strong>license server license</strong> and <strong>certificate bundle</strong> from the <a href="https://my.hex-rays.com/dashboard/servers">Servers tab</a>.</li>
+<li>[ ] Download the installers (<strong>license server</strong> and <strong>IDA Pro</strong>) from the <a href="https://my.hex-rays.com/dashboard/download-center/installers/release">Download center</a>.</li>
+</ul>
+<h3 id="installation">Installation</h3>
+<ul>
+<li>[ ] Start the license server installer and follow the steps.</li>
+<li>[ ] Copy the license server license, the certificate and the private key downloaded earlier into the installation directory.</li>
+<li>[ ] Change the license, certificate and private key ownership and access mode:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>    &gt;cd /opt/hexlicsrv
+    &gt;cp .../path/to/hexlicsrv.crt .
+    &gt;cp .../path/to/hexlicsrv.key .
+    &gt;cp .../path/to/license_server*.hexlic .
+    &gt;chown hexlicsrv:hexlicsrv hexlicsrv.crt hexlicsrv.key license_server*.hexlic
+    &gt;chmod 640 hexlicsrv.crt hexlicsrv.key license_server*.hexlic
+</code></pre></div>
+
+<ul>
+<li>[ ] Create the initial database:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>    &gt;sudo -u hexlicsrv ./license_server --config-file hexlicsrv.conf \
+                                        --recreate-schema
+    &gt;2024-04-14 14:30:28 License Server v1.0 Hex-Rays (c) 2024
+    &gt;2024-04-14 14:30:28 Database initialized; exiting.
+</code></pre></div>
+
+<ul>
+<li>[ ] Test the license server:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>    &gt;sudo -u hexlicsrv ./license_server --config-file hexlicsrv.conf \
+                                        --certchain-file hexlicsrv.crt \
+                                        --privkey-file hexlicsrv.key \
+                                        --license-file license_server_&lt;LID&gt;.hexlic
+    &gt;2024-04-14 14:35:47 License Server v1.0 Hex-Rays (c) 2024
+    &gt;2024-04-14 14:35:47 Using a license with 1 seats
+    &gt;2024-04-14 14:35:47 Listening on 0.0.0.0:65434...
+</code></pre></div>
+
+<ul>
+<li>[ ] Start the service: <code>systemctl start hexlicsrv</code></li>
+<li>[ ] Check that the service is active: <code>systemctl status hexlicsrv</code></li>
+</ul>
+<p>If you run into any issues, refer to the <a href="./#troubleshooting">troubleshooting</a> section of the documentation.</p>
+<h2 id="existing-license-server">Existing license server</h2>
+<ul>
+<li>[ ] Activate your floating license and assign it to an existing license server. See: <a href="../../../../getting-started/licensing.html#floating-licenses-activation">Floating license activation</a></li>
+<li>[ ] Download the license server from the <a href="https://my.hex-rays.com/dashboard/servers">Servers tab</a>.</li>
+</ul>
+<h3 id="license-file-update">License file update</h3>
+<ul>
+<li>[ ] Stop the license server: <code>systemctl stop hexlicsrv</code></li>
+<li>[ ] Replace the existing license file with the new one.</li>
+<li>[ ] Make sure that the ownership and access mode are set correctly, using the same commands described in the <a href="license-server-checklist.html#installation">Installation</a> section above.</li>
+<li>[ ] Restart the service: <code>systemctl start hexlicsrv</code></li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/floating-license/admin/license-server/index.html"><span>Previous</span>License Server Administration</a><a class="pager-next" href="../../../../add-ons/floating-license/admin/hex-rays-license-server-migration-guide.html"><span>Next</span>Migrate from Legacy Hex-Rays License Server</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/floating-license/admin/license-server/license-server-checklist.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

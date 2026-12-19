@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replayer debugger · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="replayer-debugger">Replayer debugger</h1>
+<p>The replayer debugger is a pseudo-debugger used to replay recorded traces.</p>
+<p>The replayer debugger supports replaying traces recorded with any of the currently supported debuggers, ranging from local Linux or win32 debuggers to remote GDB targets. Currently supported targets include x86, x86_64, ARM, MIPS and PPC.</p>
+<p>To use the replayer debugger you will need first to record a trace by enabling <a href="../../../../ida-actions/ToggleTraceInstructions.html">instruction tracing</a>, <a href="../../../../ida-actions/ToggleTraceFunctions.html">function tracing</a> or <a href="../../../../ida-actions/ToggleTraceBasicBlocks.html">basic block tracing</a> with another debugger. Then, after loading a recorded trace in the <a href="../../../../ida-actions/TracingWindow.html">Tracing window</a>, select the replay debugger from the debugger's dropdown list and start the debugger normally as you would do with any other debugger.</p>
+<p>One of the advantages of the replay debugger module over re-executing the debuggee is that in the replayer debugger it is possible to step not only forward, but also backwards, making it easier to analyze what happened during the execution of the recorded trace.</p>
+<p>There are two types of traces that can be replayed: instruction level traces or partial traces. Instruction level traces are recorded by enabling <a href="../../../../ida-actions/ToggleTraceInstructions.html">instruction tracing</a> and partial traces are recorded using either <a href="../../../../ida-actions/ToggleTraceFunctions.html">function tracing</a> or <a href="../../../../ida-actions/ToggleTraceBasicBlocks.html">basic block</a> tracing. When a trace is recorded with instruction tracing enabled all register values are saved. With basic block or function level tracing only the instruction pointer is saved. Additionally, in basic block tracing the register values are also saved when the last instruction of a basic block is reached or a call in the middle of a basic block is about to be executed.</p>
+<p>The replayer debugger module adds a new menu item: Debugger, Step Back command. It can be used to step back to the previous instruction when replaying a recorded trace.</p>
+<p><a href="https://idc.docs.hex-rays.com/ReplayerDebuggerFunctions.html">Additional IDC functions provided by the replayer debugger</a></p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/concepts/remote-debugging/pin-debugger/pin-support-for-macosx.html"><span>Previous</span>PIN support for MacOSX</a><a class="pager-next" href="../../../../core/debugger/concepts/remote-debugging/bochs-debugger/index.html"><span>Next</span>Bochs debugger</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/concepts/remote-debugging/replayer-debugger.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

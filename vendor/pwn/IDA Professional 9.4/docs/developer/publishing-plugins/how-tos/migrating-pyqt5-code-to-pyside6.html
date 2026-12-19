@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrating PyQt5 Code to PySide6 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="migrating-pyqt5-code-to-pyside6">Migrating PyQt5 Code to PySide6</h1>
+<p>Starting from version 9.2, IDA has moved from <strong>Qt5</strong> to <strong>Qt6</strong>. For more details, see the <a href="../../../release-notes/9/9_2/9_2.html#qt6">IDA 9.2 Release Notes</a></p>
+<table>
+<thead>
+<tr>
+<th>IDA Version</th>
+<th>Qt Version</th>
+<th>Python Qt Bindings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>≤ 9.1</td>
+<td>Qt5</td>
+<td><a href="https://www.riverbankcomputing.com/static/Docs/PyQt5/">PyQt5</a></td>
+</tr>
+<tr>
+<td>9.2</td>
+<td>Qt6</td>
+<td><a href="https://doc.qt.io/qtforpython-6/gettingstarted.html#getting-started">PySide6</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="pyqt5-vs-pyside6">PyQt5 vs PySide6</h2>
+<ul>
+<li>Different module names; <code>from PyQt5 import QtWidgets</code> will no longer work in PySide6.</li>
+<li>Differences in Qt libraries <strong>themselves</strong></li>
+</ul>
+<p>As a result, some existing user scripts may require adjustments. <strong>That's why we prepare</strong> <a href="migrating-pyqt5-code-to-pyside6.html#pyqt5-shims"><strong>PyQt5 shims</strong></a> <strong>to ease your transition</strong>.</p>
+<h2 id="pyqt5-shims">PyQt5 Shims</h2>
+<p>We have introduced a compatibility layer, called “PyQt5 shims, to support a <strong>smooth transition</strong> for existing scripts relying on PyQt5.</p>
+<p>These shims:</p>
+<ul>
+<li>provide <code>PyQt5.*</code> Python modules</li>
+<li>behind the scenes, re-route calls to PySide6 (Qt6) and perform additional handling to ensure compatibility</li>
+</ul>
+<p>The goal is to let your existing PyQt5-based code continue running as it should.</p>
+<div class="hint hint-info"><p>Although these shims aim to ease the transition, please note that they have <a href="migrating-pyqt5-code-to-pyside6.html#known-limitations">limitations</a>. We recommend <a href="migrating-pyqt5-code-to-pyside6.html#additional-resources">porting</a> existing code to PySide6, or using an abstraction layer such as <a href="https://github.com/spyder-ide/qtpy">QtPy</a>.</p></div>
+<h3 id="enablingdisabling-the-shims">Enabling/Disabling the Shims</h3>
+<p>On the <strong>first attempt</strong> to import <code>PyQt5</code> (either directly or through a plugin), IDA will display a <strong>popup dialog</strong> asking whether to enable/disable PyQt5 shims.</p>
+<p><img alt="Shims confirmation dialog" src="../../../gitbook/assets/shims_confirmation_dialog.png" /></p>
+<p>No manual editing is required - simply respond to the prompt.</p>
+<p>Your choice will be saved in the configuration file:</p>
+<ul>
+<li><strong>Windows</strong>: <code>%APPDATA%\Hex-Rays\IDA Pro\cfg\idapython.cfg</code></li>
+<li><strong>Linux/macOS</strong>: <code>~/.idapro/cfg/idapython.cfg</code></li>
+</ul>
+<p>The paths depend on <code>IDAUSR</code>.</p>
+<p>After making a choice, IDA will:</p>
+<ul>
+<li>Print a message in the <a href="#" class="unavailable" title="Not included in this offline build">Output Window</a></li>
+<li>Inform you of the updated configuration path</li>
+<li>Remember your choice and not prompt you again</li>
+</ul>
+<h3 id="changing-the-shims-preferences">Changing the Shims Preferences</h3>
+<p>You can edit <code>cfg/idapython.cfg</code> at any time to change the configuration.</p>
+<p>To <strong>enable</strong> PyQt5 shims:</p>
+<div class="codehilite"><pre><span></span><code>#if __IDAVER__ &gt;= 920
+IDAPYTHON_USE_PYQT5_SHIM = 1
+#endif
+</code></pre></div>
+
+<p>To <strong>disable</strong> PyQt5 shims:</p>
+<div class="codehilite"><pre><span></span><code>#if __IDAVER__ &gt;= 920
+IDAPYTHON_USE_PYQT5_SHIM = 0
+#endif
+</code></pre></div>
+
+<div class="hint hint-info"><p>The <code>#if __IDAVER__ &gt;= 920</code> directive ensures that the configuration is ignored by older versions of IDA. However, this is unnecessary if you update <code>idapython.cfg</code> directly within the IDA installation directory.</p></div>
+<h2 id="additional-resources">Additional Resources</h2>
+<ul>
+<li><a href="https://doc.qt.io/qt-6/portingguide.html">Qt5 to Qt6 porting guide - Qt</a></li>
+<li><a href="https://www.geeksforgeeks.org/python/migrate-pyqt5-app-to-pyside2/">Migrate PyQt5 to PySide2 - GeeksForGeeks</a></li>
+<li><a href="https://doc.qt.io/qtforpython-6/faq/porting_from2.html">Porting from PySide2 to PySide6 - Qt for Python</a></li>
+<li><a href="https://github.com/spyder-ide/qtpy">QtPy - Github</a></li>
+</ul>
+<h2 id="known-limitations">Known Limitations</h2>
+<ul>
+<li>QRegExp:</li>
+<li><code>PyQt5.QtCore.QRegExp</code> is deprecated in Qt6</li>
+<li>There has already been a replacement - <code>PyQt5.QtCore.QRegularExpression</code></li>
+<li><code>QRegExp</code> and <code>QRegularExpression</code> are incompatible. They differ in methods and the pattern syntax. See <a href="https://doc.qt.io/qt-6/qregexp.html#porting-to-qregularexpression">Qt porting guide</a> for more details.</li>
+<li>QFontDatabase:</li>
+<li><code>PyQt5.QtGui.QFontDatabase</code> and <code>PySide6.QtGui.QFontDatabase</code> differ in the declaration of static methods and in derived methods available on <code>QFontDatabase</code> instances</li>
+<li>It is marked as deprecated in Qt6</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../developer/publishing-plugins/how-tos/test-plugin-before-publishing.html"><span>Previous</span>Test your Plugin</a><a class="pager-next" href="../../../release-notes.html"><span>Next</span>Release Notes</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="developer/publishing-plugins/how-tos/migrating-pyqt5-code-to-pyside6.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

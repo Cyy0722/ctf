@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pathfinder · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="pathfinder">Pathfinder</h1>
+<p>The <strong>Pathfinder</strong> window finds call paths between functions by searching the cross-reference graph, and visualizes the results as an expanded cross-references tree or as an <a href="xref-graph.html">Xref Graph</a>.</p>
+<p>The Pathfinder helps you find answers to questions like: which call chains connect function A to function B? Can input handled here ever reach this API? Is there any route at all?</p>
+<p><img alt="Pathfinder window" src="../../../gitbook/assets/pathfinder_widget.png" /></p>
+<p>The window stacks the <strong>waypoint list</strong> at the top, with two collapsible panels below it: <strong>Exclusions</strong> and <strong>Options</strong>. Click a panel's label to expand or collapse it: that's where the exclusions list and the search options live.</p>
+<h2 id="opening-the-widget">Opening the widget</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Default shortcut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open the Pathfinder (<a href="../../../ida-actions/OpenPathfinder.html"><code>OpenPathfinder</code></a>)</td>
+<td><kbd>Shift</kbd>+<kbd>F9</kbd></td>
+</tr>
+<tr>
+<td>Add current function as a waypoint (<a href="../../../ida-actions/MarkPathfinderEA.html"><code>MarkPathfinderEA</code></a>)</td>
+<td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd></td>
+</tr>
+</tbody>
+</table>
+<p>The widget can also be opened from <strong>View → Open subviews → Pathfinder</strong>, from the toolbar, or via the quick view (<kbd>Ctrl</kbd>+<kbd>1</kbd>) menu. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd> works from Disassembly and Pseudocode views; if no Pathfinder is open, it opens one and adds the waypoint in one step.</p>
+<h2 id="waypoints">Waypoints</h2>
+<p>Pathfinder operates on an <strong>ordered list of waypoints</strong>. As soon as the list contains two or more entries, the search runs automatically and re-runs whenever the list or the options change.</p>
+<p>Waypoints are <strong>functions</strong>: adding an address anywhere inside a function adds that function (its start address), and duplicates are rejected. There are <strong>three ways</strong> to add one:</p>
+<ol>
+<li><strong>From the waypoint list itself</strong> — right-click it and choose <strong>Add waypoint…</strong>:</li>
+</ol>
+<p><img alt="Add waypoint from context menu" src="../../../gitbook/assets/pathfinder_add_waypoint_menu.png" /></p>
+<p>then pick a function in the chooser that opens:</p>
+<p><img alt="Add waypoint from function chooser" src="../../../gitbook/assets/pathfinder_add_waypoint_dialog.png" /></p>
+<ol start="2">
+<li><strong>By dragging a function from the Functions list</strong> onto the waypoint list:</li>
+</ol>
+<p><img alt="Drag a function from the Functions list onto the waypoint list" src="../../../gitbook/assets/pathfinder_add_waypoint_dnd.png" /></p>
+<ol start="3">
+<li><strong>From a Disassembly or Pseudocode view</strong> — right-click inside a function and choose <strong>Add to path</strong>, or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd>. Either adds the function under the cursor as a waypoint and switches to the Pathfinder (opening one if none is present).</li>
+</ol>
+<p><img alt="Add to path from disassembly context menu" src="../../../gitbook/assets/pathfinder_add_to_path_menu.png" /></p>
+<p>Once the list holds two or more waypoints:</p>
+<ul>
+<li>Reorder them by dragging rows. Paths are searched segment by segment, visiting waypoints in list order.</li>
+<li>Remove one by clicking its <strong>✕</strong> button.</li>
+</ul>
+<p>Between each consecutive pair of waypoints, the list shows the segment result:</p>
+<div class="codehilite"><pre><span></span><code>↓ N nodes, shortest path: M
+</code></pre></div>
+
+<p>where <code>N</code> is the number of distinct functions participating in any path for that segment and <code>M</code> is the length of the shortest one.</p>
+<h2 id="excluding-functions">Excluding functions</h2>
+<p>The <strong>Exclusions</strong> panel (click its label to expand it) holds a list of functions banned from all paths. It's useful to stop the search from routing through ubiquitous helpers (logging, wrappers) that connect everything to everything.</p>
+<ul>
+<li>Drag a waypoint row down into the Excluded list to exclude it.</li>
+<li>Drag an excluded row back into the waypoint list to re-include it.</li>
+<li>Drag an excluded row outside the widget to delete it.</li>
+</ul>
+<h2 id="options">Options</h2>
+<p>The search options live in the collapsible <strong>Options</strong> panel — click its label to expand it.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Include data xrefs</strong></td>
+<td>Follow data references in addition to code (call) references.</td>
+</tr>
+<tr>
+<td><strong>Shortest path only</strong></td>
+<td>Restrict the result to the shortest path per segment instead of all paths.</td>
+</tr>
+<tr>
+<td><strong>Max depth</strong></td>
+<td>Bound the search depth (slider/spin; leftmost = "inf", unlimited).</td>
+</tr>
+</tbody>
+</table>
+<p>The status line summarizes the overall result:
+- <code>Found N unique nodes across M segment(s)</code> — paths exist for every segment;
+- <code>Warning: X of Y segment(s) have no path</code> — at least one segment is unreachable;
+- <code>No path found</code> — no segment has a path.</p>
+<h2 id="visualizing-results">Visualizing results</h2>
+<ul>
+<li><strong>Tree (First → Last)</strong> — Opens the <a href="../../user-interface/concepts/subviews.html#cross-references-tree-window">Cross References Tree</a> rooted at the first waypoint, pre-expanded along every discovered path (xrefs <em>from</em> direction).</li>
+<li><strong>Tree (Last ← First)</strong> — The same view from the last waypoint backwards (xrefs <em>to</em> direction).</li>
+<li><strong>Graph</strong> — creates the <a href="xref-graph.html#finding-call-paths">Xref Graph</a> containing the found paths. The path spine and the waypoint nodes use dedicated theme colors so the route stands out.</li>
+</ul>
+<p><img alt="Cross References Tree from Pathfinder" src="../../../gitbook/assets/pathfinder_tree.png" /></p>
+<p><img alt="Xref Graph from Pathfinder" src="../../../gitbook/assets/pathfinder_graph.png" /></p>
+<p>For large results (more than 256 nodes) IDA asks for confirmation before expanding the tree, since the operation may take several seconds; the expansion is cancellable. The confirmation can be suppressed for the rest of the session.</p>
+<p>Graphs created by Pathfinder are regular Xref Graphs: they are saved with the database and appear in the <a href="xref-graph.html#xref-graph-manager">Xref Graph manager</a>.</p>
+<h2 id="persistence">Persistence</h2>
+<p>Pathfinder state is saved in the desktop:</p>
+<ul>
+<li>Waypoints and excludes are saved per database.</li>
+<li>Options (checkboxes, max depth) are saved regardless of the active database.</li>
+</ul>
+<p>Reopening the database restores the widget with its waypoint list, and the search re-runs automatically.</p>
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li>Path search works at function granularity over the cross-reference graph: it answers "which functions reference which", not instruction-level or data-flow reachability.</li>
+<li>With <strong>Max depth</strong> set, paths longer than the bound are not found even if they exist; the segment may report "no path".</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/concepts/xref-graph.html"><span>Previous</span>Xref Graph</a><a class="pager-next" href="../../../core/disassembler/concepts/highlighting-identifiers.html"><span>Next</span>Highlighting identifiers</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/concepts/pathfinder.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

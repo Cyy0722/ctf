@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARC Processor · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="arc-processor">ARC Processor</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:0000109C
+.text:0000109C # =============== S U B R O U T I N E =======================================
+.text:0000109C
+.text:0000109C # Attributes: bp-based frame
+.text:0000109C
+.text:0000109C                 .global ArcMain
+.text:0000109C ArcMain:                                # CODE XREF: main+C↑p
+.text:0000109C
+.text:0000109C arg_0           =  0
+.text:0000109C arg_4           =  4
+.text:0000109C
+.text:0000109C                 st      blink, [sp,arg_4]
+.text:000010A0                 st      fp, [sp,arg_0]
+.text:000010A4                 mov     fp, sp
+.text:000010A8                 sub     sp, sp, 0x10
+.text:000010AC                 mov     r0, state_ls
+.text:000010B4                 bl.d    Core_LocalClear
+.text:000010B8                 mov     r1, 0x18
+.text:000010BC                 mov     r2, _stack_start
+.text:000010C4                 mov     r0, 0x12345678
+.text:000010CC                 sub     r1, r1, r1
+.text:000010D0                 mov     lp_count, 0x20 # &#39; &#39;
+.text:000010D4                 lp      loc_10E4
+.text:000010D8                 add     r12, r2, r1
+.text:000010DC                 st      r0, [r12]
+.text:000010E0                 add     r1, r1, 4
+.text:000010E4
+.text:000010E4 loc_10E4:                               # CODE XREF: ArcMain+38↑j
+.text:000010E4                 mov     r0, 0xFFFFFFFF
+.text:000010E8                 sr      r0, [0x23] # &#39;#&#39;
+.text:000010EC                 sr      0, COUNT # &#39;!&#39; # Enhanced Timer 0  Timer 0 Count value
+.text:000010F4                 sr      2, CONTROL # &#39;&quot;&#39; # Enhanced Timer 0  Timer 0 Control value
+.text:000010FC                 bl      Platform_Initialize
+.text:00001100                 bl      Core_Loop
+.text:00001104                 ld      blink, [fp,arg_4]
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/android-arm-executables-.elf.html"><span>Previous</span>Android ARM Executables (.elf)</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/arm-processor-epoc-app.html"><span>Next</span>ARM Processor EPOC App</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/arc-processor.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

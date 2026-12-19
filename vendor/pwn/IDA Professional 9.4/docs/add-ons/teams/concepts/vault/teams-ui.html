@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teams UI · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="teams-ui">Teams UI</h1>
+<p>The Teams functionality is centered around the Teams top-level menu. From this menu, you can access all Teams widgets, which open in separate windows and behave like standard IDA views/widgets.</p>
+<p>Each widget provides access to a specific set of actions, available through its contextual (right-click) menu.</p>
+<h2 id="vault-files">Vault files</h2>
+<p>The "Vault files" widget represents the data that's available on the server.</p>
+<h3 id="actions">Actions</h3>
+<ul>
+<li><a href="../../reference/ui-actions.html#get-the-latest-revision">Get the latest revision</a></li>
+<li><a href="../../reference/ui-actions.html#scan-and-commit">Scan and commit</a></li>
+<li><a href="../../reference/ui-actions.html#checkout-for-edit">Checkout for edit</a></li>
+<li><a href="../../reference/ui-actions.html#add-to-vault">Add to vault</a></li>
+<li><a href="../../reference/ui-actions.html#checkout-for-delete">Checkout for delete</a></li>
+<li><a href="../../reference/ui-actions.html#checkout-for-move-rename">Checkout for move/rename…​</a></li>
+<li><a href="../../reference/ui-actions.html#checkout-for-copy">Checkout for copy…​</a></li>
+<li><a href="../../reference/ui-actions.html#revert">Revert…​</a></li>
+<li><a href="../../reference/ui-actions.html#revert-if-unchanged">Revert if unchanged</a></li>
+<li><a href="../../reference/ui-actions.html#open">Open</a></li>
+<li><a href="../../reference/ui-actions.html#auto-resolve-if-no-conflicts">Auto resolve (if no conflicts)…​</a></li>
+<li><a href="../../reference/ui-actions.html#auto-resolve-prefer-local">Auto resolve, prefer local…​</a></li>
+<li><a href="../../reference/ui-actions.html#auto-resolve-prefer-remote">Auto resolve, prefer remote…​</a></li>
+<li><a href="../../reference/ui-actions.html#interactive-merge">Interactive merge</a></li>
+<li><a href="../../reference/ui-actions.html#use-local-discard-remote">Use local, discard remote…​</a></li>
+<li><a href="../../reference/ui-actions.html#use-remote-discard-local">Use remote, discard local…​</a></li>
+<li><a href="../../reference/ui-actions.html#diff-against-the-local-file">Diff against the local file</a></li>
+<li><a href="../../reference/ui-actions.html#diff-against-previous-revision">Diff against previous revision</a></li>
+<li><a href="../../reference/ui-actions.html#file-history">File history</a></li>
+<li><a href="../../reference/ui-actions.html#find-in-vault">Find in vault…​</a></li>
+<li><a href="../../reference/ui-actions.html#next-search-result">Next search result</a></li>
+<li><a href="../../reference/ui-actions.html#previous-search-result">Previous search result</a></li>
+<li><a href="../../reference/ui-actions.html#refresh">Refresh</a></li>
+<li><a href="../../reference/ui-actions.html#show-deleted-files">Show deleted files</a></li>
+<li><a href="../../reference/ui-actions.html#show-in-vault-files-show-in-local-files">Show in Vault files/Show in Local files</a></li>
+</ul>
+<h2 id="local-files">Local files</h2>
+<p>The "Local files" widget represents the data that's available on the local disk.</p>
+<p>The root of the tree starts at the <a href="site.html">site’s workdir</a>.</p>
+<p>Note that this widget honors the <a href="hvignore.html"><code>hvignore</code></a> file that’s placed in the installation directory next to <code>hvui</code>, and also any <code>.hvignore</code> file found in the directory structure.</p>
+<h3 id="actions_1">Actions</h3>
+<ul>
+<li><a href="../../reference/ui-actions.html#get-the-latest-revision">Get the latest revision</a></li>
+<li><a href="../../reference/ui-actions.html#scan-and-commit">Scan and commit</a></li>
+<li><a href="../../reference/ui-actions.html#checkout-for-edit">Checkout for edit</a></li>
+<li><a href="../../reference/ui-actions.html#add-to-vault">Add to vault</a></li>
+<li><a href="../../reference/ui-actions.html#checkout-for-delete">Checkout for delete</a></li>
+<li><a href="../../reference/ui-actions.html#checkout-for-move-rename">Checkout for move/rename…​</a></li>
+<li><a href="../../reference/ui-actions.html#checkout-for-copy">Checkout for copy…​</a></li>
+<li><a href="../../reference/ui-actions.html#revert">Revert…​</a></li>
+<li><a href="../../reference/ui-actions.html#revert-if-unchanged">Revert if unchanged</a></li>
+<li><a href="../../reference/ui-actions.html#open">Open</a></li>
+<li><a href="../../reference/ui-actions.html#open-the-containing-folder">Open the containing folder</a> // local only</li>
+<li><a href="../../reference/ui-actions.html#auto-resolve-if-no-conflicts">Auto resolve (if no conflicts)…​</a></li>
+<li><a href="../../reference/ui-actions.html#auto-resolve-prefer-local">Auto resolve, prefer local…​</a></li>
+<li><a href="../../reference/ui-actions.html#auto-resolve-prefer-remote">Auto resolve, prefer remote…​</a></li>
+<li><a href="../../reference/ui-actions.html#interactive-merge">Interactive merge</a></li>
+<li><a href="../../reference/ui-actions.html#use-local-discard-remote">Use local, discard remote…​</a></li>
+<li><a href="../../reference/ui-actions.html#use-remote-discard-local">Use remote, discard local…​</a></li>
+<li><a href="../../reference/ui-actions.html#diff-against-the-local-file">Diff against the local file</a></li>
+<li><a href="../../reference/ui-actions.html#diff-against-previous-revision">Diff against previous revision</a></li>
+<li><a href="../../reference/ui-actions.html#file-history">File history</a></li>
+<li><a href="../../reference/ui-actions.html#find-in-vault">Find in vault…​</a></li>
+<li><a href="../../reference/ui-actions.html#next-search-result">Next search result</a></li>
+<li><a href="../../reference/ui-actions.html#previous-search-result">Previous search result</a></li>
+<li><a href="../../reference/ui-actions.html#refresh">Refresh</a></li>
+<li><a href="../../reference/ui-actions.html#show-deleted-files">Show deleted files</a></li>
+<li><a href="../../reference/ui-actions.html#show-in-vault-files-show-in-local-files">Show in Vault files/Show in Local files</a></li>
+</ul>
+<h2 id="worklists">Worklists</h2>
+<p>The "Worklists" widget groups all the modifications that are still pending (and are thus not yet visible to other users).</p>
+<p>Those changes are grouped by "Worklist" (i.e., topic). A typical worklist will hold files that are related, and will be made available to all once a worklist is <a href="../../reference/ui-actions.html#commits">committed</a>.</p>
+<p>It is possible to move file(s) from a worklist to another, by "drag &amp; drop"'ing them, "cut &amp; paste"'ing them, or using the <a href="../../reference/ui-actions.html#migrate-to-another-worklist">Migrate to another worklist…​</a> action.</p>
+<p>By default, this widget will only show the current user’s worklists, but can be made to show everyone’s worklists, in read-only mode: the current user will still only be able to modify (or commit) their own worklists.</p>
+<h3 id="actions_2">Actions</h3>
+<ul>
+<li><a href="../../reference/ui-actions.html#open">Open</a></li>
+<li><a href="../../reference/ui-actions.html#commit">Commit…​</a></li>
+<li><a href="../../reference/ui-actions.html#add-new-worklist">Add new worklist…​</a></li>
+<li><a href="../../reference/ui-actions.html#edit-worklist">Edit worklist…​</a></li>
+<li><a href="../../reference/ui-actions.html#revert">Revert…​</a></li>
+<li><a href="../../reference/ui-actions.html#revert-if-unchanged">Revert if unchanged</a></li>
+<li><a href="../../reference/ui-actions.html#delete-worklist">Delete worklist…​</a></li>
+<li><a href="../../reference/ui-actions.html#view-worklist">View worklist…​</a></li>
+<li><a href="../../reference/ui-actions.html#auto-resolve-if-no-conflicts">Auto resolve (if no conflicts)…​</a></li>
+<li><a href="../../reference/ui-actions.html#auto-resolve-prefer-local">Auto resolve, prefer local…​</a></li>
+<li><a href="../../reference/ui-actions.html#auto-resolve-prefer-remote">Auto resolve, prefer remote…​</a></li>
+<li><a href="../../reference/ui-actions.html#interactive-merge">Interactive merge</a></li>
+<li><a href="../../reference/ui-actions.html#use-local-discard-remote">Use local, discard remote…​</a></li>
+<li><a href="../../reference/ui-actions.html#use-remote-discard-local">Use remote, discard local…​</a></li>
+<li><a href="../../reference/ui-actions.html#diff-against-the-local-file">Diff against the local file</a></li>
+<li><a href="../../reference/ui-actions.html#migrate-to-another-worklist">Migrate to another worklist…​</a></li>
+<li><a href="../../reference/ui-actions.html#file-history">File history</a></li>
+<li><a href="../../reference/ui-actions.html#refresh">Refresh</a></li>
+<li><a href="../../reference/ui-actions.html#show-other-users-worklists">Show other users' worklists</a></li>
+</ul>
+<h2 id="commits">Commits</h2>
+<p>The "commits" widget shows a list of previous commits made to the server, in a concise and condensed way.</p>
+<p>It is possible to request a detailed view for any entry in that list.</p>
+<div class="hint hint-info"><p>The amount of entries displayed by this widget can be configured through the "Options" dialog (Teams → Options).</p></div>
+<h3 id="actions_3">Actions</h3>
+<ul>
+<li><a href="../../reference/ui-actions.html#details-on-commits-widget">Details…​ (on "Commits" widget)</a></li>
+<li><a href="../../reference/ui-actions.html#sync-to-this-revision">Sync to this revision</a></li>
+</ul>
+<h2 id="sites">Sites</h2>
+<p>The "Sites" widget provides the ability for a user (or an admin) to administrate users' <a href="site.html">site</a>s.</p>
+<p>Non-admin users will only be able to modify their own site(s), while an admin will have the ability to do so for all users' sites.</p>
+<p>If you find yourself using more than one site on any specific machine, you will likely have to resort to the <a href="../../reference/ui-actions.html#use-this-site">Use this site…​</a> to switch between them.</p>
+<h3 id="actions_4">Actions</h3>
+<ul>
+<li><a href="../../reference/ui-actions.html#add-new-site">Add new site…​</a></li>
+<li><a href="../../reference/ui-actions.html#edit-site">Edit site…​</a></li>
+<li><a href="../../reference/ui-actions.html#delete-site">Delete site…​</a></li>
+<li><a href="../../reference/ui-actions.html#use-this-site">Use this site…​</a></li>
+</ul>
+<h2 id="users">Users</h2>
+<p>The "Users" widget lists all known users of the Teams (Hex-Rays Vault) server.</p>
+<p>Non-admin users have the possibility to change their password.</p>
+<p>Users with administrator rights will, in addition, be able to add, remove, modify users - and modify anyone's password.</p>
+<h3 id="actions_5">Actions</h3>
+<ul>
+<li><a href="../../reference/ui-actions.html#add-new-user">Add new user…​</a></li>
+<li><a href="../../reference/ui-actions.html#edit-user">Edit user…​</a></li>
+<li><a href="../../reference/ui-actions.html#delete-user">Delete user…​</a></li>
+<li><a href="../../reference/ui-actions.html#set-password">Set password…​</a></li>
+</ul>
+<h2 id="options">Options</h2>
+<p>Use this dialog to control how certain items are displayed in the views, such as ignored or deleted files and the number of visible commits, and to configure file extension associations.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/teams/concepts/vault/hvignore.html"><span>Previous</span>hvignore</a><a class="pager-next" href="../../../../add-ons/teams/concepts/vault/diffing-and-merging.html"><span>Next</span>Diffing &amp; Merging</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/teams/concepts/vault/teams-ui.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

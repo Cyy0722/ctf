@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>68k Amiga Disassembler · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="68k-amiga-disassembler">68k Amiga Disassembler</h1>
+<p>IDA is the best disassembler for Amiga hunk files. The Motorola 68K family of processors is huge and very widely used. A few sample parts: MC68000, MC68010, MC68020, MC68030, MC68040, MC68330, MC68882, MC68851, MC68020EX, MC68302 Integrated Communication Processor, MC68306 68K/ColdFire, MC68331 68K/ColdFire, MC68332 68K/ColdFire, MC68336 68K/ColdFire, MC68340 68K/ColdFire, MC68360 Integrated Communication Processor, MC68F375 68K/ColdFire, MC68376 68K/ColdFire, etc….</p>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>CODE:00010190
+CODE:00010190 ; =============== S U B R O U T I N E =======================================
+CODE:00010190
+CODE:00010190
+CODE:00010190 waitmsg:                                ; CODE XREF: startup+DE↑p
+CODE:00010190                 lea     $5C(a4),a0
+CODE:00010194                 jsr     -$180(a6)
+CODE:00010198                 lea     $5C(a4),a0
+CODE:0001019C                 jsr     -$174(a6)
+CODE:000101A0                 rts
+CODE:000101A0 ; End of function waitmsg
+CODE:000101A0
+CODE:000101A2
+CODE:000101A2 ; =============== S U B R O U T I N E =======================================
+CODE:000101A2
+CODE:000101A2
+CODE:000101A2 openDOS:                                ; CODE XREF: startup:fromCLI↑p
+CODE:000101A2                                         ; startup:fromWorkbench↑p
+CODE:000101A2
+CODE:000101A2 ; FUNCTION CHUNK AT CODE:00010176 SIZE 0000001A BYTES
+CODE:000101A2
+CODE:000101A2                 clr.l   (_DOSBase).l
+CODE:000101A8                 lea     (DOSName).l,a1  ; &quot;dos.library&quot;
+CODE:000101AE                 move.l  #$1E,d0
+CODE:000101B4                 jsr     -$228(a6)
+CODE:000101B8                 move.l  d0,(_DOSBase).l
+CODE:000101BE                 beq.s   noDOS
+CODE:000101C0                 rts
+CODE:000101C0 ; End of function openDOS
+CODE:000101C0
+CODE:000101C0 ; ---------------------------------------------------------------------------
+CODE:000101C2                 align 4
+CODE:000101C2 ; end of &#39;CODE&#39;
+CODE:000101C2
+DATA:000101D0 ; ===========================================================================
+DATA:000101D0
+DATA:000101D0 ; Segment type: Pure data
+DATA:000101D0 ; segment &quot;DATA&quot;
+DATA:000101D0 VerRev:         dc.l startup
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/68hc16-disassembler.html"><span>Previous</span>68HC16 Disassembler</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/68k-mac-os.html"><span>Next</span>68k Mac OS</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/68k-amiga-disassembler.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

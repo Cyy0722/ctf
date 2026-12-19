@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugging with QEMU · IDA Help</title>
+<link rel="stylesheet" href="../../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="debugging-with-qemu">Debugging with QEMU</h1>
+<p>Using the <a href="external-programs-and-gdb-debugger.html">"Run external program"</a> option it is easy to debug small ARM, MIPS or PowePC code snippets directly from inside IDA.</p>
+<p>1) Download and install QEMU. Win32 builds can be downloaded from <a href="http://homepage3.nifty.com/takeda-toshiya/qemu/">http://homepage3.nifty.com/takeda-toshiya/qemu/.</a></p>
+<p>2) Edit cfg\gdb_arch.cfg file and change the "set QEMUPATH" line to point to the install directory of QEMU.</p>
+<p>3) In <a href="remote-gdb-debugger-options.html">Remote GDB Debugger options</a> (Debugger|Debugger options, Set specific options), enable "Run a program before debugging".</p>
+<p>4) Click "Choose a configuration" and choose a predefined configuration. Choose "for snippets", if mentioned.</p>
+<p>5) If necessary, edit the command line or memory map.</p>
+<p>6) Click OK, OK to confirm and close the options dialog.</p>
+<p>7) In Debugger|Process options make sure that Hostname is set to "localhost" and port is non-zero.</p>
+<p>8) Select the code range to emulate or at least the first instruction. Alternatively, you can rename the starting address "ENTRY" and end address as "EXIT".</p>
+<p>9) Choose Debugger|Run or press F9.</p>
+<p>IDA will write the database into an ELF file (if %e was specified), start QEMU with the specified command line and connect to its GDB stub. It will set the SP and PC values so that the code can be stepped through.</p>
+<p><strong>NOTE</strong>: While it can be very useful, QEMU emulation has certain limitations: 1) the memory map is usually fixed at compile time. So if your program addresses intersect some of the system regions as specified by the memory map, IDA will refuse to start debugging. In that case, you can either rebase the program so that it fits into RAM regions or check other QEMU board configurations for a compatible memory layout.</p>
+<p>2) the emulation starts at the system (kernel) level when there is no OS loaded. That means that system calls and imported functions will not work.</p>
+<p>3) the hardware access will only work to the extent emulated by QEMU. If the code you are emulating does not match the chosen board configuration of QEMU, the code accessing the hardware most likely will not work properly, if at all.</p>
+<p>See also:</p>
+<ul>
+<li><a href="external-programs-and-gdb-debugger.html">External programs and GDB Debugger</a>,</li>
+<li><a href="./">Remote GDB Debugger</a></li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../../core/debugger/concepts/remote-debugging/remote-gdb-debugger/debugging-with-openocd.html"><span>Previous</span>Debugging with OpenOCD</a><a class="pager-next" href="../../../../../core/debugger/concepts/remote-debugging/remote-gdb-debugger/external-programs-and-gdb-debugger.html"><span>Next</span>External programs and GDB Debugger</a></nav>
+</main>
+<script>var DOCROOT="../../../../../";var PAGE="core/debugger/concepts/remote-debugging/remote-gdb-debugger/debugging-with-qemu.html";</script>
+<script src="../../../../../_assets/nav.js"></script>
+</body>
+</html>

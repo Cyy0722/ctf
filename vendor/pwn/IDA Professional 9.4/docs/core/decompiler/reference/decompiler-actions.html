@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decompiler Actions · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="decompiler-actions">Decompiler Actions</h1>
+<p>The decompiler provides three primary views: <strong>Pseudocode</strong>, <strong>Microcode</strong>, and <strong>CTree Viewer</strong>, each with its own set of actions. These actions are accessible either from the top menu bar or through context menus.</p>
+<div class="hint hint-info"><p>To explore which actions are available from the top menu bar for each view, refer to <a href="../../user-interface/reference/menu-bar-actions.html">Menu Bar Actions</a>.</p></div>
+<p>Most actions are context-sensitive and are only available when the cursor is positioned on specific elements.</p>
+<h2 id="pseudocode-actions">Pseudocode Actions</h2>
+<p>Below is an overview of all decompiler-related actions available in the Pseudocode Actions.</p>
+<table>
+<thead>
+<tr>
+<th>UI Action Name</th>
+<th>Action Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../ida-actions/hx_AddEmptyLine.html">Add empty line</a></td>
+<td><code>hx:AddEmptyLine</code></td>
+<td>This action is invoked when the user presses Enter at the end of a line.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_AddCast.html">Add pointer cast</a></td>
+<td><code>hx:AddCast</code></td>
+<td>This command overrides the pointer type of the current expression. It appears in the context menu when the cursor is on an expression with a pointer type.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_AddPseudoCmt.html">Add pseudocode comments...</a></td>
+<td><code>hx:AddPseudoCmt</code></td>
+<td>Add pseudocode comments.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_AddVarArg.html">Add variadic argument</a></td>
+<td><code>hx:AddVarArg</code></td>
+<td>Add an argument of a variadic call.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_BitwiseNegate.html">Bitwise negate</a></td>
+<td><code>hx:BitwiseNegate</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_Char.html">Char</a></td>
+<td><code>hx:Char</code></td>
+<td>Switch to character constant representation. See also <a href="../concepts/number-representation.html">Number representation</a>.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_CollapseDecls.html">Collapse declarations</a></td>
+<td><code>hx:CollapseDecls</code></td>
+<td>This command collapses the current statement into one line. It can be applied to multiline statements (if, while, for, do, switch, blocks).</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_CollapseElse.html">Collapse else-branch</a></td>
+<td><code>hx:CollapseElse</code></td>
+<td>Collapse the else-branch of the current <code>if</code> statement into a single line, leaving the <code>then</code>-branch untouched.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_CollapseItem.html">Collapse item</a></td>
+<td><code>hx:CollapseItem</code></td>
+<td>Collapse the selected multiline C statement into one line.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_CollapseThen.html">Collapse then-branch</a></td>
+<td><code>hx:CollapseThen</code></td>
+<td>Collapse the then-branch of the current <code>if</code> statement into a single line, leaving the <code>else</code>-branch (if any) untouched.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_Cvt2StrucPtr.html">Convert to struct *...</a></td>
+<td><code>hx:Cvt2StrucPtr</code></td>
+<td>Specify the current variable as a pointer to a selected structure.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_Copy2Asm.html">Copy to assembly</a></td>
+<td><code>hx:Copy2Asm</code></td>
+<td>Copy the pseudocode text to the disassembly window.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_CreateCFile.html">Create C file...</a></td>
+<td><code>hx:CreateCFile</code></td>
+<td>Create C file.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_NewStruc.html">Create new struct type...</a></td>
+<td><code>hx:NewStruc</code></td>
+<td>Convert the current local variable from a non-pointer type to a pointer to a newly created structure type.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_Dec.html">Decimal</a></td>
+<td><code>hx:Dec</code></td>
+<td>See <a href="../concepts/number-representation.html">Number representation</a>.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_UserDefinedCall.html">Decompile as call...</a></td>
+<td><code>hx:UserDefinedCall</code></td>
+<td>Decompile as call.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_DelOrphanCmts.html">Delete orphan comments</a></td>
+<td><code>hx:DelOrphanCmts</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_DelPseudoCmt.html">Delete pseudocode comments...</a></td>
+<td><code>hx:DelPseudoCmt</code></td>
+<td>Delete pseudocode comments.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_DelVarArg.html">Delete variadic argument</a></td>
+<td><code>hx:DelVarArg</code></td>
+<td>Remove an argument of a variadic call.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_EditBlockCmt.html">Edit block comment...</a></td>
+<td><code>hx:EditBlockCmt</code></td>
+<td>Edits the block comment for the current line. The entered comment will be displayed before the current line.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_EditCmt.html">Edit comment...</a></td>
+<td><code>hx:EditCmt</code></td>
+<td>This command edits the indented comment for the current line or the current variable. It can be applied to the local variable definition area (at the top of the output) and to the function statement area (at the bottom of the output).</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_EditType.html">Edit type...</a></td>
+<td><code>hx:EditType</code></td>
+<td>Edit type</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_Enum.html">Enum</a></td>
+<td><code>hx:Enum</code></td>
+<td>Switch to enumeration (symbolic constant) representation. See also <a href="../concepts/number-representation.html">Number representation</a>.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_ExtractFunc.html">Extract function...</a></td>
+<td><code>hx:ExtractFunc</code></td>
+<td>Extract function.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_NopropVar.html">Forbid assignment propagation</a></td>
+<td><code>hx:NopropVar</code></td>
+<td>Disable propagation of the assignments of the specified local variable.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_ForceCallType.html">Force call type</a></td>
+<td><code>hx:ForceCallType</code></td>
+<td>Tell the decompiler to skip analyzing the call arguments and instead use the type of the called object as-is.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_GenHtml.html">Generate HTML...</a></td>
+<td><code>hx:GenHtml</code></td>
+<td>Generate an HTML file with the pseudocode of the current function.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_GenPseudo.html">Generate pseudocode</a></td>
+<td><code>hx:GenPseudo</code></td>
+<td>This command decompiles the current function.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_Hex.html">Hexadecimal</a></td>
+<td><code>hx:Hex</code></td>
+<td>See <a href="../concepts/number-representation.html">Number representation</a>.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_ToggleShowCasts.html">Hide casts</a></td>
+<td><code>hx:ToggleShowCasts</code></td>
+<td>Hide all cast operators from the output listing.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_JmpLocalType.html">hx_JmpLocalType</a></td>
+<td><code>hx:JmpLocalType</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_ToggleSSEIntrinsics.html">hx_ToggleSSEIntrinsics</a></td>
+<td><code>hx:ToggleSSEIntrinsics</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_InvertSign.html">Invert sign</a></td>
+<td><code>hx:InvertSign</code></td>
+<td>It negates the constant and resets the enum/char flag if it was set.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_InvertIf.html">Invert then/else</a></td>
+<td><code>hx:InvertIf</code></td>
+<td>Swap the then- and else-branches of an <code>if</code> statement and negate the condition, leaving behavior unchanged.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_JumpNextParen.html">Jump to matching brace</a></td>
+<td><code>hx:JumpNextParen</code></td>
+<td>This command jumps to the matching parenthesis.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_JumpPseudo.html">Jump to pseudocode</a></td>
+<td><code>hx:JumpPseudo</code></td>
+<td>Jump to pseudocode.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_JumpNewPseudo.html">Jump to pseudocode in a new view</a></td>
+<td><code>hx:JumpNewPseudo</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_JmpStrucDef.html">Jump to structure definition...</a></td>
+<td><code>hx:JmpStrucDef</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_JumpGlobalXref.html">Jump to xref globally...</a></td>
+<td><code>hx:JumpGlobalXref</code></td>
+<td>Decompile all non-trivial functions in the database and look for xrefs in them.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_JmpXref.html">Jump to xref...</a></td>
+<td><code>hx:JmpXref</code></td>
+<td>Open the standard dialog box with the cross references to the current item.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_Map2OtherVar.html">Map to another variable...</a></td>
+<td><code>hx:Map2OtherVar</code></td>
+<td>Replace all occurrences of a variable by another variable.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_MarkDecompiled.html">Mark as decompiled</a></td>
+<td><code>hx:MarkDecompiled</code></td>
+<td>Mark the current function as decompiled.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_Oct.html">Octal</a></td>
+<td><code>hx:Oct</code></td>
+<td>Convert to an octal number. See also <a href="../concepts/number-representation.html">Number representation</a>.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_QuickRename.html">Quick rename...</a></td>
+<td><code>hx:QuickRename</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_RemoveArg.html">Remove function argument/retval</a></td>
+<td><code>hx:RemoveArg</code></td>
+<td>Remove an argument or the return type from a function prototype.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_AddRemoveReturn.html">Remove/Add function retval</a></td>
+<td><code>hx:AddRemoveReturn</code></td>
+<td>Remove the return type from the function prototype.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_Rename.html">Rename label...</a></td>
+<td><code>hx:Rename</code></td>
+<td>Rename the current item.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_ResTypeInfo.html">Reset decompiler information...</a></td>
+<td><code>hx:ResTypeInfo</code></td>
+<td>Reset decompiler information.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_ResetPtrType.html">Reset pointer type</a></td>
+<td><code>hx:ResetPtrType</code></td>
+<td>Reset the type of the current local variable from a pointer type to an integer type.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_DelContainingRecord.html">Revert CONTAINING_RECORD</a></td>
+<td><code>hx:DelContainingRecord</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_SelUnionField.html">Select union field...</a></td>
+<td><code>hx:SelUnionField</code></td>
+<td>Select the desired union field.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_SendIDB.html">Send database...</a></td>
+<td><code>hx:SendIDB</code></td>
+<td>Send current database to our server.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_SetCallType.html">Set call type</a></td>
+<td><code>hx:SetCallType</code></td>
+<td>Set the type of the current function call without changing the type of the called function itself.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_SetType.html">Set type</a></td>
+<td><code>hx:SetType</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_CallDecomp.html">Show all call decompilations...</a></td>
+<td><code>hx:CallDecomp</code></td>
+<td>Decompile all functions that call the selected function and display their call sites.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_XrefDecomp.html">Show all xref decompilations...</a></td>
+<td><code>hx:XrefDecomp</code></td>
+<td>Decompile all functions that reference the selected global variable and display the relevant code snippets in a separate window.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_SplitExpr.html">Split expression</a></td>
+<td><code>hx:SplitExpr</code></td>
+<td>Split the current expression into multiple expressions.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_SplitMemAccess.html">Split memory access</a></td>
+<td><code>hx:SplitMemAccess</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_SplitVar.html">Split variable</a></td>
+<td><code>hx:SplitVar</code></td>
+<td>Forces the decompiler to create a new variable from the current point when the same stack slot is used for different purposes.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_StockComments.html">Stock Comments</a></td>
+<td><code>hx:StockComments</code></td>
+<td>Manage the "stock comments" (creating, deleting, and editing), and apply them to the listing.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_StrucOffset.html">Structure offset</a></td>
+<td><code>hx:StrucOffset</code></td>
+<td>Apply struct offset.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_HexDec.html">Toggle hex/dec</a></td>
+<td><code>hx:HexDec</code></td>
+<td>Toggle between hexadecimal and decimal representations. See also <a href="../concepts/number-representation.html">Number representation</a>.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_ToggleSkippableInsn.html">Toggle skippable instructions...</a></td>
+<td><code>hx:ToggleSkippableInsn</code></td>
+<td>Toggle skippable instructions.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_ExpandDecls.html">Uncollapse declarations</a></td>
+<td><code>hx:ExpandDecls</code></td>
+<td>Uncollapse the hidden item.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_ExpandElse.html">Uncollapse else-branch</a></td>
+<td><code>hx:ExpandElse</code></td>
+<td>Expand a previously collapsed else-branch back to its full form.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_ExpandItem.html">Uncollapse item</a></td>
+<td><code>hx:ExpandItem</code></td>
+<td>Expand a previously collapsed statement or declaration back to its full multiline form</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_ExpandThen.html">Uncollapse then-branch</a></td>
+<td><code>hx:ExpandThen</code></td>
+<td>Expand a previously collapsed then-branch back to its full form.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_UnmapVar.html">Unmap variable(s)...</a></td>
+<td><code>hx:UnmapVar</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_UnmarkDecompiled.html">Unmark as decompiled</a></td>
+<td><code>hx:UnmarkDecompiled</code></td>
+<td>Reset the decompiled status of the current function.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_UnsplitExpr.html">Unsplit expression</a></td>
+<td><code>hx:UnsplitExpr</code></td>
+<td>Reverse a previous Split operation, removing all effects of the Split command.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_UnsplitMemAccess.html">Unsplit memory access</a></td>
+<td><code>hx:UnsplitMemAccess</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/hx_UnsplitVar.html">Unsplit variable</a></td>
+<td><code>hx:UnsplitVar</code></td>
+<td>Revert a split variable back to a single variable by removing the split point</td>
+</tr>
+</tbody>
+</table>
+<h2 id="microcode-actions">Microcode Actions</h2>
+<p>Below is an overview of all decompiler-related actions available in the Microcode Actions.</p>
+<table>
+<thead>
+<tr>
+<th>UI Action Name</th>
+<th>Action Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../ida-actions/mv_DeleteInsn.html">Delete microcode instruction</a></td>
+<td><code>mv:DeleteInsn</code></td>
+<td>Delete microcode instruction.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_DisplayChains.html">Display chains...</a></td>
+<td><code>mv:DisplayChains</code></td>
+<td>Display chains</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_DisplayCTree.html">Display ctree...</a></td>
+<td><code>mv:DisplayCTree</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_DisplayVdTypes.html">Display local types...</a></td>
+<td><code>mv:DisplayVdTypes</code></td>
+<td>Display local types</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_DisplayMCGraph.html">Display microcode graph...</a></td>
+<td><code>mv:DisplayMCGraph</code></td>
+<td>Display microcode graph</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_EditBlockCmt.html">Edit block comment...</a></td>
+<td><code>mv:EditBlockCmt</code></td>
+<td>Edit block comment</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_EditCmt.html">Edit microcode comment...</a></td>
+<td><code>mv:EditCmt</code></td>
+<td>Edit comment of microcode line</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_GenMicro.html">Generate microcode</a></td>
+<td><code>mv:GenMicro</code></td>
+<td>This command opens the <strong>Microcode</strong> view for the current function, displaying the decompiler's intermediate representation at various maturity levels. See <a href="../../user-interface/concepts/subviews.html">subviews</a> for more.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_ToggleDisplayValnums.html">Hide value numbers</a></td>
+<td><code>mv:ToggleDisplayValnums</code></td>
+<td>Hide value numbers</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_HighestMicro.html">Highest maturity level</a></td>
+<td><code>mv:HighestMicro</code></td>
+<td>Highest maturity level</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_InsertInsn.html">Insert assertion...</a></td>
+<td><code>mv:InsertInsn</code></td>
+<td>Insert assertion</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_JumpToDisasm.html">Jump to disassembly</a></td>
+<td><code>mv:JumpToDisasm</code></td>
+<td>Jump to disassembly</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_JmpXrefFrom.html">List cross references from...</a></td>
+<td><code>mv:JmpXrefFrom</code></td>
+<td>List cross references from</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_JmpXref.html">List cross references to...</a></td>
+<td><code>mv:JmpXref</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_LowerMicro.html">Lower maturity level</a></td>
+<td><code>mv:LowerMicro</code></td>
+<td>Lower maturity level</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_RaiseMicro.html">Raise maturity level</a></td>
+<td><code>mv:RaiseMicro</code></td>
+<td>Raise maturity level</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_Refresh.html">Refresh</a></td>
+<td><code>mv:Refresh</code></td>
+<td>Refresh</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_ToggleViewShort.html">Short view</a></td>
+<td><code>mv:ToggleViewShort</code></td>
+<td>Short view</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_ToggleDisplayEA.html">Show addresses</a></td>
+<td><code>mv:ToggleDisplayEA</code></td>
+<td>Show addresses</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_ToggleDisplayNumorig.html">Show number origins</a></td>
+<td><code>mv:ToggleDisplayNumorig</code></td>
+<td>Show number origins</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/mv_StructuralAna.html">Structural analysis...</a></td>
+<td><code>mv:StructuralAna</code></td>
+<td>Structural analysis</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ctree-viewer-actions">CTree Viewer Actions</h2>
+<p>Below is an overview of all decompiler-related actions available in the CTree Viewer Actions.</p>
+<table>
+<thead>
+<tr>
+<th>UI Action Name</th>
+<th>Action Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../ida-actions/cv_GenCTree.html">Generate ctree</a></td>
+<td><code>cv:GenCTree</code></td>
+<td>Open the <a href="../concepts/ctree-view.html">CTree view</a> that renders the decompiler's C-level AST (ctree) for the current function.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/cv_JumpToDisasm.html">Jump to disassembly</a></td>
+<td><code>cv:JumpToDisasm</code></td>
+<td>From the <a href="../concepts/ctree-view.html">CTree view</a>, jump to the instruction in the IDA View that corresponds to the ctree node under the cursor.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/cv_JumpToPseudo.html">Jump to pseudocode</a></td>
+<td><code>cv:JumpToPseudo</code></td>
+<td>From the <a href="../concepts/ctree-view.html">CTree view</a>, jump to the line in the Pseudocode view that corresponds to the ctree node under the cursor.</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/cv_Refresh.html">Refresh</a></td>
+<td><code>cv:Refresh</code></td>
+<td>Regenerate the ctree for the current function and redisplay it in the <a href="../concepts/ctree-view.html">CTree view</a>. Use this after changes to the pseudocode (rename, retype, comments, etc.) that may affect the underlying ctree.</td>
+</tr>
+</tbody>
+</table>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/decompiler/reference/config.html"><span>Previous</span>Configuration File</a><a class="pager-next" href="../../../core/decompiler/failures.html"><span>Next</span>Troubleshooting</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/decompiler/reference/decompiler-actions.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

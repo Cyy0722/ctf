@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembler &amp; C Level Types Details · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="assembler-c-level-types-details">Assembler &amp; C Level Types Details</h1>
+<p>In order to provide intuitive yet powerful interface to types IDA introduces two kinds of types:</p>
+<ul>
+<li>Assembler level types</li>
+<li>C level types</li>
+</ul>
+<p>Assembler level types are the ones defined by the user using the <a href="../../user-interface/concepts/subviews.html#local-types-window">Local Types</a> view.</p>
+<p>Since the user has to specify manually the member offset and other attributes, IDA considers the member offsets to be fixed for them and never shifts members of such types. If a member of struct becomes too big and does not fit the struct anymore, IDA will delete it.</p>
+<p>The types defined in the <a href="../../user-interface/concepts/subviews.html#local-types-window">Local types</a> window are considered as C level types. For them IDA automatically calculates the member offsets and if necessary may shift members and change the total struct size.</p>
+<p>The user may change the type level by simply editing the type from the appropriate window.</p>
+<p>In the Local Types view:</p>
+<ul>
+<li>C level types are displayed using regular colors.</li>
+<li>Assembler level types are displayed in gray, as if they are disabled (but they are not).</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/types/concepts/advanced-type-annotations.html"><span>Previous</span>Type Annotations</a><a class="pager-next" href="../../../core/types/concepts/type-system-keywords.html"><span>Next</span>Type System Keywords</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/types/concepts/assembler-level-and-c-level-types.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

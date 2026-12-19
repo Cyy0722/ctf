@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ST 20C4 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="st-20c4">ST 20C4</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>ROM:26ECB
+ROM:26ECB ; =============== S U B R O U T I N E =======================================
+ROM:26ECB
+ROM:26ECB
+ROM:26ECB sub_26ECB:
+ROM:26ECB
+ROM:26ECB ; FUNCTION CHUNK AT ROM:18AD1 SIZE 00000003 BYTES
+ROM:26ECB
+ROM:26ECB                 xor
+ROM:26ECD                 ldc     0
+ROM:26ECE                 stl     2
+ROM:26ECF                 ldc     0
+ROM:26ED0                 ldlp    2
+ROM:26ED1                 gajw
+ROM:26ED3                 ldlp    2
+ROM:26ED4                 ldc     43h ; &#39;C&#39;
+ROM:26ED6                 ldl     1
+ROM:26ED7                 fcall   loc_18A48
+ROM:26EDB                 ldlp    2
+ROM:26EDC                 dup
+ROM:26EDD                 cj      loc_26EE4
+ROM:26EDE                 ldc     0
+ROM:26EDF                 ldlp    2
+ROM:26EE0                 gajw
+ROM:26EE2                 j       loc_26EF8
+ROM:26EE4 ; ---------------------------------------------------------------------------
+ROM:26EE4
+ROM:26EE4 loc_26EE4:                              ; CODE XREF: sub_26ECB+12↑j
+ROM:26EE4                 ldlp    2
+ROM:26EE5                 ldc     2Eh ; &#39;.&#39;
+ROM:26EE7                 ldl     1
+ROM:26EE8                 fcall   loc_18A48
+ROM:26EEC                 ldlp    2
+ROM:26EED                 dup
+ROM:26EEE                 cj      loc_26EF4
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/sparc-sun-elf-so.html"><span>Previous</span>SPARC Sun ELF SO</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/st-7.html"><span>Next</span>ST 7</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/st-20c4.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segment Address Space · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="segment-address-space">Segment Address Space</h1>
+<p>Here we explains IDA address space model and how to create segments with proper address translation. It covers the relationship between linear addresses, virtual addresses, and segment bases, with practical examples for different processor architectures.</p>
+<h2 id="address-space-model">Address space model</h2>
+<p>Internally, IDA has 32-bit linear address space (IDA64 uses 64-bit address space). The internal addresses are called "linear addresses". The input program is loaded into this linear address space.</p>
+<p>Please note that usually the linear addresses are not used in the program directly. During disassembling, we use so-called "virtual addresses", which are calculated by the following formula:</p>
+<div class="codehilite"><pre><span></span><code>        VirtualAddress = LinearAddress - (SegmentBase &lt;&lt; 4);
+</code></pre></div>
+
+<p>We see that the SegmentBase determines what addresses will be displayed on the screen. More than that, IDA allows to create several segments with the same virtual address in them. For this, you just need to create segments with correct segment base values.</p>
+<p>Normally a SegmentBase is a 16bit quantity. To create a segment with base &gt;= 0x10000, you need to use <a href="../../user-interface/concepts/subviews.html#selectors-window">selectors window </a>. However, if you try to create a segment with a segment base &gt;= 0x10000, IDA will automatically choose appropriately a free selector and setup for the new segment.</p>
+<p>All SegmentBases are looked up in the <a href="../../user-interface/concepts/subviews.html#selectors-window">selector</a> table.</p>
+<p>There are some address restrictions in IDA.</p>
+<p>There is a range of addresses that are used for internal housekeeping. This range can be specified by the configuration variable PRIVRANGE (start address and size). It is not recommended to use these addresses for other purposes.</p>
+<p>There is also one address which must never be used in the disassembly. It is the 'all ones' address, or -1. Internally, it is used as a BADADDR (bad address). No address or address range can include BADADDR.</p>
+<h2 id="segment-creation-examples">Segment Creation Examples</h2>
+<h3 id="create-segment---simple-case-pc">Create segment - simple case (PC)</h3>
+<p><strong>IBM PC case</strong></p>
+<p>Suppose we need to create a segment occupying addresses F000:1000..F000:2000 Let's calculate linear addresses:</p>
+<div class="codehilite"><pre><span></span><code>        start = (0xF000 &lt;&lt; 4) + 0x1000 = 0xF1000
+        end   = (0xF000 &lt;&lt; 4) + 0x2000 = 0xF2000
+</code></pre></div>
+
+<p>The segment base must be selected so that the first offset in our segment will be 0x1000. Let's find it using the following equation:</p>
+<div class="codehilite"><pre><span></span><code>        VirtualAddress = LinearAddress - (SegmentBase &lt;&lt; 4);
+        0x1000         = 0xF1000 - (base &lt;&lt; 4);
+</code></pre></div>
+
+<p>After solving this equation, we see that the segment base is equal to 0xF000. (you see, this is really a very simple case :) )</p>
+<p>Now, we can create a segment entering:</p>
+<div class="codehilite"><pre><span></span><code>        segment start address:  0xF1000
+        segment end address:    0xF2000
+        segment base:           0xF000
+</code></pre></div>
+
+<p>Please note that the end address never belongs to the segment in IDA.</p>
+<h3 id="create-segment---simple-case-z80">Create segment - simple case (Z80)</h3>
+<p>Suppose we need to create a segment occupying virtual addresses 8000-C000. Since we are free to place our segment anywhere in the linear address space, we choose the linear addresses at our convenience. Let's say we choose a linear address 0x20000:</p>
+<div class="codehilite"><pre><span></span><code>        start = 0x20000
+        end   = start + 0x4000 = 0x24000
+</code></pre></div>
+
+<p>The segment base must be selected so that the virtual address in our segment will be 0x8000. Let's find it using the following equation:</p>
+<div class="codehilite"><pre><span></span><code>        VirtualAddress = LinearAddress - (SegmentBase &lt;&lt; 4);
+        0x8000         = 0x20000 - (base &lt;&lt; 4);
+        base &lt;&lt; 4      = 0x20000 - 0x8000
+        base &lt;&lt; 4      = 0x18000
+        base           = 0x1800
+</code></pre></div>
+
+<p>After solving this equation, we see that the segment base is equal to 0x1800.</p>
+<p>Now we can create a segment entering:</p>
+<div class="codehilite"><pre><span></span><code>        segment start address:  0x20000
+        segment end address:    0x24000
+        segment base:           0x1800
+</code></pre></div>
+
+<p>Please note that the end address never belongs to the segment in IDA.</p>
+<h3 id="create-segment---automatically-chosen-selector-case">Create segment - automatically chosen selector case</h3>
+<p>Suppose we need to create a segment occupying linear addresses 200000-200C00 and the virtual addresses must have be 0000..0C00. If we simply enter</p>
+<div class="codehilite"><pre><span></span><code>        segment start address:  0x200000
+        segment end address:    0x200C00
+        segment base:           0x20000
+</code></pre></div>
+
+<p>Then IDA will notice that the segment base is too big and does not fit into 16bits. Because of this IDA will find a free selector (let's say it has found selector number 5), define it to point at paragraph 0x20000 and create a segment. After all this we will have:</p>
+<div class="codehilite"><pre><span></span><code>        - a new selector is defined (5 -&gt; 0x20000)
+        - a new segment is created. Its attributes:
+                start = 0x200000
+                end   = 0x200C00
+                base  = 5
+</code></pre></div>
+
+<p>The first virtual address in the segment will be 0:</p>
+<div class="codehilite"><pre><span></span><code>        VirtualAddress = LinearAddress - (SelectorValue(SegmentBase) &lt;&lt; 4)
+                       = 0x200000      - (SelectorValue(5) &lt;&lt; 4)
+                       = 0x200000      - (0x20000 &lt;&lt; 4)
+                       = 0x200000      - 0x200000
+                       = 0
+</code></pre></div>
+
+<p>Please note that the end address never belongs to the segment in IDA.</p>
+<h3 id="create-segment---user-defined-selector-case">Create segment - user-defined selector case</h3>
+<p>If the <a href="segment-address-space.html#create-segment---automatically-chosen-selector-case">previous</a> example we saw how IDA allocates a selector automatically. You could make it yourself:</p>
+<ol>
+<li>Create a selector. For this, open the <a href="../../user-interface/concepts/subviews.html#selectors-window">selectors window</a> and press Ins. Enter a selector number and its value.</li>
+<li>Create a segment. Specify the selector number as the segment base.</li>
+</ol>
+<h3 id="change-segment-translation">Change segment translation</h3>
+<p>A call like:</p>
+<div class="codehilite"><pre><span></span><code>        call    1000
+</code></pre></div>
+
+<p>in the segment C obviously refers to the segment B, while the instruction:</p>
+<div class="codehilite"><pre><span></span><code>        call    500
+</code></pre></div>
+
+<p>refers to the segment A.</p>
+<p>However, IDA does not try to link these references unless you tell it to do so: include the segments A and B into a translation list of the segment C. It means that you have to create a translation list</p>
+<div class="codehilite"><pre><span></span><code>        A B
+</code></pre></div>
+
+<p>for the segment C.</p>
+<p>Below is a more complicated example:</p>
+<div class="codehilite"><pre><span></span><code>                start   end
+        A       0000    1000
+        B       1000    2000
+        C       1000    2000
+        D       3000    4000
+        E       3000    4000
+</code></pre></div>
+
+<p>translations</p>
+<div class="codehilite"><pre><span></span><code>        B:      A
+        C:      A
+        D:      A B
+        E:      A C
+</code></pre></div>
+
+<p>allow you to emulate overlays (the first set is A B D, the second A C E)</p>
+<div class="hint hint-info"><p>If you use the segment translations, make sure that all segments have unique segment bases. If two segments are placed in the linear address space so that they must have the same segment base, you may assign different <a href="../../user-interface/concepts/subviews.html#selectors-window">selectors</a> with equal values to them.</p></div>
+<div class="hint hint-info"><p>IDA supports only one translation list per segment. This translation is applied by default to all instruction in the segment. If the segment uses other mappings, then these individual mappings can be specified for each instruction separately by using the convert operand commands.</p></div>
+<div class="hint hint-info"><p>Since only code references are affected by the segment translations, try to create the RAM segment at its usual place (i.e., its linear address in IDA corresponds to its address in the processor memory). This will make all data references to it to be correct without any segment translation. For the data references to other segments you'll need to use the convert operand commands for each such reference.</p></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/concepts/environment-variables.html"><span>Previous</span>Environment Variables</a><a class="pager-next" href="../../../core/disassembler/concepts/regular-expression-syntax-summary.html"><span>Next</span>Regular Expressions</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/concepts/segment-address-space.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

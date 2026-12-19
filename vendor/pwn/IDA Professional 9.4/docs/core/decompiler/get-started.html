@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · IDA Help</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+<link rel="stylesheet" href="../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="getting-started">Getting started</h1>
+<p>This quick primer walks through a minimal, hands-on example to show how small amounts of type information can dramatically improve decompiler output.</p>
+<p>Let's start with a very short and simple function:</p>
+<p><img alt="" src="../../gitbook/assets/primer1.gif" /></p>
+<p>We decompile it with <strong>View, Open subviews, Pseudocode</strong> (hotkey <strong>F5</strong>):</p>
+<p><img alt="" src="../../gitbook/assets/primer2.gif" /></p>
+<p>While the generated C code makes sense, it is not pretty. There are many cast operations cluttering the text. The reason is that the decompiler does not perform the type recovery yet. Apparently, the <strong>a1</strong> argument points to a structure but the decompiler missed it. Let us add some type information to the database and see what happens. For that we will open the <strong>Local Types</strong> window (<strong>Shift-F1</strong>) and add a new structure type:</p>
+<p><img alt="" src="../../gitbook/assets/primer3.gif" /></p>
+<p>After that, we switch back to the pseudocode window and specify the type of <strong>a1</strong>. We can do it by positioning the cursor on any occurrence of <strong>a1</strong> and pressing <strong>Y</strong>:</p>
+<p><img alt="" src="../../gitbook/assets/primer4.gif" /></p>
+<p>When we press <strong>Enter</strong>, the decompilation output becomes much better:</p>
+<p><img alt="" src="../../gitbook/assets/primer5.gif" /></p>
+<p>But there is some room for improvement. We could rename the structure fields and specify their types. For example, <strong>field_6B1</strong> seems to be used as a counter and <strong>field_6B5</strong> is obviously a function pointer. We can do all this without switching windows now. Only the initial structure definition required the <strong>Local Types</strong> window. Here is how we specify the type of the function pointer field:</p>
+<p><img alt="" src="../../gitbook/assets/primer6.gif" /></p>
+<p>The final result looks like this:</p>
+<p><img alt="" src="../../gitbook/assets/primer7.gif" /></p>
+<p>Please note that there are no cast operations in the text and overall it looks much better than the initial version.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../core/decompiler/overview/introduction-to-decompilation-vs-disassembly.html"><span>Previous</span>Introduction to Decompilation vs. Disassembly</a><a class="pager-next" href="../../core/decompiler/specification/index.html"><span>Next</span>Specification</a></nav>
+</main>
+<script>var DOCROOT="../../";var PAGE="core/decompiler/get-started.html";</script>
+<script src="../../_assets/nav.js"></script>
+</body>
+</html>

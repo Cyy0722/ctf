@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M7900 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="m7900">M7900</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>ROM_:8000 ; ===========================================================================
+ROM_:8000
+ROM_:8000 ; Segment type: Pure data
+ROM_:8000                 SEGMENT ROM_
+ROM_:8000                 .org 8000h
+ROM_:8000
+ROM_:8000 ; =============== S U B R O U T I N E =======================================
+ROM_:8000
+ROM_:8000
+ROM_:8000                 ; public __RESET
+ROM_:8000 __RESET:                                ; DATA XREF: USER_VEC:FFFE↓o
+ROM_:8000                 ldt     #2
+ROM_:8003                 ldd     0,#0
+ROM_:8007                 ldd     1,#1000h
+ROM_:800B                 ldd     2,#2000h
+ROM_:800F                 ldd     3,#3000h
+ROM_:8013                 sem
+ROM_:8014                 abs.b   A
+ROM_:8015                 abs.b   B
+ROM_:8017                 clm
+ROM_:8018                 abs     A
+ROM_:8019                 abs     B
+ROM_:801B                 absd.d  E
+ROM_:801D                 sem
+ROM_:801E                 adc.b   A,#12h
+ROM_:8021                 clm
+ROM_:8022                 adc     A,#1234h
+ROM_:8026                 adc     A,DP3:word_300F
+ROM_:8029                 adc     A,DP3:word_300F,X
+ROM_:802C                 adc     A,(DP3:word_3006)
+ROM_:802F                 adc     A,(DP3:word_3006,X)
+ROM_:8032                 adc     A,(DP3:word_3006),Y
+ROM_:8035                 adc     A,L(DP3:tbyte_3009)
+ROM_:8038                 adc     A,L(DP3:tbyte_3009),Y
+ROM_:803B                 adc     A,12h,S
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/m7700.html"><span>Previous</span>M7700</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/mips-processor-nintendo-n64.html"><span>Next</span>MIPS Processor: Nintendo N64</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/m7900.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

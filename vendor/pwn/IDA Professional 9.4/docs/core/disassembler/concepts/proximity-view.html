@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proximity view · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="proximity-view">Proximity view</h1>
+<p>Starting from IDA v6.2, the callgraph of a program can be displayed in a graph form.</p>
+<p>In the proximity view, the current address, the callers and the callees are represented as a collection of nodes linked together with edges. Nodes represent functions and data references (global variables, strings, etc..) and edges represent code or data cross-references between them.</p>
+<p>To open the proximity view press the '-' key to zoom out and switch to the callgraph of the address under cursor.</p>
+<p>Only the address names (function names or data labels) are displayed in the proximity view, but not the disassembly, nonetheless, hovering the mouse over a node will display brief disassembly listing in a resizable hint window. To see the complete disassembly listing switch to text or graph mode by pressing '+' or Space respectively.</p>
+<p>When disassembling new files, IDA will display a dialog offering to switch to proximity view when applicable. It is possible to turn off this dialog and not show it again.</p>
+<p>In the proximity view there are 3 types of nodes: Function nodes, data nodes and auxiliar nodes. Function nodes are rectangular and they have a toolbar. Those nodes are used to display the callers or callees of the current central node (or any of his parents or children). Data nodes are rectangular nodes (without a toolbar) and they are used to display the data references (global variables, strings, etc...) to/from the current central node or any of his parents and children.</p>
+<p>Please select one of the following topic to learn more about graphs:</p>
+<ul>
+<li><a href="graph-view.html#selections-in-graphs">Selections in graphs</a></li>
+<li><a href="graph-view.html#zooming-graphs">Zooming graphs</a></li>
+<li><a href="graph-view.html#scrolling-graphs">Scrolling graphs</a></li>
+<li><a href="graph-view.html#graph-overview-window">Graph overview window</a></li>
+<li><a href="graph-view.html#graph-colors">Graph colors</a></li>
+<li><a href="graph-view.html#graph-options">Graph options</a></li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/concepts/graph-view.html"><span>Previous</span>Graph view</a><a class="pager-next" href="../../../core/disassembler/concepts/xref-graph.html"><span>Next</span>Xref Graph</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/concepts/proximity-view.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

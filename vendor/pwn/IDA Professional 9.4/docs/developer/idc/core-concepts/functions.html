@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functions · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="functions">Functions</h1>
+<p>An IDC function always returns a value. There are 2 kinds of functions:</p>
+<ul>
+<li><a href="https://idc.docs.hex-rays.com">built-in</a> functions</li>
+<li>user-defined functions A user-defined function is declared this way: static func(arg1,arg2,arg3) { <a href="statements.html">statements</a> ... } It is not necessary to specify the parameter types because all necessary type conversions are performed automatically.</li>
+</ul>
+<p>By default all function arguments are passed by value, except:</p>
+<div class="codehilite"><pre><span></span><code>  - objects are always passed by reference
+  - functions are always passed by reference
+  - it is possible to pass a variable by reference using the &amp; operator
+</code></pre></div>
+
+<p>If the function to call does not exist, IDA tries to resolve the name using the debugged program labels. If it succeeds, an <a href="https://idc.docs.hex-rays.com/dbg_appcall.html">dbg_appcall</a> is performed.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../developer/idc/core-concepts/statements.html"><span>Previous</span>Statements</a><a class="pager-next" href="../../../developer/idc/core-concepts/variables.html"><span>Next</span>Variables</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="developer/idc/core-concepts/functions.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

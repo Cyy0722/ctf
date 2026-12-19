@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input Reference · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="input-reference">Input Reference</h1>
+<p>Throughout IDA, you will frequently be prompted to enter values in dialog boxes and input fields: an address to jump to, a name for a new label, or a segment to inspect. Each type of input follows specific rules about what formats are accepted and what shortcuts are available.</p>
+<p>This reference covers standard input types used across general IDA dialogs.</p>
+<div class="hint hint-info"><p>Looking for navigation-specific input? <a href="../concepts/jump-anywhere.html">Jump Anywhere</a> is IDA's unified navigation dialog — it accepts names, addresses, expressions, segment-relative values, and more, all in one place.</p></div>
+<h3 id="how-to-enter-a-number">How to Enter a Number</h3>
+<p>You can enter any 'C' expression with constants. Long arithmetic will be used for calculations.</p>
+<p>In these expressions, you can use all the names that you have created in your program.</p>
+<h3 id="how-to-enter-an-address">How to Enter an Address</h3>
+<p>You should enter an address as a hexadecimal number or a location name. When you enter the address in the hexadecimal format, you can omit the segment part of the address and the current segment will be used. Addresses beyond the program limits are invalid.</p>
+<p>Also, you can enter a location name with a displacement:</p>
+<div class="codehilite"><pre><span></span><code>        name+5
+</code></pre></div>
+
+<p>And finally you can specify a relative address:</p>
+<div class="codehilite"><pre><span></span><code>        +10             0x10 bytes further
+        -5              5 bytes backwards
+</code></pre></div>
+
+<p>If the entered string cannot be recognized as a hexadecimal number or location name, IDA will try to interpret it as an expression using the current script interpreter. The default interpreter is <a href="../../../developer/idc/core-concepts.html">IDC</a>.</p>
+<p>Special addresses: $ - current location (depends on the current <a href="menu-bar/options/common-actions.html#specify-target-assembler">assembler</a>) Examples:</p>
+<p><code>456</code> current segment, offset 0x456</p>
+<p><code>5E</code> current segment, offset 0x5E</p>
+<p><code>3000:34</code> segment 0x3000, offset 0x34</p>
+<p><code>ds:67</code> segment pointed by ds, offset 0x67</p>
+<p><code>0:4000000</code> <a href="menu-bar-actions/edit/">linear address</a></p>
+<p><code>0x4000000</code> start a location with the name 'start'</p>
+<h3 id="how-to-enter-a-segment-value">How to Enter a Segment Value</h3>
+<p>You must enter a segment base value as a hexadecimal number or a segment name. IDA will warn you if you enter an invalid segment.</p>
+<p>You may enter a segment register name too.</p>
+<h3 id="how-to-enter-an-identifier">How to Enter an Identifier</h3>
+<p>An identifier is a name that starts with a letter and contains only letters and digits. The list of allowed characters is specified in the config file <a href="../concepts/configuration-files.html">IDA.CFG</a>. All names are case-sensitive.</p>
+<p>The maximum length of a name is also configured there:</p>
+<div class="codehilite"><pre><span></span><code>        MAX_NAME_LENGTH=120     // Maximal length of new names
+</code></pre></div>
+
+<p>The default is 120.</p>
+<div class="hint hint-warning"><p>Some assemblers have a shorter name length limit.</p></div>
+<p>IDA will warn you if you enter an illegal name.</p>
+<h3 id="how-to-enter-text">How to Enter Text</h3>
+<p>In the text version of IDA, the following keys are available:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Enter</code></td>
+<td>Start a new line</td>
+</tr>
+<tr>
+<td><code>Ctrl-Enter</code></td>
+<td>Finish input</td>
+</tr>
+<tr>
+<td><code>Esc</code></td>
+<td>Cancel input</td>
+</tr>
+<tr>
+<td><code>F1</code></td>
+<td>Help</td>
+</tr>
+<tr>
+<td><code>Ctrl-U</code></td>
+<td>Undo</td>
+</tr>
+<tr>
+<td><code>Ctrl-Y</code></td>
+<td>Delete line</td>
+</tr>
+<tr>
+<td><code>Ctrl-T</code></td>
+<td>Delete word</td>
+</tr>
+<tr>
+<td><code>Ctrl-Left</code> / <code>Ctrl-Right</code></td>
+<td>Word left / right</td>
+</tr>
+<tr>
+<td><code>Ctrl-PgUp</code> / <code>Ctrl-PgDn</code></td>
+<td>Jump to text start / end</td>
+</tr>
+<tr>
+<td><code>Ctrl-L</code></td>
+<td>Search again</td>
+</tr>
+<tr>
+<td><code>Ctrl-O</code></td>
+<td>Toggle indent mode</td>
+</tr>
+<tr>
+<td><code>Ctrl-Q F</code></td>
+<td>Search</td>
+</tr>
+<tr>
+<td><code>Ctrl-Q A</code></td>
+<td>Replace</td>
+</tr>
+<tr>
+<td><code>Ctrl-Q H</code></td>
+<td>Delete to line start</td>
+</tr>
+<tr>
+<td><code>Ctrl-Q Y</code></td>
+<td>Delete to line end</td>
+</tr>
+<tr>
+<td><code>Shift-Arrow</code></td>
+<td>Select</td>
+</tr>
+<tr>
+<td><code>Shift-Ins</code></td>
+<td>Paste</td>
+</tr>
+<tr>
+<td><code>Shift-Del</code></td>
+<td>Cut</td>
+</tr>
+<tr>
+<td><code>Ctrl-Ins</code></td>
+<td>Copy</td>
+</tr>
+<tr>
+<td><code>Ctrl-Del</code></td>
+<td>Clear</td>
+</tr>
+<tr>
+<td><code>Ctrl-K B</code></td>
+<td>Start selection</td>
+</tr>
+<tr>
+<td><code>Ctrl-K H</code></td>
+<td>Hide selection</td>
+</tr>
+</tbody>
+</table>
+<p>Input containing only whitespace is treated as empty input. The system clipboard is also available.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/user-interface/reference/ida-actions.html"><span>Previous</span>IDA Actions</a><a class="pager-next" href="../../../core/user-interface/reference/shortcuts.html"><span>Next</span>Shortcuts</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/user-interface/reference/input-reference.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

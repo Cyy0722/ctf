@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generate FILRT signatures from analyzed binaries (Makesig) · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="generate-flirt-signatures-from-analyzed-binaries-makesig">Generate FLIRT signatures from analyzed binaries (Makesig)</h1>
+<p>The built-in Makesig plugin is a tool for generating FLIRT signatures from a current database. This tutorial will walk you through creating signatures from an analyzed binary.</p>
+<div class="hint hint-info"><p>The content here was a part of the <a href="https://hex-rays.com/blog/an-overview-of-the-makesig-plugin/">blog article</a></p></div>
+<h2 id="how-to-make-signatures-from-working-database">How to make signatures from working database?</h2>
+<ol>
+<li>Export the patterns from the database into a <code>.sig</code> file;</li>
+<li>Re-import the <code>.sig</code> into the target database.</li>
+</ol>
+<h2 id="example">Example</h2>
+<p>Let’s see how that would work in a real scenario. Imagine working on a long-term reversing project with frequent new versions. With the makesig plugin, we can migrate the carefully curated list of functions that we already reverse-engineered and exported as a signature file, into the current binary (given that compiler flags didn’t change too much between releases). Let’s say we identified an interesting function In the older release (source) binary and wanted to port that information to the newer binary:</p>
+<p><img alt="" src="../../../gitbook/assets/makesig.png" /></p>
+<p>We can export a signature file for this function via menu item <strong>File -&gt; Produce File -&gt; Create SIG file...</strong></p>
+<p><img alt="Create .sig file dialog" src="../../../gitbook/assets/create-sig-file.png" /></p>
+<p>Then, in the new binary file, we can import this signature file in the Signatures window:</p>
+<p><img alt="Import signature" src="../../../gitbook/assets/import-signature.png" /></p>
+<p>As we can see, IDA applies the signature and reports that it found a match in the new database! And indeed, we can find the function, labeled as a library function, because its function name came from the signature file:</p>
+<p><img alt="Applied signature" src="../../../gitbook/assets/applied-signature.png" /></p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/flirt/how-tos/index.html"><span>Previous</span>How-tos</a><a class="pager-next" href="../../../core/flirt/how-tos/generate-flirt-signatures-from-libraries.html"><span>Next</span>Generate FLIRT signatures from libraries</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/flirt/how-tos/makesig.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

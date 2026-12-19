@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H8 300s: COFF FILE Format · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="h8-300s-coff-file-format">H8 300s: COFF FILE Format</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:00000114                 ble     _L2:8
+.text:00000116                 mov.w   #0x22, r2 ; &#39;&quot;&#39;
+.text:0000011A                 mov.w   r2, @er0
+.text:0000011C                 mov.l   @___infinity:32, er0
+.text:00000124                 mov.w   r3, r3
+.text:00000126                 beq     _L11:8
+.text:00000128                 jsr     ___negsf2:24
+.text:0000012C                 bra     _L11:8
+.text:0000012E ; ---------------------------------------------------------------------------
+.text:0000012E
+.text:0000012E _L2:                                    ; CODE XREF: ___adjust+14↑j
+.text:0000012E                 cmp.w   #0xFECC, r4
+.text:00000132                 bge     _L4:8
+.text:00000134                 mov.w   #0x22, r2 ; &#39;&quot;&#39;
+.text:00000138                 mov.w   r2, @er0
+.text:0000013A                 mov.l   @_LC0:16, er0
+.text:00000140                 bra     _L11:8
+.text:00000142 ; ---------------------------------------------------------------------------
+.text:00000142
+.text:00000142 _L4:                                    ; CODE XREF: ___adjust+32↑j
+.text:00000142                 mov.l   @er1, er5
+.text:00000146                 mov.w   r3, r3
+.text:00000148                 beq     _L6:8
+.text:0000014A                 mov.l   er5, er0
+.text:0000014C                 jsr     ___negsf2:24
+.text:00000150                 mov.l   er0, er5
+.text:00000152
+.text:00000152 _L6:                                    ; CODE XREF: ___adjust+48↑j
+.text:00000152                 mov.w   r4, r4
+.text:00000154                 bne     _L7:8
+.text:00000156                 mov.l   er5, er0
+.text:00000158                 bra     _L11:8
+.text:0000015A ; ---------------------------------------------------------------------------
+.text:0000015A
+.text:0000015A _L7:                                    ; CODE XREF: ___adjust+54↑j
+.text:0000015A                 mov.w   r4, r4
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/h8-300-coff-file-format.html"><span>Previous</span>H8 300: COFF FILE Format</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/h8-500.html"><span>Next</span>H8 500</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/h8-300s-coff-file-format.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

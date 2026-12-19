@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unix COFF · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="unix-coff">Unix COFF</h1>
+<p>IDA is the most powerful disassembler for 68K UNIX COFF Files. The Motorola 68K family of processors is huge and very widely used. A few sample parts: MC68000, MC68010, MC68020, MC68030, MC68040, MC68330, MC68882, MC68851, MC68020EX, MC68302 Integrated Communication Processor, MC68306 68K/ColdFire, MC68331 68K/ColdFire, MC68332 68K/ColdFire, MC68336 68K/ColdFire, MC68340 68K/ColdFire, MC68360 Integrated Communication Processor, MC68F375 68K/ColdFire, MC68376 68K/ColdFire, etc.</p>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:000001AC
+.text:000001AC ; =============== S U B R O U T I N E =======================================
+.text:000001AC
+.text:000001AC ; Attributes: bp-based frame
+.text:000001AC
+.text:000001AC                 global new_main
+.text:000001AC new_main:                               ; CODE XREF: main+16↑p
+.text:000001AC
+.text:000001AC var_C           = -$C
+.text:000001AC
+.text:000001AC                 link    a6,#-$10
+.text:000001B2                 movem.l 0,$10+var_C(sp)
+.text:000001B8                 fmovem  0,$10+var_C.l(sp)
+.text:000001C2
+.text:000001C2 qwerty:                                 ; CODE XREF: new_main+96↓j
+.text:000001C2                 pea     var_C+4(a6)
+.text:000001C6                 pea     var_C+8(a6)
+.text:000001CA                 move.l  #aLdLd,-(sp)    ; &quot;%ld %ld&quot;
+.text:000001D0                 jsr     (scanf).l
+.text:000001D6                 adda.w  #$C,sp
+.text:000001DA                 tst.l   var_C+8(a6)
+.text:000001DE                 bne.w   loc_200
+.text:000001E2                 tst.l   var_C+4(a6)
+.text:000001E6                 bne.w   loc_200
+.text:000001EA                 move.l  (fignqm).l,d0
+.text:000001F0                 add.l   (fignqn).l,d0
+.text:000001F6                 add.l   (fignqr).l,d0
+.text:000001FC                 bra.w   loc_246
+.text:00000200 ; ---------------------------------------------------------------------------
+.text:00000200
+.text:00000200 loc_200:                                ; CODE XREF: new_main+32↑j
+.text:00000200                                         ; new_main+3A↑j
+.text:00000200                 move.l  var_C+4(a6),(sp)
+.text:00000204                 move.l  var_C+8(a6),-(sp)
+.text:00000208                 jsr     (b1).l
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/68k-palm-pilot.html"><span>Previous</span>68k Palm Pilot</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/nec-78k0-and-78k0s-processor.html"><span>Next</span>NEC 78k0 and 78k0s Processor</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/unix-coff.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

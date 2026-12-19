@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specification · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="specification">Specification</h1>
+<p>IDA Decompilers come in 12 different flavors:</p>
+<ul>
+<li>x86 decompiler (32-bit code)</li>
+<li>x64 decompiler (64-bit code)</li>
+<li>ARM decompiler (32-bit code)</li>
+<li>ARM64 decompiler (64-bit code)</li>
+<li>PowerPC decompiler (32-bit code)</li>
+<li>PowerPC64 decompiler (64-bit code)</li>
+<li>MIPS decompiler (O32 and N32 ABI)</li>
+<li>MIPS64 decompiler (N64 ABI)</li>
+<li>RISC-V decompiler (32-bit code)</li>
+<li>RISC-V 64 decompiler (64-bit code)</li>
+<li>ARC decompiler (32-bit code)</li>
+<li>V850 decompiler (32-bit code)</li>
+</ul>
+<p>Currently the decompiler can handle compiler generated code. Manually crafted code may be decompiled too but the results are usually worse than for compiler code.</p>
+<h2 id="current-constraints">Current Constraints</h2>
+<p>Below are the most important limitations of our decompilers (all processors):</p>
+<ul>
+<li>exception handling is not supported (except msvc x64 c++ exceptions)</li>
+<li>type recovery is not performed</li>
+<li>global program analysis is not performed</li>
+<li>execution timings are not preserved</li>
+<li>memory access patterns are not preserved</li>
+</ul>
+<p>Limitations specific to PPC:</p>
+<ul>
+<li>Vector/DFP/VSX/SPE instructions are not supported</li>
+</ul>
+<p>Limitations specific to MIPS:</p>
+<ul>
+<li>O32, O64, N32, EABI32, P32(nanoMIPS) are supported</li>
+<li>only 32-bit FPR in O32,EABI32 and 64-bit FPR in N32,O64 are supported</li>
+</ul>
+<p>Limitations specific to MIPS64:</p>
+<ul>
+<li>only N64 ABI is supported</li>
+<li>only 64-bit FPR are supported</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/decompiler/get-started.html"><span>Previous</span>Getting started</a><a class="pager-next" href="../../../core/decompiler/specification/comparisons-of-arm-disassembly-and-decompilation.html"><span>Next</span>ARM</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/decompiler/specification/index.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

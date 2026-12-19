@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patfind plugin · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="patfind-plugin">Patfind plugin</h1>
+<h4 id="patfind-plugin_1">Patfind plugin</h4>
+<p>Patfind plugin makes it possible to automatically find functions in binary files.</p>
+<p>It relies on bit pattern definitions for typical function starts and function ends.</p>
+<p>Those bit patterns are defined in XML files, based on Ghidra's function patterns format. A collection of bit pattern files is provided for the commonly used CPU architectures.</p>
+<p>It is possible to add new architectures by simply adding a new XML file, just like the other XML files.</p>
+<p>It's also possible to add, remove or change existing patterns for better matching.</p>
+<h4 id="configuration">Configuration</h4>
+<p>'cfg/patfind.cfg' file presents all the options</p>
+<p>The config file also contains the documentation on how to use or change the XML pattern files.</p>
+<p>If desired, new XML files can be added to the 'cfg/ghidra_patterns/' directory.</p>
+<p>'-Opatfind' command line switches can be used to select the type of run differently for this session of IDA.</p>
+<h4 id="list-of-options">List of options</h4>
+<div class="codehilite"><pre><span></span><code>  autorun=0 : don&#39;t automatically search for bit pattern
+  autorun=1 : search for bit pattern only on binary like files
+  autorun=2 : search for bit pattern on any input file
+</code></pre></div>
+
+<h4 id="examples">Examples</h4>
+<div class="codehilite"><pre><span></span><code>  -Opatfind:autorun=0
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/plugins/concepts/plugins-shipped-with-ida/dwarf-plugin.html"><span>Previous</span>DWARF plugin</a><a class="pager-next" href="../../../../add-ons/plugins/concepts/plugins-shipped-with-ida/ida-feeds/index.html"><span>Next</span>IDA Feeds</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/plugins/concepts/plugins-shipped-with-ida/patfind-plugin.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

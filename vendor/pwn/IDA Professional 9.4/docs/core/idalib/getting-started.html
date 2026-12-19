@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting Started · IDA Help</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+<link rel="stylesheet" href="../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="getting-started">Getting Started</h1>
+<p>Get up and running with idalib — the IDA headless automation interface that allows you to use the IDA Pro analysis engine without launching IDA's GUI.</p>
+<p>This tutorial walks you through installation, setup, and a first usage example.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>IDA Pro 9.0 or newer</li>
+<li><a href="https://github.com/astral-sh/uv">uv</a> (recommended) or pip</li>
+</ul>
+<h2 id="installation">Installation</h2>
+<p>The idalib is the core library that lets you use IDA headlessly. It exposes a small lifecycle API (initialize, open a database, analyze, close), and from there you work against the <a href="https://github.com/HexRaysSA/ida-sdk">IDA SDK</a>.</p>
+<p><strong>Python</strong> users have two API options on top of idalib:
+- <strong><a href="../../developer/idapython.html">IDAPython</a></strong> — Use standard IDAPython modules (<code>ida_funcs</code>, <code>ida_segment</code>, etc.),
+- <strong><a href="../../developer/domain-api.html">Domain API</a></strong> — Use a higher-level interface built on top of IDAPython SDK.</p>
+<div class="hint hint-success"><p>If you're not sure where to start, use Python. It gives you access to both the IDAPython API and the beginner-friendly Domain API.</p></div>
+<p><strong>C++</strong> users link directly against idalib via <a href="https://cpp.docs.hex-rays.com/idalib_8hpp.html#details">idalib.hpp</a> and the IDA C++ SDK.</p>
+<h3 id="installation-options">Installation Options</h3>
+<p>There are two ways to install idalib: 
+- via <strong><a href="#option-1-hcli">HCLI</a></strong> (the recommended, faster way, especially for automated or headless environments), or
+- <strong><a href="#option-2-manually">manually</a></strong> from your local IDA installation.</p>
+<h3 id="option-1-hcli">Option 1: HCLI</h3>
+<p><a href="https://hex-rays.com/blog/introducing-hcli">HCLI</a> is the official command-line interface for managing Hex-Rays software, licenses, and plugins. It can download IDA, install it, and activate idalib automatically, with no GUI required.</p>
+<p>You'll need:</p>
+<ul>
+<li><a href="https://hcli.docs.hex-rays.com/getting-started/installation/">HCLI</a> installed</li>
+</ul>
+<p>Then run:</p>
+<div class="codehilite"><pre><span></span><code>hcli<span class="w"> </span>login
+
+hcli<span class="w"> </span>ida<span class="w"> </span>install<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--download-id<span class="w"> </span>ida-pro:latest<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--set-default<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--accept-eula<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--yes
+
+uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>idapro
+</code></pre></div>
+
+<p>HCLI also handles the idalib activation step automatically, so you do <strong>not</strong> need to run <code>py-activate-idalib.py</code> separately.</p>
+<div class="hint hint-info"><p>For headless environments (Docker, CI/CD), use an API key instead of <code>hcli login</code>: create one with <code>hcli auth key create --name my-key</code>, export it as <code>HCLI_API_KEY</code>, and add <code>--license-id</code> to the install command if needed.</p></div>
+<h3 id="option-2-manually">Option 2: Manually</h3>
+<p>If you manage your IDA installation yourself, install the <code>idapro</code> package from your IDA Pro installation directory and then run the activation script once. You can use <code>uv</code> or a regular Python virtual environment.</p>
+<p>With <code>uv</code>: </p>
+<div class="codehilite"><pre><span></span><code>uv<span class="w"> </span>sync
+<span class="c1"># macOS</span>
+uv<span class="w"> </span>run<span class="w"> </span><span class="s2">&quot;/Applications/IDA Professional 9.3.app/Contents/MacOS/idalib/python/py-activate-idalib.py&quot;</span>
+<span class="c1"># Windows</span>
+uv<span class="w"> </span>run<span class="w"> </span><span class="s2">&quot;C:\Program Files\IDA Professional 9.3\idalib\python\py-activate-idalib.py&quot;</span>
+</code></pre></div>
+
+<p>With a regular virtual environment:</p>
+<div class="codehilite"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate<span class="w">  </span><span class="c1"># Windows: .venv\Scripts\activate</span>
+pip<span class="w"> </span>install<span class="w"> </span>idapro
+python<span class="w"> </span>/path/to/IDA/installation/py-activate-idalib.py
+</code></pre></div>
+
+<h2 id="using-idalib-in-your-script">Using idalib in your script</h2>
+<p>Once installed, you're ready to use idalib.
+Make sure to import <code>idapro</code> as <strong>the first import</strong> in your script, before any other IDA modules. </p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">idapro</span>  <span class="c1"># must be first</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ida_funcs</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ida_auto</span>
+<span class="c1"># ...</span>
+</code></pre></div>
+
+<h2 id="first-usage-examples">First-usage Examples</h2>
+<p>The <a href="https://github.com/HexRaysSA/idalib-example">idalib-example</a> repository provides a minimal starting point, with simple scripts demonstrating two approaches: one using standard IDAPython modules, and another using the Domain API. Both examples load an input file, trigger auto-analysis, and print the discovered functions.</p>
+<p>For more advanced use cases, refer to the <code>idalib/examples</code> folder in your IDA Pro installation directory.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../core/idalib/overview.html"><span>Previous</span>Overview</a><a class="pager-next" href="../../add-ons/teams/index.html"><span>Next</span>Teams</a></nav>
+</main>
+<script>var DOCROOT="../../";var PAGE="core/idalib/getting-started.html";</script>
+<script src="../../_assets/nav.js"></script>
+</body>
+</html>

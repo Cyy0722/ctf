@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to create a plugin? · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="how-to-create-a-plugin">How to create a plugin?</h1>
+<h2 id="intro">Intro</h2>
+<p>The IDAPython API enables you to extend IDA’s core functionality and create custom plugins. Whether running as standalone scripts in the output window or leveraging advanced UI features, these plugins can significantly enhance your workflow.</p>
+<p>Compared to C++ plugins, IDAPython plugins are faster and easier to develop—no need for lengthy build or compilation steps—while maintaining almost the same capabilities.</p>
+<p>This tutorial outlines how to write plugins using the updated plugin framework and best practices to streamline your development process.</p>
+<h2 id="before-you-start">Before you start</h2>
+<ol>
+<li>Check our <a href="https://python.docs.hex-rays.com">IDAPython reference docs</a> for an up-to-date list of all modules, classes, functions, and so on. You can get the latest version of IDAPython SDK from our <a href="https://github.com/HexRaysSA/ida-sdk">GitHub repository</a>.</li>
+<li>Get familiar with the <code>ida_idaapi.plugin_t</code> class, a basic and required class that provides the necessary structure for your plugin. It mirrors the C++ SDK <code>plugin_t</code> class.</li>
+<li>Ensure compatibility with the latest IDA version by reviewing our <a href="idapython-porting-guide-ida-9.html">IDAPython Porting Guide</a> for recent updates.</li>
+</ol>
+<h3 id="get-a-sample-plugin">Get a sample plugin</h3>
+<p>In this tutorial, we’ll use a simple sample plugin designed to work with the new plugin framework, that simplifies plugin development. The plugin performs a straightforward task: once invoked by the user after loading a database, it lists all functions and their addresses for the current IDA database before exiting.</p>
+<p>You can download "My First Plugin" from here:</p>
+<div class="file-download"><a href="../../../gitbook/assets/my-first-IDAPython-plugin.zip" download>📎 my-first-IDAPython-plugin.zip</a></div>
+<h2 id="writing-a-plugin-in-idapythonbasic-steps">Writing a plugin in IDAPython—basic steps</h2>
+<h3 id="create-a-single-py-file-to-start">Create a single <code>.py</code> file to start</h3>
+<p>To begin, your plugin should consist of a single Python file that serves as the entry point. This file should define the main logic and include necessary imports and primary functions that will be executed when the plugin runs.</p>
+<h3 id="define-base-classes">Define base classes</h3>
+<p>It’s recommended to create a class that inherits from <code>plugin_t</code> with specific flags and a class inheriting from <code>plugmod_t</code> that performs the core functionality.</p>
+<h4 id="define-a-class-that-inherits-from-ida_idaapiplugin_t">Define a class that inherits from <code>ida_idaapi.plugin_t</code></h4>
+<p>Include a class that inherits from <code>plugin_t</code>. This base class will outline the core functionality and lifecycle of your plugin.</p>
+<p><strong>Example of <code>plugin_t</code> class implementation</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">MyPlugin</span><span class="p">(</span><span class="n">ida_idaapi</span><span class="o">.</span><span class="n">plugin_t</span><span class="p">):</span>
+    <span class="n">flags</span> <span class="o">=</span> <span class="n">ida_idaapi</span><span class="o">.</span><span class="n">PLUGIN_UNL</span> <span class="o">|</span> <span class="n">ida_idaapi</span><span class="o">.</span><span class="n">PLUGIN_MULTI</span>
+    <span class="n">comment</span> <span class="o">=</span> <span class="s2">&quot;This is my first simple IDA Pro plugin&quot;</span>
+    <span class="n">help</span> <span class="o">=</span> <span class="s2">&quot;This plugin lists all functions in the current database&quot;</span>
+    <span class="n">wanted_name</span> <span class="o">=</span> <span class="s2">&quot;My First Plugin&quot;</span>
+    <span class="n">wanted_hotkey</span> <span class="o">=</span> <span class="s2">&quot;Shift-P&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">init</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&gt;&gt;&gt;MyPlugin: Init called.&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">MyPlugmod</span><span class="p">()</span>
+</code></pre></div>
+
+<h4 id="define-a-subclass-that-inherits-from-ida_idaapiplugmod_t">Define a subclass that inherits from <code>ida_idaapi.plugmod_t</code></h4>
+<p>To implement the main functionality of your plugin within the new framework, it is recommended to define a subclass of <code>plugmod_t</code>, that performs the main task of the plugin.</p>
+<p><strong>Example of <code>plugmod_t</code> class implementation</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">MyPlugmod</span><span class="p">(</span><span class="n">ida_idaapi</span><span class="o">.</span><span class="n">plugmod_t</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__del__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&gt;&gt;&gt; MyPlugmod: destructor called.&quot;</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">arg</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&gt;&gt;&gt; MyPlugmod.run() is invoked with argument value: </span><span class="si">{arg}</span><span class="s2">.&quot;</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">func_ea</span> <span class="ow">in</span> <span class="n">idautils</span><span class="o">.</span><span class="n">Functions</span><span class="p">():</span>
+            <span class="n">func_name</span> <span class="o">=</span> <span class="n">ida_funcs</span><span class="o">.</span><span class="n">get_func_name</span><span class="p">(</span><span class="n">func_ea</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;&gt;&gt;&gt;MyPlugmod: Function</span><span class="si">{</span><span class="n">func_name</span><span class="si">}</span><span class="s2"> at address </span><span class="si">{</span><span class="n">func_ea</span><span class="si">:</span><span class="s2">x</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h4 id="overview-of-myplugin-class-attributes">Overview of <code>MyPlugin</code> class attributes</h4>
+<p><strong><code>flags</code> attribute</strong></p>
+<p>The <code>flags</code> attribute defines the behavior and plugin properties, and what is crucial, <strong>describe its lifecycle</strong>: how and when it is loaded into IDA.</p>
+<p>Your plugin may have no flags (<code>flags = 0</code>). It is usually a good strategy for basic plugins that perform a specific task once and then are no longer needed. Assigning <code>0</code> to flags apply a default behavior to your plugin:</p>
+<ul>
+<li>it can be loaded and reloaded at any time;</li>
+<li>it is triggered by the user and does not run constantly in the background;</li>
+<li>it does not modify the database.</li>
+</ul>
+<p>Common <code>flags</code> for plugins:</p>
+<ul>
+<li><code>PLUGIN_MULTI</code>: <strong>Recommended for all plugins</strong>; this flag enables the plugin to run simultaneously across multiple opened IDBs within the same IDA instance.</li>
+<li><code>PLUGIN_FIX</code>: The plugin loads when IDA launches and stays loaded until IDA exits.</li>
+<li><code>PLUGIN_DRAW</code>: The plugin needs to be invoked for every screen refresh.</li>
+<li><code>PLUGIN_MOD</code>: The plugin modifies the IDA database.</li>
+<li><code>PLUGIN_PROC</code>: The plugin is a processor module extension.</li>
+<li><code>PLUGIN_DBG</code>: The plugin will be loaded only when a debugger is active (for debugger-related plugins)</li>
+<li><code>PLUGIN_UNL</code>: The plugin will be unloaded immediately after calling the <code>run</code> method.</li>
+</ul>
+<p>In our example, we used <code>PLUGIN_UNL</code> flag, as after performing a specific task—listing functions in the current database—is no longer needed.</p>
+<p>For a full list of available flags, refer to the ida_idaapi module.</p>
+<p><strong><code>comment</code> attribute</strong> The <code>comment</code> attribute allows you to provide a brief description of your plugin.</p>
+<p><strong><code>wanted_name</code> attribute</strong> The <code>wanted_name</code> attribute specifies the preferred short name of the plugin, as it appears under <strong>Edit -&gt; Plugins</strong> submenu.</p>
+<p><strong><code>wanted_hotkey</code> attribute</strong> The <code>wanted_hotkey</code> attribute specifies a preferred shortcut to run the plugin.</p>
+<div class="hint hint-info"><p>The preferred name and hotkey may be overridden by changing the settings in the <code>plugins.cfg</code> file.</p></div>
+<h3 id="specify-your-plugin-lifecycle">Specify your plugin lifecycle</h3>
+<p>Below, we scrutinize the key components for defining your plugin lifecycle.</p>
+<p><strong>Define a PLUGIN_ENTRY function</strong>&#x20;</p>
+<p>Declare a function called PLUGIN_ENTRY that returns a <code>plugin_t</code> instance (or an object containing all attributes of a plugin_t object).</p>
+<p><strong>Initialization</strong></p>
+<p>The <code>init()</code> method is called when the plugin is loaded into IDA and is responsible for initializing your plugin.</p>
+<p>The <code>init()</code> method returns an pointer to a <code>plugmod_t</code> object and indicate that this object run method is going to be used.</p>
+<div class="hint hint-info"><p>In the new plugin framework, run/term functions of <code>plugin_t</code> are not used. Virtual functions of <code>plugmod_t</code> are used instead.</p></div>
+<p>In our example, when <code>MyPlugin.init()</code> is called it initializes the plugin and returns a new instance of <code>MyPlugmod</code>.</p>
+<div class="codehilite"><pre><span></span><code>    <span class="k">def</span><span class="w"> </span><span class="nf">init</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&gt;&gt;&gt;MyPlugin: Init called.&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">MyPlugmod</span><span class="p">()</span>
+</code></pre></div>
+
+<p><strong>Activation</strong></p>
+<p>The <code>run</code> method is executed when the user triggers your plugin activation, whether via hotkey or <strong>Edit -&gt; Plugins</strong> submenu.</p>
+<div class="hint hint-info"><p>An alternative way of activation your plugin is via IDA events and registering a callback functions.</p></div>
+<p>In our example, when the <code>run()</code> method of MyPlugmod is called, it prints function names and addresses in Output window.</p>
+<div class="codehilite"><pre><span></span><code>    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">arg</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&gt;&gt;&gt; MyPlugmod.run() is invoked with argument value: </span><span class="si">{arg}</span><span class="s2">.&quot;</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">func_ea</span> <span class="ow">in</span> <span class="n">idautils</span><span class="o">.</span><span class="n">Functions</span><span class="p">():</span>
+            <span class="n">func_name</span> <span class="o">=</span> <span class="n">ida_funcs</span><span class="o">.</span><span class="n">get_func_name</span><span class="p">(</span><span class="n">func_ea</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;&gt;&gt;&gt;MyPlugmod: Function</span><span class="si">{</span><span class="n">func_name</span><span class="si">}</span><span class="s2"> at address </span><span class="si">{</span><span class="n">func_ea</span><span class="si">:</span><span class="s2">x</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Unloading</strong></p>
+<p>The <code>__del__()</code> is called automatically when the plugin is going to be unloaded (destroyed). The conditions that define the circumstances under which the plugin should be unloaded depend on the <code>flags</code> setting.</p>
+<p><strong>Example of plugin lifecycle implementation</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">MyPlugmod</span><span class="p">(</span><span class="n">ida_idaapi</span><span class="o">.</span><span class="n">plugmod_t</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__del__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&gt;&gt;&gt; MyPlugmod: destructor called.&quot;</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">arg</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&gt;&gt;&gt; MyPlugmod.run() is invoked with argument value: </span><span class="si">{arg}</span><span class="s2">.&quot;</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">func_ea</span> <span class="ow">in</span> <span class="n">idautils</span><span class="o">.</span><span class="n">Functions</span><span class="p">():</span>
+            <span class="n">func_name</span> <span class="o">=</span> <span class="n">ida_funcs</span><span class="o">.</span><span class="n">get_func_name</span><span class="p">(</span><span class="n">func_ea</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;&gt;&gt;&gt;MyPlugmod: Function</span><span class="si">{</span><span class="n">func_name</span><span class="si">}</span><span class="s2"> at address </span><span class="si">{</span><span class="n">func_ea</span><span class="si">:</span><span class="s2">x</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MyPlugin</span><span class="p">(</span><span class="n">ida_idaapi</span><span class="o">.</span><span class="n">plugin_t</span><span class="p">):</span>
+    <span class="n">flags</span> <span class="o">=</span> <span class="n">ida_idaapi</span><span class="o">.</span><span class="n">PLUGIN_UNL</span> <span class="o">|</span> <span class="n">ida_idaapi</span><span class="o">.</span><span class="n">PLUGIN_MULTI</span>
+    <span class="n">comment</span> <span class="o">=</span> <span class="s2">&quot;This is my first simple IDA Pro plugin&quot;</span>
+    <span class="n">help</span> <span class="o">=</span> <span class="s2">&quot;This plugin lists all functions in the current database&quot;</span>
+    <span class="n">wanted_name</span> <span class="o">=</span> <span class="s2">&quot;My First Plugin&quot;</span>
+    <span class="n">wanted_hotkey</span> <span class="o">=</span> <span class="s2">&quot;Shift-P&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">init</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&gt;&gt;&gt;MyPlugin: Init called.&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">MyPlugmod</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">PLUGIN_ENTRY</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">MyPlugin</span><span class="p">()</span>
+</code></pre></div>
+
+<p>In our example:</p>
+<ul>
+<li><code>PLUGIN_ENTRY()</code> returns an instance of the <code>MyPlugin</code> class.</li>
+<li><code>MyPlugin.init()</code> is called to initialize the plugin and returns an instance of <code>MyPlugmod</code>. MyPlugmod.run() is called when the plugin is activated by the user via the hotkey or the Plugins menu. Then, the <code>run()</code> method of <code>MyPlugmod</code> is called, which prints function names and addresses in the current IDA database.</li>
+<li><code>MyPlugmod.__del__()</code> is called automatically when the plugin is destroyed (unloaded), and it prints a termination message. As we defined in <a href="how-to-create-a-plugin.html#define-your-plugin-class"><code>flags</code></a>, our exemplary plugin unloads directly after performing its task.</li>
+</ul>
+<h3 id="include-an-ida-pluginjson-file">Include an <code>ida-plugin.json</code> file</h3>
+<p>To ensure your plugin is well-organized and can be easily included in the <a href="https://plugins.hex-rays.com/">Hex-Rays plugins repository</a>, add the <code>ida-plugin.json</code> file with <a href="../../publishing-plugins/concepts/plugin-packaging-and-format.html#ida-plugin.json">essential metadata</a> to your plugin directory.</p>
+<h3 id="install-and-execute-your-plugin">Install and execute your plugin</h3>
+<ol>
+<li>Copy the plugin directory (in our example, the folder containing <code>my-first-plugin.py</code> and <code>ida-plugin.json</code> files) or single script to <em>plugins</em> directory in your IDA installation folder. Once it's done, you may need to restart your IDA to see your plugin name under <strong>Edit -&gt; Plugins</strong> submenu.</li>
+<li>Run the plugin by pressing the specified hotkey or execute it from <strong>Edit -&gt; Plugins -&gt; \<your\_plugin></strong>.</li>
+</ol>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../developer/idapython/how-tos/index.html"><span>Previous</span>How-Tos</a><a class="pager-next" href="../../../developer/idapython/how-tos/idapython-porting-guide-ida-9.html"><span>Next</span>Porting Guide from IDA 8.x to 9.0</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="developer/idapython/how-tos/how-to-create-a-plugin.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

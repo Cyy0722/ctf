@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · IDA Help</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+<link rel="stylesheet" href="../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="overview">Overview</h1>
+<h2 id="what-is-ida-disassembler">What is IDA Disassembler?</h2>
+<p>IDA Disassembler translates compiled binary programs back into human-readable assembly code. Whether you're analyzing malware or mobile apps, IDA reconstructs the program's logic so you can understand what it actually does.</p>
+<p>Its versatility makes it ideal for analyzing various embedded systems and software (see <a href="specification/supported-processors.html">supported processors</a> and <a href="specification/supported-file-formats.html">file formats</a>).</p>
+<p>The key feature of IDA disassembler is its <em>interactivity</em>. IDA involves you in the analysis process: it flags suspicious instructions, highlights unresolved references, and lets you guide the disassembly. This makes it especially powerful for complex binaries where fully automatic analysis would miss important context.</p>
+<h3 id="ida-view-disassembly-window">IDA View / Disassembly Window</h3>
+<p>The main Disassembler workspace is the <a href="../user-interface/concepts/subviews.html#ida-view-disassembly-window"><strong>IDA View</strong></a> (also called the Disassembly window), which opens automatically when you load a binary, and its autoanalysis completes. Depending on the current location, it displays either Graph mode or Text (linear) mode, switchable between them by using Space. You can customize how items are displayed from <strong>Options → Disassembly</strong>.</p>
+<p>From this tab, you can adjust address representation, line prefixes, comments, indentation, opcode byte display, and other formatting options that control how the disassembly appears in both Graph and Text modes.</p>
+<p><strong>See also</strong></p>
+<ul>
+<li>Learn more about IDA View in <a href="../user-interface/concepts/subviews.html#ida-view-disassembly-window">Subviews</a></li>
+<li>Dive deeper into <a href="concepts/graph-view.html">Graph View</a> or <a href="concepts/proximity-view.html">Proximity View</a></li>
+</ul>
+<h3 id="background-analysis">Background Analysis</h3>
+<p>IDA performs <strong>background analysis</strong> continuously, processing the binary whenever you're not actively issuing a command. You disassemble a program together with IDA, but your requests have priority.</p>
+<p>The state of background analysis is shown on the upper right-hand corner of the screen.</p>
+<p>It's recommended to let autoanalysis complete before making manual changes, as disabling it can cause incomplete or unexpected results in features that depend on full control-flow tracing (e.g., if you try to convert data into instructions, IDA will not trace all the threads of control flow and the data will be converted into instructions only on the screen).</p>
+<p><strong>See also</strong></p>
+<ul>
+<li>&#x20;<a href="../user-interface/reference/menu-bar/options/common-actions.html#analysis-options">analysis options</a>, where you can fine-tune the analysis process, i.e., by disabling auto-analysis or configuring processor-specific analysis settings.</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../core/disassembler/index.html"><span>Previous</span>Disassembler</a><a class="pager-next" href="../../core/disassembler/specification/index.html"><span>Next</span>Specification</a></nav>
+</main>
+<script>var DOCROOT="../../";var PAGE="core/disassembler/overview.html";</script>
+<script src="../../_assets/nav.js"></script>
+</body>
+</html>

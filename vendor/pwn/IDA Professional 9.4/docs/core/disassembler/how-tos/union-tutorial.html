@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Union tutorial · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="union-tutorial">Union tutorial</h1>
+<p>Suppose the source text looked like this:</p>
+<div class="codehilite"><pre><span></span><code>#include &lt;stdlib.h&gt;
+
+union urecord_t
+{
+  char c;
+  short s;
+  long l;
+};
+
+struct record_t
+{
+  int type;
+#define RTYPE_CHAR      0
+#define RTYPE_SHORT     1
+#define RTYPE_LONG      2
+  urecord_t u;
+};
+
+bool is_negative(record_t *r)
+{
+  switch ( r-&gt;type )
+  {
+    case RTYPE_CHAR:  return r-&gt;u.c &lt; 0;
+    case RTYPE_SHORT: return r-&gt;u.s &lt; 0;
+    case RTYPE_LONG:  return r-&gt;u.l &lt; 0;
+  }
+  abort();
+}
+</code></pre></div>
+
+<p>We have a disassembly like this:</p>
+<p><img alt="" src="../../../gitbook/assets/Before-1.gif" /></p>
+<p>Let’s improve it with unions. First, let’s define an union type. For this we open the <strong>Local types</strong> view (menu View|Local types), press Ins to create an union.</p>
+<p>We create the union using the "C syntax" tab of the "Add type" dialog:</p>
+<p><img alt="" src="../../../gitbook/assets/Defineunion.gif" /></p>
+<p>Switching to the disassembly window, we apply the defined structure through the <strong>Edit|Operand types|Struct offset</strong> menu item and select the proper representation for the operand. In the union type case, it may be necessary to select the desired union member with the <strong>Edit|Structs|Select</strong> union member command. The final disassembly looks like this:</p>
+<p>That’s all folks !</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/how-tos/structures-tutorial.html"><span>Previous</span>Structures tutorial</a><a class="pager-next" href="../../../core/disassembler/how-tos/varstr-tutorial.html"><span>Next</span>Variable length structures tutorial</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/how-tos/union-tutorial.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

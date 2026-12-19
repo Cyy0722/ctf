@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subviews · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="subviews">Subviews</h1>
+<p>Subviews (also referred to as <em>windows</em>, <em>widgets</em>, or simply <em>views</em>) are an essential part of working with IDA, providing different perspectives and detailed information about the loaded binary.</p>
+<h2 id="subviews-essentials">Subviews essentials</h2>
+<ul>
+<li>Some subviews are opened by default, while others can be accessed at any time via <strong>View → Open subviews</strong>.</li>
+<li>Certain subviews, (known as <em>choosers</em>) are list views, that allow you to interact with and manipulate their contents using <a href="list-viewers.html">list</a> viewer commands.</li>
+<li>All subviews can be moved, rearranged and docked in various parts of the IDA interface.</li>
+</ul>
+<p>The following is a list of all available subviews.</p>
+<table>
+<thead>
+<tr>
+<th>Icon</th>
+<th>View</th>
+<th>Access Mode</th>
+<th>Shortcut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/GraphFlatView.svg" /></td>
+<td><a href="subviews.html#ida-view-disassembly-window">Disassembly/IDA View</a></td>
+<td>Interactive (r/w), address-based</td>
+<td>-</td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/GraphFlatView.svg" /></td>
+<td><a href="subviews.html#pseudocode-window">Pseudocode</a></td>
+<td>Interactive (r/w), address-based</td>
+<td><kbd>F5</kbd></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/GraphFlatView.svg" /></td>
+<td><a href="subviews.html#microcode-window">Microcode</a></td>
+<td>Interactive</td>
+<td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F8</kbd></td>
+</tr>
+<tr>
+<td>N/A</td>
+<td><a href="subviews.html#ctree-window">CTree</a></td>
+<td>Interactive</td>
+<td><kbd>Ctrl</kbd> + <kbd>F6</kbd></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/ToggleDump.svg" /></td>
+<td><a href="subviews.html#hex-view--hex-dump-window">Hex View</a></td>
+<td>Interactive (r/w), address-based</td>
+<td>-</td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/AddressDetails.svg" /></td>
+<td><a href="subviews.html#address-details-window">Address details</a></td>
+<td>Read-only chooser</td>
+<td>-</td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenExports.svg" /></td>
+<td><a href="subviews.html#exports-window">Exports</a></td>
+<td>Read-only chooser</td>
+<td>-</td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenImports.svg" /></td>
+<td><a href="subviews.html#imports-window">Imports</a></td>
+<td>Read-only chooser</td>
+<td>-</td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenNames.svg" /></td>
+<td><a href="subviews.html#names-window">Names</a></td>
+<td>Read-only chooser</td>
+<td><kbd>Shift</kbd> + <kbd>F4</kbd></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenFunctions.svg" /></td>
+<td><a href="subviews.html#functions-window">Functions</a></td>
+<td>Read-only chooser</td>
+<td><kbd>Shift</kbd> + <kbd>F3</kbd></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenStrings.svg" /></td>
+<td><a href="subviews.html#strings-window">Strings</a></td>
+<td>Read-only chooser</td>
+<td><kbd>Shift</kbd> + <kbd>F12</kbd></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenStackVariables.svg" /></td>
+<td><a href="subviews.html#stack-variables-window">Stack Variables</a></td>
+<td>Interactive (r/w)</td>
+<td><kbd>Ctrl</kbd> + <kbd>K</kbd></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenSegments.svg" /></td>
+<td><a href="subviews.html#segments-window">Segments</a></td>
+<td>Interactive (r/w)</td>
+<td><kbd>Shift</kbd> + <kbd>F7</kbd></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenSegmentRegisters.svg" /></td>
+<td><a href="subviews.html#segment-registers-window">Segments Registers</a></td>
+<td>Interactive (r/w)</td>
+<td><kbd>Shift</kbd> + <kbd>F8</kbd></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenSelectors.svg" /></td>
+<td><a href="subviews.html#selectors-window">Selectors</a></td>
+<td>Interactive (r/w)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenSignatures.svg" /></td>
+<td><a href="subviews.html#signatures-window">Signatures</a></td>
+<td>Interactive (r/w)</td>
+<td><kbd>Shift</kbd> + <kbd>F5</kbd></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenTypeLibraries.svg" /></td>
+<td><a href="subviews.html#type-libraries-window">Type libraries</a></td>
+<td>Interactive (r/w)</td>
+<td><kbd>Shift</kbd> + <kbd>F11</kbd></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenLocalTypes.svg" /></td>
+<td><a href="subviews.html#local-types-window">Local Types</a></td>
+<td>Interactive (r/w)</td>
+<td><kbd>Shift</kbd> + <kbd>F1</kbd></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenXrefs.svg" /></td>
+<td><a href="subviews.html#cross-references-window">Cross References</a></td>
+<td>Interactive (r/w)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/xref-tree.svg" /></td>
+<td><a href="subviews.html#cross-references-tree-window">Cross References Tree</a></td>
+<td>Interactive (r/w)</td>
+<td><kbd>Shift</kbd> + <kbd>X</kbd></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenPathfinding.svg" /></td>
+<td><a href="subviews.html#pathfinder">Pathfinder</a></td>
+<td>Interactive (r/w)</td>
+<td><kbd>Shift</kbd> + <kbd>F9</kbd></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/Bookmarks.svg" /></td>
+<td><a href="subviews.html#bookmarks-window">Bookmarks</a></td>
+<td>Interactive (r/w)</td>
+<td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd></td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenNotepad.svg" /></td>
+<td><a href="subviews.html#notepad-window">Notepad</a></td>
+<td>Interactive (r/w)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/OpenProblems.svg" /></td>
+<td><a href="subviews.html#problems-window">Problems</a></td>
+<td>Read-only chooser</td>
+<td>-</td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/PatchedBytes.svg" /></td>
+<td><a href="subviews.html#patched-bytes-window">Patched bytes</a></td>
+<td>Read-only chooser</td>
+<td><kbd>Ctrl</kbd> + <kbd>Option</kbd> + <kbd>P</kbd></td>
+</tr>
+<tr>
+<td>N/A</td>
+<td><a href="subviews.html#navigation-history-window">Navigation history</a></td>
+<td>Read-only chooser</td>
+<td>-</td>
+</tr>
+<tr>
+<td><img alt="Icon" src="../../../gitbook/assets/ShowUndoHistory.svg" /></td>
+<td><a href="subviews.html#undo-history-window">Undo history</a></td>
+<td>Read-only chooser</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ida-view-disassembly-window">IDA View / Disassembly window</h2>
+<div class="hint hint-info"><p>While working in the IDA/Disassembly view, the actions available under the <strong>Edit</strong>, <strong>Jump</strong> and <strong>Search</strong> menus may differ from those in other views. For more information, see <a href="../reference/menu-bar-actions.html">View-Dependent Menus</a>.</p></div>
+<p>IDA View has three modes:</p>
+<ul>
+<li>Flat/linear mode (1)</li>
+<li>Graph mode (2)</li>
+<li>Proximity mode (3)</li>
+</ul>
+<p>IDA automatically opens one disassembly window (IDA view) at the start. If the current location is an instruction belonging to a function, then the <a href="../../disassembler/concepts/graph-view.html">graph view</a> is available. You can toggle between the flat and graph view using the <kbd>Space</kbd> key. You can also switch to proximity view by zooming out to the callgraph using the <kbd>-</kbd> key.</p>
+<p><img alt="IDA View modes" src="../../../gitbook/assets/ida-view-modes.png" /></p>
+<p><a href="subviews.html#arrows-window">Arrows</a> on the left side of the flat mode represent the control flow. The IDA UI <a href="../../disassembler/concepts/highlighting-identifiers.html">highlights</a> the current identifier.</p>
+<p><img alt="Disassembly - arrows" src="../../../gitbook/assets/arrows-disassembly.png" /></p>
+<div class="hint hint-info"><p><strong>Synchronized views</strong></p>
+<p>By default, the IDA View and Hex View are <strong>synchronized</strong>. Navigating in one of these views automatically updates the cursor position in the others. You can disable/enable this behavior via the context menu by selecting <strong>Synchronize with</strong>. It's worth mentioning that any address-based view (including IDA View, Pseudocode, or Hex View) can be synchronized with another. For more information on view synchronization, see <a href="https://hex-rays.com/blog/igors-tip-of-the-week-154-synchronized-views">Igor's Tip of the Week on synchronized views</a>.</p></div>
+<h3 id="arrows-window">Arrows window</h3>
+<p>There is a small window with arrows on the left of the disassembly. These arrows represent the execution flow, namely the branch and jump instructions. The arrow color can be:</p>
+<ul>
+<li><strong>red</strong>: means that the arrow source and destination do not belong to the same function. Usually, the branches are within functions and the red color will conspicuously represent branches from or to different functions.</li>
+<li><strong>black</strong>: the currently selected arrow. The selection is made by moving to the beginning or the end of the arrow using the Up or Down keys or left-clicking on the arrow start or the arrow end. The selection is not changed by pressing the PageUp, PageDown, Home, End keys or using the scrollbar. This allows to trace the selected arrow far away.</li>
+<li><strong>grey</strong>: all other arrows</li>
+</ul>
+<p>The arrow thickness can be:</p>
+<ul>
+<li><strong>thick</strong>: a backward arrow. Backward arrows usually represent loops. Thick arrows represent the loops in a clear and notable manner.</li>
+<li><strong>thin</strong>: forward arrows.</li>
+</ul>
+<p>Finally, the arrows can be solid or dotted:</p>
+<ul>
+<li>the <strong>dotted</strong> arrows represent conditional branches,</li>
+<li>the <strong>solid</strong> arrows represent unconditional branches.</li>
+</ul>
+<p>You can resize the arrows window using a vertical splitter or even fully hide it. If it is hidden, the arrows window will not be visible on the screen but you can reveal it by dragging the splitter to the right. IDA remembers the current arrow window size in the registry when you close the disassembly window.</p>
+<p><img alt="" src="../../../gitbook/assets/arrows.png" /></p>
+<h3 id="refine-the-disassembly-results">Refine the disassembly results</h3>
+<p>Use the disassembly <a href="../reference/menu-bar/edit/ida-view-actions.html">editing</a> commands to improve the listing.</p>
+<h3 id="set-the-anchor">Set the anchor</h3>
+<p>Use <kbd>Shift</kbd> + <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> <kbd>←</kbd> or <kbd>Alt</kbd> + <kbd>L</kbd> to drop the anchor. If you have a mouse, you can drop the anchor with it too.</p>
+<p>A double click of the mouse is equivalent to the <kbd>Enter</kbd> key.</p>
+<h3 id="set-disassembler-options">Set disassembler options</h3>
+<p>Go to the <strong>Options → General → Disassembly</strong> to customize what information is displayed in the disassembly window.</p>
+<h2 id="pseudocode-window">Pseudocode window</h2>
+<div class="hint hint-info"><p>While working in the Pseudocode view, the actions available under the <strong>Edit</strong>, <strong>Jump</strong> and <strong>Search</strong> menus may differ from those in other views. For more information, see <a href="../reference/menu-bar-actions.html">View-Dependent Menus</a>.</p></div>
+<p>The Pseudocode view shows the assembly language translated into human-readable, C-like pseudocode. You can decompile the current function by <kbd>F5</kbd> shortcut, and navigate between IDA disassembly and pseudocode with <kbd>Tab</kbd>.</p>
+<p><img alt="Pseudocode view" src="../../../gitbook/assets/pseudocode.png" /></p>
+<h2 id="microcode-window">Microcode window</h2>
+<p>The <a href="../../decompiler/how-tos/microcode-view.html">Microcode view</a> displays the decompiler's intermediate representation (microcode) at various maturity levels, allowing you to explore how the pseudocode is generated step-by-step.</p>
+<h3 id="specifying-operand-values">Specifying operand values</h3>
+<p>You can specify values for operands of microcode instructions to influence the decompilation process. To do this, right-click on the operand you want to specify and select <strong>Specify value...</strong> from the context menu.</p>
+<p>This action inserts a new <code>mov</code> instruction that assigns the specified value to the selected operand. A dialog will open with the following fields:</p>
+<ul>
+<li><strong>Operand</strong>: Pre-filled with the current operand, if one exists. You can modify it if needed.</li>
+<li><strong>Value</strong>: The value you want to assign to the operand.</li>
+<li><strong>Insert after</strong>: Check this option to insert the new <code>mov</code> instruction after the current instruction; uncheck it to insert before.</li>
+</ul>
+<h2 id="ctree-window">CTree window</h2>
+<p>The <a href="../../decompiler/concepts/ctree-view.html">CTree view</a> renders the decompiler's C-level AST (ctree) for the current function.</p>
+<h2 id="hex-view-hex-dump-window">Hex View / Hex dump window</h2>
+<div class="hint hint-info"><p>While working in the Hex view, the actions available under the <strong>Edit</strong>, <strong>Jump</strong> and <strong>Search</strong> menus may differ from those in other views. For more information, see <a href="../reference/menu-bar-actions.html">View-Dependent Menus</a>.</p></div>
+<p>Hex View shows the raw bytes of the program's instructions or data.</p>
+<p>There are two ways of highlighting the data in the Hex Dump:</p>
+<ul>
+<li><strong>Text match highlight</strong>, which shows matches of the selected text anywhere in the views</li>
+<li><strong>Current item highlight</strong>, which shows the bytes group constituting the current item</li>
+</ul>
+<p><img alt="Hex dump view" src="../../../gitbook/assets/hex-view%20(1).png" /></p>
+<h3 id="related-topics">Related topics</h3>
+<ul>
+<li>Learn the <a href="https://hex-rays.com/blog/igors-tip-of-the-week-38-hex-view">Hex View features and tricks</a></li>
+<li>Change <a href="https://hex-rays.com/blog/igors-tip-of-the-week-109-hex-view-text-encoding">Hex View encoding</a></li>
+</ul>
+<h2 id="address-details-window">Address details window</h2>
+<p>The Address details view displays detailed information about the current address selected in the IDA View, Hex View, or Pseudocode window. It updates automatically as you change location. By default, it opens on the right side of the main IDA window and consist of the below sections:</p>
+<ul>
+<li><strong>Name</strong> assigned to address; allows you to rename location (1)</li>
+<li><strong>Flags</strong> displays low-level details associated with the address, alternatively to print internal flags action (2)</li>
+<li><strong>Data inspector</strong> displays how the bytes at the current address can be interpreted in different formats (3)</li>
+</ul>
+<p><img alt="Address details view" src="../../../gitbook/assets/address-details.png" /></p>
+<h2 id="exports-window">Exports window</h2>
+<p>This view shows list of all exported symbols. The columns display the following information:</p>
+<ul>
+<li><strong>Name</strong> of the exported symbol</li>
+<li><strong>Address</strong> of the exported symbol inside the analyzed program</li>
+<li><strong>Ordinal</strong> of the exported symbol</li>
+</ul>
+<p><img alt="Exports view" src="../../../gitbook/assets/exports.png" /></p>
+<p>You can use <a href="list-viewers.html">list viewer</a> commands in this window.</p>
+<h2 id="imports-window">Imports window</h2>
+<p>This view shows list of all symbols imported through dynamic linking. The columns display the following information:</p>
+<ul>
+<li><strong>Address</strong> of the imported symbol (located in virtual imports segment)</li>
+<li><strong>Ordinal</strong> of the imported symbol</li>
+<li><strong>Name</strong> of the imported symbol</li>
+<li>Shared <strong>Library</strong> name from which the symbol is imported</li>
+</ul>
+<p><img alt="Imports view" src="../../../gitbook/assets/imports.png" /></p>
+<p>You can use <a href="list-viewers.html">list viewer</a> commands in this window.</p>
+<h2 id="functions-window">Functions window</h2>
+<div class="hint hint-info"><p>While working in the Functions view, the actions available under the <strong>Edit</strong>, <strong>Jump</strong> and <strong>Search</strong> menus may differ from those in other views. For more information, see <a href="../reference/menu-bar-actions.html">View-Dependent Menus</a>.</p></div>
+<p>This view presents all functions in the program. Functions view is a part of IDA’s default desktop layout and displays on the left side of the screen. You can add, delete, modify functions using <a href="list-viewers.html">list</a> viewer commands.</p>
+<p><img alt="Functions view" src="../../../gitbook/assets/functions%20(1).png" /></p>
+<p>Each function entry includes the following details:</p>
+<ul>
+<li><strong>Function name</strong></li>
+<li><strong>Segment</strong> that contains the function</li>
+<li>Function <strong>Start</strong> address</li>
+<li>Function <strong>Length</strong> in bytes</li>
+<li>size (in bytes) of <strong>Locals</strong> + saved registers</li>
+<li>size (in bytes) of <strong>Arguments</strong> passed to the function</li>
+</ul>
+<p>The last column of this window has the following format:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>R</code></td>
+<td>Function <strong>Returns</strong> to the caller</td>
+</tr>
+<tr>
+<td><code>F</code></td>
+<td><strong>Far</strong> function</td>
+</tr>
+<tr>
+<td><code>L</code></td>
+<td><strong>Library</strong> function</td>
+</tr>
+<tr>
+<td><code>S</code></td>
+<td><strong>Static</strong> function</td>
+</tr>
+<tr>
+<td><code>M</code></td>
+<td><strong>Lumina</strong> function</td>
+</tr>
+<tr>
+<td><code>O</code></td>
+<td><strong>Outlined</strong> function</td>
+</tr>
+<tr>
+<td><code>B</code></td>
+<td>BP based frame. IDA will automatically convert all frame pointer [BP+xxx] operands to stack variables.</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td>function has <strong>Type</strong> information</td>
+</tr>
+<tr>
+<td><code>=</code></td>
+<td>Frame Pointer is equal to the initial stack pointer. In this case, the frame pointer points to the bottom of the frame</td>
+</tr>
+<tr>
+<td><code>X</code></td>
+<td>exception handling code; <code>c</code> stands for "catch" block, <code>u</code> means that the corresponding function is an unwind handler.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="colors-and-style-indicators">Colors and style indicators</h3>
+<p>Some functions in the list may appear with colored backgrounds. In most cases, these colors correspond to the legend used in the <a href="https://hex-rays.com/blog/igors-tip-of-the-week-49-navigation-band">navigation band</a>. Additional colors may be manually assigned the user via <strong>Edit function...</strong> in the context menu.</p>
+<p>Functions displayed in <strong>bold</strong> have a definitive, user-specified prototype. Some plugins may also mark functions this way. The decompiler takes such prototypes as they are, while other prototypes are considered only as a starting point during decompilation.</p>
+<h3 id="synchronize-functions-view">Synchronize Functions view</h3>
+<p>You can automatically synchronize the function list with the active Disassembly, Pseudocode, or Hex view. To enable this, right-click in the function list and select <strong>Turn on synchronization</strong> in the context menu.</p>
+<h3 id="related-topics_1">Related topics</h3>
+<p>For a thorough overview of the Functions view, refer to <a href="https://hex-rays.com/blog/igors-tip-of-the-week-28-functions-list">Igor’s Tip of the Week #28</a>.</p>
+<h2 id="names-window">Names window</h2>
+<p>Names view displays the list of all names existing in the database, not only function names but also instruction or data items names.</p>
+<p><img alt="Names view" src="../../../gitbook/assets/names.png" /></p>
+<p>On the left side of the <strong>Name</strong> column, this view displays a small icon for each name:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>L</code></td>
+<td>library function</td>
+</tr>
+<tr>
+<td><code>𝑓</code></td>
+<td>regular function</td>
+</tr>
+<tr>
+<td><code>C</code></td>
+<td>instruction</td>
+</tr>
+<tr>
+<td><code>A</code></td>
+<td>string literal</td>
+</tr>
+<tr>
+<td><code>D</code></td>
+<td>data</td>
+</tr>
+<tr>
+<td><code>I</code></td>
+<td>imported name</td>
+</tr>
+</tbody>
+</table>
+<p>You can use <a href="list-viewers.html">list viewer</a> commands in this window.</p>
+<h2 id="signatures-window">Signatures window</h2>
+<p>This view displays both applied and planned signatures, and allows you to apply new ones.</p>
+<p>For each signature, the following columns are shown:</p>
+<ul>
+<li><strong>Name</strong> of the file with the signature</li>
+<li><strong>State</strong> of the signature:</li>
+<li>Planned: the signature will be applied</li>
+<li>Current: the signature is being applied</li>
+<li>Applied: the signature has been applied</li>
+<li><strong>#func</strong>: number of functions found using the signature</li>
+</ul>
+<p><img alt="Signatures view" src="../../../gitbook/assets/signatures.png" /></p>
+<p>In this view, you can modify the list of planned signatures and add or remove library modules to be used during disassembly. Note that <strong>applied signatures cannot be removed</strong> from the list.</p>
+<h3 id="add-signatures">Add signatures</h3>
+<p>To add a signature to the list, right-click in the signatures view and click <strong>Apply new signature...</strong> in the context menu or press <kbd>Ins</kbd>. You will see a list of signatures that can be applied to the program being disassembled.</p>
+<p>Text version: Not all signature files will be displayed (for example, 32 bit signatures will not be shown for a 16 bit program). If you want to see the full list of signatures, select the first line of the list saying SWITCH TO FULL LIST OF SIGNATURES.</p>
+<h3 id="signature-files-location-sig-directory">Signature files location / SIG directory</h3>
+<p>Signature files reside in the subdirectories of the SIG directory. Each processor has its own subdirectory. The name of the subdirectory is equal to the name of the processor module file (z80 for z80.w32, for example). Note: IBM PC signatures are located in the SIG directory itself.</p>
+<div class="hint hint-info"><p>The IDASGN environment variable can be used to specify the location of the signatures directory.</p></div>
+<h2 id="segments-window">Segments window</h2>
+<p>This view lists information about memory segments containing code and data.</p>
+<p><img alt="Segments view" src="../../../gitbook/assets/segments.png" /></p>
+<p>Each segment is represented by a line in the list. Please note that the end address of the segment never belongs to the segment in IDA.</p>
+<p>The following columns (segment attributes) are displayed:</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td>Segment name</td>
+</tr>
+<tr>
+<td>Start</td>
+<td>Virtual start address</td>
+</tr>
+<tr>
+<td>End</td>
+<td>Virtual end address</td>
+</tr>
+<tr>
+<td>R</td>
+<td><code>R</code>: readable, <code>.</code>: not readable, <code>?</code>: unknown</td>
+</tr>
+<tr>
+<td>W</td>
+<td><code>W</code>: writable, <code>.</code>: not writable, <code>?</code>: unknown</td>
+</tr>
+<tr>
+<td>X</td>
+<td><code>X</code>: executable, <code>.</code>: not executable, <code>?</code>: unknown</td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>D</code>: debugger only, <code>.</code>: regular</td>
+</tr>
+<tr>
+<td>L</td>
+<td><code>L</code>: created by loader, <code>.</code>: no</td>
+</tr>
+<tr>
+<td>Align</td>
+<td>Segment alignment</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Segment base selector or address</td>
+</tr>
+<tr>
+<td>Type</td>
+<td>Segment type</td>
+</tr>
+<tr>
+<td>Class</td>
+<td>Segment class — <code>CODE</code>: machine code instructions <code>DATA</code>, <code>CONST</code>: initialized data segment <code>BSS</code>, <code>STACK</code>: uninitialized data segment <code>XTRN</code>: imports</td>
+</tr>
+<tr>
+<td>AD</td>
+<td>Segment addressing width</td>
+</tr>
+</tbody>
+</table>
+<p>The rest of the columns display the default values of the segment registers for the segment.</p>
+<p>By default, the cursor is located on the current segment.</p>
+<p>You can use <a href="list-viewers.html">list viewer</a> commands in this window.</p>
+<p>In order to change the selector values, use <a href="subviews.html#selectors-window">selectors</a> window.</p>
+<h3 id="add-new-segment">Add new segment</h3>
+<p>To add a new segment to the list, right-click in the Segments view and click <strong>Add new segment...</strong> in the context menu or press <kbd>Ins</kbd>.</p>
+<h2 id="segment-registers-window">Segment registers window</h2>
+<p>This view contains segment register change points list.\
+Depending on the current processor type, you will see various segment registers such as DS, ES, SS, and potentially FS and GS. The <strong>Tag</strong> column indicates how each change point was created:</p>
+<ul>
+<li><code>a</code> — added automatically by IDA during autoanalysis</li>
+<li><code>u</code> — specified by the user or defined by a plugin</li>
+</ul>
+<p><img alt="Segment registers view" src="../../../gitbook/assets/segment-registers.png" /></p>
+<p>You can use <a href="list-viewers.html">list viewer</a> commands in this window.</p>
+<h3 id="change-points-essentials">Change points essentials</h3>
+<p>When IDA encounters an instruction which changes a segment register, it creates a segment register change point. So, mostly change points are maintained by IDA itself. IDA assumes that the segment registers do not change their values between change points. If you find out that IDA failed to locate a segment register change, or if you want to change a register value, you can create a change point using the Change segment register value... command (action <code>SetSegmentRegister</code>). You can change the value of a segment register using the Set default segment register value... command too (action <code>SetSegmentRegisterDefault</code>).</p>
+<p>IDA generates the appropriate 'assume' instructions for the change points if it was not disabled (Options → Assembler directives...)</p>
+<h3 id="related-topics_2">Related topics</h3>
+<ul>
+<li>For additional segment management options, refer to the Edit → Segments submenu.</li>
+</ul>
+<h2 id="selectors-window">Selectors window</h2>
+<p>Here you can change the "selector to base" mapping. The selector table is used to look up the selector values when <a href="../../disassembler/concepts/segment-address-space.html">calculating</a> the addresses that are visible in the disassembly listing.</p>
+<p><img alt="Selectors view" src="../../../gitbook/assets/selectors.png" /></p>
+<p>You can use <a href="list-viewers.html">list viewer</a> commands in this window:</p>
+<ul>
+<li>jump to the paragraph pointed by the selector</li>
+<li>add a new selector</li>
+<li>delete selector (if it is not used by any segment)</li>
+<li>change selector value (this leads to reanalysis of all program)</li>
+</ul>
+<h2 id="cross-references-window">Cross references window</h2>
+<p>This view contains all cross references (xrefs) to the current location. You can use <a href="list-viewers.html">list viewer</a> commands in this window.</p>
+<h3 id="cross-reference-attributes">Cross reference attributes</h3>
+<p>The cross reference dialog displays a list of references to the various items. Each line has the following attributes:</p>
+<ul>
+<li><strong>Direction</strong>: Up or Down. Meaningful for program address; denotes where the reference comes from, from the lower addresses than the reference target (down) or from higher addresses (up).</li>
+<li><strong>Type</strong>: The following types exist:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>o</code></td>
+<td>offset, the address of the item is taken</td>
+</tr>
+<tr>
+<td><code>r</code></td>
+<td>read access</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>write access</td>
+</tr>
+<tr>
+<td><code>t</code></td>
+<td>textual referenced (used for manually specified operands)</td>
+</tr>
+<tr>
+<td><code>i</code></td>
+<td>informational (e.g. a derived class refers to its base class)</td>
+</tr>
+<tr>
+<td><code>J</code></td>
+<td>far (intersegment) jump</td>
+</tr>
+<tr>
+<td><code>j</code></td>
+<td>near (intrasegment) jump</td>
+</tr>
+<tr>
+<td><code>P</code></td>
+<td>far (intersegment) call</td>
+</tr>
+<tr>
+<td><code>p</code></td>
+<td>near (intrasegment) call</td>
+</tr>
+<tr>
+<td><code>^</code></td>
+<td>ordinary flow</td>
+</tr>
+<tr>
+<td><code>s</code></td>
+<td>xref from a structure</td>
+</tr>
+<tr>
+<td><code>m</code></td>
+<td>xref from a structure member</td>
+</tr>
+<tr>
+<td><code>k</code></td>
+<td>xref from a stack variable</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Address</strong>:</li>
+<li>For 'xrefs to' dialogs: where the reference comes from (source)</li>
+<li>For 'xrefs from' dialogs: where the reference goes to (destination)</li>
+<li><strong>Text</strong>: Additional info about the cross reference</li>
+</ul>
+<h3 id="add-cross-reference-1">Add cross reference (1)</h3>
+<p>To add a new cross reference to the list, right-click in the xrefs view and click <strong>Add cross-reference...</strong> in the context menu or press <kbd>Ins</kbd>.\
+In the <em>Add Cross Reference</em> dialog, you should specify the <em>From</em> and <em>To</em> address, as well as the xref type.</p>
+<p><img alt="Add/delete xrefs" src="../../../gitbook/assets/add-delete-xrefs.png" /></p>
+<h3 id="delete-cross-reference-2">Delete cross reference (2)</h3>
+<p>To remove a cross reference from the list, right-click in the xrefs view and click <strong>Delete cross-reference...</strong> in the context menu or press <kbd>Del</kbd>. If the <em>Undefine if no more xrefs</em> is checked, then the instruction at the target address will be undefined upon the deletion of the last xref.</p>
+<div class="hint hint-info"><p>IDA undefines instructions only if they do not start a function.</p></div>
+<h3 id="related-topics_3">Related topics</h3>
+<ul>
+<li>For a comprehensive overview of cross-references in IDA, including both code and data xrefs, refer to <a href="https://hex-rays.com/blog/igor-tip-of-the-week-16-cross-references">Igor’s Tip of the Week #16: Cross-References</a>.</li>
+</ul>
+<h2 id="cross-references-tree-window">Cross references tree window</h2>
+<p>The cross references tree view provides a comprehensive, textual view of inter-function code and data relationships. This non-modal widget displays both code and data references in a hierarchical tree format and is designed to complement the Xref Graph. The view shows both references <em>to</em> and <em>from</em> the current function, providing a clear overview of function call hierarchies.</p>
+<p><img alt="Cross references tree view" src="../../../gitbook/assets/cross-ref-tree.png" /></p>
+<p>Key features:</p>
+<ul>
+<li><strong>Non-modal/multiple instances</strong>: You can open several windows simultaneously, each displaying different functions</li>
+<li><strong>Real-time updates</strong>: Nodes update as you navigate through the database</li>
+<li><strong>Search</strong>: Type <code>/</code> to open search and <code>F3</code> to jump between matches. The search works within already expanded data.</li>
+<li><strong>Filters</strong>: Allows you to filter out too many references (available options for regex and case sensitive filters).</li>
+<li><strong>Columns management</strong>: You can select which columns are enabled via the context menu, resize and reorganize them.</li>
+</ul>
+<h3 id="options">Options</h3>
+<p>Click <strong>Options</strong> above the view to expand the available settings. Key options to be aware of:</p>
+<ul>
+<li><strong>Sync</strong>: synchronizes the current tree with the IDA View</li>
+<li><strong>Simplified view</strong>: when unchecked, displays the full function names, e.g., <code>int main(int argc, char **argv)</code></li>
+<li><strong>Allow Duplicates</strong>: when checked, shows multiple cross-references to the same function</li>
+<li><strong>Show values</strong>: when checked, shows known function values</li>
+<li><strong>Change focus</strong>: when enabled, double-clicking on an item switches to the IDA View</li>
+</ul>
+<p>This view replaces the Function Calls and Cross references windows.</p>
+<h2 id="pathfinder">Pathfinder</h2>
+<p>The <strong>Pathfinder</strong> searches the cross-reference graph to find call paths between a set of waypoints (functions). Results are visualized as an expanded <a href="#cross-references-tree-window">Cross References Tree</a> or as an <a href="../../disassembler/concepts/xref-graph.html">Xref Graph</a>.</p>
+<p><img alt="Pathfinder window" src="../../../gitbook/assets/pathfinder_widget.png" /></p>
+<h3 id="related-topics_4">Related topics</h3>
+<p>For the complete overview, see <a href="../../disassembler/concepts/pathfinder.html">Pathfinder</a>.</p>
+<h2 id="local-types-window">Local Types window</h2>
+<div class="hint hint-info"><p>While working in the Local Types view, the actions available under the <strong>Edit</strong>, <strong>Jump</strong> and <strong>Search</strong> menus may differ from those in other views. For more information, see <a href="../reference/menu-bar-actions.html#view-dependent-menus">View-Dependent Menus</a>.</p></div>
+<p>The Local Types window serves as your central hub for managing custom data types within your IDA database. It allows you to create and edit custom types—such as structures, unions, and enumerations—and import definitions from loaded type libraries.</p>
+<p><img alt="Local Types view" src="../../../gitbook/assets/local-types.png" /></p>
+<p>Each database has a local type library embedded into it. This type library (til) is used to store types that are local to the current database. They are usually created by parsing a header file.</p>
+<div class="hint hint-info"><p>As of IDA 9.0, the legacy <strong>Structure and Enums windows have been removed</strong> and their functionality consolidated by the Local types window. This view serves as a centralized place for all type-related actions.</p></div>
+<h3 id="local-types-essentials">Local types essentials</h3>
+<p>In the Local types view, you can directly manage custom data types:</p>
+<ul>
+<li>the existing types can be modified (the default hotkey is <kbd>Ctrl</kbd>+<kbd>E</kbd>, context menu <strong>Edit type...</strong>)</li>
+<li>the existing types can be deleted (the default hotkey is <kbd>Del</kbd>, context menu <strong>Delete type...</strong>)</li>
+<li>new types can be added (the default hotkey is <kbd>Ins</kbd>, context menu <strong>Add type...</strong>)</li>
+<li>multiple types can be added at once by parsing declarations (context menu <strong>Parse declarations...</strong>)</li>
+</ul>
+<p>Please note that <kbd>Ins</kbd> can be used to add many types at once. For that the user just needs to enter multiple declarations, one after another in the dialog box.</p>
+<p>However, <kbd>Ctrl</kbd> + <kbd>E</kbd> permits for editing of one type at a time. This may cause problems with complex structure types with nested types. Nested types will not be saved by <kbd>Ctrl</kbd> + <kbd>E</kbd>.</p>
+<p>If the edited type corresponds to an idb type (struct or enum), then the corresponding type will be automatically synchronized.</p>
+<p>Some types in this list are created automatically by IDA. They are copies of the types defined in the <a href="subviews.html#local-types-window">Local Types</a> views. Such types are displayed in gray, as if they are disabled.</p>
+<p>Types displayed in black are considered as C level types. Read <a href="../../types/concepts/assembler-level-and-c-level-types.html">more</a>.</p>
+<p>Each type in the local type library has an ordinal number and may have a name.</p>
+<p>Be careful when deleting existing types because if there are references to them, they will be invalidated.</p>
+<p>A local type can be mapped to another type. Such an operation deletes the existing type and redirects all its references to the destination type. Circular dependencies are forbidden. In the case of a user mistake, a mapped type can be deleted and recreated with the correct information.</p>
+<h3 id="related-topics_5">Related topics</h3>
+<ul>
+<li><a href="../../types/how-tos/working-with-types.html">Working with Types</a></li>
+<li><a href="subviews.html#type-libraries-window">Type libraries window</a></li>
+<li><a href="../../types/concepts/cpp-type-details.html">C++ type details</a></li>
+</ul>
+<h2 id="type-libraries-window">Type libraries window</h2>
+<p><img alt="Type libraries view" src="../../../gitbook/assets/type-libraries.png" /></p>
+<p>This view displays the currently loaded type libraries and allows you to load or unload them as needed.</p>
+<p>The standard type libraries contain type definitions from the standard C header supplied with compilers. Usually, IDA tries to determine the target compiler and its type libraries automatically but if it fails, this window allows you to load the appropriate type library.</p>
+<h3 id="loadingunloading-additional-libraries">Loading/unloading additional libraries</h3>
+<p>To load new libraries, right-click in the view and click <strong>Load type library...</strong> in the context menu or press <kbd>Ins</kbd>. Similarly, use <strong>Unload type library(ies)...</strong> to remove it from the list.</p>
+<h3 id="configure-compiler-and-memory-model">Configure compiler and memory model</h3>
+<p>Don't forget to specify the compiler and memory model in the compiler setup (Options → Compiler...) dialog box.</p>
+<h3 id="local-types-bookmarks">Local Types bookmarks</h3>
+<p>Check <a href="../troubleshooting/various-dialog-help-messages.html#choose-marked-location">Choose marked location</a> help message.</p>
+<h2 id="strings-window">Strings window</h2>
+<p>The Strings view contains all strings in the program. However, if a range of addresses was selected before opening the window, only the selected range will be examined for strings.</p>
+<p>The columns display the following information:</p>
+<ul>
+<li><strong>Address</strong></li>
+<li><strong>Length</strong> in bytes</li>
+<li><strong>Type</strong>:</li>
+<li><code>C</code> for standard 8-bit strings, or</li>
+<li><code>C16</code> for Unicode (UTF-16)</li>
+<li><strong>String</strong> text</li>
+</ul>
+<p><img alt="Strings view" src="../../../gitbook/assets/strings.png" /></p>
+<h3 id="strings-view-options">Strings view options</h3>
+<p>You can set up the list parameters by clicking <strong>Setup</strong> in the context menu.</p>
+<p>The list always contains strings defined in the program, regardless of the settings in this dialog box, but the user can ask IDA to display strings not yet explicitly defined as strings.</p>
+<p>The following parameters are available:</p>
+<h4 id="display-only-defined-strings">Display only defined strings</h4>
+<p>If checked, IDA will display only strings explicitly marked as string items (using the convert to string (action <code>MakeStrlit</code>) command). In this case, the other checkboxes are ignored.</p>
+<h4 id="ignore-instructionsdata-definitions">Ignore instructions/data definitions</h4>
+<p>If checked, IDA will ignore instruction/data definitions and will try to treat them as strings. If it can build a string with the length greater than the minimal length, the string will be displayed in the list. This setting is ignored if 'only defined strings' is on.</p>
+<h4 id="strict-ascii-7-bit-strings">Strict ASCII (7-bit) strings</h4>
+<p>If checked, only strings containing exclusively 7-bit characters (8th bit must be zero) will be added to the list. Please note that the user can specify which characters are accepted in the strings by modifying the StrlitChars parameter in the <a href="configuration-files.html">ida.cfg</a> file. This setting is ignored if 'only defined strings' is on.</p>
+<h4 id="allowed-string-types">Allowed string types</h4>
+<p>Allows the user to specify the string types included in the list. This setting is ignored if 'only defined strings' is on.</p>
+<h4 id="minimal-string-length">Minimal string length</h4>
+<p>The minimal length the string must have to be added to the list.</p>
+<div class="hint hint-info"><p>Click <strong>Rebuild…</strong> from the context menu to refresh the list after changing the options.</p></div>
+<h2 id="stack-variables-window">Stack variables window</h2>
+<p>The Stack view displays local variables and function parameters for the currently analyzed function. It allows you to view, create, edit, and rename stack variables for the current function. To open it:</p>
+<ul>
+<li>Go to <strong>Edit → Functions → Stack variables…</strong> or press <kbd>Ctrl</kbd> + <kbd>K</kbd></li>
+<li>Double-click or press <kbd>Enter</kbd> on a stack variable (in the Pseudocode or Disassembly/IDA View).</li>
+</ul>
+<p><img alt="Stack variables view" src="../../../gitbook/assets/stack-variables.png" /></p>
+<h2 id="bookmarks-window">Bookmarks window</h2>
+<p>This view displays list of all bookmarks and allows you to manage them. In IDA, bookmarks can be placed on any address in the database, so you can use them to quickly find a location.</p>
+<p><img alt="Bookmarks view" src="../../../gitbook/assets/bookmarks.png" /></p>
+<p>In the IDA View, bookmarks are shown in the arrows panel. The <strong>active bookmark</strong> is highlighted in celadon and marked with a star icon. Double-clicking an active bookmark will remove it.</p>
+<p><img alt="Active bookmarks in the IDA View" src="../../../gitbook/assets/active-bookmark.png" /></p>
+<h3 id="adding-bookmarks">Adding bookmarks</h3>
+<p>You can add a bookmark to the selected location from <strong>Jump → Mark position</strong> to every address-based view (IDA View, Hex View and Pseudocode), as well to the Local types view. In the opened dialog, enter the bookmark description and click <strong>OK</strong>.</p>
+<h3 id="creating-folders">Creating folders</h3>
+<p>To organize your bookmarks into folders, select the chosen bookmarks, right-click in the view and click <strong>Create folder with items...</strong> in the context menu or press <kbd>Ins</kbd>.</p>
+<h2 id="notepad-window">Notepad window</h2>
+<p>The Notepad window is a convenient place to store general notes related to the current database. All notes entered here are automatically saved within the database itself.</p>
+<p><img alt="Notepad view" src="../../../gitbook/assets/notepad.png" /></p>
+<h3 id="common-shortcuts">Common shortcuts</h3>
+<ul>
+<li><kbd>Alt</kbd> + <kbd>T</kbd> search for text</li>
+<li><kbd>Ctrl</kbd> + <kbd>T</kbd> repeat the last search</li>
+</ul>
+<h2 id="dsc-index-window">DSC Index window</h2>
+<p>Represents the layout/state of the <a href="../../disassembler/concepts/dsc/dsc-workflow.html">Apple Dyld Shared Caches</a> the reverser is working with.</p>
+<p>(This window is only available when working with DSC's; it wouldn't really make sense in other circumstances)</p>
+<h2 id="problems-window">Problems window</h2>
+<p>The Problems window contains the <a href="../troubleshooting/problems-list.html">list</a> of all problems encountered by IDA during disassembling the program. You can jump to a problem by pressing <kbd>Enter</kbd>. The selected problem will be deleted from the list.</p>
+<p><img alt="Problems view" src="../../../gitbook/assets/problems.png" /></p>
+<h2 id="patched-bytes-window">Patched bytes window</h2>
+<p>The Patched bytes view shows the list of the patched locations in the database. It also allows you to revert modifications selectively.</p>
+<p><img alt="Patched bytes view" src="../../../gitbook/assets/patched-bytes.png" /></p>
+<h3 id="reverting-changes">Reverting changes</h3>
+<p>Select location(s) and click <strong>Revert…</strong> from the context menu to revert this modification.</p>
+<h3 id="patching-bytes">Patching bytes</h3>
+<p>You can change individual bytes via <strong>Edit → Patch program → Change byte…</strong>.</p>
+<h2 id="navigation-history-window">Navigation history window</h2>
+<p>This view displays the saved navigation history. When <strong>history sharing is enabled</strong> (default setting, that can be changed under <strong>Options → General → Browser</strong>), it shows a shared history stack across multiple views (Disassembly, Pseudocode, Local Types, and Stack). Otherwise, it displays the navigation history for the currently active widget only. The <strong>bolded</strong> entry indicates the current cursor position.</p>
+<h3 id="enabledisable-history-sharing">Enable/disable history sharing</h3>
+<p>History sharing is enabled by default. You can enable or disable this behavior in <strong>Options → General → Browser</strong>.</p>
+<h2 id="undo-history-window">Undo history window</h2>
+<p>This view shows the history of all undo actions.</p>
+<p>Double clicking on a line reverts the database to the state <strong>before</strong> the corresponding action.</p>
+<p><img alt="Undo history view" src="../../../gitbook/assets/undo-history.png" /></p>
+<h3 id="truncate-history">Truncate history</h3>
+<p>It is possible to truncate the undo history by using the corresponding context menu command <strong>Truncate history</strong>. The undo information for the selected action will be removed together with the information about all preceding actions.</p>
+<h3 id="style-indicators">Style indicators</h3>
+<p>The redoable user actions are displayed in <em>italics</em>. The current position in the undo buffers is displayed in <strong>bold</strong>; it usually denotes the first redoable user action.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/user-interface/concepts/index.html"><span>Previous</span>Concepts</a><a class="pager-next" href="../../../core/user-interface/concepts/desktops.html"><span>Next</span>Desktops</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/user-interface/concepts/subviews.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

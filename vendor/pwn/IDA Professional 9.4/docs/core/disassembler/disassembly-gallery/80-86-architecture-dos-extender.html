@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>80×86 Architecture: DOS Extender · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="8086-architecture-dos-extender">80×86 Architecture : DOS Extender</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>00003F20
+00003F20 ; =============== S U B R O U T I N E =======================================
+00003F20
+00003F20
+00003F20                 public start
+00003F20 start           proc far
+00003F20                 call    sub_1050
+00003F25                 or      eax, eax
+00003F27                 jz      loc_3F3E
+00003F2D                 lea     edx, large aDpmiServerInit ; &quot;DPMI server initialization error -- out&quot;...
+00003F33                 mov     ah, 9
+00003F35                 int     21h             ; DOS - PRINT STRING
+00003F35                                         ; DS:DX -&gt; string terminated by &quot;$&quot;
+00003F37                 xor     eax, eax
+00003F39                 jmp     locret_3F44
+00003F3E ; ---------------------------------------------------------------------------
+00003F3E
+00003F3E loc_3F3E:                               ; CODE XREF: start+7↑j
+00003F3E                 lea     eax, large SetVectors
+00003F44
+00003F44 locret_3F44:                            ; CODE XREF: start+19↑j
+00003F44                 retf
+00003F44 start           endp
+00003F44
+00003F44 _text           ends
+00003F44
+00003F44
+00003F44                 end start
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/atmel-oak-dsp.html"><span>Previous</span>Atmel OAK DSP</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/80-86-architecture-watcom-runtime.html"><span>Next</span>80×86 Architecture: Watcom Runtime</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/80-86-architecture-dos-extender.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

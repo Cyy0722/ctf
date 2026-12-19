@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TMS 320c5 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="tms-320c5">TMS 320c5</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>cseg:0030
+cseg:0030 ; =============== S U B R O U T I N E =======================================
+cseg:0030
+cseg:0030
+cseg:0030 sub_cseg_30:
+cseg:0030                 bitt    *br0+, ar7
+cseg:0031                 bldd    #Reserved_0, byte_dseg_7F
+cseg:0033                 bldd    #Reserved_0, *br0+, ar7
+cseg:0035                 bldd    byte_dseg_7F, #Reserved_0
+cseg:0037                 bldd    *br0+, #Reserved_0, ar7
+cseg:0039                 bldd    bmar, byte_dseg_7F
+cseg:003A                 bldd    bmar, *br0+, ar7
+cseg:003B                 bldd    byte_dseg_7F, bmar
+cseg:003C                 bldd    *br0+, bmar, ar7
+cseg:003D                 bldp    byte_dseg_7F
+cseg:003E                 bldp    *br0+, ar7
+cseg:003F                 blpd    #start, byte_dseg_7F
+cseg:0041                 blpd    #start, *br0+, ar7
+cseg:0043                 blpd    bmar, byte_dseg_7F
+cseg:0044                 blpd    bmar, *br0+, ar7
+cseg:0045                 bsar    16
+cseg:0046                 cala
+cseg:0047                 calad
+cseg:0048                  call    start, *br0+, ar7
+cseg:004A                 calld   start, *br0+, ar7
+cseg:004C                  cc      start, geq,bio
+cseg:004E                 ccd     start, eq,bio
+cseg:0050                  clrc    ovm
+cseg:0051                  clrc    sxm
+cseg:0052                 clrc    hm
+cseg:0053                 clrc    tc
+cseg:0054                 clrc    c
+cseg:0055                 clrc    cnf
+cseg:0056                 clrc    intm
+cseg:0057                 clrc    xf
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/tms-320c2-coff.html"><span>Previous</span>TMS 320c2 COFF</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/tms-320c54.html"><span>Next</span>TMS 320c54</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/tms-320c5.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

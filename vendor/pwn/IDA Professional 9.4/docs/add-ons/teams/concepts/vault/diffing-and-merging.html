@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffing &amp; Merging · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="diffing-merging">Diffing &amp; Merging</h1>
+<h2 id="idas-diff-mode">IDA's diff mode</h2>
+<p>The IDA diff mode lets the user compare two databases, in a traditional "diff" fashion: essentially a two-panel window, showing the unmodified file on the left and the version with your changes on the right.</p>
+<p>After performing reverse-engineering work on an IDA database, you can review the resulting changes using a special diff mode. To access it, right-click within the database and select Diff against… from the context menu.</p>
+<h2 id="diff-and-merge-differences">Diff and Merge Differences</h2>
+<p>It is important to note the difference between the terms "diff" and "merge".</p>
+<p>Through the docs, these terms sometimes are used interchangeably. This is because to IDA, a diff is just a specialized merge. Both diffing and merging are handled by IDA's "merge mode", which involves up to 3 databases, one of which <em>can</em> be modified to contain the result of the merge.</p>
+<p>A diff is simply a merge operation that involves only 2 databases, neither of which are modified.</p>
+<p>This is why often times you will see the term "merge" used in the context of a diff. In this case "merge" is referring to IDA's "merge mode", rather than the process of merging multiple databases together into a combined database.</p>
+<h2 id="using-ida-as-a-diffing-tool">Using IDA as a diffing tool</h2>
+<p>Performing a merge between two IDA databases is substantially different from, for example, merging two text files. A change in a chunk of text file will not have an impact on another chunk.</p>
+<p>IDA databases are not so simple. A change in one place in an idb will often have an impact on another place. For example, if a structure <code>mystruct</code> changed between two databases, it will have an impact not only on the name of the structure, but on cross-references to structure members, function prototypes, etc.</p>
+<p>This is why IDA's merge mode is split into a strict series of "steps":</p>
+<p>Within a single step it is possible to go forward &amp; backward between different chunks. But because of possible inter-dependencies between steps, it is not possible to move backwards between steps, you can only go forward:</p>
+<p>Since IDA's diff mode is just a variation of its merge mode, diffing databases is also subject to this sequential application of steps in order to view certain bits of information. That is why, in some steps (e.g., the "Disassembly/Items") IDA might not report some changes that were performed at another level.</p>
+<p>For instance, if a user marked a function as <code>noret</code>, the listings that will be shown in "Disassembly/Items" step, will not advertise that there was a change at that place (even though the <code>"Attributes: noreturn"</code> is visible in the left-hand listing), only the changes to the instructions (and data, ...) are visible in the current step:</p>
+<p>The change will, however, be visible at a later step (i.e., "Functions/Registry"):</p>
+<div class="hint hint-info"><p>The changes applied during the "diff" process are only temporary. Exiting IDA (at any moment) will not alter the files being compared.</p></div>
+<div class="hint hint-info"><p>Learn more about merging steps <a href="merge-steps.html">here</a>.</p></div>
+<h3 id="merging-concurrent-modifications-conflicts">Merging concurrent modifications (conflicts)</h3>
+<p>As with any collaborative tool, it may happen that two coworkers work on the same dataset (e.g., IDA database), and make modifications to the same areas, resulting in "conflicts". Conflicts must be "resolved" prior to committing.</p>
+<p>To do that, right-click and pick one of the "resolve" options:</p>
+<p>The Teams add-on for IDA Pro provides the following merge strategies.</p>
+<h3 id="interactive-merging">Interactive merging</h3>
+<p>If the option that was chosen (e.g., <a href="../../how-tos/working-with-vault/resolving-conflicts.html#interactive-merge-mode">Interactive merge mode</a>) requires user interaction due to conflicts, IDA will show in 3-pane "merge" mode.</p>
+<p>When a conflict is encountered, you'll have the ability to pick, for all conflicts, which change should be kept (yours, or the other). Every time you pick a change (and thus resolve a conflict), IDA will proceed with the merging, applying all the non-conflicting changes it can, until the next conflict - if any. When all conflicts are resolved, you can leave IDA, and the new resulting file is ready to be submitted.</p>
+<h3 id="the-progress-widget">The "Progress" widget</h3>
+<p>Represents the current <a href="diffing-and-merging.html#using-ida-as-a-diffing-tool">step</a> in the diff process.</p>
+<h3 id="the-left-panel">The left panel</h3>
+<p>Shows the "untouched" version of the database (i.e., the one without your changes)</p>
+<h3 id="the-right-panel">The right panel</h3>
+<p>Shows your version of the database (i.e., featuring your changes)</p>
+<h3 id="diff-region-details">Diff region details</h3>
+<p>Notice how both panels have a little area at the bottom, that is labeled "Details".</p>
+<p>Details are available on certain steps of the diffing process, and provide additional information about the change that is currently displayed.</p>
+<h3 id="the-diffing-toolbar">The "diffing" toolbar</h3>
+<p>The actions in the toolbar are:</p>
+<ul>
+<li><strong>Previous chunk</strong>: Move to the previous change</li>
+<li><strong>Center chunk</strong>: Re-center the panels to show the current chunk (useful if you navigated around to get more context)</li>
+<li><strong>Next chunk</strong>: Move to the next change</li>
+<li><strong>Proceed to the next step</strong>: Move to the next step <a href="diffing-and-merging.html#using-ida-as-a-diffing-tool">step</a> in the diffing process</li>
+<li><strong>Toggle 'Details'</strong>: Toggle the visibility of the "Details" widgets in the various panels (note that some steps do not provide details, so even if the "Details" are requested, they might not be currently visible)</li>
+</ul>
+<p>Using actions in the toolbar, you can iterate through the differences between the two databases, with each change shown in context as if viewed through a normal IDA window.</p>
+<h2 id="whats-next">What's next?</h2>
+<ul>
+<li>Ready to <a href="../../getting-started/">Get Started</a>?</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/teams/concepts/vault/teams-ui.html"><span>Previous</span>Teams UI</a><a class="pager-next" href="../../../../add-ons/teams/concepts/vault/users-permissions.html"><span>Next</span>Users Permissions</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/teams/concepts/vault/diffing-and-merging.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

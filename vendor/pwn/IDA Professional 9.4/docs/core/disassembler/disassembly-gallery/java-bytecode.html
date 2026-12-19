@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java Bytecode · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="java-bytecode">Java Bytecode</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>// Segment type: Pure code
+  public synchronized void reset()
+  max_stack 4
+  max_locals 2
+  {
+    invokestatic java.security.IdentityScope.getSystemScope()
+                                               // CODE XREF: &lt;init&gt;+5↑P
+    astore_1 // met004_slot001
+    aload_1 // met004_slot001
+    instanceof sun.security.provider.IdentityDatabase
+    ifeq met004_47
+    aload_0 // met004_slot000
+    aload_1 // met004_slot001
+    checkcast sun.security.provider.IdentityDatabase
+    putfield scope
+    aload_0 // met004_slot000
+    new java.lang.StringBuffer
+    dup
+    ldc &quot;installing &quot;
+    invokespecial java.lang.StringBuffer.&lt;init&gt;(java.lang.String)
+    aload_1 // met004_slot001
+    invokevirtual java.lang.StringBuffer.append(java.lang.Object)
+    ldc &quot; as the scope for signers.&quot;
+    invokevirtual java.lang.StringBuffer.append(java.lang.String)
+    invokevirtual java.lang.StringBuffer.toString()
+    invokevirtual debug(java.lang.String)
+    goto met004_53
+
+met004_47:                                     // CODE XREF: reset+8↑j
+    aload_0 // met004_slot000
+    ldc &quot;no signer scope found.&quot;
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/intel-ia-64-itanium.html"><span>Previous</span>Intel IA-64 (Itanium)</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/angstrem-kr-1878.html"><span>Next</span>Angstrem KR 1878</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/java-bytecode.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

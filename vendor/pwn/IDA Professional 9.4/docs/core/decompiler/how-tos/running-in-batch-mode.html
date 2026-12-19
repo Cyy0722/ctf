@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running in Batch Mode · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="run-the-decompiler-in-batch-mode">Run the Decompiler in Batch Mode</h1>
+<p>The decompiler supports the <strong>batch mode operation</strong> with the text and GUI versions of IDA. All you need is to specify the <code>-Ohexrays</code> switch in the command line. </p>
+<h2 id="step-1-understanding-the-switch-format">Step 1: Understanding the Switch Format</h2>
+<p>All batch mode configuration is passed through a single command-line switch. The format of this switch is:</p>
+<div class="codehilite"><pre><span></span><code>-Ohexrays:-option1:-option2...:outfile:func1:func2\...
+</code></pre></div>
+
+<h2 id="step-2-choose-your-options">Step 2: Choose Your Options</h2>
+<p>Select the options relevant to your use case; all are optional.</p>
+<ul>
+<li><strong><code>-new</code></strong> decompile only if output file does not exist</li>
+<li><strong><code>-nosave</code></strong> do not save the database (idb) file after decompilation</li>
+<li><strong><code>-errs</code></strong> send problematic databases to hex-rays.com</li>
+<li><strong><code>-lumina</code></strong> use Lumina server</li>
+<li><strong><code>-mail=my@mail.com</code></strong> your email (meaningful if <strong><code>-errs</code></strong> option is
+    used)</li>
+</ul>
+<p>The output file name can be prepended with <strong><code>+</code></strong> to append to it. If the specified file extension is invalid, <strong><code>.c</code></strong> will be used.</p>
+<h2 id="step-3-specify-functions-to-decompile">Step 3: Specify Functions to Decompile</h2>
+<p>The functions to decompile can be specified by their <strong>addresses</strong> or <strong>names</strong>.</p>
+<p>The <code>ALL</code> keyword means all non-library non-trivial functions. </p>
+<p><strong>Example</strong>:</p>
+<div class="codehilite"><pre><span></span><code>idat -Ohexrays:-errs:-mail=john@mail.com:outfile:ALL -A input
+</code></pre></div>
+
+<p>The example above will decompile all non-library, non-trivial (having more than one instruction)
+functions to <code>outfile.c</code>. In the case of an error, the <strong>.idb</strong> file will be sent to <strong>hex-rays.com</strong>. The <code>-A</code> switch is necessary to avoid the initial dialog boxes.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/decompiler/how-tos/index.html"><span>Previous</span>How-tos</a><a class="pager-next" href="../../../core/decompiler/how-tos/microcode-view.html"><span>Next</span>Working with Microcode</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/decompiler/how-tos/running-in-batch-mode.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Z8 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="z8">Z8</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>code:0000000C
+code:0000000C ; =============== S U B R O U T I N E =======================================
+code:0000000C
+code:0000000C
+code:0000000C                 ; public start
+code:0000000C start:
+code:0000000C
+code:0000000C ; FUNCTION CHUNK AT code:00000139 SIZE 00000016 BYTES
+code:0000000C
+code:0000000C                 ld      p2m, #0         ; Port 2 mode register
+code:0000000F                 ld      p3m, #1         ; Port 3 mode register
+code:00000012                 ld      p01m, #4        ; Ports 0-1 mode register
+code:00000015                 ld      ipr, #1Ch       ; Interrupt priority register
+code:00000018                 ld      imr, #21h ; &#39;!&#39; ; Interrupt mask register
+code:0000001B                 ld      R4, #0Fh
+code:0000001E                 ld      R5, #0Fh
+code:00000021                 ld      R6, #0Fh
+code:00000024                 srp     #10h
+code:00000026                 .rp 10h
+code:00000026
+code:00000026                 ; public Start
+code:00000026 Start:                                  ; Program control flags
+code:00000026                 clr     flags
+code:00000028                 ld      spl, #40h ; &#39;@&#39; ; Stack pointer low byte
+code:0000002B                 clr     irq             ; Interrupt request register
+code:0000002D                 ei
+code:0000002E                 ld      R32, #10h
+code:00000031                 ld      R31, #0Fh
+code:00000033
+code:00000033                 ; public zero
+code:00000033 zero:                                   ; CODE XREF: start+2B↓j
+code:00000033                 clr     @R32
+code:00000035                 inc     R32
+code:00000037                 djnz    R31, zero
+code:00000039                 ld      p2, #0FFh       ; Port 2
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/z380-coff-file-format.html"><span>Previous</span>Z380 COFF File Format</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/z80.html"><span>Next</span>Z80</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/z8.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

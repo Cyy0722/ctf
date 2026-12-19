@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xref Graph · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="xref-graph">Xref Graph</h1>
+<div class="hint hint-info"><p>Starting with IDA 9.2, the external <em>qwingraph</em> used to make graphs has been replaced with a native and interactive graphing tool, <strong>Xref Graph</strong>.</p></div>
+<p>The integrated <strong>Xref Graph</strong> visualizes cross-reference relationships between code and data elements in a binary through an interactive interface. Xref Graph is available right out of the box via <strong>View → Graphs → Xrefs to|from</strong> and <strong>View → Graphs → Manage...</strong>.</p>
+<h2 id="core-features">Core Features</h2>
+<ul>
+<li>Interactive graph visualization of cross-references</li>
+<li>Multiple node types (code, data, imports) with distinct visual styling and cues</li>
+<li>Filtering options to focus your analysis</li>
+<li>Force-directed layout with interactive adjustment, or aligned hierarchical layout</li>
+<li>Multiple savable graphs per database</li>
+<li>Fully supported dark theme</li>
+</ul>
+<h2 id="how-to-use-xref-graph">How to use Xref Graph</h2>
+<h3 id="finding-call-paths">Finding call paths</h3>
+<ol>
+<li>Use <strong>View → Open Subviews → <a href="../../user-interface/concepts/subviews.html#pathfinder">Pathfinder</a></strong> to select and add start, end, and optional intermediate points (waypoints). For example, if you want to see all possible ways from <code>main</code> to <code>LogError</code>, but want to exclude <code>Socket::Listen</code>, add <code>main</code> and <code>LogError</code> as start and end points, and add <code>Socket::Listen</code> to the <em>Excluded</em> list.</li>
+</ol>
+<p><img alt="Prepare pathfinding" src="assets/prepare-path-finding.png" /></p>
+<ol start="2">
+<li>Then <a href="pathfinder.html#visualizing-results">visualize</a> all matching paths in the graph by pressing <strong>Graph</strong> button. After this, you will get a hierarchical graph in which the start and end points, as well as any waypoints, are highlighted with a color scheme. By default, the graph is static, with all nodes pinned, but this can be changed using <a href="#xref-graph-basic-controls">standard methods</a>.</li>
+</ol>
+<p><img alt="Path on graph" src="assets/path-on-graph.png" /></p>
+<h3 id="exploring-functions-with-aligned-graph">Exploring functions with aligned graph</h3>
+<p>You can also start your exploration from the selected entry point.</p>
+<ol>
+<li>Place the cursor on a function, for example, <code>main</code> — and invoke <strong>Xrefs graph from...</strong>. </li>
+</ol>
+<p><img alt="Unaligned graph" src="assets/big-main-graph-not-aligned.png" /></p>
+<p>Large graphs can be hard to read and confusing in the default layout.</p>
+<ol start="2">
+<li>If the initial graph looks cluttered, press <code>L</code> and get a much cleaner, better-aligned, and static graph.</li>
+</ol>
+<p><img alt="Aligned graph" src="assets/big-main-graph-aligned.png" /></p>
+<ol start="3">
+<li>Zoom in with the mouse wheel and take a closer look at the nodes.</li>
+</ol>
+<p><img alt="Zoomed aligned graph" src="assets/big-main-graph-aligned-part.png" /></p>
+<p>Zooming in also reveals the small icons on each node — see <a href="#visual-cues">Visual Cues</a> for what each one means.</p>
+<h2 id="visual-cues">Visual Cues</h2>
+<p>Nodes display small icons in their headers to indicate associated annotations:</p>
+<ul>
+<li><strong>Bookmark</strong> — the node has a bookmark set at that address. Click the icon to open the Bookmarks view filtered to that node.</li>
+<li><strong>Breakpoint</strong> — a breakpoint is set at that address. Click the icon to open the Breakpoints view filtered to that node.</li>
+<li><strong>Comment</strong> — the node has a comment attached. Click the icon to open a dialog with comments.</li>
+<li><strong>More references</strong> - nodes that have cross-references to or from addresses not yet added to the graph are marked with an indicator, signaling that the node has more connections to explore. Click the up or down chevron to open a chooser for adding those xrefs, equivalent to <a href="../../../ida-actions/XrefGraphChooseXrefs.html"><strong>Add xrefs...</strong></a> action filtered to a single direction. One, two, or three chevrons indicate the approximate number of references for this node that have not yet been added to the graph. The more references are missing, the more chevrons are shown, with three chevrons indicating the maximum level. The threshold values for the chevrons can be <a href="#options">adjusted</a>.</li>
+</ul>
+<p><img alt="Node Header with all cues" src="assets/node-with-all-cues.png" /></p>
+<h2 id="xref-graph-basic-controls">Xref Graph Basic Controls</h2>
+<ul>
+<li><strong>Move nodes around</strong>: Click and drag a selected node</li>
+<li><strong>Pan</strong>: Click and drag graph background to move the whole graph. Hold <kbd>Shift</kbd> while dragging to pan without accidentally selecting and moving nodes.</li>
+<li><strong>Zoom</strong>: Hold <kbd>Ctrl</kbd>/<kbd>CMD</kbd> while scrolling to zoom in/out</li>
+<li><strong>Jump to address</strong>: Double-click a node to navigate to the corresponding item in the IDA View</li>
+<li><strong>Layout</strong>: Use the <kbd>Space</kbd> key to pause or resume the layout mechanism</li>
+<li><strong>Pin</strong>: Press <kbd>P</kbd> to pin the node in place</li>
+<li><strong>Search</strong>: Press <kbd>Ctrl</kbd>/<kbd>CMD</kbd>+<kbd>F</kbd> to navigate to the Search Bar and search for nodes by name</li>
+</ul>
+<h3 id="adding-and-removing-nodes">Adding and Removing Nodes</h3>
+<p>You can add or remove nodes from the graph using the right-click context menu on a node, or by using the following shortcuts with one or more nodes selected:</p>
+<ul>
+<li>Press <kbd>A</kbd> to add all cross-referenced nodes (<strong>A</strong>ll Xrefs)</li>
+<li>Press <kbd>F</kbd> to add nodes referenced by the selected nodes (Xrefs <strong>F</strong>rom)</li>
+<li>Press <kbd>T</kbd> to add nodes that reference the selected nodes (Xrefs <strong>T</strong>o)</li>
+<li>Press <kbd>X</kbd> to open a chooser dialog for selecting specific cross-references (<strong>X</strong>ref from or to)</li>
+<li>Press <kbd>D</kbd> to delete the selected nodes (<strong>D</strong>elete)</li>
+</ul>
+<h3 id="components-of-the-main-graph-view">Components of the main graph view</h3>
+<h4 id="nodes">Nodes</h4>
+<p>Nodes are color-coded by type:</p>
+<ul>
+<li><strong>Blue</strong>: Code (functions, instructions)</li>
+<li><strong>Green</strong>: Data (variables, structures)</li>
+<li><strong>Pink</strong>: Imports (external references)</li>
+</ul>
+<p>Each node displays the name of the element it represents.</p>
+<h4 id="information-display">Information Display</h4>
+<ul>
+<li><strong>Node information</strong>: Hover over a node to see its name, address, type, and cross-reference count in the top-left corner.</li>
+<li><strong>Edge information</strong>: Hover over an edge to see its source, destination, and reference type.</li>
+</ul>
+<h2 id="fit-to-viewport">Fit to viewport</h2>
+<p>The Fit to viewport option adjusts the view to optimally display content:</p>
+<ul>
+<li><kbd>W</kbd> (Now) — Fits selected nodes to the viewer; if no nodes are selected, it fits the entire graph.</li>
+<li><kbd>Shift</kbd>+<kbd>W</kbd> (Always) — Enables continuous fitting to the viewer.</li>
+</ul>
+<h2 id="aligning-nodes">Aligning nodes</h2>
+<p>You can rearrange nodes into a hierarchical layout, placing ancestor nodes above their descendants for a clearer tree-like view. To do so, choose <a href="../../../ida-actions/XrefGraphAlignLayout.html"><strong>Align</strong></a> from the context menu or press <kbd>L</kbd>.</p>
+<p><img alt="Default layout" src="assets/default-layout-xrefgraph.png" />
+<img alt="Aligned layout" src="assets/aligned-layout.png" /></p>
+<h2 id="xref-graph-manager">Xref graph manager</h2>
+<p>You can open Xref Graph manager via <strong>View → Graphs → Manage...</strong>.</p>
+<p><img alt="Xref Graph Manager" src="assets/xref-graph-manager.png" /></p>
+<p>The manager is a dirtree widget that lets you do all the usual things with graphs:</p>
+<ul>
+<li>open graphs in a new tab, or switch to a graph if it is already open;</li>
+<li>delete graphs (or folders containing graphs) using the <kbd>Del</kbd> key;</li>
+<li>create new graphs with the <kbd>Ins</kbd> key, using the current address as the starting point;</li>
+<li>rename graphs using <kbd>F2</kbd> or <kbd>Ctrl</kbd>/<kbd>CMD</kbd>+<kbd>E</kbd>;</li>
+<li>create a copy of a graph using the <strong>Duplicate</strong> action;</li>
+<li>rearrange and organize graphs into folders however you prefer;</li>
+<li>view the number of nodes in the graph.</li>
+</ul>
+<p>By default, newly created paths (marked with <code>P</code>) are placed in the <code>Paths</code> folder.</p>
+<h2 id="additional-elements">Additional elements</h2>
+<h3 id="minimap">Minimap</h3>
+<p>Press <kbd>M</kbd> to toggle the minimap, which shows an overview of the entire graph and helps with navigation in large graphs. The minimap highlights the current viewport area for easy orientation.</p>
+<h3 id="search-bar">Search Bar</h3>
+<p>Press <kbd>S</kbd> to toggle the Search Bar and Layout button.</p>
+<h3 id="options-panel">Options Panel</h3>
+<p>Press <kbd>O</kbd> to toggle the options panel, which includes:</p>
+<h4 id="filters">Filters</h4>
+<p>The filters section allows you to control which elements are displayed:</p>
+<ul>
+<li><strong>Node name filter</strong> - Filter nodes by name</li>
+<li><strong>Filter orphan nodes</strong> - Hide nodes with no visible connections</li>
+<li><strong>Edge type filters</strong> - Show/hide specific edge types (Read, Write, Offset, Code)</li>
+<li><strong>Node type filters</strong> - Show/hide specific node types (Code, Data, Import)</li>
+</ul>
+<p>The number of filtered (hidden) nodes is displayed at the top of the filter panel.</p>
+<h2 id="options">Options</h2>
+<p>Go to <strong>Options → General → Graph</strong> tab to configure the graph display parameters in the Xref Graph section:</p>
+<ul>
+<li><strong>Max node name length</strong>: Maximum characters displayed in a node label</li>
+<li><strong>Nodes count threshold</strong>: Maximum number of nodes loaded automatically into a new xref graph</li>
+<li><strong>Few missing xrefs threshold</strong>: Nodes with fewer missing xrefs than this show the "low amount" indicator. Higher values widen the "low" band (for chevrons)</li>
+<li><strong>Many missing xrefs threshold</strong>: Nodes with at least this many missing xrefs show the "high amount" indicator (for chevrons). The displayed count is also capped at this</li>
+</ul>
+<h2 id="low-level-layout-configuration">Low-level Layout Configuration</h2>
+<p>The force-directed graph layout can be customized with the following parameters, stored in the <strong>xref-graph.cfg</strong> file:</p>
+<ul>
+<li><strong>Drag</strong> - Controls how quickly node movement slows down (damping)</li>
+<li><strong>Gravity</strong> - Pulls nodes toward the center of the graph</li>
+<li><strong>Repulsion</strong> - Controls how strongly nodes push each other away</li>
+<li><strong>Spring strength</strong> - Determines how rigidly the edges hold nodes together</li>
+<li><strong>Spring length</strong> - Sets the preferred distance between connected nodes</li>
+<li><strong>Minimum velocity</strong> - Threshold below which node movement stops</li>
+<li><strong>Maximum velocity</strong> - Caps the maximum speed of node movement</li>
+<li><strong>Node mass</strong> - Base mass value for nodes (affects how easily they move)</li>
+<li><strong>Edge mass</strong> - Base mass value for edges (affects how easily group of nodes move)</li>
+<li><strong>Timestep</strong> - Controls the simulation speed</li>
+<li><strong>Theta threshold</strong> - Performance parameter for the Barnes-Hut approximation</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/concepts/proximity-view.html"><span>Previous</span>Proximity view</a><a class="pager-next" href="../../../core/disassembler/concepts/pathfinder.html"><span>Next</span>Pathfinder</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/concepts/xref-graph.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

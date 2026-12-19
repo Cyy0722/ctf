@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation Checklist · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="installation-checklist">Installation Checklist</h1>
+<h2 id="creating-the-mysql-user-and-database">Creating the MySQL user and database</h2>
+<ul>
+<li>[ ] Log in to the MySQL instance:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>sudo mysql -uroot -p
+[sudo] password for aundro:
+Enter password:
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 14306
+Server version: 10.1.48-MySQL-0+deb9u2 Debian 9.13
+</code></pre></div>
+
+<ul>
+<li>[ ] Create the user:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>MySQL [(none)]&gt; create user lumina@localhost;
+Query OK, 0 rows affected (0.00 sec)
+</code></pre></div>
+
+<ul>
+<li>[ ] Set the user password:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>MySQL [(none)]&gt; set password for lumina@localhost = PASSWORD(&#39;&lt;snipped&gt;&#39;);
+Query OK, 0 rows affected (0.00 sec)
+</code></pre></div>
+
+<ul>
+<li>[ ] Grant all privileges to the new user:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>MySQL [(none)]&gt; grant all on *.* to lumina@localhost;
+Query OK, 0 rows affected (0.00 sec)
+</code></pre></div>
+
+<ul>
+<li>[ ] Use native password:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>MySQL [(none)]&gt; ALTER USER lumina@localhost IDENTIFIED WITH mysql_native_password BY &#39;&lt;snipped&gt;&#39;;
+Query OK, 0 rows affected (0.00 sec)
+</code></pre></div>
+
+<ul>
+<li>[ ] Create the database:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>MySQL [(none)]&gt; create database lumina_db;
+Query OK, 1 row affected (0.00 sec)
+MySQL [(none)]&gt; [Ctrl+C] Bye
+</code></pre></div>
+
+<h2 id="new-lumina-server">New Lumina server</h2>
+<ul>
+<li>[ ] Create the Lumina server in the portal. See: <a href="../../../../getting-started/licensing.html#add-servers">Add servers</a></li>
+</ul>
+<h2 id="download-the-required-files">Download the required files</h2>
+<ul>
+<li>[ ] Download the <strong>Lumina server license</strong> and <strong>certificate bundle</strong> from the <a href="https://my.hex-rays.com/dashboard/servers">Servers tab</a>.</li>
+<li>[ ] Download the installers (<strong>Lumina server</strong> and <strong>IDA Pro</strong>) from the <a href="https://my.hex-rays.com/dashboard/download-center/installers/release">Download center</a>.</li>
+</ul>
+<h2 id="installation">Installation</h2>
+<ul>
+<li>[ ] Start the Lumina server installer and follow the steps on the screen.</li>
+<li>[ ] Copy the Lumina server license, the certificate and the private key previously downloaded to the installation directory.</li>
+<li>[ ] Change the license, certificate and private key ownership and access mode:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>&gt;cd /opt/lumina
+&gt;cp .../path/to/lumina_server.crt .
+&gt;cp .../path/to/lumina_server.key .
+&gt;cp .../path/to/lumina_server_&lt;LID&gt;.hexlic .
+&gt;chown lumina:lumina lumina_server.crt lumina_server.key lumina_server_&lt;LID&gt;.hexlic
+&gt;chmod 640 lumina_server.crt lumina_server.key lumina_server_&lt;LID&gt;.hexlic
+</code></pre></div>
+
+<h2 id="initializing-the-database">Initializing the database</h2>
+<p>Choose either the <strong>Lumina</strong> setup or the <strong>Teams</strong> setup (if the Teams add-on is part of your subscription).</p>
+<h3 id="lumina-setup">Lumina setup</h3>
+<p>The Lumina server manages user authentication.</p>
+<ul>
+<li>[ ] Initialize the database:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>&gt;sudo -u lumina ./lumina_server --config-file lumina.conf \
+                                --certchain-file lumina_server.crt \
+                                --privkey-file lumina_server.key \
+                                --recreate-schema lumina lumina
+Hex-Rays Lumina Server v8.0 Hex-Rays (c) 2022-2024
+2022-09-02 10:28:30 Database has been initialized; exiting.
+</code></pre></div>
+
+<h3 id="teams-setup">Teams setup</h3>
+<p>The Teams server (vault server) manages user authentication.</p>
+<ul>
+<li>[ ] Initialize the database:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>&gt;sudo -u lumina ./lumina_server --config-file lumina.conf \
+                                --certchain-file lumina_server.crt \
+                                --privkey-file lumina_server.key \
+                                --recreate-schema lumina vault
+Hex-Rays Lumina Server v8.0 Hex-Rays (c) 2022-2024
+2022-09-02 10:28:30 Database has been initialized; exiting.
+</code></pre></div>
+
+<ul>
+<li>[ ] Update <code>lumina.conf</code> configuration file:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>VAULT_HOST=&quot;&lt;teams-server-host&gt;:&lt;teams-server-port&gt;&quot;
+</code></pre></div>
+
+<h2 id="testing-and-starting-the-server">Testing and starting the server</h2>
+<ul>
+<li>[ ] Test the Lumina server:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>&gt;sudo -u lumina ./lumina_server --config-file lumina.conf \
+                      --certchain-file lumina_server.crt \
+                      --privkey-file lumina_server.key
+Hex-Rays Lumina Server v8.0 Hex-Rays (c) 2022-2024
+2022-09-22 12:14:37 Listening on 0.0.0.0:443...
+</code></pre></div>
+
+<ul>
+<li>[ ] <kbd>Ctrl</kbd> + <kbd>C</kbd> to stop the server.</li>
+<li>[ ] Start the service: <code>systemctl start lumina</code></li>
+<li>[ ] Check that the service is active: <code>systemctl status lumina</code></li>
+</ul>
+<p>In case of startup problems, check the <a href="./#troubleshooting">troubleshooting</a> section.</p>
+<h2 id="creating-the-administrator-lumina-setup">Creating the administrator (Lumina setup)</h2>
+<ul>
+<li>[ ] Create the administrator:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>&gt;cd /opt/lumina
+&gt;./lc -hlumina.acme.com -u&lt;user&gt; -p&lt;password&gt; info
+    Hex-Rays Lumina Server v8.0
+    Lumina time: 2022-09-01 14:28:02, up since 2022-09-01 14:27:58
+    MAC address: &lt;snipped macaddr&gt;
+    Client name: alice *ADMIN*
+    Client host: 127.0.0.1
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/lumina/admin/lumina-server/index.html"><span>Previous</span>Lumina Server Administration</a><a class="pager-next" href="../../../../add-ons/lumina/lumina/index.html"><span>Next</span>Reference</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/lumina/admin/lumina-server/lumina-server-checklist.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

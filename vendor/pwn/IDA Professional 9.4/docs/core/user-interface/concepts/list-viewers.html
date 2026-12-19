@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>List Viewers · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="list-viewers">List Viewers</h1>
+<p>Some views, known as <em>choosers</em>, are a specific type of view called <strong>list viewers</strong>. They have interactive content that you can modify and manipulate.</p>
+<h2 id="list-viewer-commands-and-navigation">List Viewer Commands and Navigation</h2>
+<p>The following commands work in the list viewers:</p>
+<p>1. All usual movement keys: <kbd>PgUp</kbd>, <kbd>PgDn</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> and arrows (<kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> <kbd>←</kbd>).</p>
+<p>2. It is possible to position to a line simply by typing in the desired line number.</p>
+<p>3. It is possible to position on a line by typing in its beginning. In this case the user can use: Backspace key to erase the last character typed in. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to find another line with the same prefix. Please note that List Viewer ignores the prefix of a line up to the last backslash (\\) or slash (/) if it exists.</p>
+<p>4. <kbd>Alt</kbd>+<kbd>T</kbd> search for a substring (case-insensitive). <kbd>Ctrl</kbd>+<kbd>T</kbd> repeat last search.</p>
+<p>5. If the list is not in dialog mode, you can use the following keys:</p>
+<ul>
+<li><kbd>Enter</kbd>: jump to the selected item in the last IDA View window</li>
+<li><kbd>Ctrl</kbd>+<kbd>E</kbd>: edit the current item</li>
+<li><kbd>Del</kbd> delete the current item</li>
+<li><kbd>Ins</kbd> insert a new item</li>
+<li><kbd>Ctrl</kbd>+<kbd>U</kbd> refresh information in the window</li>
+</ul>
+<p>6. Quick filtering is available using <kbd>Ctrl</kbd>+<kbd>F</kbd>. More complex filters can be defined with a right click (only the GUI mode).</p>
+<p>7. The list can be sorted by any column by clicking on it. Please note that maintaining a frequently modified list sorted can be very time consuming, so try not to sort non-modal lists during the initial analysis. (sorting is available only in the GUI mode).</p>
+<p>8. Right-click may show additional functionality for the list viewer.</p>
+<p><kbd>Esc</kbd> or <kbd>Enter</kbd> close modal list viewers.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/user-interface/concepts/scripts-window.html"><span>Previous</span>Scripts window</a><a class="pager-next" href="../../../core/user-interface/concepts/helper-tools.html"><span>Next</span>Helper Tools</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/user-interface/concepts/list-viewers.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packaging Format · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="packaging-format">Packaging Format</h1>
+<p>A Plugin Archive is a ZIP archive that contains an IDA plugin and its associated <code>ida-plugin.json</code> metadata file. The metadata file should be found in the root directory of the plugin within the archive.</p>
+<p>For example:</p>
+<div class="codehilite"><pre><span></span><code>plugin.zip
+├── ida-plugin.json
+└── plugin.py
+</code></pre></div>
+
+<p>Or for a native plugin:</p>
+<div class="codehilite"><pre><span></span><code>plugin.zip
+├── ida-plugin.json
+├── plugin.so
+├── plugin.dylib
+└── plugin.dll
+</code></pre></div>
+
+<h2 id="ida-pluginjson">ida-plugin.json</h2>
+<p>The <code>ida-plugin.json</code> file is the marker for an IDA Pro plugin. A typical <code>ida-plugin.json</code> file might look like this:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;IDAMetadataDescriptorVersion&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;plugin&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;oplog&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;entryPoint&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;oplog_entry.py&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.1.2&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;idaVersions&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;9.1&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;9.2&quot;</span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;oplog is an IDA Pro plugin that records operations during analysis.&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;license&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Apache 2.0&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;categories&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="s2">&quot;ui-ux-and-visualization&quot;</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;pythonDependencies&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;pydantic&gt;=2&quot;</span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;urls&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;repository&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://github.com/williballenthin/idawilli&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;authors&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
+<span class="w">      </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Willi Ballenthin&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;email&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;wballenthin@hex-rays.com&quot;</span>
+<span class="w">    </span><span class="p">}],</span>
+<span class="w">    </span><span class="nt">&quot;keywords&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="s2">&quot;activity-tracking&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">&quot;workflow-analysis&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">&quot;reverse-engineering-methodology&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">&quot;ai-training-data&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">&quot;analysis-visualization&quot;</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>And a minimal <code>ida-plugin.json</code> could look like this:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;IDAMetadataDescriptorVersion&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;plugin&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;oplog&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;entryPoint&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;oplog_entry.py&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.1.2&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;urls&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;repository&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://github.com/williballenthin/idawilli&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;authors&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
+<span class="w">      </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Willi Ballenthin&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;email&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;wballenthin@hex-rays.com&quot;</span>
+<span class="w">    </span><span class="p">}]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>In addition to the primary fields described initially on the <a href="../how-tos/plugin-publishing.html#1-update-or-create-ida-pluginjson">Plugin Submission Guide</a>, <strong>HCLI compatibility added new, required fields</strong> in <code>ida-plugin.json</code>:</p>
+<ul>
+<li><code>version</code>: the version of the plugin archive</li>
+<li><code>urls.repository</code>: the repository that publishes the plugin</li>
+<li><code>authors</code> (or <code>maintainers</code>): name and/or email. Social media handles are ok!</li>
+</ul>
+<p>And there are new optional fields:</p>
+<ul>
+<li><code>.plugin.pythonDependencies</code> is a list of packages on PyPI that will be installed</li>
+<li><code>.plugin.keywords</code> is a list of terms to help users searching for plugins</li>
+<li><code>.plugin.platforms</code> is recommended, defaults to all platforms. The possible values are: <code>windows-x86_64</code>, <code>linux-x86_64</code>, <code>macos-x86_64</code>, and <code>macos-aarch64</code>.</li>
+<li><code>.plugin.license</code> for the code license of your project</li>
+<li><code>.plugin.settings</code> is a list of descriptors of settings</li>
+</ul>
+<p>If there's a problem with the <code>ida-plugin.json</code> file, then the plugin is invalid and won't work with the repo. Unfortunately even things like trailing commas will break strict JSON parsers like the one used by HCLI. So, you can use <code>hcli plugin lint /path/to/plugin[.zip]</code> to check for problems and suggestions.</p>
+<h2 id="shared-settings">Shared Settings</h2>
+<p>HCLI is aware of settings that plugins declare in <code>ida-plugin.json</code> and prompts users for their value during installation. The settings are written into <code>ida-config.json</code> and can be queried at plugin runtime using the <a href="https://pypi.org/project/ida-settings/">ida-settings</a> (v3) Python package:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">ida_settings</span>
+
+<span class="n">api_key</span> <span class="o">=</span> <span class="n">ida_settings</span><span class="o">.</span><span class="n">get_current_plugin_setting</span><span class="p">(</span><span class="s2">&quot;openai_key&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Plugin authors are encouraged to adopt this configuration system, as it provides a centralized way to manage edits from both the CLI and (eventually) the GUI, users don't have to manually edit source code/config files, and the data can be easily exported/imported.</p>
+<div class="hint hint-info"><p><strong>Coming Soon</strong></p>
+<p>The associated IDA plugin <code>ida-settings-editor</code> that lets users configure plugin settings within IDA is not yet available. We plan to introduce it in a future release.</p></div>
+<h3 id="setting-fields">Setting Fields</h3>
+<p>Each setting in the <code>settings</code> array supports the following fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>key</code></td>
+<td>string</td>
+<td>yes</td>
+<td>Unique code-level identifier (e.g., <code>"api_key"</code>)</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>string</td>
+<td>yes</td>
+<td>Either <code>"string"</code> or <code>"boolean"</code></td>
+</tr>
+<tr>
+<td><code>required</code></td>
+<td>boolean</td>
+<td>yes</td>
+<td>Whether the setting must be provided</td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td>string/boolean</td>
+<td>no</td>
+<td>Default value when not configured</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>yes</td>
+<td>Human-readable name (e.g., <code>"OpenAI API key"</code>)</td>
+</tr>
+<tr>
+<td><code>documentation</code></td>
+<td>string</td>
+<td>no</td>
+<td>Human-readable explanation</td>
+</tr>
+<tr>
+<td><code>validation_pattern</code></td>
+<td>string</td>
+<td>no</td>
+<td>Regex pattern for string validation</td>
+</tr>
+<tr>
+<td><code>choices</code></td>
+<td>array</td>
+<td>no</td>
+<td>List of acceptable string values</td>
+</tr>
+<tr>
+<td><code>prompt</code></td>
+<td>boolean</td>
+<td>no</td>
+<td>Whether to prompt during installation (default: <code>true</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Setting <code>"prompt": false</code> is useful for advanced or niche settings that have sensible defaults and shouldn't clutter the installation experience. These settings can still be configured later via <code>hcli plugin config</code>.</p>
+<p>Example settings configuration:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;settings&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;api_key&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;API Key&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;documentation&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Your API key from https://example.com/keys&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;cache_size&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;default&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;100&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Cache Size&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;documentation&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Maximum number of cached items&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;prompt&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="source-archives-and-binary-archives">Source Archives and Binary Archives</h2>
+<p>For many pure-Python IDA plugins, source archives are often sufficient. This means you don't have to create any GitHub Actions workflows; you just have to tag your releases in GitHub.</p>
+<p>If you distribute your pure-Python IDA plugin via PyPI, <a href="https://github.com/eset/ipyida">like IPyIDA does</a>, then the plugin directory in your source archive becomes very simple. You can put the following content in a subdirectory of the project (preferred), or publish a separate repository for the metadata:</p>
+<div class="codehilite"><pre><span></span><code>.
+├── ida-plugin.json
+└── entry_stub.py
+</code></pre></div>
+
+<p>With <code>ida-plugin.json</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;IDAMetadataDescriptorVersion&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;plugin&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;plugin1&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;entryPoint&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;entry_stub.py&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1.0&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;idaVersions&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;9.0&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;9.1&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;9.2&quot;</span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;pythonDependencies&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;ida-plugin1==1.0&quot;</span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;urls&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;repository&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://github.com/foo/bar&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;authors&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
+<span class="w">      </span><span class="nt">&quot;email&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;user@example.com&quot;</span>
+<span class="w">    </span><span class="p">}]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>And the entry stub:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ida_plugin1.ida_plugin</span><span class="w"> </span><span class="kn">import</span> <span class="n">PLUGIN_ENTRY</span>
+</code></pre></div>
+
+<h2 id="fat-binary-plugin-archives">"Fat" Binary Plugin Archives</h2>
+<p>Plugin archives can contain multiple compiled versions of a plugin, e.g., <code>foo-plugin.so</code> and <code>foo-plugin.dylib</code>. In this case, the entry point must specify the bare path to the plugin, e.g., <code>foo-plugin</code>, and IDA will append the appropriate extension based on the platform. You don't have to support all platforms. It's acceptable to publish multiple "thin" archives, one for each platform; however, "fat" archives are convenient.</p>
+<p>The file extensions must be exactly:</p>
+<ul>
+<li><code>.dll</code> - Windows x86-64</li>
+<li><code>.so</code> - Linux 86-64</li>
+<li><code>_x86_64.dylib</code> - macOS x86_64 (not yet supported by IDA)</li>
+<li><code>_aarch64.dylib</code> - macOS aarch64 (not yet supported by IDA)</li>
+<li><code>.dylib</code> - macOS Universal Binary, only if Intel/ARM dylibs aren't present. (note: you must use this for macOS currently)</li>
+</ul>
+<p>Remember, plugin names must be unique within a plugin archive, which means:</p>
+<p>Allowed:</p>
+<div class="codehilite"><pre><span></span><code>root/
+  plugin/
+    ida-plugin.json (name: foo-plugin)
+    foo-plugin.so
+    foo-plugin.dylib
+    foo-plugin.dll
+</code></pre></div>
+
+<p>Disallowed:</p>
+<div class="codehilite"><pre><span></span><code>root/
+  plugin-linux/
+    ida-plugin.json (name: foo-plugin)
+    foo-plugin.so
+  plugin-windows/
+    ida-plugin.json (name: foo-plugin)  &lt;-- name collides!
+    foo-plugin.dll
+</code></pre></div>
+
+<h2 id="uncommon-multi-plugin-archives">(uncommon) Multi-Plugin Archives</h2>
+<p>Because the <code>ida-plugin.json</code> file marks the root of a plugin within the archive, an archive can contain multiple plugins:</p>
+<div class="codehilite"><pre><span></span><code>plugins.zip
+├── plugin1
+│   ├── plugin1.py
+│   └── ida-plugin.json
+└── plugin2
+    ├── plugin2.py
+    └── ida-plugin.json
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../developer/publishing-plugins/concepts/plugin-repository-architecture.html"><span>Previous</span>Plugin Repository Architecture</a><a class="pager-next" href="../../../developer/publishing-plugins/how-tos/index.html"><span>Next</span>How-Tos</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="developer/publishing-plugins/concepts/plugin-packaging-and-format.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

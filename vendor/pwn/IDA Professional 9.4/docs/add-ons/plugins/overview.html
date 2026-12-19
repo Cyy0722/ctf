@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · IDA Help</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+<link rel="stylesheet" href="../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="overview">Overview</h1>
+<h2 id="what-are-ida-plugins">What are IDA Plugins?</h2>
+<p>IDA’s capabilities can be significantly extended through programmable plugins. These plugins can automate routine tasks, for example, enhance the analysis of hostile code or add a specific functionality to our disassembler.</p>
+<p>Plugins can be developed using:</p>
+<ul>
+<li>C++ using the IDA SDK, or</li>
+<li>Python via the IDAPython API.</li>
+</ul>
+<p>Key capabilities:</p>
+<ul>
+<li><strong>Integration with hotkeys</strong>: plugins can be linked to specific hotkeys or menu items for quick access</li>
+<li><strong>Access to the IDB</strong>: they have full access to the IDA database, allowing them to examine or modify the program or use Input/Output functions.</li>
+</ul>
+<h2 id="where-to-find-plugins">Where to find plugins</h2>
+<h3 id="development-resources">Development resources</h3>
+<ul>
+<li><strong>Examples included with IDA C++ SDK</strong>: Our SDK contains <strong>+60 sample plugins</strong>, including decompiler plugins (you can find them all inside the SDK directory, in the <code>plugins</code> folder), as well as source code to processor modules, loaders, and header files. You can download the latest version of IDA SDK from <code>HexRaysSA/ida-sdk</code> repository on <a href="https://github.com/HexRaysSA/ida-sdk">GitHub</a>.</li>
+</ul>
+<h3 id="built-in-plugins">Built-in plugins</h3>
+<ul>
+<li><strong>Plugins shipped with your IDA instance</strong>: Explore the <code>plugins</code> directory in your IDA installation folder for plugins shipped out-of-the-box. You can run them through <strong>Edit -&gt; Plugins</strong> submenu or via hotkeys.</li>
+<li><strong>Explore plugin docs</strong>: Learn more about built-in plugins through <a href="concepts/plugins-shipped-with-ida/">dedicated tutorials</a></li>
+</ul>
+<h3 id="community-plugins">Community plugins</h3>
+<ul>
+<li><strong>Hex-Rays plugins repository</strong>: To access a vast collection of community-developed plugins, visit <a href="https://plugins.hex-rays.com/">plugins.hex-rays.com</a>.</li>
+</ul>
+<h4 id="hcli-plugin-manager">HCLI &amp; Plugin Manager</h4>
+<ul>
+<li>You can easily search for, install, and upgrade plugins using the <a href="https://hcli.docs.hex-rays.com/user-guide/plugin-manager/">Plugin Manager</a>. During installation, HCLI automatically places plugins in the correct locations, installs required Python dependencies, and handles additional setup tasks.</li>
+</ul>
+<h2 id="creating-your-own-plugins">Creating your own plugins</h2>
+<h3 id="getting-started-domain-api">Getting started: Domain API</h3>
+<p>If you're new to IDA and plugin development, the high-level <a href="https://ida-domain.docs.hex-rays.com/">Domain API</a> is the best place to begin. It provides a broad coverage for common tasks and simplifies scripting, helping you get up and running quickly.</p>
+<h4 id="general-domain-api-documentation-resources">General Domain API Documentation Resources</h4>
+<div class="cards"><a class="card" href="https://ida-domain.docs.hex-rays.com/getting_started/"><span class="card-title"><strong>Getting Started</strong></span></a><a class="card" href="https://ida-domain.docs.hex-rays.com/examples/"><span class="card-title"><strong>Examples</strong></span></a><a class="card" href="https://ida-domain.docs.hex-rays.com/usage/"><span class="card-title"><strong>Reference</strong></span></a></div>
+
+<h3 id="advanced-development-c-and-idapython-sdk">Advanced development: C++ and IDAPython SDK</h3>
+<p>Do you want to create advanced custom plugins and need more low-level control? Check our tutorials based on the language of your choice:</p>
+<div class="cards"><a class="card" href="../../developer/cpp-sdk/how-tos/how-to-create-a-plugin.html"><span class="card-title"><strong>Create plugins with C++</strong></span></a><a class="card" href="../../developer/idapython/how-tos/how-to-create-a-plugin.html"><span class="card-title"><strong>Create plugins with IDAPython</strong></span></a></div>
+
+<h4 id="automating-plugin-development-with-hcli-and-github-action">Automating Plugin Development with HCLI and GitHub Action</h4>
+<p>Use <a href="https://hcli.docs.hex-rays.com/">HCLI</a> - the Hex-Rays Command Line Interface to automate your plugin development workflow. Set up a CI workflow for your plugins using the <a href="https://github.com/HexRaysSA/ida-hcli-actions">HCLI IDA GitHub Action</a> to download and install IDA Pro automatically and test your plugin across different environments.</p>
+<p>What you can achieve:</p>
+<ul>
+<li><strong>Cross-platform testing</strong>: Test your plugins on Linux, Windows, and macOS</li>
+<li><strong>Multi-version compatibility</strong>: Validate against different IDA Pro versions</li>
+<li><strong>All dependencies handled</strong>: No need for separate Python or uv setup</li>
+</ul>
+<h2 id="whats-next">What's next?</h2>
+<h3 id="configure-how-plugins-are-loaded-with-pluginscfg">Configure how plugins are loaded with <code>plugins.cfg</code></h3>
+<p>The plugin modules reside in the <code>plugins</code> subdirectory of IDA. IDA is able to find and load all the plugins from this directory automatically. However, you can write a configuration file and tell IDA how to load plugins. To do so, you need to modify the <code>plugins.cfg</code> file in the <code>plugins</code> subdirectory, as described below.</p>
+<p>The <code>plugins.cfg</code> file is needed to customize the plugins, including:</p>
+<ul>
+<li>appearance of the plugin in the menu</li>
+<li>the hotkey used to call the plugin</li>
+<li>the optional argument passed to the plugin</li>
+</ul>
+<p>The format of the <code>plugins.cfg</code> file is simple:</p>
+<ul>
+<li>Empty lines and lines starting with ';' are comment lines</li>
+<li>
+<p>Other lines must have the following structure and fields:</p>
+<p><code>menu_name filename hotkey arg flags</code></p>
+<p>Example:</p>
+<p><code>Undefine undef    Alt-U  0</code></p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>menu_name</code></td>
+<td>A visible name of the plugin. This name will be used in the Edit → Plugins menu. Underscore symbols will be replaced by spaces here.</td>
+</tr>
+<tr>
+<td><code>filename</code></td>
+<td><p>The plugin file name. If the filename doesn't include the file extension or the directory, IDA will add them.<br><br><strong>Default extensions:</strong><br>- Windows: <code>.dll</code><br>- Linux: <code>.so</code><br>- macOS: <code>.dylib</code><br><br></p></td>
+</tr>
+<tr>
+<td><code>hotkey</code></td>
+<td>A hotkey to activate the plugin</td>
+</tr>
+<tr>
+<td><code>arg</code></td>
+<td>An optional integer argument which will be passed to the run() function of the plugin</td>
+</tr>
+<tr>
+<td><code>flags</code></td>
+<td><p><strong>Optional</strong> flags. The following values are available:<br>- <code>DEBUG</code>: Debugger plugin<br>- <code>WIN</code>: Enable plugin for MS Windows<br>- <code>MAC</code>: Enable plugin for Mac<br>- <code>LINUX</code>: Enable plugin for Linux<br>- <code>GUI</code>: Plugin can only be used with GUI version of IDA<br>- <code>SILENT</code>: Silently skip nonexisting plugin</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="share-your-plugin-with-hex-rays-community">Share your plugin with Hex-Rays community</h3>
+<p>With the introduction of <a href="https://hcli.docs.hex-rays.com/">HCLI</a> and the <a href="https://hcli.docs.hex-rays.com/user-guide/plugin-manager/">IDA Plugin Manager</a>, <strong>we’ve built an ecosystem for discovering, installing, and managing IDA plugins</strong> — all distributed through a central index in the <a href="https://github.com/HexRaysSA/plugin-repository">IDA Plugin Repository</a>.&#x20;</p>
+<p>Make your plugin compatible with <a href="../../developer/publishing-plugins/how-tos/plugin-publishing.html">Plugin Manager</a> to improve its discoverability and provide users with seamless installation and management.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../add-ons/plugins/index.html"><span>Previous</span>Plugins</a><a class="pager-next" href="../../add-ons/plugins/concepts/index.html"><span>Next</span>Concepts</a></nav>
+</main>
+<script>var DOCROOT="../../";var PAGE="add-ons/plugins/overview.html";</script>
+<script src="../../_assets/nav.js"></script>
+</body>
+</html>

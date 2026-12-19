@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugging Linux/Windows Applications with PIN Tracer module · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="debugging-linuxwindows-applications-with-pin-tracer-module">Debugging Linux/Windows Applications with PIN Tracer module</h1>
+<h2 id="introduction">Introduction</h2>
+<p>The PIN tracer is a remote debugger plugin used to record execution traces. It allows to record traces on Linux and Windows (x86 and x86_64) from any of the supported IDA platforms (Windows, Linux and MacOSX). Support for MacOSX targets is not yet available.</p>
+<div class="hint hint-info"><p><strong>IDA PIN Tool Sources:</strong>\
+The <strong>PIN tool for the latest versions of IDA</strong> can be found in the <a href="https://my.hex-rays.com/dashboard/download-center/downloads">Download Center</a> of My Hex-Rays portal, under <strong>SDK and Utilities</strong>.\
+For older versions of IDA, refer to the <a href="debugger_pin.html#url-schema">direct links</a>.</p></div>
+<h3 id="pin-support-for-macosx">PIN support for MacOSX</h3>
+<p>Recording traces on MacOSX target is not supported yet.</p>
+<p>However, it’s possible to record traces from a Linux or Windows target using the MacOSX version of IDA.</p>
+<h2 id="building-the-pin-tool">Building the PIN tool</h2>
+<p>Before using the PIN tracer the PIN tool module (distributed only in source code form) must be built as the Intel PIN license disallows redistributing PIN tools in binary form.</p>
+<p>First, <a href="https://www.intel.com/content/www/us/en/developer/articles/tool/pin-a-dynamic-binary-instrumentation-tool.html">download PIN</a>, and unpack it on your hard drive.</p>
+<p>The PIN tools are a little sensitive to spaces in paths. Therefore, we recommend unpacking in a no-space path. E.g., <strong>"C:\pin"</strong>, but not <strong>"C:\Program Files (x86)\</strong>.</p>
+<p>The building process of the PIN tool is different for Windows and Linux.</p>
+<h3 id="building-on-windows">Building on Windows</h3>
+<ol>
+<li>Install Visual Studio. It is possible to build the PIN tool with the Express version of Visual Studio for C++.</li>
+<li>Download the IDA pintool sources from:</li>
+</ol>
+<ul>
+<li><a href="https://my.hex-rays.com/dashboard/download-center/downloads">Download Center</a> of My Hex-Rays portal (for the latest IDA versions).</li>
+<li><a href="https://hex-rays.com/hubfs/freefile/idapin76.zip">https://hex-rays.com/hubfs/freefile/idapin76.zip</a> (*) for older IDA versions.</li>
+<li>pintool 6.9 and higher should be built with PIN version 3.0 and higher, for earlier versions of pintool you should use PIN build 65163.</li>
+</ul>
+<ol start="3">
+<li>Unpack the .zip file into <code>/path/to/pin/source/tools/</code></li>
+<li>Open <code>/path/to/pin/source/tools/idapin/IDADBG.sln</code> in Visual Studio, select the correct build configuration (either Win32 or x64) and build the solution.</li>
+</ol>
+<p>Alternatively you can use GNU make:</p>
+<ol>
+<li>Install GNU make as a part of cygwin or MinGW package</li>
+<li>Unpack the .zip file into <code>/path/to/pin/source/tools/</code></li>
+<li>Prepare Visual Studio environment (e.g., <code>%VCINSTALLDIR%\Auxiliary\Build\vcvars32.bat</code> for 32-bit pintool or <code>%VCINSTALLDIR%\Auxiliary\Build\vcvars64.bat</code> for 64-bit one)</li>
+<li><code>cd /path/to/pin/source/tools/idapin</code></li>
+<li><code>make</code></li>
+</ol>
+<h3 id="building-on-linux">Building on Linux</h3>
+<ol>
+<li>Install GCC 3.4 or later</li>
+<li>Download the IDA pintool sources from:
+   * <a href="https://my.hex-rays.com/dashboard/download-center/downloads">Download Center</a> of My Hex-Rays portal (for the latest IDA versions).
+   * <a href="https://hex-rays.com/hubfs/freefile/idapin76.zip">https://hex-rays.com/hubfs/freefile/idapin76.zip</a> (*) for older IDA versions.</li>
+<li>Unpack the .zip file into /path/to/pin/source/tools/</li>
+<li>Open a console, and do the following (only for versions of PIN prior to 3.0):</li>
+<li><code>cd /path/to/pin/ia32/runtime</code></li>
+<li><code>ln -s libelf.so.0.8.13 libelf.so</code></li>
+<li><code>cd /path/to/pin/intel64/runtime</code></li>
+<li><code>ln -s libelf.so.0.8.13 libelf.so</code></li>
+<li><code>cd /path/to/pin/source/tools/Utils</code></li>
+<li><code>ls testGccVersion 2&gt;/dev/null || ln -s ../testGccVersion testGccVersion</code></li>
+<li><code>cd /path/to/pin/source/tools/idapin</code></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>make<span class="w"> </span><span class="nv">TARGET</span><span class="o">=</span>ia32
+</code></pre></div>
+
+<p>for building the x86 version, or</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>make<span class="w"> </span><span class="nv">TARGET</span><span class="o">=</span>intel64
+</code></pre></div>
+
+<p>for the x64 version.</p>
+<h4 id="url-schema">URL Schema</h4>
+<p>(*) Where '$(IDAMAJMIN)' is the IDA version major/minor. E.g., for IDA 7.6, the final URL would be: <a href="https://hex-rays.com/hubfs/freefile/idapin76.zip">https://hex-rays.com/hubfs/freefile/idapin76.zip</a></p>
+<p><strong>NOTE</strong>: These URL links are intended for older versions of the PIN tool. To download the PIN tool for the latest versions of IDA, please visit the <a href="https://my.hex-rays.com/dashboard/download-center/downloads">Download Center</a> in My Hex-Rays portal.</p>
+<p>Pintool 6.9 and higher are compatible with versions 6.5-6.8 of IDA so currently you can use them.</p>
+<h2 id="start-process">Start process</h2>
+<p>Once the PIN tool module is built we can use it in IDA. Open a binary in IDA and wait for the initial analysis to finish. When it’s done select the PIN tracer module from the debuggers drop down list or via <strong>Debugger &gt; Select debugger</strong>:</p>
+<p><img alt="pin debugger select" src="../../../../gitbook/assets/pin_debugger_select.png" /></p>
+<p>After selecting the PIN tracer module select the menu <strong>Debugger &gt; Debugger options &gt; Set specific options</strong>. The following new dialog will be displayed:</p>
+<p><img alt="pin options" src="../../../../gitbook/assets/pin_options.png" /></p>
+<p>In this dialog at least the following options are mandatory:</p>
+<ol>
+<li><strong>PIN executable</strong>: This is the full path to the PIN binary (including the “pin.exe” or “pin” file name). In some versions “pin.sh” may exist – in this case you should use it.</li>
+<li><strong>Directory with idadbg</strong>: This is the directory where the <em>idadbg.so</em> or <em>idadbg.dll</em> PIN tool resides. Please note that <em><strong>only the directory must be specified</strong></em>.</li>
+</ol>
+<p>Fill the form with the correct paths and press OK in this dialog and enable option <strong>Autolaunch PIN for localhost</strong>.</p>
+<p>We can interact with the PIN tracer like with any other debugger module: add breakpoints and step into or step over functions by pressing F7 or F8 alternatively.</p>
+<p>Now we put a breakpoint in the very first instruction of function <strong>main</strong></p>
+<p><img alt="pin bpt in main" src="../../../../gitbook/assets/pin_bpt_in_main.png" /></p>
+<p>and launch the debugger by pressing the F9 key or by clicking the <strong>Start</strong> button in the debugger toolbar.</p>
+<p><img alt="pin starting debug session" src="../../../../gitbook/assets/pin_starting_debug_session.png" /></p>
+<p>Make several steps by pressing F8. We can see all the instructions that were executed changed their color:</p>
+<p><img alt="pin debug several steps" src="../../../../gitbook/assets/pin_debug_several_steps.png" /></p>
+<p>Now let the application run and finish by pressing F9 again. After a while the process will terminate and IDA will display a dialog telling us that is reading the recorded trace. Once IDA reads the trace the debugger will stop and the instructions executed will be highlighted (like with the built-in tracing engine) as in the following picture:</p>
+<p><img alt="pin ended debug session" src="../../../../gitbook/assets/pin_ended_debug_session.png" /></p>
+<p>We can see in the graph view mode the complete path the application took in some specific function by switching to the graph view, pressing space bar and then pressing “w” to zoom out:</p>
+<p><img alt="pin execution flow" src="../../../../gitbook/assets/pin_execution_flow.png" /></p>
+<h2 id="attach-to-an-existing-process">Attach to an existing process</h2>
+<p>Instead of launching a new process we could attach to a running process and debug it. For that we could have selected the "<strong>Debugger &gt; Attach to process…​</strong>" menu item. IDA will display a list of active processes.</p>
+<p><img alt="pin attaching to process" src="../../../../gitbook/assets/pin_attaching-to-process.png" /></p>
+<p>We just select the process we want to attach to. IDA will then attach to the selected process, and leave it suspended at the place it was when it was attached to:</p>
+<p><img alt="pin attached to process" src="../../../../gitbook/assets/pin_attached-to-process.png" /></p>
+<h2 id="remote-debugging">Remote debugging</h2>
+<p>In case of remote debugging you can run IDA and PIN backend on different platforms.</p>
+<h3 id="starting-the-remote-pin-backend">Starting the remote PIN backend</h3>
+<p>The first thing to do, is to start the PIN debugging backend on the target machine. Command line depends of bitness of the target application.</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>&lt;path-to-pin&gt;<span class="w"> </span>-t<span class="w"> </span>&lt;path-to-pintool&gt;<span class="w"> </span>-p<span class="w"> </span>&lt;port&gt;<span class="w"> </span>--<span class="w"> </span>&lt;application&gt;<span class="w"> </span>&lt;application-options&gt;
+</code></pre></div>
+
+<p>For example, a 64-bit application <strong>ls</strong> would be started for debugging by the following comand:</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>/usr/local/pin/pin<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-t<span class="w"> </span>/usr/local/pin/source/tools/idapin/obj-intel64/idadbg64.so<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-p<span class="w"> </span><span class="m">23947</span><span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>/bin/ls
+</code></pre></div>
+
+<p>whereas a 32-bit one <strong>hello32</strong> as follows:</p>
+<div class="codehilite"><pre><span></span><code>/usr/local/pin/pin<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-t<span class="w"> </span>/usr/local/pin/source/tools/idapin/obj-ia32/idadbg.so<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-p<span class="w"> </span><span class="m">23947</span><span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>./hello32
+</code></pre></div>
+
+<p>There is a more complicated way to start an application regardless of bitness:</p>
+<div class="codehilite"><pre><span></span><code>/usr/local/pin/pin<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-t64<span class="w"> </span>/usr/local/pin/source/tools/idapin/obj-intel64/idadbg64.so<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-t<span class="w"> </span>/usr/local/pin/source/tools/idapin/obj-ia32/idadbg.so<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-p<span class="w"> </span><span class="m">23947</span><span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>/usr/bin/ls
+</code></pre></div>
+
+<p>Also you can attach to already running programs:</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>&lt;path-to-pin&gt;<span class="w"> </span>-pid<span class="w"> </span>&lt;pid-to-attach&gt;<span class="w"> </span>-t<span class="w"> </span>&lt;path-to-pintool&gt;<span class="w"> </span>-p<span class="w"> </span>&lt;port&gt;<span class="w"> </span>--
+</code></pre></div>
+
+<p>For example:</p>
+<p><img alt="pin attaching remote64" src="../../../../gitbook/assets/pin_attaching_remote64.png" /></p>
+<h3 id="connecting-ida-to-the-backend">Connecting IDA to the backend</h3>
+<p>The next step is to select PIN tracer module in IDA via <strong>Debugger &gt; Select debugger</strong> and switch IDA to remote PIN backend. For this you should disable option <strong>Autolaunch PIN for localhost</strong> in the PIN options dialod (<strong>Debugger &gt; Debugger options &gt; Set specific options</strong>):</p>
+<p><img alt="pin options remote" src="../../../../gitbook/assets/pin_options-remote.png" /></p>
+<p>and then tell IDA about the backend endpoint, through the menu action <strong>Debugger &gt; Process options…​</strong></p>
+<p><img alt="pin setting process options" src="../../../../gitbook/assets/pin_setting-process_options.png" /></p>
+<p>Once IDA knows what host to contact (and on what port), debugging an application remotely behaves exactly the same way as if you were debugging it locally.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/tutorials/linuxlocal/linuxlocal.html"><span>Previous</span>Debugging Linux Applications locally</a><a class="pager-next" href="../../../../core/debugger/tutorials/windbg_debugger_primer/windbg_tut.html"><span>Next</span>Debugging Windows Applications with IDA WinDbg Plugin</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/tutorials/debugger_pin/debugger_pin.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

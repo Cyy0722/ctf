@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · IDA Help</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+<link rel="stylesheet" href="../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="overview">Overview</h1>
+<h2 id="what-is-teams">What is Teams?</h2>
+<p>Teams is an IDA add-on that brings Git-based version control to IDA database files, letting multiple reverse engineers collaborate on the same IDB using standard Git workflows. All with native diff and three-way merge built directly into IDA.</p>
+<div class="hint hint-success"><p>Since IDA 9.4, Teams runs on <strong>Git as the default backend.</strong> Already on Vault? See the <a href="how-tos/migrating-from-vault-to-git.html">Migration Guide from Vault to Git</a>.</p></div>
+<p>Teams is available as an add-on for supported IDA Pro plans.</p>
+<h2 id="architecture">Architecture</h2>
+<h3 id="git-repositories-default">Git repositories (default)</h3>
+<p>The Git backend removes the need for a dedicated Teams server entirely. Any Git provider your team already uses, like GitHub, GitLab, Bitbucket, or a self-hosted instance, works out of the box. Git-based repositories are the recommended choice for all new Teams projects. Each team member works from a local clone of the repository using their own Git credentials. A small helper, <code>git-ida</code>, handles how IDA databases are stored and reconstructed in Git. It runs transparently in the background.</p>
+<h3 id="vault-repositories">Vault repositories</h3>
+<p>The legacy Vault backend remains available for existing projects. You can switch it under <strong>Options → General → Teams</strong>.</p>
+<h2 id="online-vs-offline-usage">Online vs Offline Usage</h2>
+<p>Teams is designed to support flexible workflows. Users do not need to remain connected to the server at all times and can work offline as needed. A connection is only required when publishing changes so they become available to other team members.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../add-ons/teams/index.html"><span>Previous</span>Teams</a><a class="pager-next" href="../../add-ons/teams/concepts/index.html"><span>Next</span>Concepts</a></nav>
+</main>
+<script>var DOCROOT="../../";var PAGE="add-ons/teams/overview.html";</script>
+<script src="../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIN debugger · IDA Help</title>
+<link rel="stylesheet" href="../../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="pin-debugger">PIN debugger</h1>
+<p>The PIN debugger is a remote debugger plugin used to record execution traces. It allows to record traces on Linux and Windows (x86 and x86_64) from any of the supported IDA platforms (Windows, Linux and MacOSX). Support for MacOSX targets is not yet available. Please see the section <a href="pin-support-for-macosx.html">PIN support for MacOSX</a> for more details on this subject.</p>
+<p>To use the PIN debugger plugin the following steps must be carried out:</p>
+<ul>
+<li>Download the appropriate version of PIN from <a href="http://www.pintool.org">http://www.pintool.org</a></li>
+<li>
+<p><a href="building-the-pin-tool.html">Build the PIN tool</a></p>
+<p>```
+- Configure the debugger specific options in
+  Debugger Options, Set specific options.</p>
+<p>PIN debugger plugin has the following configuration options:
+```</p>
+</li>
+</ul>
+<p>- PIN Binary Path: Full path to the pin binary.</p>
+<ul>
+<li>PIN Tool Path: Directory where the idadbg.so or .dll PIN tool resides.</li>
+<li>Tracing options:</li>
+<li>Instruction tracing: trace individual instructions</li>
+<li>Basic block tracing: trace basic blocks</li>
+<li>Function tracing: trace functions</li>
+<li>Recording of register values: record register values or not. If this option is disabled, only EIP/RIP will be recorded.</li>
+<li>PIN Tool options:</li>
+<li>Autolaunch pin for "localhost": When this option is set and the host name specified in Debugger, Process Options is "localhost", the PIN tool will be executed by IDA. Otherwise IDA expects the PIN tool to be already running and listening. Please refer to <a href="connecting-a-remote-pin-tool-instance-from-ida.html">Connecting a remote PIN tool instance from IDA</a> for more details.</li>
+<li>Debug mode: This flag allows one to see what's happening in the PIN tool side. It prints out some debugging information.</li>
+<li>Extra-arguments: Additional command line arguments to be used when constructing the command line to launch PIN locally. The extra arguments can be added before the PIN tool specification (before '-t /path/to/pin/tool) or after the PIN tool (after '-t /path/to/pin/tool' but before '-- application'). Please consult the section "Command Line Switches" of the Intel PIN manual for more details. Optionally you can launch PIN yourself and connect to it from IDA. See <a href="connecting-a-remote-pin-tool-instance-from-ida.html">Connecting a remote PIN tool instance from IDA</a> for more details.</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../../core/debugger/concepts/remote-debugging/remote-gdb-debugger/debugging-code-snippets-with-qemu.html"><span>Previous</span>Debugging code snippets with QEMU</a><a class="pager-next" href="../../../../../core/debugger/concepts/remote-debugging/pin-debugger/building-the-pin-tool.html"><span>Next</span>Building the PIN tool</a></nav>
+</main>
+<script>var DOCROOT="../../../../../";var PAGE="core/debugger/concepts/remote-debugging/pin-debugger/index.html";</script>
+<script src="../../../../../_assets/nav.js"></script>
+</body>
+</html>

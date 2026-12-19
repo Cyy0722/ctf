@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intel IA-64 (Itanium) · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="intel-ia-64-itanium">Intel IA-64 (Itanium)</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:0000000000421100
+.text:0000000000421100 // =============== S U B R O U T I N E =======================================
+.text:0000000000421100
+.text:0000000000421100
+.text:0000000000421100 sub_421100:                             // CODE XREF: sub_41FF40+3C↑p
+.text:0000000000421100                 alloc r37 = ar.pfs, 0, 9, 2, 0
+.text:0000000000421106                 mov r39 = pr
+.text:000000000042110C                 adds sp = -32, sp
+.text:0000000000421110                 or r40 = gp, r0;;
+.text:0000000000421116                 cmp4.eq p14, p15 = 2, r32
+.text:000000000042111C                 mov r36 = b0;;
+.text:0000000000421120                 ld8.nta r3 = [sp]
+.text:0000000000421126                 mov.i r38 = ar.lc       // loop count register
+.text:000000000042112C   (p14)          br.cond.dpnt.few loc_4211D0;;
+.text:0000000000421130                 cmp4.eq p14, p15 = 1, r0
+.text:0000000000421136                 cmp4.eq p13, p0 = 15, r32
+.text:000000000042113C                 cmp4.eq p12, p0 = 21, r32;;
+.text:0000000000421140                 cmp4.eq.or.andcm p14, p15 = 4, r32
+.text:0000000000421146                 cmp4.eq.or.andcm p14, p15 = 8, r32
+.text:000000000042114C                 cmp4.eq.or.andcm p14, p15 = 11, r32
+.text:0000000000421150   (p14)          br.cond.dpnt.few loc_4211B0
+.text:0000000000421156   (p13)          br.cond.dpnt.few loc_4211A0
+.text:000000000042115C   (p12)          br.cond.dpnt.few loc_421190;;
+.text:0000000000421160                 cmp4.eq p14, p15 = 22, r32
+.text:0000000000421166                 nop.f 0
+.text:000000000042116C   (p14)          br.cond.dpnt.few loc_421180;;
+.text:0000000000421170                 mov r8 = -1
+.text:0000000000421176                 nop.f 0
+.text:000000000042117C                 br.few loc_421430;;
+.text:0000000000421180 // ---------------------------------------------------------------------------
+.text:0000000000421180
+.text:0000000000421180 loc_421180:                             // CODE XREF: sub_421100+6C↑j
+.text:0000000000421180                 addl r28 = -2086752, gp // unk_4308A0
+.text:0000000000421186                 nop.f 0
+.text:000000000042118C                 br.few loc_4211E0;;
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/intel-i960.html"><span>Previous</span>Intel i960</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/java-bytecode.html"><span>Next</span>Java Bytecode</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/intel-ia-64-itanium.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

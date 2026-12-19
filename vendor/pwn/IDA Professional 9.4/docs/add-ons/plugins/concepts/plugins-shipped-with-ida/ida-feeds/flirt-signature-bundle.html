@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLIRT Signature Bundle · IDA Help</title>
+<link rel="stylesheet" href="../../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="flirt-signature-bundle">FLIRT Signature Bundle</h1>
+<h2 id="flirt-signature-bundle_1">FLIRT Signature Bundle</h2>
+<p>With FLIRT Signature Bundle, designed to be used with <a href="./">IDA Feeds</a> (aka FLIRT Signature Manager), you can analyze thousands of signatures and bulk apply them to your binary.</p>
+<p>The bundle contains signatures for modern languages like Golang and Rust, as well as updates for classic compilers. The latest version of the FLIRT Signature Bundle can be downloaded from <a href="https://my.hex-rays.com/dashboard/download-center/downloads">My Hex-Rays portal</a> under <strong>SDK and utilities</strong>.</p>
+<p>FLIRT Signature Bundles will be regularly updated and released independently whenever there is a new compiler, language, or library release.</p>
+<p>The signature updates happen automatically whenever the upstream program changes. This means <strong>your signatures stay up-to-date without manual intervention</strong>, ensuring you’re always working with the latest, most accurate information.</p>
+<h2 id="released-versions">Released versions</h2>
+<h3 id="flirt-signature-bundle-93">FLIRT Signature Bundle 9.3</h3>
+<p>The packages are updated with the latest language and library versions across all supported platforms. This release brings a massive expansion of Rust coverage, a significant expansion of Linux C/C++ coverage, new Golang versions, and updated Windows CRT packages.</p>
+<h4 id="whats-new-since-90"><strong>What's new since 9.0</strong></h4>
+<p><strong>Golang</strong></p>
+<p>Extended version range:</p>
+<ul>
+<li>Versions <code>1.24.8</code> through <code>1.26.0</code> (including <code>1.26.0-rc1/rc2/rc3</code>) across all supported OS/architecture combinations.</li>
+</ul>
+<p><strong>Rust</strong></p>
+<p>Massively expanded version range:</p>
+<ul>
+<li>Versions <code>1.8.0</code> through <code>1.93.1</code> across all supported OS/architecture combinations and compilers (GCC, LLVM, MSVC).</li>
+</ul>
+<p><strong>C/C++ — Windows (MSVC)</strong></p>
+<p>Updated CRT packages:</p>
+<p><code>VS16</code> and <code>VS17</code> toolsets updated to <code>14.44.35222</code>, covering Desktop, Desktop-Spectre, and Store variants for <code>ARM64</code>, <code>arm</code>, <code>x64</code>, and <code>x86</code>. Windows SDK updated to <code>10.0.26100.15</code>.</p>
+<p><strong>C/C++ — Linux (Ubuntu &amp; Debian)</strong>&#x20;</p>
+<p>Updated and expanded library versions:</p>
+<p>The table below shows the library groups updated in this release. Each entry reflects new package versions added; the architectures covered remain <code>i386</code>, <code>amd64</code>, <code>arm64</code>, <code>armhf</code>, <code>armel</code>, <code>s390x</code>, <code>ppc64el</code> (and <code>mips</code>/<code>mipsel</code> where applicable).</p>
+<table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Notable new versions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>libssl</code></td>
+<td>3.0.19, 3.4.1, 3.5.5 (Ubuntu); 3.0.19, 3.5.5 (Debian)</td>
+</tr>
+<tr>
+<td><code>libcurl4</code> (gnutls / openssl / nss)</td>
+<td>7.81.0, 8.5.0, 8.14.1, 8.18.0, 8.19.0\~rc (multiple backends)</td>
+</tr>
+<tr>
+<td><code>libssh</code> / <code>libssh-gcrypt</code></td>
+<td>0.9.6, 0.10.6, 0.11.1–0.11.3</td>
+</tr>
+<tr>
+<td><code>libgnutls28</code></td>
+<td>3.7.3–3.8.12 across Ubuntu and Debian</td>
+</tr>
+<tr>
+<td><code>libprotobuf</code></td>
+<td>3.12.4, 3.21.12, 3.25.7</td>
+</tr>
+<tr>
+<td><code>libnghttp2</code></td>
+<td>1.64.0, 1.68.0</td>
+</tr>
+<tr>
+<td><code>uuid</code></td>
+<td>2.39–2.42 series</td>
+</tr>
+<tr>
+<td><code>libzstd</code></td>
+<td>1.5.7</td>
+</tr>
+<tr>
+<td><code>libtasn1-6</code></td>
+<td>4.18–4.21</td>
+</tr>
+<tr>
+<td><code>libgmp</code></td>
+<td>6.3.0 (Ubuntu build variants)</td>
+</tr>
+<tr>
+<td><code>libldap</code></td>
+<td>2.5.20, 2.6.10</td>
+</tr>
+<tr>
+<td><code>libpcre2</code> <em>(Ubuntu only)</em></td>
+<td>10.45, 10.46</td>
+</tr>
+<tr>
+<td><code>libc6</code> <em>(Ubuntu only)</em></td>
+<td>2.35–2.42</td>
+</tr>
+<tr>
+<td><code>zlib1g</code> <em>(Ubuntu only)</em></td>
+<td>1.3.1</td>
+</tr>
+<tr>
+<td><code>musl</code> <em>(Ubuntu only)</em></td>
+<td>1.2.5</td>
+</tr>
+<tr>
+<td><code>libidn2</code> <em>(Ubuntu only)</em></td>
+<td>2.3.8</td>
+</tr>
+<tr>
+<td>SDL1/SDL2 bundles</td>
+<td><code>libsdl2-image</code> 2.8.8, <code>libsdl2-ttf</code> 2.24.0, <code>libsdl2-mixer</code> 2.8.1, and more</td>
+</tr>
+</tbody>
+</table>
+<h3 id="flirt-signature-bundle-91">FLIRT Signature Bundle 9.1</h3>
+<p>The packages are updated with the latest language versions.</p>
+<h3 id="flirt-signature-bundle-90sp1">FLIRT Signature Bundle 9.0sp1</h3>
+<p>Since 9.0SP1, alongside standard bundles, we have released FLIRT Signature Bundles with metadata. The packages are updated with the latest language versions.</p>
+<h3 id="20240912-flirt-signature-bundle-90">2024/09/12 FLIRT Signature Bundle 9.0</h3>
+<h4 id="packages">Packages</h4>
+<p><strong>Golang</strong></p>
+<ul>
+<li>Versions: stable versions from 1.10.0 to 1.23</li>
+<li>Operating Systems: Linux, Windows, MacOS</li>
+<li>Architectures: arm64 (Windows, Linux, MacOS), arm (Windows, Linux, MacOS), x86 (Windows, Linux) , x86-64 (Windows, Linux)</li>
+</ul>
+<p><strong>C/C++</strong></p>
+<ul>
+<li>Windows (MSVC):</li>
+<li>Architectures: arm, arm64, i386, amd64</li>
+<li>Packages: ATL, CTL, MFC, Windows SDK 10, Windows SDK 11</li>
+<li>Linux:</li>
+<li>Distribution: Ubuntu &amp; Debian</li>
+<li>Architectures: i386, amd64, arm64, armhf, armel, arm, s390x, mips64el, mipsel, mips, ppc64el</li>
+<li>Packages: libc6, libselinux1, libpcre2, libidn2, libssl, zlib1g, lib32z1, libunistring, libcurl4-gnutls, libcurl4-nss, libcurl4-openssl, libnghttp2, libidn2, librtmp, libssh, libssh-gcrypt, libpsl, libldap, libzstd, libbrotli, libgnutls28, nettle, libgmp, comerr, libsasl2, libbrotli, libtasn1-6, libkeyutils, libffi, uuid, libprotobuf, heimdal-multidev, musl, libplib, libsdl1.2-bundle (libsdl-console, libsdl-sge, libsdl1.2, libsdl-ocaml, libsdl-image1.2, libsdl-kitchensink, libsdl-mixer1.2, libsdl-net1.2, libsdl-sound1.2, libsdl-ttf2.0, libsdl1.2-compat, libsdl-gfx1.2, libsdl-pango), libsdl2-bundle (libsdl2, libsdl2-gfx, libsdl2-image, libsdl2-mixer, libsdl2-net, libsdl2-ttf)</li>
+</ul>
+<p><strong>Rust</strong></p>
+<ul>
+<li>Versions 1.77 to 1.81</li>
+<li>Architectures: arm64, arm, x86, x86-64</li>
+<li>Operating Systems: Linux, Windows, MacOS</li>
+<li>Compilers: GCC, LLVM, MSVC</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../../add-ons/plugins/concepts/plugins-shipped-with-ida/ida-feeds/index.html"><span>Previous</span>IDA Feeds</a><a class="pager-next" href="../../../../../add-ons/plugins/concepts/plugins-shipped-with-ida/goomba.html"><span>Next</span>gooMBA</a></nav>
+</main>
+<script>var DOCROOT="../../../../../";var PAGE="add-ons/plugins/concepts/plugins-shipped-with-ida/ida-feeds/flirt-signature-bundle.html";</script>
+<script src="../../../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plugin Repository Architecture · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="plugin-repository-architecture">Plugin Repository Architecture</h1>
+<h2 id="core-components">Core Components</h2>
+<ol>
+<li><strong>User-facing portal showcasing the plugins</strong> - The <a href="https://plugins.hex-rays.com/">plugins.hex-rays.com</a> is a web interface to the collection of available IDA Pro plugins.</li>
+<li><strong>JSON Index</strong> - The new plugin repository publishes a JSON document within <a href="https://github.com/HexRaysSA/plugin-repository">github.com/HexRaysSA/plugin-repository</a>. This file is the index of all available plugins, their versions and metadata, and download URLs.</li>
+<li><strong>GitHub Actions</strong> - GitHub Actions runs regularly to update the JSON document with plugins discovered across GitHub. The raw index data is available <a href="https://raw.githubusercontent.com/HexRaysSA/plugin-repository/refs/heads/v1/plugin-repository.json">here</a>.</li>
+</ol>
+<h2 id="how-it-works">How It Works</h2>
+<p>The plugin repository's GitHub Action watches for GitHub repositories that contain an <code>ida-plugin.json</code> file. For each repo, it will watch for releases. When it sees a release, it will inspect the release archives for either source archives (pure-Python) or binary archives (containing .so/.dll/.dylib plugins). In either case, it'll expect to find an <code>ida-plugin.json</code> file in the archive describing the plugin. The service will index all the found archives and their metadata, and expose this to HCLI (and/or other plugin managers, like a planned GUI version within IDA).</p>
+<div class="hint hint-info"><p>Compared to the initial version, the plugin repository requires additional metadata. Refer to the current <a href="../how-tos/plugin-publishing.html#1-update-or-create-ida-pluginjson">required and optional fields in <code>ida-plugin.json</code></a></p></div>
+<h2 id="ida-plugin-manager">IDA Plugin Manager</h2>
+<p>HCLI uses the plugin repository JSON file to list/search for plugins and retrieve the download URL. After various validation steps, HCLI then extracts the archive subdirectory containing <code>ida-plugin.json</code> into <code>$IDAUSR/plugins/</code>, and the plugin is installed. If there are Python dependencies declared within the metadata file, then these are installed via pip first. There are obvious upgrade and uninstallation routines, too.</p>
+<h3 id="plugin-installation-location">Plugin Installation Location</h3>
+<p>Plugins are installed to <code>$IDAUSR/plugins/</code>, where <code>$IDAUSR</code> is the IDA user directory:</p>
+<ul>
+<li><strong>Windows</strong>: <code>%APPDATA%\Hex-Rays\IDA Pro\</code></li>
+<li><strong>macOS</strong>: <code>~/Library/Application Support/IDA Pro/</code></li>
+<li><strong>Linux</strong>: <code>~/.idapro/</code></li>
+</ul>
+<p>It's possible to override <code>$IDAUSR</code> when running IDA, which can be helpful if you test across multiple versions:</p>
+<div class="codehilite"><pre><span></span><code>$ export IDAUSR=~/.idapro91/
+$ hcli plugin install ipyida
+$ ~/software/ida-9.1/ida
+</code></pre></div>
+
+<p>Each plugin is installed in its own subdirectory within <code>plugins/</code>. For example, installing the "oplog" plugin creates:</p>
+<div class="codehilite"><pre><span></span><code>$IDAUSR/plugins/oplog/
+├── ida-plugin.json
+├── oplog_entry.py
+└── (other plugin files)
+</code></pre></div>
+
+<p>The directory name matches the plugin name from <code>ida-plugin.json</code>. This is why the contents of <code>name</code> are fairly restrictive. They should also be globally unique. We'll address collisions in plugin names by taking into account the code repository, too.</p>
+<p>During upgrades, the existing directory is replaced with the new version. Uninstallation is as easy as deleting the directory.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../developer/publishing-plugins/concepts/index.html"><span>Previous</span>Concepts</a><a class="pager-next" href="../../../developer/publishing-plugins/concepts/plugin-packaging-and-format.html"><span>Next</span>Packaging Format</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="developer/publishing-plugins/concepts/plugin-repository-architecture.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

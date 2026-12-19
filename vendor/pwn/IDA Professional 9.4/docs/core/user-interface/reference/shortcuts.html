@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortcuts · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="shortcuts">Shortcuts</h1>
+<p>This doc provides a quick reference to common default shortcuts to streamline your workflow in IDA. You can configure and customize shortcuts via Options → <a href="../../../ida-actions/ShortcutEditor.html">Shortcuts...</a>.</p>
+<hr />
+<h2 id="navigation">Navigation</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Shortcut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jump to Operand</td>
+<td><code>Enter</code></td>
+</tr>
+<tr>
+<td>Jump in a New Window</td>
+<td><code>Alt+Enter</code></td>
+</tr>
+<tr>
+<td>Jump to Previous Position</td>
+<td><code>Esc</code></td>
+</tr>
+<tr>
+<td>Jump to Next Position</td>
+<td><code>Ctrl+Enter</code></td>
+</tr>
+<tr>
+<td>Jump to Address</td>
+<td><code>G</code></td>
+</tr>
+<tr>
+<td>Jump by Name</td>
+<td><code>Ctrl+L</code></td>
+</tr>
+<tr>
+<td>Jump to Function</td>
+<td><code>Ctrl+P</code></td>
+</tr>
+<tr>
+<td>Open Cross-References Window</td>
+<td><code>X</code></td>
+</tr>
+<tr>
+<td>View Pseudocode</td>
+<td><code>Tab</code></td>
+</tr>
+<tr>
+<td>Jump to Segment</td>
+<td><code>Ctrl+S</code></td>
+</tr>
+<tr>
+<td>Jump to Segment Register</td>
+<td><code>Ctrl+G</code></td>
+</tr>
+<tr>
+<td>Jump to Problem</td>
+<td><code>Q</code></td>
+</tr>
+<tr>
+<td>Jump to Entry Point</td>
+<td><code>Ctrl+E</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="bookmarks">Bookmarks</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Shortcut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mark Position</td>
+<td><code>Alt+M</code></td>
+</tr>
+<tr>
+<td>Jump to Bookmark</td>
+<td><code>Ctrl+M</code></td>
+</tr>
+<tr>
+<td>Open Bookmarks Window</td>
+<td><code>Ctrl+Shift+M</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="search">Search</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Shortcut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Search Text</td>
+<td><code>Alt+T</code></td>
+</tr>
+<tr>
+<td>Search Next Text</td>
+<td><code>Ctrl+T</code></td>
+</tr>
+<tr>
+<td>Search Sequence of Bytes</td>
+<td><code>Alt+B</code></td>
+</tr>
+<tr>
+<td>Search Immediate Value</td>
+<td><code>Alt+I</code></td>
+</tr>
+<tr>
+<td>Search Next Immediate Value</td>
+<td><code>Ctrl+I</code></td>
+</tr>
+<tr>
+<td>Search Next Code</td>
+<td><code>Alt+C</code></td>
+</tr>
+<tr>
+<td>Search Next Data</td>
+<td><code>Ctrl+D</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="debugging">Debugging</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Shortcut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add Breakpoint</td>
+<td><code>F2</code></td>
+</tr>
+<tr>
+<td>Start Process</td>
+<td><code>F9</code></td>
+</tr>
+<tr>
+<td>Terminate Process</td>
+<td><code>Ctrl+F2</code></td>
+</tr>
+<tr>
+<td>Step Into</td>
+<td><code>F7</code></td>
+</tr>
+<tr>
+<td>Step Over</td>
+<td><code>F8</code></td>
+</tr>
+<tr>
+<td>Run Until Return</td>
+<td><code>Ctrl+F7</code></td>
+</tr>
+<tr>
+<td>Breakpoint List</td>
+<td><code>Ctrl+Alt+B</code></td>
+</tr>
+<tr>
+<td>View Stack Trace</td>
+<td><code>Ctrl+Alt+S</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="operands">Operands</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Shortcut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Change to Hexadecimal</td>
+<td><code>Q</code></td>
+</tr>
+<tr>
+<td>Change to Decimal</td>
+<td><code>H</code></td>
+</tr>
+<tr>
+<td>Change to Binary</td>
+<td><code>B</code></td>
+</tr>
+<tr>
+<td>Change to Character</td>
+<td><code>R</code></td>
+</tr>
+<tr>
+<td>Change Enum Member</td>
+<td><code>Ctrl+O</code></td>
+</tr>
+<tr>
+<td>Change to Offset (data segment)</td>
+<td><code>O</code></td>
+</tr>
+<tr>
+<td>Change to Offset (in any segment)</td>
+<td><code>Alt+R</code></td>
+</tr>
+<tr>
+<td>Change to Offset (user-defined)</td>
+<td><code>Ctrl+R</code></td>
+</tr>
+<tr>
+<td>Select Union Member</td>
+<td><code>T</code></td>
+</tr>
+<tr>
+<td>Change to Stack Variable</td>
+<td><code>K</code></td>
+</tr>
+<tr>
+<td>Bitwise Negate</td>
+<td><code>~</code></td>
+</tr>
+<tr>
+<td>Change Sign</td>
+<td><code>_</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="function-management">Function Management</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Shortcut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create Function</td>
+<td><code>P</code></td>
+</tr>
+<tr>
+<td>Edit Function</td>
+<td><code>Alt+P</code></td>
+</tr>
+<tr>
+<td>Set Function End</td>
+<td><code>E</code></td>
+</tr>
+<tr>
+<td>Edit Stack Variables</td>
+<td><code>Ctrl+K</code></td>
+</tr>
+<tr>
+<td>Set Type</td>
+<td><code>Y</code></td>
+</tr>
+<tr>
+<td>Open Stack Variables Window</td>
+<td><code>Ctrl+K</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="annotate">Annotate</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Shortcut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Annotate (Rename)</td>
+<td><code>N</code></td>
+</tr>
+<tr>
+<td>Enter Repeatable Comment</td>
+<td><code>;</code></td>
+</tr>
+<tr>
+<td>Enter Comment</td>
+<td><code>:</code></td>
+</tr>
+<tr>
+<td>Insert Line Before</td>
+<td><code>Ins</code></td>
+</tr>
+<tr>
+<td>Insert Line After</td>
+<td><code>Shift+Ins</code></td>
+</tr>
+<tr>
+<td>Enter Anterior Lines</td>
+<td><code>Alt+Q</code></td>
+</tr>
+<tr>
+<td>Enter Posterior Lines</td>
+<td><code>Alt+A</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="open-subviews">Open Subviews</h2>
+<table>
+<thead>
+<tr>
+<th>Subview</th>
+<th>Shortcut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Local Types</td>
+<td><code>Shift+F1</code></td>
+</tr>
+<tr>
+<td>Functions</td>
+<td><code>Shift+F3</code></td>
+</tr>
+<tr>
+<td>Names</td>
+<td><code>Shift+F4</code></td>
+</tr>
+<tr>
+<td>Signatures</td>
+<td><code>Shift+F5</code></td>
+</tr>
+<tr>
+<td>Segments</td>
+<td><code>Shift+F7</code></td>
+</tr>
+<tr>
+<td>Segment Registers</td>
+<td><code>Shift+F8</code></td>
+</tr>
+<tr>
+<td>Structures</td>
+<td><code>Shift+F9</code></td>
+</tr>
+<tr>
+<td>Type Libraries</td>
+<td><code>Shift+F11</code></td>
+</tr>
+<tr>
+<td>Strings</td>
+<td><code>Shift+F12</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="miscellaneous">Miscellaneous</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Shortcut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Undo</td>
+<td><code>Ctrl+Z</code></td>
+</tr>
+<tr>
+<td>Redo</td>
+<td><code>Ctrl+Shift+Z</code></td>
+</tr>
+<tr>
+<td>Begin Selection</td>
+<td><code>Alt+L</code></td>
+</tr>
+<tr>
+<td>Open Calculator</td>
+<td><code>?</code></td>
+</tr>
+<tr>
+<td>Save</td>
+<td><code>Ctrl+S</code></td>
+</tr>
+<tr>
+<td>Exit</td>
+<td><code>Alt+X</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="get-the-handy-shortcuts-cheatsheet">Get the handy shortcuts cheatsheet</h2>
+<p>You can download the cheatsheet here:</p>
+<div class="file-download"><a href="../../../gitbook/assets/ida_cheatsheet.pdf" download>📎 ida_cheatsheet.pdf</a></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/user-interface/reference/input-reference.html"><span>Previous</span>Input Reference</a><a class="pager-next" href="../../../core/user-interface/troubleshooting/index.html"><span>Next</span>Troubleshooting</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/user-interface/reference/shortcuts.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

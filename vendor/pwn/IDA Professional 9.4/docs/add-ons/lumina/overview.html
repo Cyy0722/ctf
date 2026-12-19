@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · IDA Help</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+<link rel="stylesheet" href="../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="overview">Overview</h1>
+<h2 id="what-is-the-lumina-server">What is the Lumina server?</h2>
+<p>The Lumina server is a "functions metadata" repository.</p>
+<p>It is a place where IDA users can <strong>push</strong>, and <strong>pull</strong> such metadata, to ease their reverse-engineering work: metadata can be extracted from existing projects, and re-applied effortlessly to new projects, thereby reducing (sometimes dramatically) the amount of time needed to analyze binaries.</p>
+<h2 id="public-vs-private-lumina">Public vs. Private Lumina</h2>
+<p>IDA supports both <strong>Public</strong> and <strong>Private</strong> Lumina servers.</p>
+<p>The <strong>Public Lumina</strong> server, maintained and operated by Hex-Rays, is shared across the entire IDA community. It enables collaborative function recognition by a global knowledge base contributed by users worldwide.</p>
+<p>Alternatively, you can deploy a <strong>Private Lumina</strong> server. Available as an add-on for IDA Pro subscriptions, Private Lumina provides the same rapid function recognition capabilities as Public Lumina, but within your controlled infrastructure.</p>
+<p>With Private Lumina, your organization’s knowledge base remains accessible only to authorized users: IDA Pro instances configured with the Private Lumina add-on and connected to your self-hosted server.</p>
+<h2 id="accessing-the-lumina-server">Accessing the Lumina Server</h2>
+<p>Lumina features are accessible from the <a href="../../core/user-interface/reference/menu-bar/lumina/common-actions.html"><strong>Lumina</strong> menu</a> in the IDA main menu bar.</p>
+<h2 id="functions-metadata"><strong>Functions metadata</strong></h2>
+<p>The Lumina server associates "function metadata" to functions, by means of a (<code>md5</code>) <em>hash</em> of those functions: whenever it wants to push information to, or pull information from the server, IDA will first have to compute hashes of the functions it wants to retrieve metadata for, and send those hashes to the Lumina server.</p>
+<p>Similarly, when IDA <strong>push</strong>es information to the Lumina server, it will first compute hashes for the corresponding functions, extract the metadata corresponding to those from the <code>.idb</code> file, and send those hash+metadata pairs to the server.</p>
+<h3 id="metadata-contents"><strong>Metadata contents</strong></h3>
+<p>Metadata about functions can include:</p>
+<ul>
+<li>function name</li>
+<li>function address</li>
+<li>function size</li>
+<li>function prototype</li>
+<li>function [repeatable] comments</li>
+<li>instruction-specific [repeatable] comments</li>
+<li>anterior/posterior (i.e., "extra") comments</li>
+<li>user-defined "stack points" in the function’s frame</li>
+<li>the function frame description and stack variables</li>
+<li>instructions operands representations</li>
+</ul>
+<h4 id="pushing-overriding-metadata"><strong>Pushing &amp; overriding metadata</strong></h4>
+<p>When a user pushes metadata about a function whose <code>md5</code> hash isn’t present in the database, the Lumina server will simply create a new record for it.</p>
+<p>However, when a user pushes metadata about a function whose <code>md5</code> hash (and associated metadata) is already present in the database, the Lumina server will attempt to "score" the quality of the old metadata and the quality of the new metadata. If the score of the new metadata is higher, the new function metadata will override the previous one.</p>
+<div class="hint hint-info"><p>When a user asks IDA to push <em>all</em> functions to the Lumina server, IDA will automatically skip some functions: those that still have a "dummy" name (e.g., <code>sub_XXXX</code>), or that are below a certain size threshold (i.e., 32 bytes) will be ignored.</p></div>
+<h4 id="metadata-history"><strong>Metadata history</strong></h4>
+<p>The Lumina server retains a history of the metadata associated to functions. Using the <code>lc</code> utility, it is possible to dig into that history, and view changes (detailed diffs, too.)</p>
+<h3 id="file-contents"><strong>File contents</strong></h3>
+<p>It’s worth pointing out that when pushing metadata to the Lumina server, IDA will not push the binary file itself. Only the following metadata about the file itself will be sent:</p>
+<ul>
+<li>the name of the input file</li>
+<li>the name of the IDB file</li>
+<li>a <code>md5</code> hash of the input file</li>
+</ul>
+<p>The Lumina server cannot therefore be used as a backup/repository for binary files &amp; IDBs (that is the role of the <code>vault_server</code>)</p>
+<h3 id="supported-architectures">Supported architectures</h3>
+<p>Lumina in IDA Pro is currently available only for binaries compiled for the following architectures:</p>
+<ul>
+<li>PC (x86/x64)</li>
+<li>ARM</li>
+<li>PPC</li>
+<li>MIPS</li>
+<li>RISC-V</li>
+</ul>
+<p>For unsupported architectures, the Lumina menu is not shown in IDA, and pushing or pulling metadata is not available.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../add-ons/lumina/index.html"><span>Previous</span>Lumina</a><a class="pager-next" href="../../add-ons/lumina/admin/index.html"><span>Next</span>Admin</a></nav>
+</main>
+<script>var DOCROOT="../../";var PAGE="add-ons/lumina/overview.html";</script>
+<script src="../../_assets/nav.js"></script>
+</body>
+</html>

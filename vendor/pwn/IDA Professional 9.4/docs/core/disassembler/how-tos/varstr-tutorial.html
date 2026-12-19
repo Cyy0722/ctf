@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variable length structures tutorial · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="variable-length-structures-tutorial">Variable length structures tutorial</h1>
+<p>Suppose the source text looked like this:</p>
+<div class="codehilite"><pre><span></span><code>struct node_t
+{
+  long id;
+  char *name;
+  long nchild;                  // number of children
+  long child[];                 // children
+};
+
+node_t n0 = { 0, &quot;first&quot;,  2, { 1, 2 } };
+node_t n1 = { 1, &quot;second&quot;, 1, { 3 }    };
+node_t n2 = { 2, &quot;third&quot;,  1, { 4 }    };
+node_t n3 = { 3, &quot;fourth&quot;, 0,          };
+node_t n4 = { 4, &quot;fifth&quot;,  0,          };
+</code></pre></div>
+
+<p>Note that the length of the last field of the structure is not specified. In order to be able to create structures like this in a disassembly we must create a special kind of structure – a variable sized structure. A variable sized structure is created just as a normal structure is. The only difference is that the last member of the structure should be declared as an array with zero elements. (Just a reminder: arrays are declared with an * hotkey). Here is a sample variable sized structure definition:</p>
+<p><img alt="" src="../../../gitbook/assets/VarStr.png" /></p>
+<p>Now we may switch to the disassembly window. In order to apply the defined structure we use <strong>Edit -&gt; Structs -&gt; Struct var ...</strong> or <strong>Alt+Q</strong>. But since the structure size cannot be calculated by IDA we need to specify the desired structure size by selecting an area to convert to a structure. Another way to specify the size of a structure would be to use * hotkey. In all cases, you need to tell IDA the exact size of a variable sized structure. The initial disassembly will evolve from this to this:</p>
+<p><img alt="" src="../../../gitbook/assets/Before.png" /></p>
+<p>to this:</p>
+<p><img alt="" src="../../../gitbook/assets/After.png" /></p>
+<p>That’s all folks !</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/how-tos/union-tutorial.html"><span>Previous</span>Union tutorial</a><a class="pager-next" href="../../../core/disassembler/how-tos/hiding-and-collapsing.html"><span>Next</span>Hiding and collapsing output</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/how-tos/varstr-tutorial.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

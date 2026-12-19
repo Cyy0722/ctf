@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote GDB Debugger · IDA Help</title>
+<link rel="stylesheet" href="../../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="remote-gdb-debugger">Remote GDB Debugger</h1>
+<p>Remote GDB Debugger module allows for debugging code using the GDB remote serial protocol. For this, the debuggee must contain a so-called "GDB stub" that controls the execution and handles the remote protocol commands. There are many implementations of such stubs available with different capabilities. The module has been tested with the following GDB stubs: <a href="debugging-with-gdbserver.html">gdbserver</a>: Windows (Cygwin), Linux (ARM, MIPS, PowerPC) <a href="debugging-with-vmware.html">VMWare</a>: x86 (16/32 bit) <a href="debugging-with-qemu.html">QEMU</a>: x86 (16/32 bit), ARM, MIPS, PowerPC <a href="debugging-with-openocd.html">OpenOCD</a>: ARM It is quite possible that the module will work with other stubs. Note that only x86, ARM, MIPS and PowerPC processors are supported at the moment.</p>
+<p>Some GDB stubs support so-called "monitor" commands. For example, VMWare stub can return extra info about system registers. Use the command line at the bottom of the main IDA window to send such commands. The output will be displayed in the message window. Hint: most stubs have a "help" command (if they support any commands at all).</p>
+<p>The module also makes the following function available from IDC: string <a href="https://idc.docs.hex-rays.com/send_dbg_command.html">send_dbg_command</a>(string command);</p>
+<h2 id="cpu-configuration-for-instant-debugging">CPU Configuration for Instant Debugging</h2>
+<p>When using <a href="../../instant-debugger.html">instant debugging</a>, you will need to tell IDA on which CPU the target is running. This is done in the <a href="remote-gdb-debugger-options.html">Remote GDB Debugger options</a> dialog, available via "Debugger specific options" button in the Process options dialog shown when you choose Remote GDB Debugger from the Run or Attach menu.</p>
+<h2 id="hardware-breakpoint-limitations">Hardware Breakpoint Limitations</h2>
+<p>Many GDB stubs do not report the address that triggered a hardware breakpoint. In this case, IDA will report a memory breakpoint hit as a generic TRAP signal. Examine the previous instruction to see if it referenced a memory location with breakpoint. When continuing from such a breakpoint, choose not to pass the signal to the program.</p>
+<div class="hint hint-info"><p>IDA can be used together with a J-Link debug probe from SEGGER Microcontroller GmbH:
+<a href="https://segger.com/jlink-debug-probes.html">https://segger.com/jlink-debug-probes.html</a></p></div>
+<p><strong>See also</strong>
+* <a href="remote-gdb-debugger-options.html">Remote GDB Debugger options</a>
+* <a href="../../../../user-interface/reference/menu-bar/debugger/common-actions.html">Debugger submenu</a>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../../core/debugger/concepts/remote-debugging/dalvik-debugger.html"><span>Previous</span>Dalvik debugger</a><a class="pager-next" href="../../../../../core/debugger/concepts/remote-debugging/remote-gdb-debugger/remote-gdb-debugger-options.html"><span>Next</span>Remote GDB Debugger options</a></nav>
+</main>
+<script>var DOCROOT="../../../../../";var PAGE="core/debugger/concepts/remote-debugging/remote-gdb-debugger/index.html";</script>
+<script src="../../../../../_assets/nav.js"></script>
+</body>
+</html>

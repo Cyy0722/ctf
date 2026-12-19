@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atmel OAK DSP · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="atmel-oak-dsp">Atmel OAK DSP</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>ROM:0020
+ROM:0020 ; =============== S U B R O U T I N E =======================================
+ROM:0020
+ROM:0020 ; Attributes: bp-based frame
+ROM:0020
+ROM:0020 RESET_0:                                ; CODE XREF: RESET↑j
+ROM:0020
+ROM:0020 ; FUNCTION CHUNK AT ROM:00CB SIZE 00000001 BYTES
+ROM:0020
+ROM:0020                 mov     #$35F,sp
+ROM:0022                 mov     #$D,st0
+ROM:0024                 mov     #1,st1
+ROM:0026 ; assume page = 1
+ROM:0026                 cntx    s
+ROM:0027                 mov     #1,st0
+ROM:0029                 mov     #0,st1
+ROM:002B ; assume page = 0
+ROM:002B                 mov     #$40,st2
+ROM:002D                 cntx    r
+ROM:002E                 mov     #$40,st2
+ROM:0030                 mov     #0,cfgi
+ROM:0032                 mov     #0,cfgj
+ROM:0034                 mov     #$DD,a0
+ROM:0036                 brr     loc_3E, eq
+ROM:0037                 mov     #$C8DF,r0
+ROM:0039                 mov     #$F955,r1
+ROM:003B                 sub     #1,a0
+ROM:003C                 rep     a0l
+ROM:003D                 movp    (r0)+1,(r1)+1
+ROM:003E
+ROM:003E loc_3E:                                 ; CODE XREF: RESET_0+16↑j
+ROM:003E                 call    sub_91
+ROM:0040                 br      loc_CB
+ROM:0040 ; End of function RESET_0
+ROM:0040
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/panasonic-mn102.html"><span>Previous</span>Panasonic MN102</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/80-86-architecture-dos-extender.html"><span>Next</span>80×86 Architecture: DOS Extender</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/atmel-oak-dsp.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

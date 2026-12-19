@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDA View · IDA Help</title>
+<link rel="stylesheet" href="../../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="edit-menu-actions-for-ida-view">Edit menu actions for IDA View</h1>
+<div class="hint hint-info"><p>The options below appear when the <strong>Edit menu is opened from the <a href="../../../concepts/subviews.html#ida-view">IDA View</a></strong>. In other views, the menu adapts dynamically and may show a different set of options.</p></div>
+<p>Below is an overview of all actions that can be accessed from this menu.</p>
+<table>
+<thead>
+<tr>
+<th>UI Action Name</th>
+<th>Action Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../../../ida-actions/EditCopy.html">Copy</a></td>
+<td><code>EditCopy</code></td>
+<td>Copy</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/Anchor.html">Begin selection</a></td>
+<td><code>Anchor</code></td>
+<td>Begin selection. Some IDA commands such as selecting a portion of file to output or specifying a segment to move need an anchor.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SelectAll.html">Select all</a></td>
+<td><code>SelectAll</code></td>
+<td>Select all</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SelectIdentifier.html">Select identifier</a></td>
+<td><code>SelectIdentifier</code></td>
+<td>Select identifier</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/UndoAction.html">Undo Process options...</a></td>
+<td><code>UndoAction</code></td>
+<td>This command reverts the database to the state before executing the last user action.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/RedoAction.html">Redo</a></td>
+<td><code>RedoAction</code></td>
+<td>This command reverts the previously issued Undo command.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ExportData.html">Export data</a></td>
+<td><code>ExportData</code></td>
+<td>Export data</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/MakeCode.html">Code</a></td>
+<td><code>MakeCode</code></td>
+<td>Convert to instruction.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/MakeData.html">Data</a></td>
+<td><code>MakeData</code></td>
+<td>Convert to data.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/DeclareStructVar.html">Struct var...</a></td>
+<td><code>DeclareStructVar</code></td>
+<td>Declare a structure variable.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/MakeStrlit.html">String</a></td>
+<td><code>MakeStrlit</code></td>
+<td>Convert to string.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/StringC.html">C-style (0 terminated)</a></td>
+<td><code>StringC</code></td>
+<td>C-style (0 terminated)</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/StringDOS.html">DOS style ($ terminated)</a></td>
+<td><code>StringDOS</code></td>
+<td>DOS style ($ terminated)</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/StringPascal1.html">Pascal style (1 byte length)</a></td>
+<td><code>StringPascal1</code></td>
+<td>Pascal style (1 byte length)</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/StringPascal2.html">Wide pascal (2 byte length)</a></td>
+<td><code>StringPascal2</code></td>
+<td>Wide pascal (2 byte length)</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/StringDelphi.html">Delphi (4 byte length)</a></td>
+<td><code>StringDelphi</code></td>
+<td>Delphi (4 byte length)</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/StringUnicode.html">Unicode</a></td>
+<td><code>StringUnicode</code></td>
+<td>Unicode</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/StringUnicodePascal2.html">Unicode pascal (2 byte length)</a></td>
+<td><code>StringUnicodePascal2</code></td>
+<td>Unicode pascal (2 byte length)</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/StringUnicodePascal4.html">Unicode wide pascal (4 byte length)</a></td>
+<td><code>StringUnicodePascal4</code></td>
+<td>Unicode wide pascal (4 byte length)</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/MakeArray.html">Array...</a></td>
+<td><code>MakeArray</code></td>
+<td>Convert to array.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/MakeUnknown.html">Undefine</a></td>
+<td><code>MakeUnknown</code></td>
+<td>Convert to undefined.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/MakeName.html">Rename</a></td>
+<td><code>MakeName</code></td>
+<td>Rename the current location.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/OpOffset.html">Offset (data segment)</a></td>
+<td><code>OpOffset</code></td>
+<td>Convert the current operand to an offset in the data segment.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/OpOffsetCs.html">Offset (current segment)</a></td>
+<td><code>OpOffsetCs</code></td>
+<td>Convert the current operand to an offset in the current segment.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/OpAnyOffset.html">Offset by (any segment)...</a></td>
+<td><code>OpAnyOffset</code></td>
+<td>Convert the current operand to an offset in any segment.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/OpUserOffset.html">Offset (user-defined)...</a></td>
+<td><code>OpUserOffset</code></td>
+<td>Convert the current operand to an offset with any base.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/OpStructOffset.html">Offset (struct)...</a></td>
+<td><code>OpStructOffset</code></td>
+<td>Convert the current operand to a structure offset.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/OpNumber.html">Number (default)</a></td>
+<td><code>OpNumber</code></td>
+<td>Convert the current operand to a number.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/OpHex.html">Hexadecimal</a></td>
+<td><code>OpHex</code></td>
+<td>Convert the current operand to a hexadecimal number.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/OpDecimal.html">Decimal</a></td>
+<td><code>OpDecimal</code></td>
+<td>Convert the current operand to a decimal number.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/OpOctal.html">Octal</a></td>
+<td><code>OpOctal</code></td>
+<td>Convert the current operand to a octal number.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/OpBinary.html">Binary</a></td>
+<td><code>OpBinary</code></td>
+<td>Convert the current operand to a binary number.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/OpFloat.html">Floating point</a></td>
+<td><code>OpFloat</code></td>
+<td>Convert to floating point.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ToggleLeadingZeroes.html">Toggle leading zeroes</a></td>
+<td><code>ToggleLeadingZeroes</code></td>
+<td>Toggle leading zeroes.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/OpChar.html">Character</a></td>
+<td><code>OpChar</code></td>
+<td>Convert the current operand to a character constant</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/OpSegment.html">Segment</a></td>
+<td><code>OpSegment</code></td>
+<td>Convert the current operand to a segment base</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/OpEnum.html">Enum member...</a></td>
+<td><code>OpEnum</code></td>
+<td>Convert the current operand to a symbolic constant</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/OpStackVariable.html">Stack variable</a></td>
+<td><code>OpStackVariable</code></td>
+<td>Convert the current operand to a stack variable</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ChangeSign.html">Change sign</a></td>
+<td><code>ChangeSign</code></td>
+<td>Change the sign of the current operand</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/BitwiseNegate.html">Bitwise negate</a></td>
+<td><code>BitwiseNegate</code></td>
+<td>Perform bitwise negation of the current operand</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ManualOperand.html">Manual...</a></td>
+<td><code>ManualOperand</code></td>
+<td>Enter the current operand manually.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SetOpType.html">Set operand type...</a></td>
+<td><code>SetOpType</code></td>
+<td>Set the current operand's type</td>
+</tr>
+<tr>
+<td>Copy pseudocode to disassembly</td>
+<td><code>hx:EditCmt</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Add pseudocode comments...</td>
+<td><code>hx:AddPseudoCmt</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Delete pseudocode comments...</td>
+<td><code>hx:DelPseudoCmt</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/MakeComment.html">Enter comment...</a></td>
+<td><code>MakeComment</code></td>
+<td>Enter a regular comment.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/MakeRptCmt.html">Enter repeatable comment...</a></td>
+<td><code>MakeRptCmt</code></td>
+<td>Enter repeatable comment.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/MakeExtraLineA.html">Enter anterior lines...</a></td>
+<td><code>MakeExtraLineA</code></td>
+<td>Enter lines preceding the generated lines.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/MakeExtraLineB.html">Enter posterior lines...</a></td>
+<td><code>MakeExtraLineB</code></td>
+<td>Enter lines following the generated lines</td>
+</tr>
+<tr>
+<td>Edit block comment...</td>
+<td><code>mv:EditBlockCmt</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Edit comment...</td>
+<td><code>mv:EditCmt</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/CreateSegment.html">Create segment...</a></td>
+<td><code>CreateSegment</code></td>
+<td>This command allows you to create a new segment.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/EditSegment.html">Edit segment...</a></td>
+<td><code>EditSegment</code></td>
+<td>Edit segment attributes. This command opens the Change segment attributes dialog.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/KillSegment.html">Delete segment...</a></td>
+<td><code>KillSegment</code></td>
+<td>Delete segment.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/MoveSegment.html">Move current segment...</a></td>
+<td><code>MoveSegment</code></td>
+<td>Change the current segment boundaries.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/RebaseProgram.html">Rebase program...</a></td>
+<td><code>RebaseProgram</code></td>
+<td>Rebase program.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SegmentTranslation.html">Change segment translation...</a></td>
+<td><code>SegmentTranslation</code></td>
+<td>Change the current segment translation table</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SetSegmentRegister.html">Change segment register value...</a></td>
+<td><code>SetSegmentRegister</code></td>
+<td>Change segment register value.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SetSegmentRegisterDefault.html">Set default segment register value...</a></td>
+<td><code>SetSegmentRegisterDefault</code></td>
+<td>Set default segment register value.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/DeclareStructVar.html">Struct var...</a></td>
+<td><code>DeclareStructVar</code></td>
+<td>Declare a structure variable.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ZeroStructOffset.html">Force zero offset field</a></td>
+<td><code>ZeroStructOffset</code></td>
+<td>Toggle display of the first field of a structure in an offset expression.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SelectUnionMember.html">Select union member...</a></td>
+<td><code>SelectUnionMember</code></td>
+<td>Choose the representation of a union member.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/CreateStructFromData.html">Create struct from selection</a></td>
+<td><code>CreateStructFromData</code></td>
+<td>This command defines a new structure from data already defined. The new structure is created with adequate data types, and each member uses the current data name if it is available.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/CopyFieldsToPointers.html">Copy field info to pointers</a></td>
+<td><code>CopyFieldsToPointers</code></td>
+<td>Copy field info to pointed addresses. This command scans the current struct variable and renames the locations pointed by offset expressions unless they already have a non-dummy name.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/MakeFunction.html">Create function...</a></td>
+<td><code>MakeFunction</code></td>
+<td>Create a new function in the disassembly.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/EditFunction.html">Edit function...</a></td>
+<td><code>EditFunction</code></td>
+<td>Edit function attributes - change function properties, including bounds, name, flags, and stack frame parameters. This command opens an Edit Function dialog, and allows you to modify function characteristics and stack frame structure. If the current address does not belong to any function, IDA will beep.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/AppendFunctionTail.html">Append function tail...</a></td>
+<td><code>AppendFunctionTail</code></td>
+<td>This command appends an arbitrary range of the program to a function definition. A range must be selected before applying this command. This range must not intersect with other function chunks (however, an existing tail can be added to multiple functions).</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/RemoveFunctionTail.html">Remove function tail...</a></td>
+<td><code>RemoveFunctionTail</code></td>
+<td>Remove function tail.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/DelFunction.html">Delete function</a></td>
+<td><code>DelFunction</code></td>
+<td>Delete function. Deleting a function deletes only information about a function, such as information about stack variables, comments, function type, etc. The instructions composing the function will remain intact.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/MoveFunctionToFolder.html">Move to folder...</a></td>
+<td><code>MoveFunctionToFolder</code></td>
+<td>This is the listing-specific version of <a href="functions-actions.html">the tree view's similar operation</a>, and lets you conveniently organize your database directly from <code>IDA View-*</code>, <code>Pseudocode-*</code> and <code>Microcode-*</code> widgets, without having to go through the "Functions" widget.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/FunctionEnd.html">Set function end</a></td>
+<td><code>FunctionEnd</code></td>
+<td>Change the function end address. This command changes the current or previous function bounds so that its end will be set at the cursor. If it is not possible, IDA beeps.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/OpenStackVariables.html">Stack variables...</a></td>
+<td><code>OpenStackVariables</code></td>
+<td>Open the stack variables window. See <a href="../../../concepts/subviews.html">subviews</a> for more.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ChangeStackPointer.html">Change stack pointer...</a></td>
+<td><code>ChangeStackPointer</code></td>
+<td>Change stack pointer. This command allows you to specify how the stack pointer (SP) is modified by the current instruction.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/RenameRegister.html">Rename register...</a></td>
+<td><code>RenameRegister</code></td>
+<td>Rename a general processor register.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SetType.html">Set type...</a></td>
+<td><code>SetType</code></td>
+<td>Set type information for an item or current function.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/PatchByte.html">Change byte...</a></td>
+<td><code>PatchByte</code></td>
+<td>Change program bytes.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/PatchWord.html">Change word...</a></td>
+<td><code>PatchWord</code></td>
+<td>Change program words</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/Assemble.html">Assemble...</a></td>
+<td><code>Assemble</code></td>
+<td>This command allows you to assemble instructions. Currently, only the IBM PC processors provide an assembler, nonetheless, plugin writers can extend or totally replace the built-in assembler by writing their own.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/PatchedBytes.html">Patched bytes</a></td>
+<td><code>PatchedBytes</code></td>
+<td>Open the Patched bytes window. The Patched bytes view shows the list of the patched locations in the database. It also allows you to revert modifications selectively.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ApplyPatches.html">Apply patches to input file...</a></td>
+<td><code>ApplyPatches</code></td>
+<td>Apply previously patched bytes back to the input file. If the "Restore" option is selected, then the original bytes will be applied to the input file.</td>
+</tr>
+<tr>
+<td>Specify switch idiom...</td>
+<td><code>uiswitch:SpecSwitchIdiom</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/MakeAlignment.html">Create alignment directive...</a></td>
+<td><code>MakeAlignment</code></td>
+<td>Create alignment directive.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ManualInstruction.html">Manual instruction...</a></td>
+<td><code>ManualInstruction</code></td>
+<td>Specify alternate representation of the current instruction.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ColorInstruction.html">Color instruction...</a></td>
+<td><code>ColorInstruction</code></td>
+<td>This command allows you to specify the background color for the current instruction or data item.</td>
+</tr>
+<tr>
+<td>Reset decompiler information...</td>
+<td><code>hx:ResTypeInfo</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Toggle skippable instructions...</td>
+<td><code>hx:ToggleSkippableInsn</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Decompile as call...</td>
+<td><code>hx:UserDefinedCall</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ToggleBorder.html">Toggle border</a></td>
+<td><code>ToggleBorder</code></td>
+<td>Toggle the display of a border between code and data.</td>
+</tr>
+<tr>
+<td>detect and parse golang metadata</td>
+<td><code>golang:detect_and_parse</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Open picture in default viewer</td>
+<td><code>picture_search:open_in_viewer</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Save picture</td>
+<td><code>picture_search:save_picture</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/QuickRunPlugins.html">Quick run plugins</a></td>
+<td><code>QuickRunPlugins</code></td>
+<td>Quickly run a plugin</td>
+</tr>
+</tbody>
+</table>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../../core/user-interface/reference/menu-bar-actions/edit/index.html"><span>Previous</span>Edit</a><a class="pager-next" href="../../../../../core/user-interface/reference/menu-bar/edit/pseudocode-actions.html"><span>Next</span>Pseudocode</a></nav>
+</main>
+<script>var DOCROOT="../../../../../";var PAGE="core/user-interface/reference/menu-bar/edit/ida-view-actions.html";</script>
+<script src="../../../../../_assets/nav.js"></script>
+</body>
+</html>

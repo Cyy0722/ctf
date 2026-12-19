@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote GDB Debugger options · IDA Help</title>
+<link rel="stylesheet" href="../../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="remote-gdb-debugger-options">Remote GDB Debugger options</h1>
+<h2 id="max-packet-size">Max packet size</h2>
+<p>Maximum packet size supported by the GDB stub (in bytes). Some stubs can crash on big packets, e.g. memory reads. IDA will try to split such requests in smaller chunks so that replies should fit in this size. You can enter <code>-1</code> to autodetect (in this case IDA will use the size of the "g" packet reply as the max packet size).</p>
+<h2 id="timeout">Timeout</h2>
+<p>Default timeout in milliseconds for remote GDB stub responses. Some targets can be slow to respond, so increase this value when having problems, e.g., with disappearing memory bytes.</p>
+<h2 id="run-a-program-before-starting-debugging">Run a program before starting debugging</h2>
+<p>Check to enable <a href="external-programs-and-gdb-debugger.html">external program options</a>.</p>
+<h2 id="processor">Processor</h2>
+<p>This option is only visible when <a href="../../instant-debugger.html">starting debugger without a database</a>. Use it to specify on which CPU the target is running. For some processors you can also specify the endianness.</p>
+<h2 id="software-breakpoints-at-eip1">Software breakpoints at EIP+1</h2>
+<p>Most GDB stubs for x86 report software breakpoint hits with EIP one byte after the breakpoint address. However, some emulators report the actual breakpoint address. This option allows IDA to recognize such situations.</p>
+<div class="hint hint-info"><p><strong>Recommendations</strong></p>
+<p>Uncheck for QEMU, check for others.</p></div>
+<h2 id="use-csip-in-real-mode">Use CS:IP in real mode</h2>
+<p>When debugging real-mode (16-bit) code, the stub can send either just 16 bits of IP register or the full EIP (CS&lt;&lt;4 + IP). Enable this option in the former case.</p>
+<div class="hint hint-info"><p><strong>Recommendations</strong></p>
+<p>Check for QEMU, uncheck for others.</p></div>
+<p>See also</p>
+<ul>
+<li><a href="../../instant-debugger.html">Instant debugger</a></li>
+<li><a href="./">Remote GDB Debugger</a></li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../../core/debugger/concepts/remote-debugging/remote-gdb-debugger/index.html"><span>Previous</span>Remote GDB Debugger</a><a class="pager-next" href="../../../../../core/debugger/concepts/remote-debugging/remote-gdb-debugger/debugging-with-gdbserver.html"><span>Next</span>Debugging with gdbserver</a></nav>
+</main>
+<script>var DOCROOT="../../../../../";var PAGE="core/debugger/concepts/remote-debugging/remote-gdb-debugger/remote-gdb-debugger-options.html";</script>
+<script src="../../../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft .NET CLI Disassembler. VisualBasic library · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="microsoft-net-cli-disassembler-visualbasic-library">Microsoft .NET CLI Disassembler. VisualBasic library</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>conv.i8
+    mul.ovf
+    stloc.0
+    ldarg.0
+    ldfld    class [mscorlib]System.IO.FileStream Microsoft.VisualBasic.CompilerServices.VB6File::m_file
+    ldloc.1
+    ldloc.0
+    callvirt instance void [mscorlib]System.IO.FileStream::Lock(int64, int64)
+    ret
+  }
+
+  .method public hidebysig virtual instance void Unlock(int64 lStart, int64 lEnd)
+  {
+    .maxstack 3
+    .locals init (int64 V0,
+                  int64 V1)
+    ldarg.1
+    ldarg.2
+    ble.s    loc_439
+    ldstr    aArgumentInvali            // &quot;Argument_InvalidValue1&quot;
+    ldstr    aStart                     // &quot;Start&quot;
+    call     string Microsoft.VisualBasic.CompilerServices.Utils::GetResourceString(string ResourceKey, string Parm1)
+    newobj   instance void [mscorlib]System.ArgumentException::.ctor(string)
+    throw
+
+loc_439:                                // CODE XREF: Microsoft.VisualBasic.CompilerServices.VB6RandomFile__Unlock+2↑j
+    ldarg.1
+    ldc.i8   1
+    sub.ovf
+    ldarg.0
+    ldfld    int32 Microsoft.VisualBasic.CompilerServices.VB6File::m_lRecordLen
+    conv.i8
+    mul.ovf
+    stloc.1
+    ldarg.2
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/rockwell-c39.html"><span>Previous</span>Rockwell C39</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/cr16.html"><span>Next</span>CR16</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/microsoft-.net-cli-disassembler.-visualbasic-library.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

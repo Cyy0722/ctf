@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type System Keywords · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="type-system-keywords-and-attributes">Type System Keywords and Attributes</h1>
+<p>Below is the full list of attributes that can be handled by IDA:</p>
+<ul>
+<li>packed: pack structure/union fields tightly, without gaps</li>
+<li>aligned: specify the alignment</li>
+<li>noreturn: declare as not returning function</li>
+<li>ms_struct: use microsoft layout for the structure/union</li>
+<li>format: possible formats: printf, scanf, strftime, strfmon</li>
+</ul>
+<p>For data declarations, the following custom __attribute((annotate(X))) keywords have been added. They control the representation of numbers in the output:</p>
+<p>&#x20;<code>__bin</code> unsigned binary number</p>
+<p>&#x20;<code>__oct</code> unsigned octal number&#x20;</p>
+<p><code>__hex</code> unsigned hexadecimal number&#x20;</p>
+<p><code>__dec</code> signed decimal number&#x20;</p>
+<p><code>__sbin</code> signed binary number&#x20;</p>
+<p><code>__soct</code> signed octal number&#x20;</p>
+<p><code>__shex</code> signed hexadecimal number&#x20;</p>
+<p><code>__udec</code> unsigned decimal number&#x20;</p>
+<p><code>__float</code> floating point</p>
+<p>&#x20;<code>__char</code> character&#x20;</p>
+<p><code>__segm</code> segment name&#x20;</p>
+<p><code>__enum()</code> enumeration member (symbolic constant) &#x20;</p>
+<p><code>__off</code> offset expression (a simpler version of __offset)&#x20;</p>
+<p><code>__offset()</code> offset expression &#x20;</p>
+<p><code>__strlit()</code> string __stroff() structure offset &#x20;</p>
+<p><code>__custom()</code> custom data type and format &#x20;</p>
+<p><code>__invsign</code> inverted sign&#x20;</p>
+<p><code>__invbits</code> inverted bitwise&#x20;</p>
+<p><code>__lzero</code> add leading zeroes&#x20;</p>
+<p><code>__tabform()</code> tabular form &#x20;</p>
+<p>The following additional keywords can be used in type declarations:&#x20;</p>
+<p><code>_BOOL1</code> a boolean type with explicit size specification (1 byte)&#x20;</p>
+<p><code>_BOOL2</code> a boolean type with explicit size specification (2 bytes)&#x20;</p>
+<p><code>_BOOL4</code> a boolean type with explicit size specification (4 bytes)&#x20;</p>
+<p><code>__int8</code> an integer with explicit size specification (1 byte)&#x20;</p>
+<p><code>__int16</code> an integer with explicit size specification (2 bytes)&#x20;</p>
+<p><code>__int32</code> an integer with explicit size specification (4 bytes)&#x20;</p>
+<p><code>__int64</code> an integer with explicit size specification (8 bytes)&#x20;</p>
+<p><code>__int128</code> an integer with explicit size specification (16 bytes)&#x20;</p>
+<p><code>_BYTE</code> an unknown type; the only known info is its size: 1 byte&#x20;</p>
+<p><code>_WORD</code> an unknown type; the only known info is its size: 2 bytes&#x20;</p>
+<p><code>_DWORD</code> an unknown type; the only known info is its size: 4 bytes&#x20;</p>
+<p><code>_QWORD</code> an unknown type; the only known info is its size: 8 bytes&#x20;</p>
+<p><code>_OWORD</code> an unknown type; the only known info is its size: 16 bytes&#x20;</p>
+<p><code>_TBYTE</code> 10-byte floating point value&#x20;</p>
+<p><code>_UNKNOWN</code> no info is available&#x20;</p>
+<p><code>__pure</code> pure function: always returns the same value and does not modify memory in a visible way&#x20;</p>
+<p><code>__noreturn</code> function does not return&#x20;</p>
+<p><code>__usercall</code> user-defined calling convention; see above&#x20;</p>
+<p><code>__userpurge</code> user-defined calling convention; see above&#x20;</p>
+<p><code>__golang</code> golang calling convention&#x20;</p>
+<p><code>__swiftcall</code> swift calling convention&#x20;</p>
+<p><code>__spoils</code> explicit spoiled-reg specification; see above</p>
+<p><code>__hidden</code> hidden function argument; this argument was hidden in the source code (e.g. 'this' argument in c++ methods is hidden)&#x20;</p>
+<p><code>__return_ptr</code> pointer to return value; implies hidden</p>
+<p>&#x20;<code>__struct_ptr</code> was initially a structure value&#x20;</p>
+<p><code>__array_ptr</code> was initially an array&#x20;</p>
+<p><code>__unused</code> unused function argument __cppobj a c++ style struct; the struct layout depends on this keyword&#x20;</p>
+<p><code>__ptr32</code> explicit pointer size specification (32 bits)&#x20;</p>
+<p><code>__ptr64</code> explicit pointer size specification (64 bits)&#x20;</p>
+<p><code>__shifted</code> shifted pointer declaration&#x20;</p>
+<p><code>__high</code> high level prototype (does not explicitly specify hidden arguments like 'this', for example) this keyword may not be specified by the user but IDA may use it to describe high level prototypes&#x20;</p>
+<p><code>__bitmask</code> a bitmask enum, a collection of bit groups</p>
+<p><code>__tuple</code> a tuple, a special kind of struct. tuples behave like structs but have more relaxed comparison rules: the field names and alignments are ignored.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/types/concepts/assembler-level-and-c-level-types.html"><span>Previous</span>Assembler &amp; C Level Types Details</a><a class="pager-next" href="../../../core/types/concepts/cpp-type-details.html"><span>Next</span>C++ Type Details</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/types/concepts/type-system-keywords.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

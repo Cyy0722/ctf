@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h2 id="site">Site</h2>
+<p>A site represents a mapping of the server files to the local filesystem.
+Normally each computer has a site associated with it.
+A site has the following attributes:</p>
+<ul>
+<li>A site name</li>
+<li>A host name</li>
+<li>The path to a folder on the filesystem (a.k.a., "root directory")</li>
+<li>Path filters (optional)</li>
+</ul>
+<h2 id="root-directory">Root directory</h2>
+<p>The root directory is the essential attribute of a site. It denotes where all files from the vault server will be mapped to the local disk. Everything inside the root directory can potentially be uploaded to the vault server and shared with other team members.</p>
+<p>The vault server cannot manage files located outside the root directory. However, this limitation is straightforward to overcome: create a symbolic link (or, on Windows, a junction point) from the root directory to the directory of your choice. This will make the target of the symbolic link visible as part of the root directory.</p>
+<p>The vault server keeps track of each site's state: what files have been downloaded to the local disk, what files have been checked out for editing, etc. This simplifies the housekeeping tasks, especially for big repositories with millions of files. Even for them, downloading the latest files or reconciling the local disk with the server, are almost instantaneous.</p>
+<p>The host name is a security feature that prevents from using a site on a wrong
+computer. Since the server keeps track of the files downloaded to each site, using a wrong site may lead to an inconsistent mapping between the server and local disk. However, if the user does not want this protection, it is possible to erase the host name in the site definition.</p>
+<p>Sites can be edited from the "Sites" view.</p>
+<h2 id="path-filters">Path filters</h2>
+<p>By default all server files are visible, but for servers that manage gigabytes of data this can be problematic: it may be undesirable for users to download all files to their local computer.</p>
+<p>Site filters provide a mechanism that lets users restrict the set of files their IDA Pro with Teams add-on works with. Users who want to work on some specific projects can set a filter that restricts the visibility only to selected subdirectories.</p>
+<p>Each site has its own filters, that can be modified at any time. Filters do not directly affect any files on the local disk, or on the server: they are strictly about visibility.</p>
+<p>WARNING: Site filters are meant simplify a user's life by letting them focus on specific projects. Since they can be modified by users, they should not be considered a security measure: that would be the role of the permissions system, which can only be managed by vault_server administrators.</p>
+<p>NOTE: The purpose of site filters is to create a subset of the full set of files provided by the server. Site filters don't directly affect what locally-available files (i.e., present in the site's rootdir, but not tracked by the server) are visible by IDA Pro with Teams add-on.</p>
+<p>There is another mechanism to specify what files should not be added to the vault. See <a href="hvignore.html">.hvignore</a> for more info.</p>
+<h3 id="examples">Examples</h3>
+<p><strong>An empty filter</strong></p>
+<div class="codehilite"><pre><span></span><code>$ cat empty_filter.txt
+$
+</code></pre></div>
+
+<p><strong>Hide all files, except those in <code>malware/</code></strong></p>
+<div class="codehilite"><pre><span></span><code>$ cat only_malware.txt
+malware/
+$
+</code></pre></div>
+
+<p><strong>Show all files, except those from the pentesting team</strong></p>
+<div class="codehilite"><pre><span></span><code>$ cat hide_pentest.txt
+!pentesting/
+$
+</code></pre></div>
+
+<p><strong>Show all files but those from the pentesting team, except their produced documents</strong></p>
+<div class="codehilite"><pre><span></span><code>$ cat hide_pentest_but_docs.txt
+!pentesting/
+pentesting/research_docs/
+$
+</code></pre></div>
+
+<h2 id="the-registry">The registry</h2>
+<p>On Microsoft Windows, IDA with Teams will store certain bits of information in the
+registry (host name, user name, site name.)</p>
+<p>On macOS and Linux, it will use a pseudo-registry file, located at <code>$HOME/.idapro/hvui.reg</code>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/teams/concepts/vault/worklists-and-commits.html"><span>Previous</span>Worklists &amp; Commits</a><a class="pager-next" href="../../../../add-ons/teams/concepts/vault/hvignore.html"><span>Next</span>hvignore</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/teams/concepts/vault/site.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

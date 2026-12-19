@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Environment Variables · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="environment-variables">Environment variables</h1>
+<p>The following environment variables are used by IDA:</p>
+<h2 id="tmp-or-temp">TMP or TEMP</h2>
+<p>Specifies the directory where the temporary files will be created.<br />
+<strong>Default</strong>: <code>C:\TEMP</code></p>
+<h2 id="editor">EDITOR</h2>
+<p>The name of the preferred text editor.</p>
+<h2 id="idalog">IDALOG</h2>
+<p>Specifies the name of the log file. Everything appearing in the message window will be dumped there.<br />
+<strong>Default</strong>: none</p>
+<h2 id="idalog_silent">IDALOG_SILENT</h2>
+<p>Suppress all output to the message window. If the IDALOG variable is set, messages will continue to be written to the log file. Otherwise, they will be lost.</p>
+<h2 id="idadir">IDADIR</h2>
+<p>Specifies the IDA directory.<br />
+<strong>Default</strong>: the directory where IDA executable is located</p>
+<h2 id="ida_loadall">IDA_LOADALL</h2>
+<p>The selected loader will load all segments without asking.</p>
+<h2 id="idausr">IDAUSR</h2>
+<p>Specifies the directory for user-specific settings.<br />
+<strong>Default</strong>: 
+- Windows: <code>%APPDATA%/Hex-Rays/IDA Pro</code>
+- Linux: <code>$HOME/.idapro</code>
+- Mac OS X: <code>$HOME/.idapro</code></p>
+<p>This variable can contain multiple paths, in which case they must be separated by the platform's path separator character (i.e., <code>;</code> on Windows, and <code>:</code> on Linux &amp; Mac OS X.)</p>
+<ul>
+<li><strong>Using %IDAUSR% for loading plugins</strong>:</li>
+</ul>
+<p>%IDAUSR% will be considered when scanning for plugins: for each directory component of %IDAUSR%, IDA will iterate on files in its "plugins" subdirectory, in alphabetical order.</p>
+<p>Plugins with the same case-insensitive file name (without extension) are considered to be duplicates and are ignored; only the first plugin with a given name will be considered.
+  Thus, let's say %IDAUSR% is set to <code>C:\my_idausr</code>, and a file <code>C:\my_idausr\plugins\DWARF.py</code> exists, then <code>C:\my_idausr\plugins\DWARF.py</code> will be picked up first while <code>%IDADIR%\plugins\dwarf.dll</code> will be considered conflicting, and thus ignored.</p>
+<p>In addition, in each directory, IDA first looks for plugins with the native extension (e.g., <code>.dll</code> on Windows) and only then looks for files with extensions corresponding to extension languages (e.g., <code>.idc</code>, <code>.py</code>, ...).
+  Consequently, if two files, say <code>foo.dll</code> and <code>foo.py</code>, are present in the same directory, <code>foo.dll</code> will be picked first, and <code>foo.py</code> will be considered conflicting, and thus ignored.</p>
+<ul>
+<li><strong>Using %IDAUSR% for overriding configuration</strong>:</li>
+</ul>
+<p>%IDAUSR% will be considered when looking for configuration files, after the config file found in %IDADIR%\cfg has been read.</p>
+<p>After <code>%IDADIR%\cfg\&lt;filename&gt;</code> has been read &amp; applied, for each directory component of %IDAUSR%, IDA will look for <code>cfg/&lt;filename&gt;</code> in it, and, if found, read &amp; apply its contents as well.
+  This enables users to have their own small, fine-tuned configuration files containing just the bits they wanted to override, stored in one (or more) folder(s) of their choosing.</p>
+<ul>
+<li><strong>Using %IDAUSR% for specifying themes</strong>:</li>
+</ul>
+<p>%IDAUSR% will be considered when scanning for themes: for each directory component of %IDAUSR%, IDA will iterate on subdirectories in its "themes" subdirectory.</p>
+<ul>
+<li><strong>Using %IDAUSR% for providing additional loaders, processor modules, .til files, .sig and .ids files</strong>:</li>
+</ul>
+<p>%IDAUSR% will also be considered when building the list of existing loaders, processor modules, <code>.til</code>, <code>.sig</code> and <code>.ids</code> files.</p>
+<p>The following directories will be inspected:</p>
+<ul>
+<li><code>%IDAUSR%\loaders</code></li>
+<li><code>%IDAUSR%\procs</code></li>
+<li><code>%IDAUSR%\til\&lt;arch-name&gt;</code></li>
+<li><code>%IDAUSR%\sig\&lt;arch-name&gt;</code></li>
+<li><code>%IDAUSR%\ids\&lt;platform-name&gt;</code></li>
+</ul>
+<h2 id="ida_minidump">IDA_MINIDUMP</h2>
+<p><strong>Platform</strong>: Windows only</p>
+<p>If IDA crashes, it creates a minidump file with the <code>MiniDumpWrite()</code>. Use this environment variable to specify MiniDump flags (a combination of MINIDUMP_TYPE flags as a hexadecimal number). If set to <code>NO</code>, IDA will not write a dump.</p>
+<h2 id="ida_mdmp_init">IDA_MDMP_INIT</h2>
+<p><strong>Platform</strong>: Windows only</p>
+<p>Let IDA load <code>dbghlp.dll</code> on startup so it is used for crash dump file generation in case of a crash. If not set, IDA will load <code>dbghlp.dll</code> dynamically (if needed). Using this option may cause the Windbg debugger plugin to malfunction in case its <code>dbghlp.dll</code> does not match the one loaded by IDA.</p>
+<h2 id="ida_noeh">IDA_NOEH</h2>
+<p>If set, disable IDA's own exception handler and let all possible crashes to be handled by the OS or active debugger. It is useful if you're debugging a crash in a plugin or processor module.</p>
+<h2 id="idaids">IDAIDS</h2>
+<p>Specifies the directory with the IDS files.<br />
+<strong>Default</strong>: <code>%IDADIR%\IDS</code></p>
+<h2 id="idasgn">IDASGN</h2>
+<p>Specifies the directory with the SIG files.<br />
+<strong>Default</strong>: <code>%IDADIR%\SIG</code></p>
+<h2 id="idatil">IDATIL</h2>
+<p>Specifies the directory with the TIL files.<br />
+<strong>Default</strong>: <code>%IDADIR%\TIL</code></p>
+<h2 id="idaidc">IDAIDC</h2>
+<p>Specifies the directory with the IDC files.<br />
+<strong>Default</strong>: <code>%IDADIR%\IDC</code></p>
+<h2 id="ida_libc_path">IDA_LIBC_PATH</h2>
+<p><strong>Platform</strong>: Android remote host only</p>
+<p>Specifies the exact path to the system libc.so</p>
+<h2 id="ida_skip_syms">IDA_SKIP_SYMS</h2>
+<p><strong>Platform</strong>: Linux host only</p>
+<p>Turns off loading of exported symbols for the main executable file at the start of a debugging session.</p>
+<h2 id="ida_nonames">IDA_NONAMES</h2>
+<p>Disables the name resolution.</p>
+<h2 id="ida_no_history">IDA_NO_HISTORY</h2>
+<p>Disables updating file history.</p>
+<h2 id="ida_noreloc">IDA_NORELOC</h2>
+<p>Disables processing of the relocation information for some file formats.</p>
+<h2 id="ida_noexp">IDA_NOEXP</h2>
+<p>Disables processing of the export information for some file formats.</p>
+<h2 id="ida_notls">IDA_NOTLS</h2>
+<p>Disables processing of the TLS entries for some file formats.</p>
+<h2 id="h8_nosizer">H8_NOSIZER</h2>
+<p>Disables the display of the operand sizes for H8 module.</p>
+<h2 id="ida_loadall_1">IDA_LOADALL</h2>
+<p>Load all segments of the input file without further confirmations.</p>
+<h2 id="ida_debugbreakprocess">IDA_DEBUGBREAKPROCESS</h2>
+<p><strong>Platform</strong>: Windows only</p>
+<p>IDA debugger will use the <code>DebugBreakProcess()</code> API to break into the process. Otherwise it will
+instead attempt to set temporary breakpoints for all threads.</p>
+<h2 id="ida_no_rebase">IDA_NO_REBASE</h2>
+<p>IDA Debugger will not rebase the program when debugging.
+(This will be in effect even if the debugger plugin implements the <code>rebase_if_required_to</code> callback).</p>
+<h2 id="idabxpathmap">IDABXPATHMAP</h2>
+<p>Variables related to the Bochs debugger. </p>
+<h2 id="idabxenvmap">IDABXENVMAP</h2>
+<p>See plugins/bochs/startup.* for more details.</p>
+<h2 id="ida_nowin">IDA_NOWIN</h2>
+<p><strong>Platform</strong>: Text MS Windows version only</p>
+<p>Bypass the code trying to find out the foreground window. This code causes problems under WINE.</p>
+<h2 id="ida_dont_switch_screens">IDA_DONT_SWITCH_SCREENS</h2>
+<p><strong>Platform</strong>: Text version only</p>
+<p>Tells IDA to keep only one screen even during local debugging sessions. For local debugging sessions, IDA keeps by default one screen for the debugged application and one screen for itself.</p>
+<h2 id="ida_noautocomp">IDA_NOAUTOCOMP</h2>
+<p>Do not autodetect compiler for name demangling. If this variable is absent and the current compiler is one of MS, Borland and Watcom, the compiler is autodetected.</p>
+<h2 id="ida_elf_patch_mode">IDA_ELF_PATCH_MODE</h2>
+<p>Overrides patch mode for the new ELF files. If this variable is defined, it must contain a number. Each bit of this number corresponds to an option from the following list:</p>
+<h2 id="ida_elf_patch_mode_1">IDA_ELF_PATCH_MODE</h2>
+<p>Overrides patch mode for the new ELF files. If this variable is defined, it must contain a number. Each bit of this number corresponds to an option from the following list:</p>
+<table>
+<thead>
+<tr>
+<th>Bit</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Replace PIC form of 'Procedure Linkage Table' to non PIC form</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Direct jumping from PLT (without GOT) regardless of its form</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Convert PIC form of loading '<em>GLOBAL_OFFSET_TABLE</em>[]' of address</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Obliterate auxiliary bytes in PLT &amp; GOT for 'final autoanalysis'</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Natural form of PIC GOT address loading in relocatable file</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Unpatched form of PIC GOT references in relocatable file</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Mark 'allocated' objects as library-objects (MIPS only)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ida_dyld_shared_cache_slide">IDA_DYLD_SHARED_CACHE_SLIDE</h2>
+<p>Dyld Shared Cache loader: specify the dyld shared cache
+image ASLR slide value (hexadecimal) or \'search\' for automatic
+detection. If not set, slide is assumed to be 0 (unslid image).</p>
+<p>See also <a href="dsc/dsc-workflow.html">DSC Workflow</a> for the user-facing
+shared-cache analysis workflow.</p>
+<h2 id="ida_dyld_cache_image">IDA_DYLD_CACHE_IMAGE</h2>
+<p>Dyld Shared Cache loader: specify a dyld shared cache
+image to load straight away (without requiring
+<a href="dsc/dsc-workflow.html">user interaction</a>).</p>
+<h2 id="linux-specific-variables">Linux-Specific Variables</h2>
+<p>The following variables are used to fine-tune the Linux version of IDA:</p>
+<h3 id="tvlog">TVLOG</h3>
+<p>Specifies the name of the log file. If not defined, use syslog with LOG_WARNING priority.</p>
+<h3 id="term">TERM</h3>
+<p>The terminal definition (see terminfo).</p>
+<h3 id="tvheadless">TVHEADLESS</h3>
+<p>Disable all output (for i/o redirection).
+If this variable is defined, the TVOPT variable is ignored.
+This environment variable also works in graphical versions of IDA. When set, the graphical
+interface will not restore desktops, toolbars or show the main window.</p>
+<h3 id="tvopt">TVOPT</h3>
+<p>The end-user flags. It has many subfields, delimited by commas \',\'.</p>
+<ul>
+<li><code>noX11</code> - when libX11.so is not compatible</li>
+<li><code>noGPM</code> - when libgpm.so is not compatible</li>
+<li><code>ansi</code> - OR <code>mono</code> - when the terminfo data of your display does not declare it as having the ANSI-color support</li>
+<li><code>ign8</code> - ignore \'8bit as meta key\' in the terminfo description</li>
+<li><code>xtrack</code> - if your xterm-emulator in telnet client does not support mode 1002 (only 1000), set this flag</li>
+<li><code>alt866</code> - do not encode pseudographic symbols (for the console with alt-font loaded)</li>
+<li><code>cyrcvt=</code> - Cyrillic conversion (oem/koi8r). Possible values are:</li>
+<li><code>linux</code> - for linux russian users and PuTTY (in/out koi8r)</li>
+<li><code>kwin</code> - output in koi8 and input in cp1251 - any telnet</li>
+<li><code>windows</code> - for many telnet and any linux users (in/out 1251)</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Client name</th>
+<th>Terminal</th>
+<th>TVOPT</th>
+<th>Client settings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SecureCRT</td>
+<td>xterm-scokey</td>
+<td>xtrack</td>
+<td>Emulation-&gt;Terminal: xterm, Emulation-&gt;keyboard: either the built-in keyboard, either custom 'xt-sco.key' file Advanced-&gt;Terminaltype: xterm-scokey</td>
+</tr>
+<tr>
+<td>SecureCRT</td>
+<td>xterm</td>
+<td>xtrack</td>
+<td>Emulation-&gt;Terminal: xterm+internal kbd</td>
+</tr>
+<tr>
+<td>Putty</td>
+<td>xterm-scokey</td>
+<td>-</td>
+<td>Terminal,Keyboard: Control?, Standard, SCO, Normal, Normal</td>
+</tr>
+<tr>
+<td>Putty</td>
+<td>xterm</td>
+<td>-</td>
+<td>Terminal,Keyboard: ControlH, Standard, ~num, Normal, Normal</td>
+</tr>
+<tr>
+<td>Console</td>
+<td>linux</td>
+<td>-</td>
+<td>default</td>
+</tr>
+<tr>
+<td>X11:xterm</td>
+<td>xterm</td>
+<td>-</td>
+<td>default</td>
+</tr>
+</tbody>
+</table>
+<p>We recommend to use the 'xterm-scokey' terminal type for remote clients.</p>
+<p>When the terminal type is xterm-scokey, add the following string to <code>/etc/inputrc</code> (or to <code>~/.inputrc</code>):</p>
+<div class="codehilite"><pre><span></span><code>&quot;\e[.&quot;: delete-char
+</code></pre></div>
+
+<p>When working on the console without GPM installed, append <code>noGPM</code> to TVOPT.</p>
+<h4 id="russian-language-support">Russian Language Support</h4>
+<p>Russian users should append the following settings to the above:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Append to TVOPT</th>
+<th>Append to Client Settings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Console</td>
+<td><code>alt866,cyrcvt=linux</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td>X11</td>
+<td><code>cyrcvt=linux</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td>Putty</td>
+<td><code>cyrcvt=linux</code></td>
+<td>Window,Translation: use font in both ANSI and OEM modes</td>
+</tr>
+<tr>
+<td><strong>SecureCRT</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>- with koi8font and kbd-hook</td>
+<td><code>cyrcvt=linux</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td>- with koi8font</td>
+<td><code>cyrcvt=kwin</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td>- with ANSI-font</td>
+<td><code>cyrcvt=windows</code></td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>The best settings for Russian users on the console are:</p>
+<div class="codehilite"><pre><span></span><code>setfont alt-8x16.psf.gz -m koi2al
+loadkey ru-ms.map
+export TVOPT=cyrcvt=linux,alt866
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/concepts/highlighting-identifiers.html"><span>Previous</span>Highlighting identifiers</a><a class="pager-next" href="../../../core/disassembler/concepts/segment-address-space.html"><span>Next</span>Segment Address Space</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/concepts/environment-variables.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

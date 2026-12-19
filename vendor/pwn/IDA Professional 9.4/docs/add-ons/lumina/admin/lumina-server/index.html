@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumina Server Administration · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="lumina-server-administration">Lumina Server Administration</h1>
+<h2 id="introduction">Introduction</h2>
+<p>This manual describes the installation, management, and interaction with an on-the-premises IDA Pro Private Lumina server.</p>
+<p>It is primarily intended for administrators, and will focus on the Lumina server component, that can be purchased for IDA Pro.</p>
+<p>While we will (at least superficially) make use of the <code>lc</code> command-line client that is used to access/manage the server, this manual will not offer a detailed explanation of its usage: that is the role of the <code>lc</code> user manual.</p>
+<p>We recommend having the <code>lc</code> user manual ready before starting the installation and configuration of the Lumina server.</p>
+<div class="hint hint-info"><p>Refer to the <a href="lumina-server-checklist.html">Lumina Server Installation Checklist</a> for a concise set of steps to follow.</p></div>
+<h2 id="prerequisites">Prerequisites</h2>
+<p>After your purchase of Lumina server, go to the <a href="https://my.hex-rays.com/dashboard/download-center/downloads">customer portal</a>, where you will find an installer for the Lumina server. Please go ahead and download it.</p>
+<p>You will also need <code>root</code> access on the host where you will be installing the Lumina server (to install the server, not to run it).</p>
+<h3 id="mysql-server">MySQL server</h3>
+<p>The Lumina server stores its data in a MySQL DBMS server. It is therefore necessary to have valid credentials to such a server, as well as a fresh, empty database.</p>
+<p>NOTE: The Lumina server requires a MySQL server <a href="./#index-column-size-too-large.-the-maximum-column-size-is-767-bytes">version 5.8 or newer</a>.</p>
+<p>For illustration purposes, let’s assume the MySQL database the server will use, is called: <code>"lumina_db"</code>.</p>
+<h2 id="installation">Installation</h2>
+<p>At installation-time, the Lumina server installer will need information about the MySQL instance the Lumina server will be using (host, port, username, password). Eventually, that information will end up in the <code>lumina.conf</code> file, sitting next to the <code>lumina_server</code> binary:</p>
+<div class="codehilite"><pre><span></span><code>CONNSTR=&quot;mysql;Server=127.0.0.1;Port=3306;Database=lumina_db;Uid=lumina;Pwd=&lt;snipped&gt;&quot;
+</code></pre></div>
+
+<h3 id="installation-in-a-teams-setup">Installation in a Teams setup</h3>
+<p>When Lumina is installed in a Teams setup, in addition to information about the MySQL database in which the Lumina server will store the metadata, the installer asks for the <code>host</code>+<code>port</code> pair where to find a running Hex-Rays Vault server to which user authentication will be delegated.</p>
+<p>That information will also end up in the <code>lumina.conf</code> file:</p>
+<div class="codehilite"><pre><span></span><code>VAULT_HOST=&quot;vault.acme.com:65433&quot;
+</code></pre></div>
+
+<h3 id="supported-platforms">Supported platforms</h3>
+<p>The Lumina server can be installed on Linux servers. We have tested it on Debian and Ubuntu, but other major flavors of Linux should be fine too.</p>
+<p>To install the server, run the Lumina installer as <code>root</code> and follow the instructions (the server will not require <code>root</code> permissions; only the installer does.)</p>
+<p>NOTE: If your Linux system is based on <code>systemd</code> (e.g., Debian/Ubuntu, Red-Hat, CentOS, …​), it is recommended to let the installer create systemd units so that the server will start automatically at the next reboot.</p>
+<h3 id="supported-architectures">Supported architectures</h3>
+<p>Lumina functionality in IDA Pro is <strong>currently available only when analyzing binaries compiled for the following architectures</strong>:</p>
+<ul>
+<li>PC (x86/x64)</li>
+<li>ARM</li>
+<li>PPC</li>
+<li>MIPS</li>
+<li>RISC-V</li>
+</ul>
+<p>If a user loads a binary compiled for an unsupported architecture, the Lumina menu will not appear in IDA Pro and pushing or pulling metadata will not be possible.</p>
+<h3 id="activating-the-server-license">Activating the server license</h3>
+<p>In order for the Lumina server license to be activated, it must be bound to a Host ID (an Ethernet MAC address.)</p>
+<p>From a command prompt, run <code>/sbin/ifconfig</code>, and lookup the "ether" address for the network interface through which the server will be accessible.</p>
+<div class="codehilite"><pre><span></span><code>&gt;/sbin/ifconfig
+enp4s0: flags=4163&lt;UP,BROADCAST,RUNNING,MULTICAST&gt;  mtu 1500
+        [...snipped...]
+        ether bf:e2:91:10:58:d2  txqueuelen 1000  (Ethernet)
+        [...snipped...]
+</code></pre></div>
+
+<p>In this case, our mac address is: <code>bf:e2:91:10:58:d2</code></p>
+<p>Go to <a href="https://my.hex-rays.com">Hex-Rays customer portal</a> and <a href="../../../../getting-started/licensing.html#private-lumina-server-activation-for-admins">activate your license for Lumina server</a>. During that process, you will need to provide the MAC address of the device where the Lumina server will be running. Once the activation is complete, you'll be able to download the following files:</p>
+<ul>
+<li>Lumina server certificate</li>
+<li><code>lumina_server_&lt;LID&gt;.hexlic</code> (license key, where LID is your license ID)</li>
+</ul>
+<h3 id="installing-the-server-license">Installing the server license</h3>
+<p>Those need to be copied in the Lumina installation directory. As <code>root</code>:</p>
+<div class="codehilite"><pre><span></span><code>&gt;cd /opt/lumina
+&gt;cp .../path/to/lumina_server.crt .
+&gt;cp .../path/to/lumina_server.key .
+&gt;cp .../path/to/lumina_server_&lt;LID&gt;.hexlic .
+&gt;chown lumina:lumina lumina_server.crt lumina_server.key lumina_server_&lt;LID&gt;.hexlic
+&gt;chmod 640 lumina_server.crt lumina_server.key lumina_server_&lt;LID&gt;.hexlic
+</code></pre></div>
+
+<h3 id="creating-the-initial-database-schema">Creating the initial database schema</h3>
+<p>At this point, the server should be ready to run.</p>
+<p>NOTE: If your system is already in production and hosts files, skip this section. Using the <code>--recreate-schema</code> option as in the example below, will re-create an empty database and lose all data.</p>
+<p>For the Lumina server to work, it needs to have a proper database schema to work with (at this point, the MySQL database (i.e., <code>"lumina_db"</code>) must already exist but is still empty.)</p>
+<p>That is why, on the first install, you will need to initialize the database the server will use as well as specify which user authentication will be used (either lumina or vault, we will use lumina in the example below):</p>
+<div class="codehilite"><pre><span></span><code>&gt;sudo -u lumina ./lumina_server --config-file lumina.conf \
+                                --certchain-file lumina_server.crt \
+                                --privkey-file lumina_server.key \
+                                --recreate-schema lumina
+Hex-Rays Lumina Server v8.0 Hex-Rays (c) 2022-2024
+2022-09-02 10:28:30 Database has been initialized; exiting.
+</code></pre></div>
+
+<p>If you see "Error: Cannot connect to lumina db" please refer to the <a href="./#error-cannot-connect-to-lumina-db">troubleshooting</a> section.</p>
+<h3 id="testing-the-server">Testing the server</h3>
+<p>Now that the server is installed and has a database to work with, we can test that it works:</p>
+<div class="codehilite"><pre><span></span><code>&gt;sudo -u lumina ./lumina_server --config-file lumina.conf \
+                      --certchain-file lumina_server.crt \
+                      --privkey-file lumina_server.key
+Hex-Rays Lumina Server v8.0 Hex-Rays (c) 2022-2024
+2022-09-22 12:14:37 Listening on 0.0.0.0:443...
+</code></pre></div>
+
+<p>Good, the server appears to run! (If you are observing more worrying messages than this one, please refer to the <a href="./#troubleshooting">troubleshooting</a> section.)</p>
+<p>At this point, you may want to either let the server run, or stop it (<code>Ctrl+C</code> will do) and restart it using systemd:</p>
+<div class="codehilite"><pre><span></span><code>&gt;systemctl restart lumina.service
+</code></pre></div>
+
+<p>…​and make sure it runs:</p>
+<div class="codehilite"><pre><span></span><code>&gt;ps aux | grep lumina_server
+lumina  78812  0.0  0.0 ...
+</code></pre></div>
+
+<p>or:</p>
+<div class="codehilite"><pre><span></span><code>&gt;systemctl status lumina.service
+</code></pre></div>
+
+<p>If you don’t see a running <code>lumina_server</code> process or systemctl reports a startup failure, please refer to the <code>systemd</code> diagnostic tools (e.g., <code>journalctl</code>) for more info.</p>
+<h2 id="initial-configuration">Initial configuration</h2>
+<p>This chapter explains how to perform the initial configuration of the Lumina server, and in particular how to create the first (i.e., "administrator") user.</p>
+<h3 id="creating-the-administrator"><strong>Creating the administrator</strong></h3>
+<div class="hint hint-info"><p>The very first user to log into the server becomes the first administrator. The administrator can create new administrators and otherwise manage the server.</p></div>
+<p>Once the server is up and running, login to it using a username and password of your choice using the <code>lc</code> utility.</p>
+<div class="hint hint-info"><p><code>lc</code> is the Lumina command-line administration client, which comes with the Lumina server installer. We will assume the server has been installed in <code>/opt/lumina/</code>, and thus <code>lc</code> is present in <code>/opt/lumina/lc</code>.</p></div>
+<div class="codehilite"><pre><span></span><code>&gt;cd /opt/lumina
+&gt;./lc -hlumina.acme.com -ualice -psecr3t info
+    Hex-Rays Lumina Server v8.0
+    Lumina time: 2022-09-01 14:28:02, up since 2022-09-01 14:27:58
+    MAC address: &lt;snipped macaddr&gt;
+    Client name: alice *ADMIN*
+    Client host: 127.0.0.1
+</code></pre></div>
+
+<p>Since Alice is the first user to login to the server, the credentials she provided, will be used to create the server’s primary administrator.</p>
+<p>You can verify that you are the only user by checking the user list:</p>
+<div class="codehilite"><pre><span></span><code>&gt;./lc -hlumina.acme.com -ualice -psecr3t users
+    LastActive          Adm Login License         User name Email
+    ------------------- --- ----- --------------- --------- --------------
+    2022-09-01 14:28:04 *   alice AA-A11C-AC8E-01 Alice     alice@acme.com
+    # Shown 1 results
+</code></pre></div>
+
+<h2 id="useful-environment-variables">Useful environment variables</h2>
+<p>To facilitate using <code>lc</code>, you may consider defining the following environment variables:</p>
+<div class="codehilite"><pre><span></span><code>export LUMINA_HOST=lumina.acme.com
+export LUMINA_USER=alice
+export LUMINA_PASS=secr3t
+</code></pre></div>
+
+<p>After that, you can connect to the server effortlessly. For example, this command will print information about the server and the client:</p>
+<div class="codehilite"><pre><span></span><code>&gt;./lc info
+    Hex-Rays Lumina Server v8.0
+    Lumina time: 2022-09-01 14:28:02, up since 2022-09-01 14:27:58
+    MAC address: &lt;snipped macaddr&gt;
+    Client name: alice *ADMIN*
+    Client host: 127.0.0.1
+...
+</code></pre></div>
+
+<p>The Lumina server looks up an additional <code>LUMINA_RECV_HELO_TIMEOUT</code> environment variable, which can be used to set the timeout for client login phase (the time between the TLS handshake and the arrival of the first packet). The value is in milliseconds, and setting it to -1 disables the timeout.</p>
+<p>Note that when a client attempts to connect, the Lumina server creates a new thread and keeps it running for the entire duration of this timeout. Hence, for publicly exposed Lumina servers, it is advised to keep it as short as possible (e.g. 1000 ms).</p>
+<h2 id="lumina-server-command-line-options">Lumina server command-line options</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>-p …​ (--port-number …​)</td>
+<td>Port number (default 443)</td>
+</tr>
+<tr>
+<td>-i …​ (--ip-address …​)</td>
+<td>IP address to bind to (default to any)</td>
+</tr>
+<tr>
+<td>-c …​ (--certchain-file …​)</td>
+<td>TLS certificate chain file</td>
+</tr>
+<tr>
+<td>-k …​ (--privkey-file …​)</td>
+<td>TLS private key file</td>
+</tr>
+<tr>
+<td>-v (--verbose)</td>
+<td>Verbose mode</td>
+</tr>
+<tr>
+<td>(--recreate-schema [lumina|vault]​)</td>
+<td>Drop &amp; re-create schema using either lumina or vault user authentication. Note that <strong>THIS WILL ERASE ALL DATA</strong></td>
+</tr>
+<tr>
+<td>(--upgrade-schema)</td>
+<td>Upgrade database schema; then quit. Only necessary when upgrading to a newer version of the Lumina server.</td>
+</tr>
+<tr>
+<td>-C …​ (--connection-string …​)</td>
+<td>Connection string</td>
+</tr>
+<tr>
+<td>-l …​ (--log-file …​)</td>
+<td>Log file</td>
+</tr>
+<tr>
+<td>-f …​ (--config-file …​)</td>
+<td>Config file</td>
+</tr>
+<tr>
+<td>-D …​ (--badreq-dir …​)</td>
+<td>Directory holding dumps of requests causing internal errors</td>
+</tr>
+</tbody>
+</table>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<h3 id="the-server-complains-about-a-world-accessible-file-and-exits">The server complains about a "world-accessible" file, and exits</h3>
+<p>The following files shouldn’t be readable by everyone on the system, but only by <code>root</code> and <code>lumina</code>:</p>
+<ul>
+<li><code>lumina.conf</code>: this file file holds the connection string to the database the server will use, and might contain credentials.</li>
+<li><code>lumina_server.crt</code>: the certificate chain</li>
+<li><code>lumina_server.key</code>: the private key file</li>
+<li><code>lumina_server_&lt;LID&gt;.hexlic</code>: the license file where represents your lumina server license ID.</li>
+</ul>
+<p>As a precaution, the Lumina server will refuse to start if these files are readable by unauthorized users.</p>
+<p>Please make sure they:</p>
+<ul>
+<li>have <code>lumina:lumina</code> ownership: <code>chown lumina:lumina lumina_server.crt lumina_server.key lumina_server_&lt;LID&gt;.hexlic lumina.conf</code></li>
+<li>are not world-accessible: <code>chmod 640 lumina_server.crt lumina_server.key lumina_server_&lt;LID&gt;.hexlic lumina.conf</code></li>
+</ul>
+<h3 id="mysql">MySQL</h3>
+<p>Before the first <code>--recreate-schema</code> command can succeed, it is necessary to create the MySQL database, as well as the user that it will be accessed as.</p>
+<h3 id="authentication-plugin-caching_sha2_password-cannot-be-loaded">"Authentication plugin 'caching_sha2_password' cannot be loaded"</h3>
+<p>Some recent Linux distributions ship versions of MySQL that use the <code>"caching_sha2_password"</code> password-checking plugin (as opposed to the traditional "native password" one.)</p>
+<p>In order for the Lumina server to able to use this strategy, it would have to ship with a <code>libmysqlclient.so</code> file that is linked against <code>libssl.so.3</code>.</p>
+<p>Unfortunately, this library is not yet available on all of the various [versions of] distributions that we currently support, and introducing this dependency would significantly reduce the diversity of platforms on which the Lumina server can run.</p>
+<p>Consequently (for now) we have opted for another approach: the "lumina" MySQL user should use MySQL's "native password" strategy. This can be accomplished by issuing the following command in a MySQL prompt:</p>
+<div class="codehilite"><pre><span></span><code>ALTER USER lumina@localhost IDENTIFIED WITH mysql_native_password BY &#39;&lt;luminauserpassword&gt;&#39;;
+</code></pre></div>
+
+<p>Once <code>libssl.so.3</code> is more generally available, Lumina will not require this particular fine-tuning anymore.</p>
+<h3 id="mysql-tls-connections">MySQL TLS connections</h3>
+<p>For the same reasons as the <code>caching_sha2_password</code>issue, the Lumina server does not use TLS connections and thus will negotiate a plain TCP connection to the MySQL server.</p>
+<h4 id="creating-the-user-and-database">Creating the user and database</h4>
+<p>What follows is an example of creating a user + database, on a Debian system:</p>
+<div class="codehilite"><pre><span></span><code>&gt;sudo mysql -uroot -p
+[sudo] password for aundro:
+Enter password:
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 14306
+Server version: 10.1.48-MySQL-0+deb9u2 Debian 9.13
+
+Copyright (c) 2000, 2018, Oracle, MySQL Corporation Ab and others.
+
+Type &#39;help;&#39; or &#39;\h&#39; for help. Type &#39;\c&#39; to clear the current input statement.
+
+MySQL [(none)]&gt; create user lumina@localhost;
+Query OK, 0 rows affected (0.00 sec)
+
+MySQL [(none)]&gt; set password for lumina@localhost = PASSWORD(&#39;&lt;snipped&gt;&#39;);
+Query OK, 0 rows affected (0.00 sec)
+
+MySQL [(none)]&gt; grant all on *.* to lumina@localhost;
+Query OK, 0 rows affected (0.00 sec)
+
+MySQL [(none)]&gt; ALTER USER lumina@localhost IDENTIFIED WITH mysql_native_password BY &#39;&lt;snipped&gt;&#39;;
+Query OK, 0 rows affected (0.00 sec)
+
+MySQL [(none)]&gt; create database lumina_db;
+Query OK, 1 row affected (0.00 sec)
+
+MySQL [(none)]&gt; [Ctrl+C] Bye
+</code></pre></div>
+
+<h4 id="index-column-size-too-large-the-maximum-column-size-is-767-bytes">"Index column size too large. The maximum column size is 767 bytes."</h4>
+<p>The Lumina server cannot create its schema due to a particularly stringent limit on "index prefix sizes" in older versions of MySQL.</p>
+<p>This limit was increased in MySQL <strong>version 5.8</strong>, and thus this is the minimum version the Lumina server can work with.</p>
+<h4 id="error-cannot-connect-to-lumina-db">"Error: Cannot connect to lumina db"</h4>
+<p>In this case, edit the configuration file, by default <code>/opt/lumina/lumina.conf</code> and replace <code>Server=localhost</code> by <code>Server=127.0.0.1</code> in <code>CONNSTR</code>.</p>
+<h2 id="_1"></h2>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/lumina/admin/index.html"><span>Previous</span>Admin</a><a class="pager-next" href="../../../../add-ons/lumina/admin/lumina-server/lumina-server-checklist.html"><span>Next</span>Installation Checklist</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/lumina/admin/lumina-server/index.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

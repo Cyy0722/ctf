@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renesas/Hitachi M16C · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="renesashitachi-m16c">Renesas/Hitachi M16C</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>program:000E023C
+program:000E023C ; =============== S U B R O U T I N E =======================================
+program:000E023C
+program:000E023C ; Attributes: bp-based frame
+program:000E023C
+program:000E023C                 ; public $_pput
+program:000E023C $_pput:
+program:000E023C
+program:000E023C var_2           = -2
+program:000E023C
+program:000E023C                 ENTER   #2
+program:000E023F                 MOV.W   R1, var_2[FB]
+program:000E0242                 MOV.B   p4, R0L         ; Port P4 register
+program:000E0245                 MOV.B   #0, R0H
+program:000E0246                 BTST    #4, R0
+program:000E0249                 JEQ/Z   loc_E024F
+program:000E024B                 MOV.W   #-1, R0
+program:000E024D                 EXITD
+program:000E024F ; ---------------------------------------------------------------------------
+program:000E024F
+program:000E024F loc_E024F:                              ; CODE XREF: $_pput+D↑j
+program:000E024F                                         ; $_pput+1A↓j
+program:000E024F                 MOV.B   p4, R0L         ; Port P4 register
+program:000E0252                 MOV.B   #0, R0H
+program:000E0253                 BTST    #5, R0
+program:000E0256                 JEQ/Z   loc_E024F
+program:000E0258                 MOV.B   var_2[FB], p5   ; Port P5 register
+program:000E025D                 MOV.W   #0, var_2[FB]
+program:000E0260
+program:000E0260 loc_E0260:                              ; CODE XREF: $_pput+2F↓j
+program:000E0260                 CMP.W   #0Ah, var_2[FB]
+program:000E0265                 JGE     loc_E026D
+program:000E0268                 ADD.W   #1, var_2[FB]
+program:000E026B                 JMP.B   loc_E0260
+program:000E026D ; ---------------------------------------------------------------------------
+program:000E026D
+program:000E026D loc_E026D:                              ; CODE XREF: $_pput+29↑j
+program:000E026D                 MOV.B   #8, p4          ; Port P4 register
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/angstrem-kr-1878.html"><span>Previous</span>Angstrem KR 1878</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/renesas-hitachi-m32r.html"><span>Next</span>Renesas/Hitachi M32R</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/renesas-hitachi-m16c.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

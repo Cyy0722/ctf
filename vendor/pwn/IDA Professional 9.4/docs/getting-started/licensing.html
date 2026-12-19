@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>License Activation · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="license-activation">License Activation</h1>
+<p>In this document, we covered the fundamentals of our licensing model—including how to activate your license based on its type, check license's details and share them with your team members.</p>
+<p>Here, you can learn how to:</p>
+<ul>
+<li><a href="licensing.html#license-activation"><strong>Activate your licenses</strong></a>\
+  <a href="licensing.html#named-licenses-activation">Named</a> | <a href="licensing.html#computer-licenses-activation">Computer</a> | <a href="licensing.html#floating-licenses-activation">Floating</a> | <a href="licensing.html#bulk-activation">In Bulk</a></li>
+<li><a href="licensing.html#add-servers"><strong>Add and activate servers</strong></a>\
+  <a href="licensing.html#private-lumina-server-activation-for-admins">Lumina</a> | <a href="licensing.html#teams-server-activation-for-admins">Teams</a> | <a href="licensing.html#floating-licenses-activation">License server</a></li>
+<li><a href="licensing.html#license-details">Check license details</a> or <a href="licensing.html#license-editing">modify them</a></li>
+<li><a href="licensing.html#download-the-license-files">Download your license files</a></li>
+<li><a href="licensing.html#grant-access-to-manage-licenses">Invite team members</a></li>
+<li><a href="licensing.html#change-your-plan">Change your current plan</a> or <a href="licensing.html#renew-your-plan">renew your current plan</a></li>
+</ul>
+<h2 id="licenses-overview">Licenses overview</h2>
+<h3 id="license-types">License types</h3>
+<p>At Hex-Rays, we offer two basic license types for IDA products, which are <strong>suitable for individual users</strong>:</p>
+<ul>
+<li><strong>Named licenses,</strong> that are assigned to specific individuals.</li>
+<li><strong>Computer licenses</strong> that are assigned to specific devices.</li>
+</ul>
+<p>There is also an additional type, called <strong>floating licenses</strong>, that allow a set number of concurrent users but are not assigned to specific individuals or devices.</p>
+<div class="hint hint-info"><p>Floating licenses are available only for IDA Pro and dedicated to business/organization purposes.</p></div>
+<h3 id="how-many-licenses-should-i-have">How many licenses should I have?</h3>
+<p>Beside the license for IDA product, you need also a separate active license for each server available in your subscription.</p>
+<p>The components of your subscription that require their own license:</p>
+<ul>
+<li>Base IDA license (e.g., IDA Pro Expert 4)</li>
+<li>Teams server for Teams add-on</li>
+<li>Lumina server for Lumina add-on</li>
+<li>License server for floating licenses</li>
+</ul>
+<p><strong>Example</strong>: You've purchased <strong>IDA Pro Expert 4 Plan</strong> with <strong>Teams</strong> and <strong>Private Lumina</strong>, along with <strong>floating</strong> type of license with 6 seats. In this case, you’ll need to activate the following four licenses:</p>
+<ol>
+<li>License server license</li>
+<li>Private Lumina server license</li>
+<li>Teams server license</li>
+<li>IDA Pro Expert 4 license</li>
+</ol>
+<h3 id="whats-a-license-file">What's a license file?</h3>
+<p>The <code>.hexlic</code> license file contains your license ID and other data, and is required to make your IDA instance fully operative after installation (or your Lumina, Teams or License server). You can download your license files from <a href="https://my.hex-rays.com/">My Hex-Rays portal</a>, after their activation.</p>
+<div class="hint hint-info"><p>Once you've downloaded your license, it cannot be modified.</p></div>
+<h2 id="license-activation_1">License activation</h2>
+<p>To complete the installation, you need an active IDA license with an assigned owner (for a named license) or a MAC address (for a computer/floating license). Without activation, you cannot download your license file.</p>
+<h3 id="what-is-needed-to-activate-my-license">What is needed to activate my license?</h3>
+<ul>
+<li>for named licenses: the email address of the owner,</li>
+<li>for computer licenses: the MAC address of a specific device</li>
+<li>for floating licenses: the MAC address of the device where the license server will be running</li>
+</ul>
+<div class="hint hint-info"><p>The license type (named/computer/floating) is selected when you purchase your subscription.</p></div>
+<h3 id="where-can-i-activate-my-license">Where can I activate my license?</h3>
+<p>From the <strong>License</strong> tab in <a href="https://my.hex-rays.com/">My Hex-Rays</a> portal, you can initiate the activation process and open the <strong>License activation</strong> dialog from several locations:</p>
+<ul>
+<li>In the table, locate your license and click <strong>Activate Now</strong> (1),</li>
+<li>Click on the desired license to open its detail view, then click <strong>Activate License</strong> (2), or</li>
+<li>Select multiple licenses of the same type by ticking their checkboxes, then click <strong>Bulk Activation</strong> (3).</li>
+</ul>
+<p><img alt="Activate license" src="../gitbook/assets/activate-license-1.png" /></p>
+<p><img alt="Activate license" src="../gitbook/assets/activate-license-2.png" /></p>
+<p><img alt="Bulk Activate" src="../gitbook/assets/activate-license-bulk-3.png" /></p>
+<h3 id="named-licenses-activation">Named licenses activation</h3>
+<ol>
+<li>Go to <a href="https://my.hex-rays.com/">My Hex-Rays</a> portal and navigate to the <strong>Licenses</strong> tab.</li>
+<li>Locate the license ID you want to activate. Ensure it has the <strong>Pending activation</strong> status.</li>
+</ol>
+<div class="hint hint-info"><p>If you haven't completed the KYC procedure yet, you will need to do so for accessing paid products. A <strong>Pending KYC</strong> status indicates that your verification is still in progress and must be completed before you can activate your license.</p></div>
+<ol start="3">
+<li>Open the <a href="licensing.html#where-can-i-activate-my-license"><strong>License activation</strong></a> dialog, select decompilers and click <strong>Next</strong>.</li>
+<li>Assign the ownership of the license: set the email address for this IDA instance user (it can be yours) and click <strong>Activate license</strong>.</li>
+</ol>
+<p><img alt="Activate named license" src="../gitbook/assets/license-activation-named.png" /></p>
+<p>Your license is now active.</p>
+<p>You can check the license details and modify it if needed. If all details are correct, you can <a href="licensing.html#download-the-license-files">download your license key</a>.</p>
+<h3 id="computer-licenses-activation">Computer licenses activation</h3>
+<ol>
+<li>Go to <a href="https://my.hex-rays.com/">My Hex-Rays</a> portal and navigate to the <strong>Licenses</strong> tab.</li>
+<li>Locate the license ID you want to activate. Ensure it has the <strong>Pending activation</strong> status.</li>
+</ol>
+<div class="hint hint-info"><p>If you haven't completed the KYC procedure yet, you will need to do so for accessing paid products. A <strong>Pending KYC</strong> status indicates that your verification is still in progress and must be completed before you can activate your license.</p></div>
+<ol start="3">
+<li>Open the <a href="licensing.html#where-can-i-activate-my-license"><strong>License activation</strong></a> dialog, select decompilers and click <strong>Next</strong>.</li>
+<li>Add the MAC address of the machine where this IDA instance will be installed and running (it can be yours) and click <strong>Activate license</strong>.</li>
+</ol>
+<p><img alt="Activate computer license" src="../gitbook/assets/license-activation-computer.png" /></p>
+<p>Your license is now active.</p>
+<p>You can check the license details and modify it if needed. If all details are correct, you can <a href="licensing.html#download-the-license-files">download your license key</a>.</p>
+<h3 id="download-the-license-files">Download the license files</h3>
+<p>If you are sure that all of the license details are correct, you can go ahead and download your license hexlic file. You will need it to complete the installation process.</p>
+<div class="hint hint-warning"><p>Downloading the license locks the configuration and prevents further edits.</p></div>
+<ol>
+<li>Go to the <strong>Licenses</strong> tab in <a href="https://my.hex-rays.com/">My Hex-Rays</a> portal.</li>
+<li>Under the <strong>Actions</strong> column, click the three dots and then <strong>Download hexlic</strong> from the dropdown menu (1), or, alternatively, in the license detail view, click <strong>Download hexlic</strong>.</li>
+</ol>
+<p><img alt="Download hexlic" src="../gitbook/assets/download-hexlic-1.png" /></p>
+<ol start="3">
+<li>To download multiple license files at once, select the desired licenses by ticking their checkboxes, or click <strong>Select all</strong>. Then, click <strong>Download License Files</strong> (2).</li>
+</ol>
+<h4 id="download-the-floating-license-files">Download the floating license files</h4>
+<ol>
+<li>Go to the <strong>Servers</strong> tab in <a href="https://my.hex-rays.com/">My Hex-Rays</a> portal and locate your IDA License Server Plan.</li>
+<li>Under the <strong>Actions</strong> column, click the three dots and then <strong>Download hexlic</strong> from the dropdown menu.</li>
+</ol>
+<p><img alt="Download hexlic" src="../gitbook/assets/download-floating-license-server.png" /></p>
+<div class="hint hint-info"><p>In a floating license setup, you don't need the individual hexlic files for the IDA clients installed on users' machines.</p></div>
+<p><strong>Quick alternative</strong></p>
+<div class="hint hint-success"><h4 id="hcli-commands-see-hcli-docs">HCLI Commands | <a href="https://hcli.docs.hex-rays.com/">See HCLI Docs</a></h4>
+<p><code>hcli license get</code></p></div>
+<h4 id="whats-next"><strong>What's next?</strong></h4>
+<p>Now you are ready to <a href="install-ida.html#ida-installation">install your IDA instance</a>.</p>
+<h3 id="floating-licenses-activation">Floating licenses activation</h3>
+<p>To use floating licenses, you need to activate:</p>
+<ul>
+<li>A license for your license server</li>
+<li>A base IDA Pro license linked to that server</li>
+</ul>
+<p>Both licenses can be activated and linked in a single step, as described below.</p>
+<ol>
+<li>Navigate to the <strong>Licenses</strong> tab and look for your IDA license with <strong>Floating</strong> label. Ensure it has the <strong>Pending activation</strong> status.</li>
+<li>Open the <a href="licensing.html#where-can-i-activate-my-license"><strong>License activation</strong></a> dialog, select decompilers and click <strong>Next</strong>.</li>
+<li>Assign a license server. If you <a href="licensing.html#add-servers">added the license server before</a>, select the <strong>Use existing server</strong> option and then tick the server from the list. If you haven't done it yet, you can add and activate a license server now—select <strong>Add new server</strong> option, type the MAC address and click <strong>Add</strong>.</li>
+</ol>
+<p><img alt="License activation floating" src="../gitbook/assets/license-activation-floating.png" /></p>
+<ol start="4">
+<li>Add tags if needed, and click <strong>Activate license</strong> to finalize.</li>
+<li>Your license(s) is now active.</li>
+</ol>
+<p>You can check the license details and modify it if needed.</p>
+<p>If all details are correct, you can <a href="licensing.html#download-the-license-files">download your license key</a> and license files for the license server.</p>
+<h3 id="bulk-activation">Bulk activation</h3>
+<p>If you have multiple licenses of the same type (for example, ten IDA Pro Expert 2 licenses), you can activate them all in a single batch operation. All licenses activated in bulk will share the same configuration details, decompilers set, and add-ons, while allowing for unique owner email addresses and MAC addresses.</p>
+<ol>
+<li>Go to <a href="https://my.hex-rays.com/">My Hex-Rays</a> portal and navigate to the <strong>Licenses</strong> tab.</li>
+<li>Locate the licenses you want to activate with the <strong>Pending activation</strong> status. Select all of them by ticking the checkboxes on their left side.</li>
+<li>In the top menu that appears after selection, click <strong>Bulk Activation</strong>.</li>
+</ol>
+<p><img alt="Bulk activate licenses" src="../gitbook/assets/bulk-activation.png" /></p>
+<ol start="4">
+<li>In the new dialog, select decompilers (this action is done for all licenses in a batch) and click <strong>Next</strong>.</li>
+<li>Depending on your licenses type, assign the license user's emails or set the MAC addresses. Optionally, you can add tags.</li>
+<li>Click <strong>Activate Licenses</strong>.</li>
+</ol>
+<p>You've noticed a mistake? No worries, you can still edit your selected licenses before downloading them.</p>
+<h4 id="bulk-download-the-license-files">Bulk download the license files</h4>
+<ol>
+<li>In the <strong>Licenses</strong> tab, select the licenses for bulk download and click <strong>Download License Files</strong>.</li>
+</ol>
+<h3 id="license-details">License details</h3>
+<p>The License Details card provides a complete overview of the license, including assigned decompilers and users it has been shared with. <strong>You can edit access permissions and tags at any time</strong>, even for active and already downloaded licenses.\
+To open the <strong>License Details</strong> view, go to the <a href="https://my.hex-rays.com/">My Hex-Rays</a> portal, open the <strong>License</strong> or <strong>Servers</strong> tab, and click the license you want to view.</p>
+<p><img alt="License Details view" src="../gitbook/assets/license-details.png" /></p>
+<h3 id="license-editing">License editing</h3>
+<p>When you activate your license using one of the methods shown above, <strong>you can still make changes</strong>—such as modifying the decompiler set—<strong>as long as you have not downloaded the license file(s)</strong>. Once the license file(s) are downloaded, further modifications will no longer be possible.</p>
+<p>To edit the license:</p>
+<ol>
+<li>Go to <a href="https://my.hex-rays.com/">My Hex-Rays</a> portal and navigate to the <strong>Licenses</strong> or <strong>Servers</strong> tab.</li>
+<li>Locate the licenses you want to edit with the <strong>Active</strong> status. Under the <strong>Actions</strong> column, click the three dots and then <strong>Edit</strong> from the dropdown menu, or alternatively, in the license detail view, click <strong>Edit</strong>. If the <strong>Edit</strong> option is not visible, it means the license has already been downloaded and can no longer be edited.</li>
+</ol>
+<p><img alt="Edit license" src="../gitbook/assets/edit-license.png" /></p>
+<ol start="3">
+<li>Make changes and click on <strong>Next/Activate license</strong> to confirm.</li>
+</ol>
+<h2 id="server-licenses">Server licenses</h2>
+<p>If your subscription includes a server (for Private Lumina, Teams or floating licenses), you'll need to activate the corresponding server licenses to download the license files. To do so, make sure to add the relevant servers to your account.</p>
+<div class="hint hint-info"><p>You can create and activate the license server simultaneously during the <a href="licensing.html#floating-licenses-activation">IDA floating license activation</a> process.</p></div>
+<h3 id="add-servers">Add servers</h3>
+<ol>
+<li>In <a href="https://my.hex-rays.com/">My Hex-Rays</a> portal, go to the <strong>Servers</strong> tab and click <strong>+ Add server</strong>.</li>
+</ol>
+<p><img alt="Add server" src="../gitbook/assets/add-server.png" /></p>
+<ol start="2">
+<li>Select the type of server(s) you want to add and click <strong>Next</strong>. You may add multiple servers at one go.</li>
+</ol>
+<p><img alt="Add servers dialog" src="../gitbook/assets/add-servers.png" /></p>
+<ol start="3">
+<li>Assign MAC addresses and click <strong>Create servers</strong> to finalize.</li>
+<li>After that, your servers will appear in the <strong>Servers</strong> list with an <strong>Active</strong> status, allowing you to download the server certificates (1) and hexlic files (2).</li>
+</ol>
+<p><img alt="Active server licenses" src="../gitbook/assets/active-server-licenses.png" /></p>
+<ol start="5">
+<li>If you are using floating licenses, you can now go ahead and activate your IDA licenses that uses the server.</li>
+</ol>
+<div class="hint hint-info"><p>Ensure all floating license plans associated with the license server are activated <strong>before</strong> downloading the license server hexlic file.</p></div>
+<h3 id="downloading-the-server-license-files">Downloading the server license files</h3>
+<p>Once all IDA Pro licenses intended for use with your floating license server have been activated, you can proceed to download the server’s hexlic file and license certificate.\
+Maintaining this order is crucial—the <strong>hexlic file contains essential details about the linked licenses</strong>, which are properly embedded only when the IDA license is associated with the specific floating license server.</p>
+<h4 id="license-server-installation-for-admins">License server installation for admins</h4>
+<p>Server installation for floating licenses should be done by the administrator. Check <a href="../add-ons/floating-license/admin/license-server/">Floating License Server Administration</a> for details.</p>
+<h4 id="how-can-i-start-using-ida-as-a-floating-license-user">How can I start using IDA as a floating license user?</h4>
+<p>Once your administrator installs a license server, adds particular license seats to the pool, and hands over the credentials, you are ready to <a href="install-ida.html#ida-installation">install your IDA instance</a>.</p>
+<p>You don't need to download a license file/key to your local machine while using the floating licenses server.</p>
+<div class="hint hint-success"><p><strong>New to the floating licenses?</strong> Start with <a href="../add-ons/floating-license/overview.html">Overview</a> and <a href="../add-ons/floating-license/getting-started.html">Getting Started</a>.</p></div>
+<p><strong>Floating licenses check-out</strong></p>
+<p>Every time you launch IDA, you'll see the License Manager pop-up window. As long as there are free seats, you can check-out one of the available licenses and start using IDA.</p>
+<div class="hint hint-info"><p>Note that some of the available licenses may have different decompilers and add-ons enabled.</p></div>
+<h3 id="add-ons-servers-licenses">Add-ons servers' licenses</h3>
+<h4 id="private-lumina-server-activation-for-admins">Private Lumina server activation for admins</h4>
+<p>Private Lumina requires an active license to work properly. To proceed with Lumina installation and setup, an active server's license is required.</p>
+<ol>
+<li><a href="licensing.html#add-servers">Add the server</a> to your account (activate the license).</li>
+<li>Locate your server license on the <strong>Servers</strong> tab and download the following files:</li>
+</ol>
+<ul>
+<li>Lumina server certificate (1)</li>
+<li>.hexlic file (license key) (2)</li>
+</ul>
+<p><img alt="Download Lumina license files" src="../gitbook/assets/download-lumina-license.png" /></p>
+<p>You'll need both files to continue with the server installation and setup.</p>
+<p><strong>Quick alternative</strong></p>
+<div class="hint hint-success"><h4 id="hcli-commands-see-hcli-docs">HCLI Commands | <a href="https://hcli.docs.hex-rays.com/">See HCLI Docs</a></h4>
+<p><code>hcli license get</code></p></div>
+<h4 id="private-lumina-server-installation-for-admins">Private Lumina server installation for admins</h4>
+<p>Server installation for Private Lumina should be done by the administrator. Check our <a href="../add-ons/lumina/admin/lumina-server/">Admin Guide</a> for details.</p>
+<h4 id="teams-vault-server-activation-for-admins">Teams Vault server activation for admins</h4>
+<div class="hint hint-warning"><p>This section applies to the legacy <strong>Vault backend</strong> only. The Git backend requires no server license — if you are setting up <a href="../add-ons/teams/getting-started/getting-started-git.html">Teams with Git</a>, skip this section.</p></div>
+<p>To proceed with Vault server installation, you need an active server license.</p>
+<ol>
+<li><a href="licensing.html#add-servers">Add the server</a> to your account (activate the license).</li>
+<li>Locate your server license on the <strong>Servers</strong> tab and download the following files:</li>
+</ol>
+<ul>
+<li>Teams server certificate (1)</li>
+<li>.hexlic file (license key) (2)</li>
+</ul>
+<p><img alt="Download Teams license files" src="../gitbook/assets/download-teams-license.png" /></p>
+<p>You'll need both files to continue with the server installation and setup.</p>
+<p><strong>Quick alternative</strong></p>
+<div class="hint hint-success"><h4 id="hcli-commands-see-hcli-docs">HCLI Commands | <a href="https://hcli.docs.hex-rays.com/">See HCLI Docs</a></h4>
+<p><code>hcli license get</code></p></div>
+<h4 id="vault-teams-server-installation-for-admins">Vault Teams server installation for admins</h4>
+<p>Server installation for Teams should be done by the administrator. Check our <a href="../add-ons/teams/admin/teams-server/">Admin Guide</a> for details.</p>
+<h2 id="grant-access-to-manage-licenses">Grant access to manage licenses</h2>
+<p>You can invite your teammates to view and activate licenses via their own My Hex-Rays account. To grant access:</p>
+<ol>
+<li>Select license(s) you want to share and click <strong>Grant Access</strong> (1).</li>
+<li>Add the email address of your teammate and click <strong>Confirm</strong> (2).</li>
+<li>Your team member will receive an email invitation to log in to the portal and access the shared licenses.</li>
+</ol>
+<p><img alt="Grant access" src="../gitbook/assets/grant-access.png" /></p>
+<p>The <a href="licensing.html#license-details">License Details</a> view allows you to review who currently has access to the license, remove users, or grant access to new ones.</p>
+<hr />
+<p><strong>Key points</strong>:</p>
+<ul>
+<li>Once a license has been downloaded, it cannot be modified.</li>
+<li>Multiple licenses of the same type can be activated in bulk.</li>
+<li>You can grant the access to manage licenses to other teammates, while the ownership of the license remains the same.</li>
+</ul>
+<h2 id="change-your-plan">Change your plan</h2>
+<p>If you need additional decompilers or add-ons, you can upgrade your plan at any time through <a href="https://my.hex-rays.com/">My Hex-Rays</a> portal.</p>
+<p>Steps to update your plan:</p>
+<ol>
+<li>Go to the Licenses tab.</li>
+<li>Find/select the IDA license plan you want to renew.</li>
+<li>Click <strong>Renew/Change plan</strong> in the top panel or in the license’s row in the table.</li>
+</ol>
+<p><img alt="Renew/Change plan" src="../gitbook/assets/renew-change-plan.png" /></p>
+<ol start="4">
+<li>Review the plan options. You can upgrade your plan, change the license type to floating, and add seats or add-ons.</li>
+<li>Select <strong>Change plan (starts immediately)</strong> to apply the changes right after the upgrade. Click <strong>Continue to Payment</strong> to finalize.</li>
+</ol>
+<p><img alt="Review plan options" src="../gitbook/assets/change-plan.png" /></p>
+<ol start="6">
+<li>The new plan will appear under the <strong>Licenses</strong> tab with a <em>Pending Activation</em> status. Activate the license to start using the updated plan.</li>
+</ol>
+<div class="hint hint-info"><p>If your plan change is issued as a quote, you can review and approve or reject it directly from the <strong>Quotes</strong> tab in the portal. Once approved, you can also complete the payment from the same location.</p></div>
+<div class="hint hint-info"><p><strong>Actions Required After Update</strong></p>
+<p>If you <strong>upgraded your plan</strong> (for example, from IDA Pro Expert 2 to IDA Pro Expert 4), you will need to <strong>activate your new license</strong> and <strong>download the new license files</strong> before you can use the updated plan.</p></div>
+<h2 id="renew-your-plan">Renew your plan</h2>
+<p>You can renew your subscription and, if needed, change your plan(s) in one go through <a href="https://my.hex-rays.com/">My Hex-Rays</a> portal.</p>
+<p>Steps to renew and change your plan:</p>
+<ol>
+<li>Go to the Licenses tab.</li>
+<li>Find/select the IDA license plan you want to renew.</li>
+<li>Click <strong>Renew/Change plan</strong> in the top panel or in the license’s row in the table.</li>
+</ol>
+<p><img alt="Renew/Change plan" src="../gitbook/assets/renew-change-plan.png" /></p>
+<ol start="4">
+<li>Select subscription duration and review the plan options. You can upgrade/downgrade your plan, change the license type, and add seats or add-ons.</li>
+<li>Select one of the following options:</li>
+</ol>
+<ul>
+<li><strong>Renew (starts after current period)</strong>, if you want all changes to be applied at the renewal date, or</li>
+<li><strong>Change plan (starts immediately)</strong>, if you want the changes to take effect right away. Click <strong>Continue to Payment</strong> to finalize.</li>
+</ul>
+<p><img alt="Review plan options" src="../gitbook/assets/renew-plan.png" /></p>
+<ol start="6">
+<li>Based on your selection, follow the appropriate scenario:</li>
+</ol>
+<ul>
+<li>a. <strong>Renewal without plan change</strong>: The subscription validity is automatically extended. Re-download the license files and save them in your usual location (You can check and change the .hexlic location via Help → License Manager…).</li>
+<li>b. <strong>Renewal with plan change</strong>: The new plan will appear under the <strong>Licenses</strong> tab with a <em>Pending Activation</em> status. You need to activate it, then download and save the new license file locally.</li>
+</ul>
+<div class="hint hint-info"><p>If you would like to <strong>downgrade</strong> your current plan, you can do that <strong>at your next renewal date only</strong>.</p></div>
+<div class="hint hint-info"><p>If your renewal is issued as a quote, you can review and approve or reject it directly from the <strong>Quotes</strong> tab in the portal. Once approved, you can also complete the payment from the same location.</p></div>
+<div class="hint hint-info"><p><strong>Actions Required After Renewal With/Without Upgrade</strong></p>
+<p>If you <strong>upgraded your plan</strong> (for example, from IDA Pro Expert 2 to IDA Pro Expert 4), you will need to <strong>activate your new license</strong> and <strong>download the new license files</strong> before you can use the updated plan. If you <strong>renewed your existing plan without changes</strong>, <strong>re-download a license file</strong> to apply the extended validity period.</p></div>
+<h3 id="license-renewal-and-update-faq">License Renewal and Update FAQ</h3>
+<h4 id="how-can-i-change-only-my-decompilers">How can I change only my decompilers?</h4>
+<p>If you only want to change the type of decompilers (not the number of decompilers, and without upgrading or downgrading your plan), this can be done <strong>after your current plan expires</strong>. Instead of renewing the current plan, you will need to <strong>place a new order</strong>. A new license will then be generated, and during activation, you will be able to choose different decompilers.</p>
+<h4 id="how-can-i-add-more-decompilers-to-my-current-plan">How can I add more decompilers to my current plan?</h4>
+<p>To add more decompilers to your active subscription, you’ll need to <strong>upgrade to a higher plan</strong> that includes the desired number of decompilers. You can upgrade your plan at any time through My Hex-Rays portal, and choose to apply the changes immediately.</p>
+<h4 id="what-changes-can-i-make-during-renewal">What changes can I make during renewal?</h4>
+<p>You can apply the following changes during renewal via My Hex-Rays portal:</p>
+<ul>
+<li>Switch to a different license type</li>
+<li>Upgrade or downgrade your plan</li>
+<li>Add optional add-ons (Teams or Lumina)</li>
+<li>Add additional seats</li>
+</ul>
+<p>Some changes, such as downgrading a plan or changing the license type from computer to named, can only take effect at the next term, not during the active subscription period.</p>
+<p>For other modifications, such as changing an active license type from named to computer, contact our <a href="mailto:sales@hex-rays.com">Sales team</a>.</p>
+<h4 id="what-changes-can-i-make-to-my-active-license">What changes can I make to my active license?</h4>
+<p>During your current subscription period, you can:</p>
+<ul>
+<li>Upgrade to a higher plan</li>
+<li>Add seats or add-ons</li>
+<li>Switch to a floating license type</li>
+</ul>
+<p>You can <strong>apply these changes immediately</strong> to your active license.</p>
+<h4 id="can-i-change-the-license-type-of-my-active-subscription-plan">Can I change the license type of my active subscription plan?</h4>
+<p>During an active subscription period, the only license type change you can make yourself via My Hex-Rays portal is switching to a floating license. Other changes (e.g., switching between named and computer licenses) are only possible at renewal for the next term, or require assistance from our <a href="mailto:sales@hex-rays.com">Sales team</a>.</p>
+<h4 id="can-i-downgrade-my-active-license">Can I downgrade my active license?</h4>
+<p>Downgrades are possible only for your next renewal date.</p>
+<h4 id="i-have-ida-pro-essential-and-want-to-upgrade-to-ida-pro-expert-4-how-can-i-do-this">I have IDA Pro Essential and want to upgrade to IDA Pro Expert 4. How can I do this?</h4>
+<p>You can upgrade your plan at any time through the Customer Portal, and choose to apply the changes immediately, or at your next renewal date. Check the details on <a href="licensing.html#change-your-plan">how to change your current plan</a>.</p>
+<h4 id="i-have-named-license-can-i-change-the-license-type-to-computer">I have named license, can I change the license type to computer?</h4>
+<p>You can change the license type (for example, from the named to computer) via the customer portal only <strong>while renewing for the next term</strong>. In other words, you cannot change the license type for active subscription period. If you need to do that for some reason, contact our <a href="mailto:sales@hex-rays.com">Sales team</a>.</p>
+<h4 id="why-cant-i-renew-or-change-the-license">Why can’t I renew or change the license?</h4>
+<p>If the Renew/Change plan option is missing or greyed out, it means the license was shared with you and bought by someone else. Only the person who purchased the license can renew or modify the plan.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../getting-started/install-ida/ida-installer-commandline-options.html"><span>Previous</span>Installer command-line options</a><a class="pager-next" href="../getting-started/basic-usage.html"><span>Next</span>Basic Usage</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="getting-started/licensing.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

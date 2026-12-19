@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugging iOS Applications using CoreDevice (iOS 17 and up) · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="debugging-ios-applications-using-coredevice-ios-17-and-up">Debugging iOS Applications using CoreDevice (iOS 17 and up)</h1>
+<p>This guide shows a walkthrough of how one can use IDA Pro to debug an app installed using Xcode on a device running iOS 17 or iOS 18. The pre-debugging setup is specific to non-jailbroken devices running iOS 18 with a macOS host but the steps in IDA can be reused for most iOS/iPadOS targets (jailbroken, Corellium) with a different platform as the host. The iOS debugger is available with all platforms IDA supports though due to Apple's iOS tools being available on macs only, the workflow is easier on macOS.</p>
+<p>Tested on macOS 15.0 (24A335) using Xcode 16.0 (16A242) with an iPhone 11 running iOS 18.0 (22A3354).</p>
+<h2 id="1-installing-an-app-on-a-non-jailbroken-device">1. Installing an app on a non-jailbroken device</h2>
+<p>Since it's the simplest way to install an app onto an iOS device, we'll be using Xcode to quickly build and install a sample app onto our target device.</p>
+<p>Create an iOS Game app by choosing the appropriate template:</p>
+<p><img alt="Xcode template selection dialog with iOS Game selected" src="../../../../gitbook/assets/game_template.png" /></p>
+<p>Enter a <strong>Product name</strong>, make note of the resulting <strong>Bundle Identifier</strong>. For the scope of this guide, the rest of the project options aren't relevant.</p>
+<p><img alt="Xcode project options dialog with &quot;spritegame&quot; as the Product Name and the Bundle Identifier &quot;com.acme.spritegame&quot; highlighted in red" src="../../../../gitbook/assets/project_options.png" /></p>
+<p>In the main Xcode window, ensure that the appropriate target device (Run Destinations) is selected.</p>
+<p><img alt="Xcode target device selection with an iPhone &quot;red_iphone11&quot; selected" src="../../../../gitbook/assets/device_selection.png" /></p>
+<p>If the device hasn’t been paired, a warning may appear requesting you to accept the “Trust” prompt on the device to pair with the host. If the device hasn’t been used for development recently, Xcode will install a Developer Disk Image to enable development services. It will also copy and extract the shared cache symbols to the host (in <code>~/Library/Developer/Xcode/iOS DeviceSupport/&lt;device_and_os_version&gt;/</code>).</p>
+<p>If you try to Run (clicking on the “play” icon or using CMD-R) the app, an error may appear prompting you to select a development team. Xcode requires that a developer certificate is selected for the signing of the application.</p>
+<p><img alt="Xcode error: &quot;Signing for &quot;spritegame&quot; requires a development team. Select a development team in the Signing &amp; Capabilities editor.&quot;" src="../../../../gitbook/assets/signing_error.png" /></p>
+<p>The developer team can be selected via the <strong>Signing &amp; Capabilities</strong> editor.</p>
+<p><img alt="Xcode Signing &amp; Capabilities editor with an arrow pointing at the selected team" src="../../../../gitbook/assets/signing_and_capabilities.png" /></p>
+<p>Now that a developer certificate was selected for the app, it must also be trusted on the device. If you attempt to <strong>Run</strong> the app, another warning should appear prompting you to trust the certificate on the device. (Please follow those instructions to trust that certificate)</p>
+<p><img alt="Xcode error: &quot;The request to open &quot;com.acme.spritegame&quot; failed.&quot; &quot;Verify that the Developer App certificate for your account is trusted on your device. Open Settings on the device and navigate to General -&gt; VPN &amp; Device Management, then select your Developer App certificate to trust it.&quot;" src="../../../../gitbook/assets/certificate_error.png" /></p>
+<p>Finally, <strong>Run</strong> the app and ensure that it starts properly on the target device.</p>
+<p><img alt="Xcode bar showing that spritegame is running on red_iphone11" src="../../../../gitbook/assets/spritegame_runs_in_xcode.png" /></p>
+<h2 id="2-setting-up-the-debug-environment-launching-the-app">2. Setting up the debug environment, launching the app</h2>
+<p>Debugging an application on an iPhone is enabled by the <code>debugserver</code> that will attach to the application's process. The <code>debugserver</code> communicates with clients using (an extended version of) the GDB protocol. IDA comes with an iOS debugger that can "talk" that same protocol. The techniques necessary to prepare the debugging environment on an iPhone have evolved over time (and will likely keep evolving) but fundamentally the goal is always to establish a connection with a <code>debugserver</code>.</p>
+<p>The device communication stack was revamped with iOS 17. Devices expose a series of remote services (through <code>remoted</code> which is visible via Bonjour). One of those services is a <code>debugproxy</code> which is... a proxy to the <code>debugserver</code>. <code>debugproxy</code> is a secure service, it is not available to any client. To gain access to secure services, a trusted tunnel must be setup (requires the device to be paired with the host), between the host and the device (the service to set up the tunnel is itself available via <code>remoted</code>).</p>
+<p>One of the primary frameworks used for these communications is CoreDevice, with it Apple also provides <code>devicectl</code> which is a very convenient utility that can be used to automate certain tasks to control devices. We will use <code>devicectl</code> to perform certain tasks such as launching an application on the device. Unfortunately <code>devicectl</code> doesn't provide a direct interface to setup a trusted tunnel and retrieve ports of services exposed through it. It is however possible to reuse some commands of <code>devicectl</code> to create a tunnel and keep it open. In addition, the ports of services are written to system logs after the tunnel is set up so we can recover them with a few tricks.</p>
+<p>To make commands provided below immediately usable, we'll define two helper environment variables. The device name is the same as the one that was used for the target device in Xcode, it can also be found using <code>xcrun devicectl list devices</code>. The bundle identifier is the identifier of the application we’d like to debug</p>
+<div class="codehilite"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">DEVICE_NAME</span><span class="o">=</span><span class="s2">&quot;red_iphone11&quot;</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">BUNDLE_ID</span><span class="o">=</span><span class="s2">&quot;com.acme.spritegame&quot;</span>
+</code></pre></div>
+
+<p>Trigger the creation of a trusted tunnel</p>
+<p>To request the creation of the trusted tunnel, the <code>devicectl device notification observe</code> command was selected because it can keep the tunnel open for an arbitrary amount of time (controlled using the timeout). Here the name for the Darwin notification ('foobar') to observe is one that will presumably never be posted. The timeout (3000[s]) was chosen to be long enough for a debugging session.</p>
+<p>Retrieve the details of the <code>debugproxy</code> service (provided through the trusted tunnel) from the system logs. The command below will filter for the specific log messages we’re looking for (ipv6 address of device through tunnel and port of <code>debugproxy</code> service). In short <code>log show</code> (see <code>log(1)</code>) will show messages from the system logs; <code>--last 5m</code> will limit the search to the past 5 minutes (the tunnel should have been created when the previous command was started so 5 minutes ought to be enough); The messages we're looking for are "Info" messages so <code>--info</code> is necessary; <code>--predicate</code> is used for message filters.</p>
+<div class="codehilite"><pre><span></span><code>log<span class="w"> </span>show<span class="w"> </span>--last<span class="w"> </span>5m<span class="w"> </span>--info<span class="w"> </span>--predicate<span class="w"> </span><span class="s1">&#39;((eventMessage CONTAINS &quot;Adding remote service&quot;) &amp;&amp; (eventMessage CONTAINS &quot;debugproxy&quot;)) || (eventMessage CONTAINS &quot;Tunnel established - interface&quot;)&#39;</span><span class="w">  </span>--style<span class="w"> </span>compact
+</code></pre></div>
+
+<blockquote>
+<p>NOTE: if no log messages match the filter, it is recommended to force the recreation of the tunnel</p>
+<ul>
+<li>kill the <code>remotepairingd</code> daemon: <code>sudo pkill -9 remotepairingd</code></li>
+<li>retry previous two steps</li>
+</ul>
+<p>Some applications can keep the tunnel open, examples: Xcode, Console and Safari. It is preferable to close them before creating the tunnel. If multiple sets of messages match the filter (with different connection details), only the <em>last</em> one should be considered (previous connections would likely be stale).</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="m">2024</span>-09-23<span class="w"> </span><span class="m">10</span>:04:31.396<span class="w"> </span>Df<span class="w"> </span>remotepairingd<span class="o">[</span><span class="m">1067</span>:8211ab<span class="o">]</span><span class="w"> </span><span class="o">[</span>com.apple.dt.remotepairing:remotepairingd<span class="o">]</span><span class="w"> </span>device-138<span class="w"> </span><span class="o">(</span><span class="m">00008030</span>-000D3988119A802E<span class="o">)</span>:<span class="w"> </span>Tunnel<span class="w"> </span>established<span class="w"> </span>-<span class="w"> </span>interface:<span class="w"> </span>utun5,<span class="w"> </span><span class="nb">local</span><span class="w"> </span>fd57:8329:afda::2-&gt;<span class="w"> </span>remote<span class="w"> </span>fd57:8329:afda::1
+<span class="m">2024</span>-09-23<span class="w"> </span><span class="m">10</span>:04:31.422<span class="w"> </span>I<span class="w">  </span>remoted<span class="o">[</span><span class="m">342</span>:81eff3<span class="o">]</span><span class="w"> </span><span class="o">[</span>com.apple.RemoteServiceDiscovery:remoted<span class="o">]</span><span class="w"> </span>coredevice-15&gt;<span class="w"> </span>Adding<span class="w"> </span>remote<span class="w"> </span>service<span class="w"> </span><span class="s2">&quot;com.apple.internal.dt.remote.debugproxy&quot;</span>:<span class="w"> </span><span class="o">{</span>
+<span class="w">    </span><span class="nv">Properties</span><span class="w"> </span><span class="o">=</span>&gt;<span class="w"> </span><span class="o">{</span>
+<span class="w">        </span><span class="nv">Features</span><span class="w"> </span><span class="o">=</span>&gt;<span class="w"> </span><span class="o">[</span>&lt;<span class="nv">capacity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span>&gt;
+<span class="w">            </span><span class="m">0</span>:<span class="w"> </span>com.apple.coredevice.feature.debugserverproxy
+<span class="w">        </span><span class="o">]</span>
+<span class="w">        </span><span class="nv">ServiceVersion</span><span class="w"> </span><span class="o">=</span>&gt;<span class="w"> </span><span class="m">1</span>
+<span class="w">        </span><span class="nv">UsesRemoteXPC</span><span class="w"> </span><span class="o">=</span>&gt;<span class="w"> </span><span class="nb">true</span>
+<span class="w">    </span><span class="o">}</span>
+<span class="w">    </span><span class="nv">Entitlement</span><span class="w"> </span><span class="o">=</span>&gt;<span class="w"> </span>com.apple.private.CoreDevice.canDebugApplicationsOnDevice
+<span class="w">    </span><span class="nv">Port</span><span class="w"> </span><span class="o">=</span>&gt;<span class="w"> </span><span class="m">49350</span>
+<span class="o">}</span>
+</code></pre></div>
+
+<p>The relevant pieces of information in the messages are:</p>
+<p><code>remote fd57:8329:afda::1</code> in the first message and <code>Port =&gt; 49350</code> in the second message.</p>
+<blockquote>
+<p>TIP: There are some really good third party tools out there such as DoronZ's <a href="https://github.com/doronz88/pymobiledevice3">pymobiledevice3</a> that reimplement the necessary machinery to create a trusted tunnel and make services available.</p>
+</blockquote>
+<p>Launch the app (<code>--start-stopped</code> will make it wait at the process entry point)</p>
+<div class="codehilite"><pre><span></span><code>xcrun<span class="w"> </span>devicectl<span class="w"> </span>device<span class="w"> </span>process<span class="w"> </span>launch<span class="w"> </span>-d<span class="w"> </span><span class="nv">$DEVICE_NAME</span><span class="w"> </span>--start-stopped<span class="w"> </span><span class="nv">$BUNDLE_ID</span>
+</code></pre></div>
+
+<p>Retrieve the PID of the process.</p>
+<div class="codehilite"><pre><span></span><code>xcrun<span class="w"> </span>devicectl<span class="w"> </span>device<span class="w"> </span>info<span class="w"> </span>processes<span class="w"> </span>-d<span class="w"> </span><span class="nv">$DEVICE_NAME</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="k">$(</span>awk<span class="w"> </span><span class="s1">&#39;{print A[split($1, A, &quot;\.&quot;)]}&#39;</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="nv">$BUNDLE_ID</span><span class="k">)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="m">820</span><span class="w">   </span>/private/var/containers/Bundle/Application/4629EEFD-0AD5-4B3C-B773-FD7D643BC376/spritegame.app/spritegame
+</code></pre></div>
+
+<p>We have now created a trusted tunnel, found the connection details necessary for the <code>debugproxy</code>, launched an app and fetched its PID.</p>
+<h2 id="3-debugging-in-ida">3. Debugging in IDA</h2>
+<p>Open the application executable (typically located in <code>~/Library/Developer/Xcode/DerivedData/&lt;project_id&gt;/Build/Products/Debug-iphoneos/&lt;appname&gt;.app/&lt;appname&gt;</code>, the path to the build folder can also be retrieved via Xcode <strong>Product&gt;Copy Build Folder Path</strong>) in IDA.</p>
+<p>Open the <strong>Debugger&gt;Process options..</strong> dialog.</p>
+<p><img alt="IDA with menu bar open on Debugger&gt;Process options..." src="../../../../gitbook/assets/process_options.png" /></p>
+<p>Fill-in the <strong>Hostname</strong> (address) and <strong>Port</strong> of the <code>debugproxy</code>. Please use the ones retrieved from the system logs earlier.</p>
+<p>The <strong>Application</strong> and <strong>Parameters</strong> fields can safely be ignored since we’ll be attaching to a process. For this example the input file is the main executable for the application, as such the <strong>Input file</strong> field doesn't need to be modified.</p>
+<p><img alt="IDA debug application setup dialog with Hostname and Port fields filled-in" src="../../../../gitbook/assets/debug_setup.png" /></p>
+<p>Open the <strong>Debugger specific options</strong>.</p>
+<p>IDA can speed up the loading of shared cache symbols if they have been copied and extracted to the host machine, it is highly recommended to provide the <strong>Symbol path</strong> (normally <code>~/Library/Developer/Xcode/iOS DeviceSupport/&lt;device_and_os_version&gt;/Symbols</code>). <strong>Launch debugserver automatically</strong> should be disabled as it is used to communicate with devices using the MobileDevice framework (no longer a viable option as of iOS 17). Accept this dialog.</p>
+<p><img alt="IDA iOS configuration dialog with Symbol path field filled-in" src="../../../../gitbook/assets/ios_config.png" /></p>
+<p>Optionally, open the <strong>Debugger options</strong> and enable <strong>Suspend on debugging start</strong>. The <strong>Debugger setup</strong> dialog can then be closed as well as the <strong>Debug application setup</strong> dialog.</p>
+<p><img alt="IDA Debug options dialog with &quot;Suspend on debugging start&quot; checkbox checked." src="../../../../gitbook/assets/debug_options.png" /></p>
+<p>Now that the necessary connection details have been given to IDA, we can attach to the target process.</p>
+<p>Open <strong>Debugger&gt;Attach to process...</strong> We will provide the PID manually so accept this dialog.</p>
+<p><img alt="IDA Choose process dialog with a single entry &quot;\&lt;enter a PID to attach&gt;&quot;" src="../../../../gitbook/assets/choose_process.png" /></p>
+<p>Enter the PID of the target process retrieved earlier using <code>devicectl</code> and accept this dialog.</p>
+<p><img alt="IDA dialog asking for a PID input" src="../../../../gitbook/assets/provide_pid.png" /></p>
+<p>Profit! The Debugging session should start.</p>
+<p><img alt="IDA debugging session successfully started, IDA View showing PC on first instruction of __dyld_start" src="../../../../gitbook/assets/ida_debugging_start.png" /></p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/tutorials/debugger_mac/mac_debugger_primer2.html"><span>Previous</span>Debugging Mac OSX Applications with IDA Pro</a><a class="pager-next" href="../../../../core/debugger/tutorials/debugger_ios/ios_debugger_primer2.html"><span>Next</span>Debugging iOS Applications with IDA Pro</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/tutorials/ios_debugging_coredevice/ios_debugging_coredevice.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

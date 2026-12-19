@@ -1,0 +1,2924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porting Guide from IDA 8.x to 9.0 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="porting-guide-from-ida-8x-to-90">Porting Guide from IDA 8.x to 9.0</h1>
+<p>IDA 9.0 IDAPython changes and porting guide</p>
+<div class="hint hint-info"><p><strong>How to use this Porting Guide?</strong> This guide provides a comprehensive list of all changes in IDAPython API between IDA 8.4 and 9.0. Here’s how you can make the most of it:</p>
+<ul>
+<li>Explore by module: navigate directly to a specific module and review the changes affecting it</li>
+<li>Jump to <a href="idapython-porting-guide-ida-9.html#alternative-examples">alternative examples</a> demonstrating how to port removed functions</li>
+<li>Check <a href="idapython-porting-guide-ida-9.html#how-to-examples">how-to examples</a> that demonstrate the usage of new/udpated APIs</li>
+</ul></div>
+<ul>
+<li><a href="idapython-porting-guide-ida-9.html#introduction">Introduction</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_struct">ida_struct</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions">Removed functions:</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-methods-and-members">Removed methods and members</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#member_t">member_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#struct_t">struct_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#struct_field_visitor_t">struct_field_visitor_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#udm_visitor_t">udm_visitor_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_enum">ida_enum</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions-1">Removed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#enum_member_visitor_t">enum_member_visitor_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_typeinf">ida_typeinf</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions-2">Removed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#added-functions">Added functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#added-class">Added class</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#udm_visitor_t-1">udm_visitor_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-methods">Removed methods</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#enum_type_data_t">enum_type_data_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#added-methods">Added methods</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#callregs_t">callregs_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#enum_type_data_t-1">enum_type_data_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#func_type_data_t">func_type_data_t.</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#til_t">til_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#tinfo_t">tinfo_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#udm_t">udm_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#udtmembervec_t">udtmembervec_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#modified-methods">Modified methods:</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#tinfo_t-1">tinfo_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_frame">ida_frame</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions-3">Removed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#added-functions-1">Added functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#modified-functions">Modified functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_bytes">ida_bytes</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions-4">Removed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#added-functions-2">Added functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#modified-functions-1">Modified functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#idc">idc</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions-5">Removed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_dirtree">ida_dirtree</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions-6">Removed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_diskio">ida_diskio</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions-7">Removed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_fpro">ida_fpro</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#added-functions-3">Added functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_funcs">ida_funcs</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#added-methods-1">Added methods</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#func_item_iterator_t">func_item_iterator_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_gdl">ida_gdl</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#added-classes">Added classes</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#edge_t">edge_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#edgevec_t">edgevec_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#node_ordering_t">node_ordering_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_graph">ida_graph</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-classes">Removed classes</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#node_ordering_t-1">node_ordering_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#edge_t-1">edge_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#renamed-clases">Renamed clases</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#renamed-functions">Renamed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_hexrays">ida_hexrays</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions-8">Removed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#modified-functions-2">Modified functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#added-functions-4">Added functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#added-classes-1">Added classes</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-methods-1">Removed methods</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#vdui_t">vdui_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#added-methods-2">Added methods</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#cinsn_list_t">cinsn_list_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#hexrays_hooks">Hexrays_Hooks</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#lvar_t">lvar_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#lvars_t">lvars_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#simple_graph_t">simple_graph_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#fnumber_t">fnumber_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#minsn_t">minsn_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#mba_t">mba_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#codegen_t">codegen_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#modified-methods-1">Modified methods</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#hexrays_hooks-1">Hexrays_Hooks</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#valrng_t">valrng_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#stkvar_ref_t">stkvar_ref_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#mop_t">mop_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_ida">ida_ida</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#added-classes-2">Added classes</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#idbattr_valmap_t">idbattr_valmap_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#idbattr_info_t">idbattr_info_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#inf_structure-accessors">inf_structure accessors</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#replacement-examples">Replacement examples:</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#inf_structure-getters">inf_structure getters</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#inf_structure-setters">inf_structure setters</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_idaapi">ida_idaapi</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions-9">Removed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_idd">ida_idd</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#added-functions-5">Added functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_idp">ida_idp</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-methods-2">Removed methods</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#_processor_t">_processor_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#processor_t">processor_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#modified-methods-2">Modified methods</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#_processor_t-1">_processor_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#idp_hooks">IDP_Hooks</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#added-methods-3">Added methods</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#idb_hooks">IDB_Hooks</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions-10">Removed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_ieee">ida_ieee</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-methods-3">Removed methods</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#fpvalue_t">fpvalue_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_kernwin">ida_kernwin</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions-11">Removed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#modified-function">Modified function</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-classes-1">Removed classes</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-methods-4">Removed methods</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#place_t">place_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#twinpos_t">twinpos_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#tagged_line_sections_t">tagged_line_sections_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#added-methods-4">Added methods</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#tagged_line_sections_t-1">tagged_line_sections_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#chooser_base_t">chooser_base_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#added-functions-6">Added functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_lines">ida_lines</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions-12">Removed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_moved">ida_moved</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#modified--functions">Modified functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_nalt">ida_nalt</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions-13">Removed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_netnode">ida_netnode</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#modified-functions-3">Modified functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_pro">ida_pro</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions-14">Removed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#added-classes-3">Added classes</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#plugin_options_t">plugin_options_t</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#uchar_pointer">uchar_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ushort_pointer">ushort_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#uint_pointer">uint_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#sint8_pointer">sint8_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#int8_pointer">int8_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#uint8_pointer">uint8_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#int16_pointer">int16_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#uint16_pointer">uint16_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#int32_pointer">int32_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#uint32_pointer">uint32_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#int64_pointer">int64_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#uint64_pointer">uint64_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ssize_pointer">ssize_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#bool_pointer">bool_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#short_pointer">short_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#char_pointer">char_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#sel_pointer">sel_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#asize_pointer">asize_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#adiff_pointer">adiff_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#uval_pointer">uval_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ea32_pointer">ea32_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ea64_pointer">ea64_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#flags_pointer">flags_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#flags64_pointer">flags64_pointer</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#tid_pointer">tid_pointer</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#added-functions-7">Added functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_regfinder">ida_regfinder</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions-15">Removed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#modified-functions-4">Modified functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#added-methods-5">Added methods</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#reg_value_info_t">reg_value_info_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_registry">ida_registry</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions-16">Removed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_search">ida_search</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-functions-17">Removed functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#ida_ua">ida_ua</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#removed-function">Removed Function</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#modified-functions-5">Modified functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#added-methods-6">Added methods</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#macro_constructor_t">macro_constructor_t</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#idautils">idautils</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#modified-functions-6">Modified functions</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#idb-events">IDB events</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#type-information-error-codes">Type information error codes</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#alternative-examples">Alternative examples</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#del_struct_members">del_struct_members</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#get_struc_qty">get_struc_qty</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#is_special_member">is_special_member</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#get_sptr">get_sptr</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#how-to-examples">How to examples</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#list-structure-members">List structure members</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#example-1">Example 1</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#example-2">Example 2</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#list-enum-members">List enum members</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#list-frame-information">List frame information</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#list-stack-variables-xrefs">List stack variables xrefs</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#create-a-structure-with-parsing">Create a structure with parsing</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#create-a-structure-member-by-member">Create a structure member by member</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#create-a-union-member-by-member">Create a union member by member</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#create-a-bitmask-enum">Create a bitmask enum</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#create-an-array">Create an array</a><ul>
+<li><a href="idapython-porting-guide-ida-9.html#example-1-1">Example 1</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#example-2-1">Example 2</a></li>
+</ul>
+</li>
+<li><a href="idapython-porting-guide-ida-9.html#log-local-type-events">Log local type events</a></li>
+<li><a href="idapython-porting-guide-ida-9.html#log-frame-events">Log frame events</a></li>
+</ul>
+<h2 id="introduction">Introduction</h2>
+<p>This guide provides information about what has been changed in the IDAPython API between IDA 8.4 and 9.0.</p>
+<p>The largest change is due to the removal of two modules:</p>
+<ul>
+<li><code>ida_struct</code></li>
+<li><code>ida_enum</code></li>
+</ul>
+<p>For years now, those 2 modules have been superseded by the <code>ida_typeinf</code> module, which offers similar functionality.</p>
+<p>In case you are not familiar with <a href="https://python.docs.hex-rays.com/namespaceida__typeinf.html"><code>ida_typeinf</code>'s main concepts</a>, we recommend having a look at them first.</p>
+<h2 id="ida_struct">ida_struct</h2>
+<ol>
+<li><code>ida_struct</code> structures were accessed mostly through their index (or ID), while <code>ida_typeinf</code> adopts another approach using type names (or ordinals). Consequently, the notion of "structure index" bears less importance, and doesn't have a direct alternative.</li>
+<li>many <code>ida_struct.get_struc_*</code> operations were accepting a <code>tid_t</code>. While the notion of <code>tid_t</code> is still present in IDA 9.0, it is not part of identifying a type anymore (a type is now identified either by its name, or its ordinal). The notion of <code>tid_t</code> is mostly used to "bind" types to data &amp; functions in the IDB. For example, calling <code>ida_nalt.get_strid(address)</code> will return you such a <code>tid_t</code>. From a <code>tid_t</code>, you can load the corresponding <code>tinfo_t</code> object by using <code>tinfo_t(tid=id)</code>.</li>
+</ol>
+<h3 id="removed-functions">Removed functions:</h3>
+<p>The table below provides alternatives to the functions that have been removed in IDA 9.0.</p>
+<table>
+<thead>
+<tr>
+<th>8.4</th>
+<th>9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add_struc</code></td>
+<td><code>tinfo_t.create_udt</code></td>
+</tr>
+<tr>
+<td><code>add_struc_member</code></td>
+<td><code>tinfo_t.add_udm</code></td>
+</tr>
+<tr>
+<td><code>del_struc</code></td>
+<td><code>del_numbered_type</code>, <code>del_named_type</code></td>
+</tr>
+<tr>
+<td><code>del_struc_member</code></td>
+<td><code>tinfo_t.del_udm</code></td>
+</tr>
+<tr>
+<td><code>del_struc_members</code></td>
+<td>see <a href="idapython-porting-guide-ida-9.html#del_struct_members">example</a></td>
+</tr>
+<tr>
+<td><code>expand_struc</code></td>
+<td><code>tinfo_t.expand_udt</code></td>
+</tr>
+<tr>
+<td><code>get_best_fit_member</code></td>
+<td><code>udt_type_data_t.get_best_fit_member</code></td>
+</tr>
+<tr>
+<td><code>get_first_struc_idx</code></td>
+<td><code>til_t.numbered_types</code> (see <a href="idapython-porting-guide-ida-9.html#ida_struct">notes</a>)</td>
+</tr>
+<tr>
+<td><code>get_innermost_member</code></td>
+<td><code>tinfo_t.get_innermost_udm</code></td>
+</tr>
+<tr>
+<td><code>get_last_struc_idx</code></td>
+<td>see <a href="idapython-porting-guide-ida-9.html#ida_struct">notes</a></td>
+</tr>
+<tr>
+<td><code>get_max_offset</code></td>
+<td><code>tinfo_t.get_size</code> (structures), or <code>tinfo_t.get_udt_nmembers</code> (unions)</td>
+</tr>
+<tr>
+<td><code>get_member</code></td>
+<td><code>tinfo_t.get_udm</code> / <code>tinfo_t.get_udm_by_offset</code></td>
+</tr>
+<tr>
+<td><code>get_member_by_fullname</code></td>
+<td><code>get_udm_by_fullname</code></td>
+</tr>
+<tr>
+<td><code>get_member_by_id</code></td>
+<td><code>tinfo_t.get_udm_by_tid</code></td>
+</tr>
+<tr>
+<td><code>get_member_by_name</code></td>
+<td><code>tinfo_t.get_udm</code></td>
+</tr>
+<tr>
+<td><code>get_member_cmt</code></td>
+<td><code>tinfo_t.get_udm</code> + <code>udm_t.cmt</code></td>
+</tr>
+<tr>
+<td><code>get_member_fullname</code></td>
+<td><code>get_tif_name</code></td>
+</tr>
+<tr>
+<td><code>get_member_id</code></td>
+<td><code>tinfo_t(tid=...)</code> + <code>tinfo_t.get_udm_tid</code></td>
+</tr>
+<tr>
+<td><code>get_member_name</code></td>
+<td><code>tinfo_t(tid=...)</code> + <code>tinfo_t.get_udm</code> + <code>udm_t.name</code></td>
+</tr>
+<tr>
+<td><code>get_member_size</code></td>
+<td><code>tinfo_t(tid=...)</code> + <code>tinfo_t.get_udm</code> + <code>udm_t.size</code></td>
+</tr>
+<tr>
+<td><code>get_member_struc</code></td>
+<td><code>get_udm_by_fullname</code></td>
+</tr>
+<tr>
+<td><code>get_member_tinfo</code></td>
+<td><code>udm_t.type</code></td>
+</tr>
+<tr>
+<td><code>get_next_member_idx</code></td>
+<td>see <a href="idapython-porting-guide-ida-9.html#ida_struct">notes</a></td>
+</tr>
+<tr>
+<td><code>get_next_struc_idx</code></td>
+<td>see <a href="idapython-porting-guide-ida-9.html#ida_struct">notes</a></td>
+</tr>
+<tr>
+<td><code>get_or_guess_member_tinfo</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>get_prev_member_idx</code></td>
+<td>see <a href="idapython-porting-guide-ida-9.html#ida_struct">notes</a></td>
+</tr>
+<tr>
+<td><code>get_prev_struc_idx</code></td>
+<td>see <a href="idapython-porting-guide-ida-9.html#ida_struct">notes</a></td>
+</tr>
+<tr>
+<td><code>get_sptr</code></td>
+<td>see <a href="idapython-porting-guide-ida-9.html#get_sptr">example</a></td>
+</tr>
+<tr>
+<td><code>get_struc</code></td>
+<td><code>tinfo_t(tid=...)</code></td>
+</tr>
+<tr>
+<td><code>get_struc_by_idx</code></td>
+<td>see <a href="idapython-porting-guide-ida-9.html#ida_struct">notes</a></td>
+</tr>
+<tr>
+<td><code>get_struc_cmt</code></td>
+<td><code>tinfo_t.get_type_cmt</code></td>
+</tr>
+<tr>
+<td><code>get_struc_first_offset</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>get_struc_id</code></td>
+<td><code>get_named_type_tid</code></td>
+</tr>
+<tr>
+<td><code>get_struc_idx</code></td>
+<td>see <a href="idapython-porting-guide-ida-9.html#ida_struct">notes</a></td>
+</tr>
+<tr>
+<td><code>get_struc_last_offset</code></td>
+<td><code>tinfo_t.get_udt_details</code> + <code>udm_t.offset</code></td>
+</tr>
+<tr>
+<td><code>get_struc_name</code></td>
+<td><code>get_tid_name</code></td>
+</tr>
+<tr>
+<td><code>get_struc_next_offset</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>get_struc_prev_offset</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>get_struc_qty</code></td>
+<td>see <a href="idapython-porting-guide-ida-9.html#get_struc_qty">example</a></td>
+</tr>
+<tr>
+<td><code>get_struc_size</code></td>
+<td><code>tinfo_t(tid=...)</code> + <code>tinfo_t.get_size</code></td>
+</tr>
+<tr>
+<td><code>is_anonymous_member_name</code></td>
+<td><code>ida_frame.is_anonymous_member_name</code></td>
+</tr>
+<tr>
+<td><code>is_dummy_member_name</code></td>
+<td><code>ida_frame.is_dummy_member_name</code></td>
+</tr>
+<tr>
+<td><code>is_member_id</code></td>
+<td><code>idc.is_member_id</code></td>
+</tr>
+<tr>
+<td><code>is_special_member</code></td>
+<td>see <a href="idapython-porting-guide-ida-9.html#is_special_member">example</a></td>
+</tr>
+<tr>
+<td><code>is_union</code></td>
+<td><code>tinfo_t(tid=...)</code> + <code>tinfo_t.is_union</code></td>
+</tr>
+<tr>
+<td><code>is_varmember</code></td>
+<td><code>udm_t.is_varmember</code></td>
+</tr>
+<tr>
+<td><code>is_varstr</code></td>
+<td><code>tinfo_t(tid=...)</code> + <code>tinfo_t.is_varstruct</code></td>
+</tr>
+<tr>
+<td><code>retrieve_member_info</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>save_struc</code></td>
+<td><code>tinfo_t.save_type</code> / <code>tinfo_t.set_named_type</code> / <code>tinfo_t.set_numbered_type</code></td>
+</tr>
+<tr>
+<td><code>set_member_cmt</code></td>
+<td><code>tinfo_t(tid=...)</code> + <code>tinfo_t.set_udm_cmt</code></td>
+</tr>
+<tr>
+<td><code>set_member_name</code></td>
+<td><code>tinfo_t(tid=...)</code> + <code>tinfo_t.rename_udm</code></td>
+</tr>
+<tr>
+<td><code>set_member_tinfo</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>set_member_type</code></td>
+<td><code>tinfo_t(tid=...)</code> + <code>tinfo_t.set_udm_type</code></td>
+</tr>
+<tr>
+<td><code>set_struc_align</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>set_struc_cmt</code></td>
+<td><code>tinfo_t(tid=...)</code> + <code>tinfo_t.set_type_cmt</code></td>
+</tr>
+<tr>
+<td><code>set_struc_hidden</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>set_struc_idx</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>set_struc_listed</code></td>
+<td><code>set_type_choosable</code></td>
+</tr>
+<tr>
+<td><code>set_struc_name</code></td>
+<td><code>tinfo_t(tid=...)</code> + <code>tinfo_t.rename_type</code></td>
+</tr>
+<tr>
+<td><code>stroff_as_size</code></td>
+<td><code>ida_typeinf.stroff_as_size</code></td>
+</tr>
+<tr>
+<td><code>struct_field_visitor_t</code></td>
+<td><code>ida_typeinf.tinfo_visitor_t</code></td>
+</tr>
+<tr>
+<td><code>unsync_and_delete_struc</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>visit_stroff_fields</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>visit_stroff_udms</code></td>
+<td><code>ida_typeinf.visit_stroff_udms</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="removed-methods-and-members">Removed methods and members</h3>
+<h4 id="member_t">member_t</h4>
+<ul>
+<li><code>by_til</code> see <code>ida_typeinf.udm_t.is_by_til</code></li>
+<li><code>eoff</code></li>
+<li><code>flag</code></li>
+<li><code>get_size</code> use <code>ida_typeinf.udm_t.size // 8</code> instead.</li>
+<li><code>get_soff</code> see <code>soff</code> below.</li>
+<li><code>has_ti</code></li>
+<li><code>has_union</code></li>
+<li><code>id</code></li>
+<li><code>is_baseclass</code> see <code>ida_typeinf.udm_t.is_baseclass</code></li>
+<li><code>is_destructor</code> see <code>ida_typeinf.udm_t.can_be_dtor</code></li>
+<li><code>is_dupname</code></li>
+<li><code>props</code></li>
+<li><code>soff</code> use <code>ida_typeinf.udm_t.offset // 8</code> instead.</li>
+<li><code>this</code></li>
+<li><code>thisown</code></li>
+<li><code>unimem</code></li>
+</ul>
+<h4 id="struct_t">struct_t</h4>
+<ul>
+<li><code>age</code></li>
+<li><code>from_til</code></li>
+<li><code>get_alignment</code></li>
+<li><code>get_last_member</code></li>
+<li><code>get_member</code></li>
+<li><code>has_union</code> see <code>ida_typeinf.tinfo_t.has_union</code></li>
+<li><code>id</code> see <code>ida_typeinf.tinfo_t.get_tid</code></li>
+<li><code>is_choosable</code></li>
+<li><code>is_copyof</code></li>
+<li><code>is_frame</code> see <code>ida_typeinf.tinfo_t.is_frame</code></li>
+<li><code>is_ghost</code></li>
+<li><code>is_hidden</code></li>
+<li><code>is_mappedto</code></li>
+<li><code>is_synced</code></li>
+<li><code>is_union</code> see <code>ida_typeinf.tinfo_t.is_union</code></li>
+<li><code>is_varstr</code> see <code>ida_typeinf.tinfo_t.is_varstruct</code></li>
+<li><code>like_union</code></li>
+<li><code>members</code></li>
+<li><code>memqty</code> see <code>ida_typeinf.tinfo_t.get_udt_nmembers</code></li>
+<li><code>ordinal</code> see <code>ida_typeinf.tinfo_t.get_ordinal</code></li>
+<li><code>props</code></li>
+<li><code>set_alignment</code></li>
+<li><code>thisown</code></li>
+</ul>
+<h4 id="struct_field_visitor_t">struct_field_visitor_t</h4>
+<ul>
+<li><code>visit_field</code></li>
+</ul>
+<h4 id="udm_visitor_t">udm_visitor_t</h4>
+<ul>
+<li><code>visit_udm</code></li>
+</ul>
+<h2 id="ida_enum">ida_enum</h2>
+<h3 id="removed-functions_1">Removed functions</h3>
+<p>The functions below 8.4 are removed those under 9.0 are alternatives.</p>
+<p>The idc alternatives are based on:</p>
+<ul>
+<li><code>ida_typeinf</code> module</li>
+<li><code>ida_typeinf.tinfo_t</code>, the type info class</li>
+<li><code>ida_typeinf.enum_type_data_t</code>, the enumeration type class</li>
+<li><code>ida_typeinf.edm_t</code>, the enumeration member class</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>8.4</th>
+<th>9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add_enum</code></td>
+<td><code>idc.add_enum</code></td>
+</tr>
+<tr>
+<td><code>add_enum_member</code></td>
+<td><code>idc.add_enum_member</code></td>
+</tr>
+<tr>
+<td><code>del_enum</code></td>
+<td><code>idc.del_enum</code></td>
+</tr>
+<tr>
+<td><code>del_enum_member</code></td>
+<td><code>idc.del_enum_member</code></td>
+</tr>
+<tr>
+<td><code>for_all_enum_members</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>get_bmask_cmt</code></td>
+<td><code>idc.get_bmask_cmt</code></td>
+</tr>
+<tr>
+<td><code>get_bmask_name</code></td>
+<td><code>idc.get_bmask_name</code></td>
+</tr>
+<tr>
+<td><code>get_enum</code></td>
+<td><code>idc.get_enum</code></td>
+</tr>
+<tr>
+<td><code>get_enum_cmt</code></td>
+<td><code>idc.get_enum_cmt</code></td>
+</tr>
+<tr>
+<td><code>get_enum_flag</code></td>
+<td><code>idc.get_enum_flag</code></td>
+</tr>
+<tr>
+<td><code>get_enum_idx</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>get_enum_member</code></td>
+<td><code>idc.get_enum_member</code></td>
+</tr>
+<tr>
+<td><code>get_enum_member_bmask</code></td>
+<td><code>idc.get_enum_member_bmask</code></td>
+</tr>
+<tr>
+<td><code>get_enum_member_by_name</code></td>
+<td><code>idc.get_enum_member_by_name</code></td>
+</tr>
+<tr>
+<td><code>get_enum_member_cmt</code></td>
+<td><code>idc.get_enum_member_cmt</code></td>
+</tr>
+<tr>
+<td><code>get_enum_member_enum</code></td>
+<td><code>idc.get_enum_member_enum</code></td>
+</tr>
+<tr>
+<td><code>get_enum_member_name</code></td>
+<td><code>idc.get_enum_member_name</code></td>
+</tr>
+<tr>
+<td><code>get_enum_member_serial</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>get_enum_member_value</code></td>
+<td><code>idc.get_enum_member_value</code></td>
+</tr>
+<tr>
+<td><code>get_enum_name</code></td>
+<td><code>idc.get_enum_name</code></td>
+</tr>
+<tr>
+<td><code>get_enum_name2</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>get_enum_qty</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>get_enum_size</code></td>
+<td><code>idc.get_enum_size</code></td>
+</tr>
+<tr>
+<td><code>get_enum_type_ordinal</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>get_enum_width</code></td>
+<td><code>idc.get_enum_width</code></td>
+</tr>
+<tr>
+<td><code>get_first_bmask</code></td>
+<td><code>idc.get_first_bmask</code></td>
+</tr>
+<tr>
+<td><code>get_first_enum_member</code></td>
+<td><code>idc.get_first_enum_member</code></td>
+</tr>
+<tr>
+<td><code>get_first_serial_enum_member</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>get_last_bmask</code></td>
+<td><code>idc.get_last_bmask</code></td>
+</tr>
+<tr>
+<td><code>get_last_enum_member</code></td>
+<td><code>idc.get_last_enum_member</code></td>
+</tr>
+<tr>
+<td><code>get_last_serial_enum_member</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>get_next_bmask</code></td>
+<td><code>idc.get_next_bmask</code></td>
+</tr>
+<tr>
+<td><code>get_next_enum_member</code></td>
+<td><code>idc.get_next_enum_member</code></td>
+</tr>
+<tr>
+<td><code>get_next_serial_enum_member</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>get_prev_bmask</code></td>
+<td><code>idc.get_prev_bmask</code></td>
+</tr>
+<tr>
+<td><code>get_prev_enum_member</code></td>
+<td><code>idc.get_prev_enum_member</code></td>
+</tr>
+<tr>
+<td><code>get_prev_serial_enum_member</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>getn_enum</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>is_bf</code></td>
+<td><code>idc.is_bf</code></td>
+</tr>
+<tr>
+<td><code>is_enum_fromtil</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>is_enum_hidden</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>is_ghost_enum</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>is_one_bit_mask</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>set_bmask_cmt</code></td>
+<td><code>idc.set_bmask_cmt</code></td>
+</tr>
+<tr>
+<td><code>set_bmask_name</code></td>
+<td><code>idc.set_bmask_name</code></td>
+</tr>
+<tr>
+<td><code>set_enum_bf</code></td>
+<td><code>idc.set_enum_bf</code></td>
+</tr>
+<tr>
+<td><code>set_enum_cmt</code></td>
+<td><code>idc.set_enum_cmt</code></td>
+</tr>
+<tr>
+<td><code>set_enum_flag</code></td>
+<td><code>idc.set_enum_flag</code></td>
+</tr>
+<tr>
+<td><code>set_enum_fromtil</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>set_enum_ghost</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>set_enum_hidden</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>set_enum_idx</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>set_enum_member_cmt</code></td>
+<td><code>idc.set_enum_member_cmt</code></td>
+</tr>
+<tr>
+<td><code>set_enum_member_name</code></td>
+<td><code>idc.set_enum_member_name</code></td>
+</tr>
+<tr>
+<td><code>set_enum_name</code></td>
+<td><code>idc.set_enum_name</code></td>
+</tr>
+<tr>
+<td><code>set_enum_type_ordinal</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>set_enum_width</code></td>
+<td><code>idc.set_enum_width</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="enum_member_visitor_t">enum_member_visitor_t</h3>
+<ul>
+<li><code>visit_enum_member</code></li>
+</ul>
+<h2 id="ida_typeinf">ida_typeinf</h2>
+<h3 id="removed-functions_2">Removed functions</h3>
+<ul>
+<li><code>callregs_t_regcount</code></li>
+<li><code>get_ordinal_from_idb_type</code></li>
+<li><code>is_autosync</code></li>
+<li><code>get_udm_tid</code>: use <code>tinfo_t.get_udm_tid</code> as an alternative.</li>
+<li><code>get_tinfo_tid</code>: use <code>tinfo_t.get_tid</code> as an alternative.</li>
+<li><code>tinfo_t_get_stock</code></li>
+<li><code>get_ordinal_qty</code>: use <code>ida_typeinf.get_ordinal_count</code> or <code>ida_typeinf.get_ordinal_limit</code> as alternatives.</li>
+<li><code>import_type</code>: use <code>idc.import_type</code> as an alternative.</li>
+</ul>
+<h3 id="added-functions">Added functions</h3>
+<ul>
+<li><code>detach_tinfo_t(_this: "tinfo_t") -&gt; "bool"</code></li>
+<li><code>get_tinfo_by_edm_name(tif: "tinfo_t", til: "til_t", mname: "char const *") -&gt; "ssize_t"</code></li>
+<li><code>stroff_as_size(plen: "int", tif: "tinfo_t", value: "asize_t") -&gt; "bool"</code></li>
+<li><code>visit_stroff_udms(sfv: "udm_visitor_t", path: "tid_t const *", disp: "adiff_t *", appzero: "bool") -&gt; "adiff_t *"</code></li>
+<li><code>is_one_bit_mask(mask: "uval_t") -&gt; "bool"</code></li>
+<li><code>get_idainfo_by_udm(flags: "flags64_t *", ti: "opinfo_t", set_lzero: "bool *", ap: "array_parameters_t", udm: "udm_t") -&gt; "bool"</code></li>
+</ul>
+<h3 id="added-class">Added class</h3>
+<h4 id="udm_visitor_t_1">udm_visitor_t</h4>
+<ul>
+<li><code>visit_udm</code></li>
+</ul>
+<h3 id="removed-methods">Removed methods</h3>
+<h4 id="enum_type_data_t">enum_type_data_t</h4>
+<ul>
+<li><code>get_constant_group</code></li>
+</ul>
+<h3 id="added-methods">Added methods</h3>
+<h4 id="callregs_t">callregs_t</h4>
+<ul>
+<li><code>set_registers(self, kind: "callregs_t::reg_kind_t", first_reg: "int", last_reg: "int") -&gt; "void"</code></li>
+</ul>
+<h4 id="enum_type_data_t_1">enum_type_data_t</h4>
+<ul>
+<li><code>all_constants(self)</code></li>
+<li><code>all_groups(self, skip_trivial=False)</code></li>
+<li><code>get_constant_group(self, *args) -&gt; "PyObject *"</code></li>
+<li><code>get_max_serial(self, value: "uint64") -&gt; "uchar"</code></li>
+<li><code>get_serial(self, index: "size_t") -&gt; "uchar"</code></li>
+</ul>
+<h4 id="func_type_data_t">func_type_data_t.</h4>
+<ul>
+<li><code>find_argument(self, *args) -&gt; "ssize_t"</code></li>
+</ul>
+<h4 id="til_t">til_t</h4>
+<ul>
+<li><code>find_base(self, n: "char const *") -&gt; "til_t *"</code></li>
+<li><code>get_type_names(self) -&gt; "const char *"</code></li>
+</ul>
+<h4 id="tinfo_t">tinfo_t</h4>
+<ul>
+<li><code>detach(self) -&gt; "bool"</code></li>
+<li><code>is_punknown(self) -&gt; "bool"</code></li>
+<li><code>get_enum_nmembers(self) -&gt; "size_t"</code></li>
+<li><code>is_empty_enum(self) -&gt; "bool"</code></li>
+<li><code>get_enum_width(self) -&gt; "int"</code></li>
+<li><code>calc_enum_mask(self) -&gt; "uint64"</code></li>
+<li><code>get_edm_tid(self, idx: "size_t") -&gt; "tid_t"</code></li>
+<li><code>is_udm_by_til(self, idx: "size_t") -&gt; "bool"</code></li>
+<li><code>set_udm_by_til(self, idx: "size_t", on: "bool"=True, etf_flags: "uint"=0) -&gt; "tinfo_code_t"</code></li>
+<li><code>set_fixed_struct(self, on: "bool"=True) -&gt; "tinfo_code_t"</code></li>
+<li><code>set_struct_size(self, new_size: "size_t") -&gt; "tinfo_code_t"</code></li>
+<li><code>is_fixed_struct(self) -&gt; "bool"</code></li>
+<li><code>get_func_frame(self, pfn: "func_t const *") -&gt; "bool"</code></li>
+<li><code>is_frame(self) -&gt; "bool"</code></li>
+<li><code>get_frame_func(self) -&gt; "ea_t"</code></li>
+<li><code>set_enum_radix(self, radix: "int", sign: "bool", etf_flags: "uint"=0) -&gt; "tinfo_code_t"</code></li>
+<li><code>rename_funcarg(self, index: "size_t", name: "char const *", etf_flags: "uint"=0) -&gt; "tinfo_code_t"</code></li>
+<li><code>set_funcarg_type(self, index: "size_t", tif: "tinfo_t", etf_flags: "uint"=0) -&gt; "tinfo_code_t"</code></li>
+<li><code>set_func_rettype(self, tif: "tinfo_t", etf_flags: "uint"=0) -&gt; "tinfo_code_t"</code></li>
+<li><code>del_funcargs(self, idx1: "size_t", idx2: "size_t", etf_flags: "uint"=0) -&gt; "tinfo_code_t"</code></li>
+<li><code>del_funcarg(self, idx: "size_t", etf_flags: "uint"=0) -&gt; "tinfo_code_t"</code></li>
+<li><code>add_funcarg(self, farg: "funcarg_t", etf_flags: "uint"=0, idx: "ssize_t"=-1) -&gt; "tinfo_code_t"</code></li>
+<li><code>set_func_cc(self, cc: "cm_t", etf_flags: "uint"=0) -&gt; "tinfo_code_t"</code></li>
+<li><code>set_funcarg_loc(self, index: "size_t", argloc: "argloc_t", etf_flags: "uint"=0) -&gt; "tinfo_code_t"</code></li>
+<li><code>set_func_retloc(self, argloc: "argloc_t", etf_flags: "uint"=0) -&gt; "tinfo_code_t"</code></li>
+<li><code>get_stkvar(self, insn: "insn_t const &amp;", x: "op_t const", v: "sval_t") -&gt; "ssize_t"</code></li>
+</ul>
+<h4 id="udm_t">udm_t</h4>
+<ul>
+<li><code>is_retaddr(self) -&gt; "bool"</code></li>
+<li><code>is_savregs(self) -&gt; "bool"</code></li>
+<li><code>is_special_member(self) -&gt; "bool"</code></li>
+<li><code>is_by_til(self) -&gt; "bool"</code></li>
+<li><code>set_retaddr(self, on: "bool"=True) -&gt; "void"</code></li>
+<li><code>set_savregs(self, on: "bool"=True) -&gt; "void</code></li>
+<li><code>set_by_til(self, on: "bool"=True) -&gt; "void"</code></li>
+</ul>
+<h4 id="udtmembervec_t">udtmembervec_t</h4>
+<ul>
+<li><code>set_fixed(self, on: "bool"=True) -&gt; "void"</code></li>
+</ul>
+<h3 id="modified-methods">Modified methods:</h3>
+<h4 id="tinfo_t_1">tinfo_t</h4>
+<table>
+<thead>
+<tr>
+<th>8.4</th>
+<th>9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>find_udm(self, udm: "udmt_t *", strmem_flags: "int") -&gt; "int"</code></td>
+<td><code>find_udm(self, udm: "udmt_t *", strmem_flags: "int") -&gt; "int"</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>find_udm(self, name: "char const *", strmem_flags: "int") -&gt; "int"</code></td>
+</tr>
+<tr>
+<td><code>get_type_by_edm_name(self, mname: "const char *", til: "til_t"=None) -&gt; "bool"</code></td>
+<td><code>get_edm_by_name(self, mname: "char const *", til: "til_t"=None) -&gt; "ssize_t"</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="ida_frame">ida_frame</h2>
+<p>8.4 To access the structure of a function frame, use:</p>
+<ul>
+<li><code>get_struc() (use func_t::frame as structure ID)</code></li>
+<li><code>get_frame(const func_t *pfn)</code></li>
+<li><code>get_frame(ea_t ea)</code></li>
+</ul>
+<p>9.0 To access the structure of a function frame, use:</p>
+<ul>
+<li><code>tinfo_t::get_func_frame(const func_t *pfn)</code> as the preferred way.</li>
+<li><code>get_func_frame(tinfo_t *out, const func_t *pfn)</code></li>
+</ul>
+<h3 id="removed-functions_3">Removed functions</h3>
+<ul>
+<li><code>get_stkvar</code>: see <a href="idapython-porting-guide-ida-9.html#tinfo_t">tinfo_t</a></li>
+<li><code>get_frame</code>: see <a href="idapython-porting-guide-ida-9.html#tinfo_t">tinfo_t.get-func_frame</a></li>
+<li><code>get_frame_member_by_id</code></li>
+<li><code>get_min_spd_ea</code></li>
+<li><code>delete_unreferenced_stkvars</code></li>
+<li><code>delete_wrong_stkvar_ops</code></li>
+</ul>
+<h3 id="added-functions_1">Added functions</h3>
+<ul>
+<li><code>get_func_frame(out: "tinfo_t",pfn: "func_t const *") -&gt; "bool"</code></li>
+<li><code>add_frame_member(pfn: "func_t const *", name: "char const *", offset: "uval_t", tif: "tinfo_t", repr: "value_repr_t"=None, etf_flags: "uint"=0) -&gt; "bool"</code></li>
+<li><code>is_anonymous_member_name(name: "char const *") -&gt; "bool"</code></li>
+<li><code>is_dummy_member_name(name: "char const *") -&gt; "bool"</code></li>
+<li><code>is_special_frame_member(tid: "tid_t") -&gt; "bool"</code></li>
+<li><code>set_frame_member_type(pfn: "func_t const *",offset: "uval_t", tif: "tinfo_t", repr: "value_repr_t"=None, etf_flags: "uint"=0) -&gt; "bool"</code></li>
+<li><code>delete_frame_members(pfn: "func_t const *",start_offset: "uval_t", end_offset: "uval_t") -&gt; "bool"</code></li>
+<li><code>calc_frame_offset(pfn: "func_t *", off: "sval_t", insn: "insn_t const *"=None, op: "op_t const *"=None) -&gt; "sval_t"</code></li>
+</ul>
+<h3 id="modified-functions">Modified functions</h3>
+<table>
+<thead>
+<tr>
+<th>8.4</th>
+<th>9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>define_stkvar(pfn: "func_t *", name: "const char *", off: "sval_t", flags: "flags64_t", ti: "const opinfo_t *", nbytes: "asize_t") -&gt; bool</code></td>
+<td><code>define_stkvar(pfn: "func_t *", name: "char const *", off: "sval_t", tif: "tinfo_t", repr: "value_repr_t"=None) -&gt; "bool"</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="ida_bytes">ida_bytes</h2>
+<h3 id="removed-functions_4">Removed functions</h3>
+<ul>
+<li><code>free_chunck</code></li>
+<li><code>get_8bit</code></li>
+</ul>
+<h3 id="added-functions_2">Added functions</h3>
+<ul>
+<li><code>find_bytes(bs: typing.Union[bytes, bytearray, str], range_start: int, range_size: typing.Optional[int] = None, range_end: typing.Optional[int] = ida_idaapi.BADADDR, mask: typing.Optional[typing.Union[bytes, bytearray]] = None, flags: typing.Optional[int] = BIN_SEARCH_FORWARD | BIN_SEARCH_NOSHOW, radix: typing.Optional[int] = 16, strlit_encoding: typing.Optional[typing.Union[int, str]] = PBSENC_DEF1BPU) -&gt; int</code></li>
+<li><code>find_string(_str: str, range_start: int, range_end: typing.Optional[int] = ida_idaapi.BADADDR, range_size: typing.Optional[int] = None, strlit_encoding: typing.Optional[typing.Union[int, str]] = PBSENC_DEF1BPU, flags: typing.Optional[int] = BIN_SEARCH_FORWARD | BIN_SEARCH_NOSHOW) -&gt; int</code></li>
+</ul>
+<h3 id="modified-functions_1">Modified functions</h3>
+<table>
+<thead>
+<tr>
+<th>8.4</th>
+<th>9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>op_enum(ea: "ea_t", n: "int", id: "enum_t", serial: "uchar"=0) -&gt; "bool"</code></td>
+<td><code>op_enum(ea: "ea_t", n: "int", id: "tid_t", serial: "uchar"=0) -&gt; "bool"</code></td>
+</tr>
+<tr>
+<td><code>get_enum_id(ea: "ea_t", n: "int") -&gt; "tid_t"</code></td>
+<td><code>get_enum_id(ea: "ea_t", n: "int") -&gt; "enum_t"</code></td>
+</tr>
+<tr>
+<td><code>parse_binpat_str(out: "compiled_binpat_vec_t", ea: "ea_t", _in: "char const *", radix: "int", strlits_encoding: "int"=0) -&gt; "str"</code></td>
+<td><code>parse_binpat_str(out: "compiled_binpat_vec_t", ea: "ea_t", _in: "char const *", radix: "int", strlits_encoding: "int"=0) -&gt; "bool"</code></td>
+</tr>
+<tr>
+<td><code>bin_search3(start_ea: "ea_t", end_ea: "ea_t", data: "compiled_binpat_vec_t", flags: "int) -&gt; ea_t</code></td>
+<td><code>bin_search(start_ea: "ea_t", end_ea: "ea_t", data: "compiled_binpat_vec_t const &amp;", flags: "int") -&gt; (ea_t, size_t)</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>bin_search(start_ea: "ea_t", end_ea: "ea_t", image: "uchar const *", mask: "uchar const *", len: "size_t", flags: "int") -&gt; ea_t</code></td>
+</tr>
+<tr>
+<td><code>get_octet2(ogen: "octet_generator_t") -&gt; "uchar_t*"</code></td>
+<td><code>get_octet(ogen: "octet_generator_t") -&gt; "uchar_t*"</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="idc">idc</h2>
+<h3 id="removed-functions_5">Removed functions</h3>
+<ul>
+<li><code>find_text</code> see <a href="idapython-porting-guide-ida-9.html#ida_bytes">ida_bytes</a></li>
+<li><code>find_binary</code> see <a href="idapython-porting-guide-ida-9.html#ida_bytes">ida_bytes</a></li>
+</ul>
+<h2 id="ida_dirtree">ida_dirtree</h2>
+<h3 id="removed-functions_6">Removed functions</h3>
+<ul>
+<li><code>dirtree_cursor_root_cursor</code></li>
+<li><code>dirtree_t_errstr</code></li>
+</ul>
+<h2 id="ida_diskio">ida_diskio</h2>
+<h3 id="removed-functions_7">Removed functions</h3>
+<ul>
+<li><code>enumerate_files2</code></li>
+<li><code>eclose</code></li>
+</ul>
+<h2 id="ida_fpro">ida_fpro</h2>
+<h3 id="added-functions_3">Added functions</h3>
+<ul>
+<li><code>qflcose(fp: "FILE *") -&gt; "int"</code></li>
+</ul>
+<h2 id="ida_funcs">ida_funcs</h2>
+<h3 id="added-methods_1">Added methods</h3>
+<h4 id="func_item_iterator_t">func_item_iterator_t</h4>
+<ul>
+<li><code>set_ea(self, _ea: "ea_t") -&gt; "bool"</code></li>
+</ul>
+<h2 id="ida_gdl">ida_gdl</h2>
+<h3 id="added-classes">Added classes</h3>
+<h4 id="edge_t">edge_t</h4>
+<h4 id="edgevec_t">edgevec_t</h4>
+<h4 id="node_ordering_t">node_ordering_t</h4>
+<ul>
+<li><code>clear(self)</code></li>
+<li><code>resize(self, n: "int") -&gt; "void"</code></li>
+<li><code>size(self) -&gt; "size_t"</code></li>
+<li><code>set(self, _node: "int", num: "int") -&gt; "void"</code></li>
+<li><code>clr(self, _node: "int") -&gt; "bool"</code></li>
+<li><code>node(self, _order: "size_t") -&gt; "int"</code></li>
+<li><code>order(self, _node: "int") -&gt; "int"</code></li>
+</ul>
+<h2 id="ida_graph">ida_graph</h2>
+<h3 id="removed-classes">Removed classes</h3>
+<h4 id="node_ordering_t_1">node_ordering_t</h4>
+<p>See <a href="idapython-porting-guide-ida-9.html#ida_gdl">ida-gdl</a> <code>node_ordering_t</code> has been made an alias of <code>ida_gdl.node_ordering_t</code></p>
+<h4 id="edge_t_1">edge_t</h4>
+<p>See <a href="idapython-porting-guide-ida-9.html#ida_gdl">ida-gdl</a> <code>edge_t</code> has been made an alias of <code>ida_gdl.edge_t</code></p>
+<h3 id="renamed-clases">Renamed clases</h3>
+<table>
+<thead>
+<tr>
+<th>8.4</th>
+<th>9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>abstract_graph_t</code></td>
+<td><code>drawable_graph_t</code></td>
+</tr>
+<tr>
+<td><code>mutable_graph_t</code></td>
+<td><code>interactive_graph_t</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>abstract_graph_t</code> has been made an alias of <code>drawable_graph_t</code> <code>mutbale_graph_t</code> has been made an alias of <code>interactive_graph_t</code></p>
+<h3 id="renamed-functions">Renamed functions</h3>
+<table>
+<thead>
+<tr>
+<th>8.4</th>
+<th>9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>create_mutable_graph</code></td>
+<td><code>create_interactive_graph</code></td>
+</tr>
+<tr>
+<td><code>delete_mutable_graph</code></td>
+<td><code>delete_interactive_graph</code></td>
+</tr>
+<tr>
+<td><code>grcode_create_mutable_graph</code></td>
+<td><code>grcode_create_interactive_graph</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>create_mutable_graph</code> has been made an alias of <code>create_interactive_graph</code> <code>delete_mutable_graph</code> has been made an alias of <code>delete_interactive_graph</code> <code>grcode_create_mutable_graph</code> has been made an alias of <code>grcode_create_interactive_graph</code></p>
+<h2 id="ida_hexrays">ida_hexrays</h2>
+<h3 id="removed-functions_8">Removed functions</h3>
+<ul>
+<li><code>get_member_type</code></li>
+<li><code>checkout_hexrays_license</code></li>
+<li><code>cinsn_t_insn_is_epilog</code></li>
+</ul>
+<h3 id="modified-functions_2">Modified functions</h3>
+<table>
+<thead>
+<tr>
+<th>8.4</th>
+<th>9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>save_user_labels2(func_ea: "ea_t", user_labels: "user_labels_t", func: "cfunc_t"=None) -&gt; "void"</code></td>
+<td><code>save_user_labels(func_ea: "ea_t", user_labels: "user_labels_t", func: "cfunc_t"=None) -&gt; "void"</code></td>
+</tr>
+<tr>
+<td><code>restore_user_labels2(func_ea: "ea_t", func: "cfunc_t"=None) -&gt; "user_labels_t *"</code></td>
+<td><code>restore_user_labels(func_ea: "ea_t", func: "cfunc_t"=None) -&gt; "user_labels_t *"</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="added-functions_4">Added functions</h3>
+<ul>
+<li><code>max_vlr_value(size: "int") -&gt; "uvlr_t"</code></li>
+<li><code>min_vlr_svalue(size: "int") -&gt; "uvlr_t"</code></li>
+<li><code>max_vlr_svalue(size: "int") -&gt; "uvlr_t"</code></li>
+<li><code>is_unsigned_cmpop(cmpop: "cmpop_t") -&gt; "bool"</code></li>
+<li><code>is_signed_cmpop(cmpop: "cmpop_t") -&gt; "bool"</code></li>
+<li><code>is_cmpop_with_eq(cmpop: "cmpop_t") -&gt; "bool"</code></li>
+<li><code>is_cmpop_without_eq(cmpop: "cmpop_t") -&gt; "bool"</code></li>
+</ul>
+<h3 id="added-classes_1">Added classes</h3>
+<ul>
+<li><code>catchexpr_t</code></li>
+<li><code>ccatch_t</code></li>
+<li><code>ctry_t</code></li>
+<li><code>cthrow_t</code></li>
+<li><code>cblock_pos_t</code></li>
+</ul>
+<h3 id="removed-methods_1">Removed methods</h3>
+<h4 id="vdui_t">vdui_t</h4>
+<ul>
+<li><code>set_strmem_type</code></li>
+<li><code>rename_strmem</code></li>
+</ul>
+<h3 id="added-methods_2">Added methods</h3>
+<h4 id="cinsn_list_t">cinsn_list_t</h4>
+<ul>
+<li><code>splice(self, pos: "qlist&lt; cinsn_t &gt;::iterator", other: "cinsn_list_t", first: "qlist&lt; cinsn_t &gt;::iterator", last: "qlist&lt; cinsn_t &gt;::iterator") -&gt; "void"</code></li>
+</ul>
+<h4 id="hexrays_hooks">Hexrays_Hooks</h4>
+<ul>
+<li><code>pre_structural(self, ct: "control_graph_t *", cfunc: "cfunc_t", g: "simple_graph_t") -&gt; "int"</code></li>
+<li><code>begin_inlining(self, cdg: "codegen_t", decomp_flags: "int") -&gt; "int"</code></li>
+<li><code>inlining_func(self, cdg: "codegen_t", blk: "int", mbr: "mba_ranges_t") -&gt; "int"</code></li>
+<li><code>inlined_func(self, cdg: "codegen_t", blk: "int", mbr: "mba_ranges_t", i1: "int", i2: "int") -&gt; "int"</code></li>
+<li><code>collect_warnings(self, warnings: "qstrvec_t *", cfunc: "cfunc_t") -&gt; "int"</code></li>
+</ul>
+<h4 id="lvar_t">lvar_t</h4>
+<ul>
+<li><code>was_scattered_arg(self) -&gt; "bool"</code></li>
+<li><code>set_scattered_arg(self) -&gt; "void"</code></li>
+<li><code>clr_scattered_arg(self) -&gt; "void"</code></li>
+</ul>
+<h4 id="lvars_t">lvars_t</h4>
+<ul>
+<li><code>find_input_reg(self, reg: "int", _size: "int"=1) -&gt; "int"</code></li>
+</ul>
+<h4 id="simple_graph_t">simple_graph_t</h4>
+<ul>
+<li><code>compute_dominators(self, domin: "array_of_node_bitset_t &amp;", post: "bool"=False) -&gt; "void"</code></li>
+<li><code>compute_immediate_dominators(self, domin: "array_of_node_bitset_t const &amp;", idomin: "intvec_t", post: "bool"=False) -&gt; "void"</code></li>
+<li><code>depth_first_preorder(self, pre: "node_ordering_t") -&gt; "int"</code></li>
+<li><code>depth_first_postorder(self, post: "node_ordering_t") -&gt; "int"</code></li>
+<li><code>begin(self) -&gt; "simple_graph_t::iterator"</code></li>
+<li><code>end(self) -&gt; "simple_graph_t::iterator"</code></li>
+<li><code>front(self) -&gt; "int"</code></li>
+<li><code>inc(self, p: "simple_graph_t::iterator &amp;", n: "int"=1) -&gt; "void"</code></li>
+<li><code>goup(self, node: "int") -&gt; "int"</code></li>
+</ul>
+<h4 id="fnumber_t">fnumber_t</h4>
+<ul>
+<li><code>calc_max_exp(self) -&gt; "int"</code></li>
+<li><code>is_nan(self) -&gt; "bool"</code></li>
+</ul>
+<h4 id="minsn_t">minsn_t</h4>
+<ul>
+<li><code>was_unpaired(self) -&gt; "bool"</code></li>
+</ul>
+<h4 id="mba_t">mba_t</h4>
+<ul>
+<li><code>split_block(self, blk: "mblock_t", start_insn: "minsn_t") -&gt; "mblock_t *"</code></li>
+<li><code>inline_func(self, cdg: "codegen_t", blknum: "int", ranges: "mba_ranges_t", decomp_flags: "int"=0, inline_flags: "int"=0) -&gt; "merror_t"</code></li>
+<li><code>locate_stkpnt(self, ea: "ea_t") -&gt; "stkpnt_t const *"</code></li>
+</ul>
+<h4 id="codegen_t">codegen_t</h4>
+<ul>
+<li><code>clear(self) -&gt; "void"</code></li>
+</ul>
+<h3 id="modified-methods_1">Modified methods</h3>
+<h4 id="hexrays_hooks_1">Hexrays_Hooks</h4>
+<table>
+<thead>
+<tr>
+<th>8.4</th>
+<th>9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>flowchart(self, fc: "qflow_chart_t") -&gt; "int"</code></td>
+<td><code>flowchart(self, fc: "qflow_chart_t", mba: "mba_t") -&gt; "int"</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="valrng_t">valrng_t</h4>
+<table>
+<thead>
+<tr>
+<th>8.4</th>
+<th>9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cvt_to_cmp(self, strict: "bool") -&gt; "bool"</code></td>
+<td><code>cvt_to_cmp(self) -&gt; "bool"</code></td>
+</tr>
+<tr>
+<td><code>max_value(self, size_ : "int") -&gt; "uvlr_t"</code></td>
+<td><code>max_value(self) -&gt; "uvlr_t"</code></td>
+</tr>
+<tr>
+<td><code>min_svalue(self, size_: "int") -&gt; "uvlr_t"</code></td>
+<td><code>min_svalue(self) -&gt; "uvlr_t"</code></td>
+</tr>
+<tr>
+<td><code>max_svalue(self, size_: "int") -&gt; "uvlr_t"</code></td>
+<td><code>max_svalue(self) -&gt; "uvlr_t"</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="stkvar_ref_t">stkvar_ref_t</h4>
+<table>
+<thead>
+<tr>
+<th>8.4</th>
+<th>9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_stkvar(self, p_off=None: "uval_t *") -&gt; "member_t *"</code></td>
+<td><code>get_stkvar(self, udm: "udm_t"=None, p_off: "uval_t *"=None) -&gt; "ssize_t"</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="mop_t">mop_t</h4>
+<table>
+<thead>
+<tr>
+<th>8.4</th>
+<th>9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_stkvar(self, p_off: "uval_t *") -&gt; "member_t *"</code></td>
+<td><code>get_stkvar(self, udm: "udm_t"=None, p_off: "uval_t *"=None) -&gt; "ssize_t"</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="ida_ida">ida_ida</h2>
+<h3 id="added-classes_2">Added classes</h3>
+<h4 id="idbattr_valmap_t">idbattr_valmap_t</h4>
+<h4 id="idbattr_info_t">idbattr_info_t</h4>
+<ul>
+<li><code>is_node_altval(self) -&gt; "bool"</code></li>
+<li><code>is_node_supval(self) -&gt; "bool"</code></li>
+<li><code>is_node_valobj(self) -&gt; "bool"</code></li>
+<li><code>is_node_blob(self) -&gt; "bool"</code></li>
+<li><code>is_node_var(self) -&gt; "bool"</code></li>
+<li><code>is_struc_field(self) -&gt; "bool"</code></li>
+<li><code>is_cstr(self) -&gt; "bool"</code></li>
+<li><code>is_qstring(self) -&gt; "bool"</code></li>
+<li><code>is_bytearray(self) -&gt; "bool"</code></li>
+<li><code>is_buf_var(self) -&gt; "bool"</code></li>
+<li><code>is_decimal(self) -&gt; "bool"</code></li>
+<li><code>is_hexadecimal(self) -&gt; "bool"</code></li>
+<li><code>is_readonly_var(self) -&gt; "bool"</code></li>
+<li><code>is_incremented(self) -&gt; "bool"</code></li>
+<li><code>is_val_mapped(self) -&gt; "bool"</code></li>
+<li><code>is_hash(self) -&gt; "bool"</code></li>
+<li><code>use_hlpstruc(self) -&gt; "bool"</code></li>
+<li><code>is_bitmap(self) -&gt; "bool"</code></li>
+<li><code>is_onoff(self) -&gt; "bool"</code></li>
+<li><code>is_scalar_var(self) -&gt; "bool"</code></li>
+<li><code>is_bitfield(self) -&gt; "bool"</code></li>
+<li><code>is_boolean(self) -&gt; "bool"</code></li>
+<li><code>has_individual_node(self) -&gt; "bool"</code></li>
+<li><code>str_true(self) -&gt; "char const *"</code></li>
+<li><code>str_false(self) -&gt; "char const *"</code></li>
+<li><code>ridx(self) -&gt; "size_t"</code></li>
+<li><code>hashname(self) -&gt; "char const *"</code></li>
+</ul>
+<h3 id="inf_structure-accessors">inf_structure accessors</h3>
+<p>As will be shown in <a href="idapython-porting-guide-ida-9.html#removed-functions-9">ida_idaapi Removed functions</a> <code>get_inf_structure</code> has been removed. It has been replaced by the following accessors.</p>
+<h4 id="replacement-examples">Replacement examples:</h4>
+<table>
+<thead>
+<tr>
+<th>In 8.4</th>
+<th>In 9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ida_idaapi.get_inf_structure().procname</code></td>
+<td><code>ida_ida.inf_get_procname()</code></td>
+</tr>
+<tr>
+<td><code>ida_idaapi.get_inf_structure().max_ea</code></td>
+<td><code>ida_ida.inf_get_max_ea()</code></td>
+</tr>
+<tr>
+<td><code>ida_idaapi.get_inf_structure().is_32bit()</code></td>
+<td><code>ida_ida.inf_is_32bit_exactly()</code></td>
+</tr>
+</tbody>
+</table>
+<p>The list of getters and setters is given below.</p>
+<h4 id="inf_structure-getters">inf_structure getters</h4>
+<ul>
+<li><code>inf_get_version() -&gt; "ushort"</code></li>
+<li><code>inf_get_genflags() -&gt; "ushort"</code></li>
+<li><code>inf_get_lflags() -&gt; "uint32"</code></li>
+<li><code>inf_get_app_bitness() -&gt; "uint"</code></li>
+<li><code>inf_get_database_change_count() -&gt; "uint32"</code></li>
+<li><code>inf_get_filetype() -&gt; "filetype_t"</code></li>
+<li><code>inf_get_ostype() -&gt; "ushort"</code></li>
+<li><code>inf_get_apptype() -&gt; "ushort"</code></li>
+<li><code>inf_get_asmtype() -&gt; "uchar"</code></li>
+<li><code>inf_get_specsegs() -&gt; "uchar"</code></li>
+<li><code>inf_get_af() -&gt; "uint32"</code></li>
+<li><code>inf_get_af2() -&gt; "uint32"</code></li>
+<li><code>inf_get_baseaddr() -&gt; "uval_t"</code></li>
+<li><code>inf_get_start_ss() -&gt; "sel_t"</code></li>
+<li><code>inf_get_start_cs() -&gt; "sel_t"</code></li>
+<li><code>inf_get_start_ip() -&gt; "ea_t"</code></li>
+<li><code>inf_get_start_ea() -&gt; "ea_t"</code></li>
+<li><code>inf_get_start_sp() -&gt; "ea_t"</code></li>
+<li><code>inf_get_main() -&gt; "ea_t"</code></li>
+<li><code>inf_get_min_ea() -&gt; "ea_t"</code></li>
+<li><code>inf_get_max_ea() -&gt; "ea_t"</code></li>
+<li><code>inf_get_omin_ea() -&gt; "ea_t"</code></li>
+<li><code>inf_get_omax_ea() -&gt; "ea_t"</code></li>
+<li><code>inf_get_lowoff() -&gt; "ea_t"</code></li>
+<li><code>inf_get_highoff() -&gt; "ea_t"</code></li>
+<li><code>inf_get_maxref() -&gt; "uval_t"</code></li>
+<li><code>inf_get_netdelta() -&gt; "sval_t"</code></li>
+<li><code>inf_get_xrefnum() -&gt; "uchar"</code></li>
+<li><code>inf_get_type_xrefnum() -&gt; "uchar"</code></li>
+<li><code>inf_get_refcmtnum() -&gt; "uchar"</code></li>
+<li><code>inf_get_xrefflag() -&gt; "uchar"</code></li>
+<li><code>inf_get_max_autoname_len() -&gt; "ushort"</code></li>
+<li><code>inf_get_nametype() -&gt; "char"</code></li>
+<li><code>inf_get_short_demnames() -&gt; "uint32"</code></li>
+<li><code>inf_get_long_demnames() -&gt; "uint32"</code></li>
+<li><code>inf_get_demnames() -&gt; "uchar"</code></li>
+<li><code>inf_get_listnames() -&gt; "uchar"</code></li>
+<li><code>inf_get_indent() -&gt; "uchar"</code></li>
+<li><code>inf_get_cmt_indent() -&gt; "uchar"</code></li>
+<li><code>inf_get_margin() -&gt; "ushort"</code></li>
+<li><code>inf_get_lenxref() -&gt; "ushort"</code></li>
+<li><code>inf_get_outflags() -&gt; "uint32"</code></li>
+<li><code>inf_get_cmtflg() -&gt; "uchar"</code></li>
+<li><code>inf_get_limiter() -&gt; "uchar"</code></li>
+<li><code>inf_get_bin_prefix_size() -&gt; "short"</code></li>
+<li><code>inf_get_prefflag() -&gt; "uchar"</code></li>
+<li><code>inf_get_strlit_flags() -&gt; "uchar"</code></li>
+<li><code>inf_get_strlit_break() -&gt; "uchar"</code></li>
+<li><code>inf_get_strlit_zeroes() -&gt; "char"</code></li>
+<li><code>inf_get_strtype() -&gt; "int32"</code></li>
+<li><code>inf_get_strlit_sernum() -&gt; "uval_t"</code></li>
+<li><code>inf_get_datatypes() -&gt; "uval_t"</code></li>
+<li><code>inf_get_abibits() -&gt; "uint32"</code></li>
+<li><code>inf_get_appcall_options() -&gt; "uint32"</code></li>
+<li><code>inf_get_privrange_start_ea() -&gt; "ea_t"</code></li>
+<li><code>inf_get_privrange_end_ea() -&gt; "ea_t"</code></li>
+<li><code>inf_get_cc_id() -&gt; "comp_t"</code></li>
+<li><code>inf_get_cc_cm() -&gt; "cm_t"</code></li>
+<li><code>inf_get_cc_size_i() -&gt; "uchar"</code></li>
+<li><code>inf_get_cc_size_b() -&gt; "uchar"</code></li>
+<li><code>inf_get_cc_size_e() -&gt; "uchar"</code></li>
+<li><code>inf_get_cc_defalign() -&gt; "uchar"</code></li>
+<li><code>inf_get_cc_size_s() -&gt; "uchar"</code></li>
+<li><code>inf_get_cc_size_l() -&gt; "uchar"</code></li>
+<li><code>inf_get_cc_size_ll() -&gt; "uchar"</code></li>
+<li><code>inf_get_cc_size_ldbl() -&gt; "uchar"</code></li>
+<li><code>inf_get_procname() -&gt; "size_t"</code></li>
+<li><code>inf_get_strlit_pref() -&gt; "size_t"</code></li>
+<li><code>inf_get_cc(out: "compiler_info_t") -&gt; "bool"</code></li>
+<li><code>inf_get_privrange(*args) -&gt; "range_t"</code></li>
+<li><code>inf_get_af_low() -&gt; "ushort"</code></li>
+<li><code>inf_get_af_high() -&gt; "ushort"</code></li>
+<li><code>inf_get_af2_low() -&gt; "ushort"</code></li>
+<li><code>inf_get_pack_mode() -&gt; "int"</code></li>
+<li><code>inf_get_demname_form() -&gt; "uchar"</code></li>
+<li><code>inf_is_auto_enabled() -&gt; "bool"</code></li>
+<li><code>inf_is_graph_view() -&gt; "bool"</code></li>
+<li><code>inf_is_32bit_or_higher() -&gt; "bool"</code></li>
+<li><code>inf_is_32bit_exactly() -&gt; "bool"</code></li>
+<li><code>inf_is_16bit() -&gt; "bool"</code></li>
+<li><code>inf_is_64bit() -&gt; "bool"</code></li>
+<li><code>inf_is_dll() -&gt; "bool"</code></li>
+<li><code>inf_is_flat_off32() -&gt; "bool"</code></li>
+<li><code>inf_is_be() -&gt; "bool"</code></li>
+<li><code>inf_is_wide_high_byte_first() -&gt; "bool"</code></li>
+<li><code>inf_is_snapshot() -&gt; "bool"</code></li>
+<li><code>inf_is_kernel_mode() -&gt; "bool"</code></li>
+<li><code>inf_is_limiter_thin() -&gt; "bool"</code></li>
+<li><code>inf_is_limiter_thick() -&gt; "bool"</code></li>
+<li><code>inf_is_limiter_empty() -&gt; "bool"</code></li>
+<li><code>inf_is_mem_aligned4() -&gt; "bool"</code></li>
+<li><code>inf_is_hard_float() -&gt; "bool"</code></li>
+<li><code>inf_abi_set_by_user() -&gt; "bool"</code></li>
+<li><code>inf_allow_non_matched_ops() -&gt; "bool"</code></li>
+<li><code>inf_allow_sigmulti() -&gt; "bool"</code></li>
+<li><code>inf_append_sigcmt() -&gt; "bool"</code></li>
+<li><code>inf_big_arg_align(*args) -&gt; "bool"</code></li>
+<li><code>inf_check_manual_ops() -&gt; "bool"</code></li>
+<li><code>inf_check_unicode_strlits() -&gt; "bool"</code></li>
+<li><code>inf_coagulate_code() -&gt; "bool"</code></li>
+<li><code>inf_coagulate_data() -&gt; "bool"</code></li>
+<li><code>inf_compress_idb() -&gt; "bool"</code></li>
+<li><code>inf_create_all_xrefs() -&gt; "bool"</code></li>
+<li><code>inf_create_func_from_call() -&gt; "bool"</code></li>
+<li><code>inf_create_func_from_ptr() -&gt; "bool"</code></li>
+<li><code>inf_create_func_tails() -&gt; "bool"</code></li>
+<li><code>inf_create_jump_tables() -&gt; "bool"</code></li>
+<li><code>inf_create_off_on_dref() -&gt; "bool"</code></li>
+<li><code>inf_create_off_using_fixup() -&gt; "bool"</code></li>
+<li><code>inf_create_strlit_on_xref() -&gt; "bool"</code></li>
+<li><code>inf_data_offset() -&gt; "bool"</code></li>
+<li><code>inf_dbg_no_store_path() -&gt; "bool"</code></li>
+<li><code>inf_decode_fpp() -&gt; "bool"</code></li>
+<li><code>inf_del_no_xref_insns() -&gt; "bool"</code></li>
+<li><code>inf_final_pass() -&gt; "bool"</code></li>
+<li><code>inf_full_sp_ana() -&gt; "bool"</code></li>
+<li><code>inf_gen_assume() -&gt; "bool"</code></li>
+<li><code>inf_gen_lzero() -&gt; "bool"</code></li>
+<li><code>inf_gen_null() -&gt; "bool"</code></li>
+<li><code>inf_gen_org() -&gt; "bool"</code></li>
+<li><code>inf_huge_arg_align(cc: cm_t) -&gt; "bool"</code></li>
+<li><code>inf_like_binary() -&gt; "bool":</code></li>
+<li><code>inf_line_pref_with_seg() -&gt; "bool"</code></li>
+<li><code>inf_loading_idc() -&gt; "bool"</code></li>
+<li><code>inf_macros_enabled() -&gt; "bool"</code></li>
+<li><code>inf_map_stkargs() -&gt; "bool"</code></li>
+<li><code>inf_mark_code() -&gt; "bool"</code></li>
+<li><code>inf_merge_strlits() -&gt; "bool"</code></li>
+<li><code>inf_no_store_user_info() -&gt; "bool"</code></li>
+<li><code>inf_noflow_to_data() -&gt; "bool"</code></li>
+<li><code>inf_noret_ana() -&gt; "bool"</code></li>
+<li><code>inf_op_offset() -&gt; "bool"</code></li>
+<li><code>inf_pack_idb() -&gt; "bool"</code></li>
+<li><code>inf_pack_stkargs(*args) -&gt; "bool"</code></li>
+<li><code>inf_prefix_show_funcoff() -&gt; "bool"</code></li>
+<li><code>inf_prefix_show_segaddr() -&gt; "bool"</code></li>
+<li><code>inf_prefix_show_stack() -&gt; "bool"</code></li>
+<li><code>inf_prefix_truncate_opcode_bytes() -&gt; "bool"</code></li>
+<li><code>inf_propagate_regargs() -&gt; "bool"</code></li>
+<li><code>inf_propagate_stkargs() -&gt; "bool"</code></li>
+<li><code>inf_readonly_idb() -&gt; "bool"</code></li>
+<li><code>inf_rename_jumpfunc() -&gt; "bool"</code></li>
+<li><code>inf_rename_nullsub() -&gt; "bool"</code></li>
+<li><code>inf_should_create_stkvars() -&gt; "bool"</code></li>
+<li><code>inf_should_trace_sp() -&gt; "bool"</code></li>
+<li><code>inf_show_all_comments() -&gt; "bool"</code></li>
+<li><code>inf_show_auto() -&gt; "bool"</code></li>
+<li><code>inf_show_hidden_funcs() -&gt; "bool"</code></li>
+<li><code>inf_show_hidden_insns() -&gt; "bool"</code></li>
+<li><code>inf_show_hidden_segms() -&gt; "bool"</code></li>
+<li><code>inf_show_line_pref() -&gt; "bool"</code></li>
+<li><code>inf_show_repeatables() -&gt; "bool"</code></li>
+<li><code>inf_show_src_linnum() -&gt; "bool"</code></li>
+<li><code>inf_show_void() -&gt; "bool"</code></li>
+<li><code>inf_show_xref_fncoff() -&gt; "bool"</code></li>
+<li><code>inf_show_xref_seg() -&gt; "bool"</code></li>
+<li><code>inf_show_xref_tmarks() -&gt; "bool"</code></li>
+<li><code>inf_show_xref_val() -&gt; "bool"</code></li>
+<li><code>inf_stack_ldbl() -&gt; "bool"</code></li>
+<li><code>inf_stack_varargs() -&gt; "bool"</code></li>
+<li><code>inf_strlit_autocmt() -&gt; "bool"</code></li>
+<li><code>inf_strlit_name_bit() -&gt; "bool"</code></li>
+<li><code>inf_strlit_names() -&gt; "bool"</code></li>
+<li><code>inf_strlit_savecase() -&gt; "bool"</code></li>
+<li><code>inf_strlit_serial_names() -&gt; "bool"</code></li>
+<li><code>inf_test_mode() -&gt; "bool"</code></li>
+<li><code>inf_trace_flow() -&gt; "bool"</code></li>
+<li><code>inf_truncate_on_del() -&gt; "bool"</code></li>
+<li><code>inf_unicode_strlits() -&gt; "bool"</code></li>
+<li><code>inf_use_allasm() -&gt; "bool"</code></li>
+<li><code>inf_use_flirt() -&gt; "bool"</code></li>
+<li><code>inf_use_gcc_layout() -&gt; "bool"</code></li>
+</ul>
+<h4 id="inf_structure-setters">inf_structure setters</h4>
+<ul>
+<li><code>inf_set_allow_non_matched_ops(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_graph_view(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_lflags(_v: "uint32") -&gt; "bool"</code></li>
+<li><code>inf_set_decode_fpp(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_32bit(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_64bit(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_dll(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_flat_off32(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_be(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_wide_high_byte_first(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_dbg_no_store_path(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_snapshot(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_pack_idb(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_compress_idb(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_kernel_mode(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_app_bitness(bitness: "uint") -&gt; "void"</code></li>
+<li><code>inf_set_database_change_count(_v: "uint32") -&gt; "bool"</code></li>
+<li><code>inf_set_filetype(_v: "filetype_t") -&gt; "bool"</code></li>
+<li><code>inf_set_ostype(_v: "ushort") -&gt; "bool"</code></li>
+<li><code>inf_set_apptype(_v: "ushort") -&gt; "bool"</code></li>
+<li><code>inf_set_asmtype(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_specsegs(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_af(_v: "uint32") -&gt; "bool"</code></li>
+<li><code>inf_set_trace_flow(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_mark_code(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_create_jump_tables(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_noflow_to_data(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_create_all_xrefs(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_del_no_xref_insns(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_create_func_from_ptr(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_create_func_from_call(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_create_func_tails(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_should_create_stkvars(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_propagate_stkargs(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_propagate_regargs(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_should_trace_sp(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_full_sp_ana(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_noret_ana(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_guess_func_type(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_truncate_on_del(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_create_strlit_on_xref(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_check_unicode_strlits(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_create_off_using_fixup(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_create_off_on_dref(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_op_offset(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_data_offset(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_use_flirt(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_append_sigcmt(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_allow_sigmulti(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_hide_libfuncs(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_rename_jumpfunc(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_rename_nullsub(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_coagulate_data(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_coagulate_code(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_final_pass(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_af2(_v: "uint32") -&gt; "bool"</code></li>
+<li><code>inf_set_handle_eh(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_handle_rtti(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_macros_enabled(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_merge_strlits(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_baseaddr(_v: "uval_t") -&gt; "bool"</code></li>
+<li><code>inf_set_start_ss(_v: "sel_t") -&gt; "bool"</code></li>
+<li><code>inf_set_start_cs(_v: "sel_t") -&gt; "bool"</code></li>
+<li><code>inf_set_start_ip(_v: "ea_t") -&gt; "bool"</code></li>
+<li><code>inf_set_start_ea(_v: "ea_t") -&gt; "bool"</code></li>
+<li><code>inf_set_start_sp(_v: "ea_t") -&gt; "bool"</code></li>
+<li><code>inf_set_main(_v: "ea_t") -&gt; "bool"</code></li>
+<li><code>inf_set_min_ea(_v: "ea_t") -&gt; "bool"</code></li>
+<li><code>inf_set_max_ea(_v: "ea_t") -&gt; "bool"</code></li>
+<li><code>inf_set_omin_ea(_v: "ea_t") -&gt; "bool"</code></li>
+<li><code>inf_set_omax_ea(_v: "ea_t") -&gt; "bool"</code></li>
+<li><code>inf_set_lowoff(_v: "ea_t") -&gt; "bool"</code></li>
+<li><code>inf_set_highoff(_v: "ea_t") -&gt; "bool"</code></li>
+<li><code>inf_set_maxref(_v: "uval_t") -&gt; "bool"</code></li>
+<li><code>inf_set_netdelta(_v: "sval_t") -&gt; "bool"</code></li>
+<li><code>inf_set_xrefnum(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_type_xrefnum(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_refcmtnum(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_xrefflag(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_show_xref_seg(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_show_xref_tmarks(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_show_xref_fncoff(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_show_xref_val(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_max_autoname_len(_v: "ushort") -&gt; "bool"</code></li>
+<li><code>inf_set_nametype(_v: "char") -&gt; "bool"</code></li>
+<li><code>inf_set_short_demnames(_v: "uint32") -&gt; "bool"</code></li>
+<li><code>inf_set_long_demnames(_v: "uint32") -&gt; "bool"</code></li>
+<li><code>inf_set_demnames(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_listnames(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_indent(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_cmt_indent(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_margin(_v: "ushort") -&gt; "bool"</code></li>
+<li><code>inf_set_lenxref(_v: "ushort") -&gt; "bool"</code></li>
+<li><code>inf_set_outflags(_v: "uint32") -&gt; "bool"</code></li>
+<li><code>inf_set_show_void(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_show_auto(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_gen_null(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_show_line_pref(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_line_pref_with_seg(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_gen_lzero(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_gen_org(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_gen_assume(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_gen_tryblks(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_cmtflg(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_show_repeatables(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_show_all_comments(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_hide_comments(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_show_src_linnum(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_show_hidden_insns(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_show_hidden_funcs(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_show_hidden_segms(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_limiter(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_limiter_thin(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_limiter_thick(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_limiter_empty(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_bin_prefix_size(_v: "short") -&gt; "bool"</code></li>
+<li><code>inf_set_prefflag(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_prefix_show_segaddr(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_prefix_show_funcoff(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_prefix_show_stack(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_prefix_truncate_opcode_bytes(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_strlit_flags(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_strlit_names(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_strlit_name_bit(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_strlit_serial_names(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_unicode_strlits(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_strlit_autocmt(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_strlit_savecase(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_strlit_break(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_strlit_zeroes(_v: "char") -&gt; "bool"</code></li>
+<li><code>inf_set_strtype(_v: "int32") -&gt; "bool"</code></li>
+<li><code>inf_set_strlit_sernum(_v: "uval_t") -&gt; "bool"</code></li>
+<li><code>inf_set_datatypes(_v: "uval_t") -&gt; "bool"</code></li>
+<li><code>inf_set_abibits(_v: "uint32") -&gt; "bool"</code></li>
+<li><code>inf_set_mem_aligned4(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_pack_stkargs(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_big_arg_align(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_stack_ldbl(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_stack_varargs(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_hard_float(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_abi_set_by_user(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_use_gcc_layout(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_map_stkargs(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_huge_arg_align(_v: "bool"=True) -&gt; "bool"</code></li>
+<li><code>inf_set_appcall_options(_v: "uint32") -&gt; "bool"</code></li>
+<li><code>inf_set_privrange_start_ea(_v: "ea_t") -&gt; "bool"</code></li>
+<li><code>inf_set_privrange_end_ea(_v: "ea_t") -&gt; "bool"</code></li>
+<li><code>inf_set_cc_id(_v: "comp_t") -&gt; "bool"</code></li>
+<li><code>inf_set_cc_cm(_v: "cm_t") -&gt; "bool"</code></li>
+<li><code>inf_set_cc_size_i(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_cc_size_b(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_cc_size_e(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_cc_defalign(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_cc_size_s(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_cc_size_l(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_cc_size_ll(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_cc_size_ldbl(_v: "uchar") -&gt; "bool"</code></li>
+<li><code>inf_set_procname(*args) -&gt; "bool"</code></li>
+<li><code>inf_set_strlit_pref(*args) -&gt; "bool"</code></li>
+<li><code>inf_set_cc(_v: "compiler_info_t") -&gt; "bool"</code></li>
+<li><code>inf_set_privrange(_v: "range_t") -&gt; "bool"</code></li>
+<li><code>inf_set_af_low(saf: "ushort") -&gt; "void"</code></li>
+<li><code>inf_set_af_high(saf2: "ushort") -&gt; "void"</code></li>
+<li><code>inf_set_af2_low(saf: "ushort") -&gt; "void"</code></li>
+<li><code>inf_set_pack_mode(pack_mode: "int") -&gt; "int"</code></li>
+<li><code>inf_inc_database_change_count(cnt: "int"=1) -&gt; "void"</code></li>
+</ul>
+<h2 id="ida_idaapi">ida_idaapi</h2>
+<h3 id="removed-functions_9">Removed functions</h3>
+<ul>
+<li><code>get_inf_structure</code> see <a href="idapython-porting-guide-ida-9.html#getters">inf_structure getters</a> and <a href="idapython-porting-guide-ida-9.html#setters">inf_structure setters</a></li>
+<li><code>loader_input_t_from_linput</code></li>
+<li><code>loader_input_t_from_capsule</code></li>
+<li><code>loader_input_t_from_fp</code></li>
+</ul>
+<h2 id="ida_idd">ida_idd</h2>
+<h3 id="added-functions_5">Added functions</h3>
+<ul>
+<li><code>cpu2ieee(ieee_out: "fpvalue_t *", cpu_fpval: "void const *", size: "int") -&gt; "int"</code></li>
+<li><code>ieee2cpu(cpu_fpval: "void *", ieee_out: "fpvalue_t const &amp;", size: "int") -&gt; "int"</code></li>
+</ul>
+<h2 id="ida_idp">ida_idp</h2>
+<p>See also <a href="idapython-porting-guide-ida-9.html#idb-events">IDB events</a> below.</p>
+<h3 id="removed-methods_2">Removed methods</h3>
+<h4 id="_processor_t">_processor_t</h4>
+<ul>
+<li><code>has_realcvt</code></li>
+</ul>
+<h3 id="processor_t">processor_t</h3>
+<ul>
+<li><code>get_uFlag</code></li>
+</ul>
+<h3 id="modified-methods_2">Modified methods</h3>
+<h4 id="_processor_t_1">_processor_t</h4>
+<table>
+<thead>
+<tr>
+<th>8.4</th>
+<th>9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gen_stkvar_def(ctx: "outctx_t &amp;", mptr: "member_t const *", v: : "sval_t") -&gt; ssize_t</code></td>
+<td><code>gen_stkvar_def(ctx: "outctx_t &amp;", mptr: "udm_t", v: "sval_t", tid: "tid_t") -&gt; "ssize_t"</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="idp_hooks">IDP_Hooks</h4>
+<table>
+<thead>
+<tr>
+<th>8.4</th>
+<th>9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ev_gen_stkvar_def(self, *args) -&gt; "int"</code></td>
+<td><code>ev_gen_stkvar_def(self, outctx: "outctx_t *", stkvar: "udm_t", v: "sval_t", tid: "tid_t") -&gt; "int"</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="added-methods_3">Added methods</h3>
+<h4 id="idb_hooks">IDB_Hooks</h4>
+<ul>
+<li><code>lt_udm_created(self, udtname: "char const *", udm: "udm_t") -&gt; "void"</code></li>
+<li><code>lt_udm_deleted(self, udtname: "char const *", udm_tid: "tid_t", udm: "udm_t") -&gt; "void"</code></li>
+<li><code>lt_udm_renamed(self, udtname: "char const *", udm: "udm_t", oldname: "char const *") -&gt; "void"</code></li>
+<li><code>lt_udm_changed(self, udtname: "char const *", udm_tid: "tid_t", udmold: "udm_t", udmnew: "udm_t") -&gt; "void"</code></li>
+<li><code>lt_udt_expanded(self, udtname: "char const *", udm_tid: "tid_t", delta: "adiff_t") -&gt; "void"</code></li>
+<li><code>frame_created(self, func_ea: "ea_t") -&gt; "void"</code></li>
+<li><code>frame_udm_created(self, func_ea: "ea_t", udm: "udm_t") -&gt; "void"</code></li>
+<li><code>frame_udm_deleted(self, func_ea: "ea_t", udm_tid: "tid_t", udm: "udm_t") -&gt; "void"</code></li>
+<li><code>frame_udm_renamed(self, func_ea: "ea_t", udm: "udm_t", oldname: "char const *") -&gt; "void"</code></li>
+<li><code>frame_udm_changed(self, func_ea: "ea_t", udm_tid: "tid_t", udmold: "udm_t", udmnew: "udm_t") -&gt; "void"</code></li>
+<li><code>frame_expanded(self, func_ea: "ea_t", udm_tid: "tid_t", delta: "adiff_t") -&gt; "void"</code></li>
+</ul>
+<h3 id="removed-functions_10">Removed functions</h3>
+<p>All the _processor_t functions have been removed from ida_idp.</p>
+<h2 id="ida_ieee">ida_ieee</h2>
+<h3 id="removed-methods_3">Removed methods</h3>
+<h4 id="fpvalue_t">fpvalue_t</h4>
+<ul>
+<li><code>_get_10bytes</code></li>
+<li><code>_set_10bytes</code></li>
+</ul>
+<h2 id="ida_kernwin">ida_kernwin</h2>
+<h3 id="removed-functions_11">Removed functions</h3>
+<ul>
+<li><code>place_t_as_enumplace_t</code></li>
+<li><code>place_t_as_structplace_t</code></li>
+<li><code>open_enums_window</code></li>
+<li><code>open_structs_window</code></li>
+<li><code>choose_struc</code></li>
+<li><code>choose_enum(title, default_id) -&gt; "enum_t"</code></li>
+<li><code>choose_enum_by_value(title, default_id, value, nbytes) -&gt; "enum_t"</code></li>
+</ul>
+<h3 id="modified-function">Modified function</h3>
+<ul>
+<li><code>place_t_as_idaplace_t</code> has been made an alias of <code>place_t.as_idaplace_t</code></li>
+<li><code>place_t_as_simpleline_place_t</code> has been made an alias of <code>place_t.as_simpleline_place_t</code></li>
+<li><code>place_t_as_tiplace_t</code> has been made an alias of <code>place_t.as_tiplace_t</code></li>
+</ul>
+<h3 id="removed-classes_1">Removed classes</h3>
+<ul>
+<li><code>enumplace_t</code></li>
+<li><code>structplace_t</code></li>
+</ul>
+<h3 id="removed-methods_4">Removed methods</h3>
+<h4 id="place_t">place_t</h4>
+<ul>
+<li><code>as_enumplace_t</code></li>
+<li><code>as_structplace_t</code></li>
+</ul>
+<h4 id="twinpos_t">twinpos_t</h4>
+<ul>
+<li><code>place_as_enumplace_t</code></li>
+<li><code>place_as_structplace_t</code></li>
+</ul>
+<h4 id="tagged_line_sections_t">tagged_line_sections_t</h4>
+<ul>
+<li><code>find_in</code></li>
+</ul>
+<h3 id="added-methods_4">Added methods</h3>
+<h4 id="tagged_line_sections_t_1">tagged_line_sections_t</h4>
+<ul>
+<li><code>nearest_before(self, range: "tagged_line_section_t", start: "cpidx_t", tag: "color_t"=0) -&gt; "tagged_line_section_t const *"</code></li>
+<li><code>nearest_after(self, range: "tagged_line_section_t", start: "cpidx_t", tag: "color_t"=0) -&gt; "tagged_line_section_t const *"</code></li>
+</ul>
+<h4 id="chooser_base_t">chooser_base_t</h4>
+<ul>
+<li><code>has_widget_lifecycle(self) -&gt; "bool"</code></li>
+</ul>
+<h3 id="added-functions_6">Added functions</h3>
+<ul>
+<li><code>is_ida_library(path: "char *", pathsize: "size_t", handle: "void **") -&gt; "bool"</code></li>
+</ul>
+<h2 id="ida_lines">ida_lines</h2>
+<h3 id="removed-functions_12">Removed functions</h3>
+<ul>
+<li><code>set_user_defined_prefix</code></li>
+</ul>
+<h2 id="ida_moved">ida_moved</h2>
+<h3 id="modified-functions_3">Modified functions</h3>
+<ul>
+<li><code>bookmarks_t_mark</code> has been made an alias of <code>bookmarks_t.mark</code></li>
+<li><code>bookmarks_t_get_desc</code> has been made an alias of <code>bookmarks_t.get_desc</code></li>
+<li><code>bookmarks_t_find_index</code> has been made an alias of <code>bookmarks_t.find_index</code></li>
+<li><code>bookmarks_t_size</code> has been made an alias of <code>bookmarks_t.size</code></li>
+<li><code>bookmarks_t_erase</code> has been made an alias of <code>bookmarks_t.erase</code></li>
+<li><code>bookmarks_t_get_dirtree_id</code> has been made an alias of <code>bookmarks_t.get_dirtree_id</code></li>
+<li><code>bookmarks_t_get</code> has been made an alias of <code>bookmarks_t.get</code></li>
+</ul>
+<h2 id="ida_nalt">ida_nalt</h2>
+<h3 id="removed-functions_13">Removed functions</h3>
+<ul>
+<li><code>validate_idb_names</code></li>
+</ul>
+<h2 id="ida_netnode">ida_netnode</h2>
+<h3 id="modified-functions_4">Modified functions</h3>
+<ul>
+<li><code>netnode.exist has been made an alias of netnode.exist</code></li>
+</ul>
+<h2 id="ida_pro">ida_pro</h2>
+<h3 id="removed-functions_14">Removed functions</h3>
+<ul>
+<li><code>uchar_array_frompointer</code></li>
+<li><code>tid_array_frompointer</code></li>
+<li><code>ea_array_frompointer</code></li>
+<li><code>sel_array_frompointer</code></li>
+<li><code>int_pointer_frompointer</code></li>
+<li><code>sel_pointer_frompointer</code></li>
+<li><code>ea_pointer_frompointer</code></li>
+</ul>
+<p>See <a href="idapython-porting-guide-ida-9.html#added-classes-2">Added classes</a> below</p>
+<h3 id="added-classes_3">Added classes</h3>
+<h4 id="plugin_options_t">plugin_options_t</h4>
+<ul>
+<li><code>erase(self, name: "char const *") -&gt; "bool"</code></li>
+</ul>
+<h4 id="uchar_pointer">uchar_pointer</h4>
+<ul>
+<li><code>assign(self, value: "uchar") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "uchar"</code></li>
+<li><code>cast(self) -&gt; "uchar *"</code></li>
+<li><code>frompointer(t: "uchar *") -&gt; "uchar_pointer *"</code></li>
+</ul>
+<h4 id="ushort_pointer">ushort_pointer</h4>
+<ul>
+<li><code>assign(self, value: "ushort") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "ushort"</code></li>
+<li><code>cast(self) -&gt; "ushort *"</code></li>
+<li><code>frompointer(t: "ushort *") -&gt; "ushort_pointer *"</code></li>
+</ul>
+<h4 id="uint_pointer">uint_pointer</h4>
+<ul>
+<li><code>assign(self, value: "uint") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "uint"</code></li>
+<li><code>cast(self) -&gt; "uint *"</code></li>
+<li><code>frompointer(t: "uint *") -&gt; "uint_pointer *"</code></li>
+</ul>
+<h4 id="sint8_pointer">sint8_pointer</h4>
+<ul>
+<li><code>assign(self, value: "sint8") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "sint8"</code></li>
+<li><code>cast(self) -&gt; "sint8 *"</code></li>
+<li><code>frompointer(t: "sint8 *") -&gt; "sint8_pointer *"</code></li>
+</ul>
+<h4 id="int8_pointer">int8_pointer</h4>
+<ul>
+<li><code>assign(self, value: "int8") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "int8"</code></li>
+<li><code>cast(self) -&gt; "int8 *"</code></li>
+<li><code>frompointer(t: "int8 *") -&gt; "int8_pointer *"</code></li>
+</ul>
+<h4 id="uint8_pointer">uint8_pointer</h4>
+<ul>
+<li><code>assign(self, value: "uint8") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "uint8"</code></li>
+<li><code>cast(self) -&gt; "uint8 *"</code></li>
+<li><code>frompointer(t: "uint8 *") -&gt; "uint8_pointer *"</code></li>
+</ul>
+<h4 id="int16_pointer">int16_pointer</h4>
+<ul>
+<li><code>assign(self, value: "int16") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "int16"</code></li>
+<li><code>cast(self) -&gt; "int16 *"</code></li>
+<li><code>frompointer(t: "int16 *") -&gt; "int16_pointer *"</code></li>
+</ul>
+<h4 id="uint16_pointer">uint16_pointer</h4>
+<ul>
+<li><code>assign(self, value: "uint16") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "uint16"</code></li>
+<li><code>cast(self) -&gt; "uint16 *"</code></li>
+<li><code>frompointer(t: "uint16 *") -&gt; "uint16_pointer *"</code></li>
+</ul>
+<h4 id="int32_pointer">int32_pointer</h4>
+<ul>
+<li><code>assign(self, value: "int32") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "int32"</code></li>
+<li><code>cast(self) -&gt; "int32 *"</code></li>
+<li><code>frompointer(t: "int32 *") -&gt; "int32_pointer *"</code></li>
+</ul>
+<h4 id="uint32_pointer">uint32_pointer</h4>
+<ul>
+<li><code>assign(self, value: "uint32") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "uint32"</code></li>
+<li><code>cast(self) -&gt; "uint32 *"</code></li>
+<li><code>frompointer(t: "uint32 *") -&gt; "uint32_pointer *"</code></li>
+</ul>
+<h4 id="int64_pointer">int64_pointer</h4>
+<ul>
+<li><code>assign(self, value: "int64") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "int64"</code></li>
+<li><code>cast(self) -&gt; "int64 *"</code></li>
+<li><code>frompointer(t: "int64 *") -&gt; "int64_pointer *"</code></li>
+</ul>
+<h4 id="uint64_pointer">uint64_pointer</h4>
+<ul>
+<li><code>assign(self, value: "uint64") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "uint64"</code></li>
+<li><code>cast(self) -&gt; "uint64 *"</code></li>
+<li><code>frompointer(t: "uint64 *") -&gt; "uint64_pointer *"</code></li>
+</ul>
+<h4 id="ssize_pointer">ssize_pointer</h4>
+<ul>
+<li><code>assign(self, value: "ssize_t") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "ssize_t"</code></li>
+<li><code>cast(self) -&gt; "ssize_t *"</code></li>
+<li><code>frompointer(t: "ssize_t *") -&gt; "ssize_pointer *"</code></li>
+</ul>
+<h4 id="bool_pointer">bool_pointer</h4>
+<ul>
+<li><code>assign(self, value: "bool") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "bool"</code></li>
+<li><code>cast(self) -&gt; "bool *"</code></li>
+<li><code>frompointer(t: "bool *") -&gt; "bool_pointer *"</code></li>
+</ul>
+<h4 id="short_pointer">short_pointer</h4>
+<ul>
+<li><code>assign(self, value: "short") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "short"</code></li>
+<li><code>cast(self) -&gt; "short *"</code></li>
+<li><code>frompointer(t: "short *") -&gt; "short_pointer *"</code></li>
+</ul>
+<h4 id="char_pointer">char_pointer</h4>
+<ul>
+<li><code>assign(self, value: "char") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "char"</code></li>
+<li><code>cast(self) -&gt; "char *"</code></li>
+<li><code>frompointer(t: "char *") -&gt; "char_pointer *"</code></li>
+</ul>
+<h4 id="sel_pointer">sel_pointer</h4>
+<ul>
+<li><code>assign(self, value: "sel_t") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "sel_t"</code></li>
+<li><code>cast(self) -&gt; "sel_t *"</code></li>
+<li><code>frompointer(t: "sel_t *") -&gt; "sel_pointer *"</code></li>
+</ul>
+<h4 id="asize_pointer">asize_pointer</h4>
+<ul>
+<li><code>assign(self, value: "asize_t") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "asize_t"</code></li>
+<li><code>cast(self) -&gt; "asize_t *"</code></li>
+<li><code>frompointer(t: "asize_t *") -&gt; "asize_pointer *"</code></li>
+</ul>
+<h4 id="adiff_pointer">adiff_pointer</h4>
+<ul>
+<li><code>assign(self, value: "adiff_t") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "adiff_t"</code></li>
+<li><code>cast(self) -&gt; "adiff_t *"</code></li>
+<li><code>from_pointer(t: "adiff_t*") -&gt; "adiff_pointer *"</code></li>
+</ul>
+<h4 id="uval_pointer">uval_pointer</h4>
+<ul>
+<li><code>assign(self, value: "uval_t") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "uval_t"</code></li>
+<li><code>cast(self) -&gt; "uval_t *"</code></li>
+<li><code>frompointer(t: "uval_t *") -&gt; "uval_pointer *"</code></li>
+</ul>
+<h4 id="ea32_pointer">ea32_pointer</h4>
+<ul>
+<li><code>assign(self, value: "ea32_t") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "ea32_t"</code></li>
+<li><code>cast(self) -&gt; "ea32_t *"</code></li>
+<li><code>frompointer(t: "ea32_t *") -&gt; "ea32_pointer *"</code></li>
+</ul>
+<h4 id="ea64_pointer">ea64_pointer</h4>
+<ul>
+<li><code>assign(self, value: "ea64_t") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "ea64_t"</code></li>
+<li><code>cast(self) -&gt; "ea64_t *"</code></li>
+<li><code>frompointer(t: "ea64_t *") -&gt; "ea64_pointer *"</code></li>
+</ul>
+<h4 id="flags_pointer">flags_pointer</h4>
+<ul>
+<li><code>assign(self, value: "flags_t") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "flags_t"</code></li>
+<li><code>cast(self) -&gt; "flags_t *"</code></li>
+<li><code>frompointer(t: "flags_t *") -&gt; "flags_pointer *"</code></li>
+</ul>
+<h4 id="flags64_pointer">flags64_pointer</h4>
+<ul>
+<li><code>assign(self, value: "flags64_t") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "flags64_t"</code></li>
+<li><code>cast(self) -&gt; "flags64_t *"</code></li>
+<li><code>frompointer(t: "flags64_t *") -&gt; "flags64_pointer *"</code></li>
+</ul>
+<h4 id="tid_pointer">tid_pointer</h4>
+<ul>
+<li><code>assign(self, value: "tid_t") -&gt; "void"</code></li>
+<li><code>value(self) -&gt; "tid_t"</code></li>
+<li><code>cast(self) -&gt; "tid_t *"</code></li>
+<li><code>frompointer(t: "tid_t *") -&gt; "tid_pointer *"</code></li>
+</ul>
+<h3 id="added-functions_7">Added functions</h3>
+<ul>
+<li><code>get_login_name() -&gt; "qstring *"</code></li>
+</ul>
+<h2 id="ida_regfinder">ida_regfinder</h2>
+<h3 id="removed-functions_15">Removed functions</h3>
+<ul>
+<li><code>reg_value_info_t_make_dead_end</code></li>
+<li><code>reg_value_info_t_make_aborted</code></li>
+<li><code>reg_value_info_t_make_badinsn</code></li>
+<li><code>reg_value_info_t_make_unkinsn</code></li>
+<li><code>reg_value_info_t_make_unkfunc</code></li>
+<li><code>reg_value_info_t_make_unkloop</code></li>
+<li><code>reg_value_info_t_make_unkmult</code></li>
+<li><code>reg_value_info_t_make_num</code></li>
+<li><code>reg_value_info_t_make_initial_sp</code></li>
+</ul>
+<h3 id="modified-functions_5">Modified functions</h3>
+<table>
+<thead>
+<tr>
+<th>8.4</th>
+<th>9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>invalidate_regfinder_cache(ea: "ea_t") -&gt; "void"</code></td>
+<td><code>invalidate_regfinder_cache(from=BADADDR: "ea_t", to=BADADDR: "ea_t") -&gt; "void"</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="added-methods_5">Added methods</h3>
+<h4 id="reg_value_info_t">reg_value_info_t</h4>
+<ul>
+<li><code>movt(self, r: "reg_value_info_t", insn: "insn_t const &amp;") -&gt; "void"</code></li>
+</ul>
+<h2 id="ida_registry">ida_registry</h2>
+<h3 id="removed-functions_16">Removed functions</h3>
+<ul>
+<li><code>reg_load</code></li>
+<li><code>reg_flush</code></li>
+</ul>
+<h2 id="ida_search">ida_search</h2>
+<h3 id="removed-functions_17">Removed functions</h3>
+<ul>
+<li><code>find_binary</code></li>
+</ul>
+<h2 id="ida_ua">ida_ua</h2>
+<h3 id="removed-function">Removed Function</h3>
+<ul>
+<li><code>construct_macro(insn: "insn_t *", enable: "bool", build_macro: "PyObject *") -&gt; bool (See [Modified functions](#modified-functions-4))</code></li>
+</ul>
+<h3 id="modified-functions_6">Modified functions</h3>
+<table>
+<thead>
+<tr>
+<th>8.4</th>
+<th>9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>construct_macro2(_this: "macro_constructor_t *", insn: "insn_t *", enable: "bool") -&gt; "bool"</code></td>
+<td><code>construct_macro(_this: "macro_constructor_t *", insn: "insn_t *", enable: "bool") -&gt; "bool"</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="added-methods_6">Added methods</h3>
+<h4 id="macro_constructor_t">macro_constructor_t</h4>
+<ul>
+<li><code>construct_macro(self, insn: "insn_t", enable: "bool") -&gt; "bool"</code></li>
+</ul>
+<h2 id="idautils">idautils</h2>
+<h3 id="modified-functions_7">Modified functions</h3>
+<table>
+<thead>
+<tr>
+<th>8.4</th>
+<th>9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Structs() -&gt; [(idx, sid, name)]</code></td>
+<td><code>Structs() -&gt; [(ordinal, sid, name)]</code></td>
+</tr>
+<tr>
+<td><code>StructMembers(sid) -&gt; [(offset, name, size)]</code></td>
+<td><code>StructMembers(sid) -&gt; [(offset_in_bytes, name, size_in_bytes)]</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="idb-events">IDB events</h2>
+<p>The following table provide a list of IDB events that have been replaced or, in some cases, removed.</p>
+<table>
+<thead>
+<tr>
+<th>Since 7</th>
+<th>In 9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>truc_created</code></td>
+<td><code>local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>deleting_struc</code></td>
+<td><strong>none</strong></td>
+</tr>
+<tr>
+<td><code>struc_deleted</code></td>
+<td><code>local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>changing_struc_align</code></td>
+<td><strong>none</strong></td>
+</tr>
+<tr>
+<td><code>struc_align_changed</code></td>
+<td><code>local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>renaming_struc</code></td>
+<td><strong>none</strong></td>
+</tr>
+<tr>
+<td><code>struc_renamed</code></td>
+<td><code>local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>expanding_struc</code></td>
+<td><strong>none</strong></td>
+</tr>
+<tr>
+<td><code>struc_expanded</code></td>
+<td><code>lt_udt_expanded, frame_expanded, local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>struc_member_created</code></td>
+<td><code>lt_udm_created, frame_udm_created, local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>deleting_struc_member</code></td>
+<td><strong>none</strong></td>
+</tr>
+<tr>
+<td><code>struc_member_deleted</code></td>
+<td><code>lt_udm_deleted, frame_udm_deleted, local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>renaming_struc_member</code></td>
+<td><strong>none</strong></td>
+</tr>
+<tr>
+<td><code>struc_member_renamed</code></td>
+<td><code>lt_udm_renamed, frame_udm_renamed, local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>changing_struc_member</code></td>
+<td><strong>none</strong></td>
+</tr>
+<tr>
+<td><code>struc_member_changed</code></td>
+<td><code>lt_udm_changed, frame_udm_changed, local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>changing_struc_cmt</code></td>
+<td><strong>none</strong></td>
+</tr>
+<tr>
+<td><code>struc_cmt_changed</code></td>
+<td><code>local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>enum_created</code></td>
+<td><code>local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>deleting_enum</code></td>
+<td><strong>none</strong></td>
+</tr>
+<tr>
+<td><code>enum_deleted</code></td>
+<td><code>local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>renaming_enum</code></td>
+<td><strong>none</strong></td>
+</tr>
+<tr>
+<td><code>enum_renamed</code></td>
+<td><code>local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>changing_enum_bf</code></td>
+<td><code>local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>enum_bf_changed</code></td>
+<td><code>local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>changing_enum_cmt</code></td>
+<td><strong>none</strong></td>
+</tr>
+<tr>
+<td><code>enum_cmt_changed</code></td>
+<td><code>local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>enum_member_created</code></td>
+<td><code>local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>deleting_enum_member</code></td>
+<td><strong>none</strong></td>
+</tr>
+<tr>
+<td><code>enum_member_deleted</code></td>
+<td><code>local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>enum_width_changed</code></td>
+<td><code>local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>enum_flag_changed</code></td>
+<td><code>local_types_changed</code></td>
+</tr>
+<tr>
+<td><code>enum_ordinal_changed</code></td>
+<td>`<strong>none</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="type-information-error-codes">Type information error codes</h2>
+<p>Following is the list of error values returned by the type info module. It can also be found in <code>typeinf.hpp</code> in the IDASDK:</p>
+<table>
+<thead>
+<tr>
+<th>Error name</th>
+<th>Val.</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>TERR_OK</strong></td>
+<td>0</td>
+<td>ok</td>
+</tr>
+<tr>
+<td><strong>TERR_STABLE</strong></td>
+<td>1</td>
+<td>it means no errors occurred but nothing has changed (this code is internal: should never be returned to caller) -*</td>
+</tr>
+<tr>
+<td><strong>TERR_SAVE_ERROR</strong></td>
+<td>-1</td>
+<td>failed to save</td>
+</tr>
+<tr>
+<td><strong>TERR_SERIALIZE</strong></td>
+<td>-2</td>
+<td>failed to serialize</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_NAME</strong></td>
+<td>-3</td>
+<td>name is not acceptable</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_ARG</strong></td>
+<td>-4</td>
+<td>bad argument</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_TYPE</strong></td>
+<td>-5</td>
+<td>bad type</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_SIZE</strong></td>
+<td>-6</td>
+<td>bad size</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_INDEX</strong></td>
+<td>-7</td>
+<td>bad index</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_ARRAY</strong></td>
+<td>-8</td>
+<td>arrays are forbidden as function arguments</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_BF</strong></td>
+<td>-9</td>
+<td>bitfields are forbidden as function arguments</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_OFFSET</strong></td>
+<td>-10</td>
+<td>bad member offset</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_UNIVAR</strong></td>
+<td>-11</td>
+<td>unions cannot have variable sized members</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_VARLAST</strong></td>
+<td>-12</td>
+<td>variable sized member must be the last member in the structure</td>
+</tr>
+<tr>
+<td><strong>TERR_OVERLAP</strong></td>
+<td>-13</td>
+<td>the member overlaps with other members that cannot be deleted</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_SUBTYPE</strong></td>
+<td>-14</td>
+<td>recursive structure nesting is forbidden</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_VALUE</strong></td>
+<td>-15</td>
+<td>value is not acceptable</td>
+</tr>
+<tr>
+<td><strong>TERR_NO_BMASK</strong></td>
+<td>-16</td>
+<td>bitmask is not found</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_BMASK</strong></td>
+<td>-17</td>
+<td>Bad enum member mask. The specified mask should not intersect with any existing mask in the enum. Zero masks are prohibited too</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_MSKVAL</strong></td>
+<td>-18</td>
+<td>bad bmask and value combination</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_REPR</strong></td>
+<td>-19</td>
+<td>bad or incompatible field representation</td>
+</tr>
+<tr>
+<td><strong>TERR_GRP_NOEMPTY</strong></td>
+<td>-20</td>
+<td>could not delete group mask for not empty group</td>
+</tr>
+<tr>
+<td><strong>TERR_DUPNAME</strong></td>
+<td>-21</td>
+<td>duplicate name</td>
+</tr>
+<tr>
+<td><strong>TERR_UNION_BF</strong></td>
+<td>-22</td>
+<td>unions cannot have bitfields</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_TAH</strong></td>
+<td>-23</td>
+<td>bad bits in the type attributes (TAH bits)</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_BASE</strong></td>
+<td>-24</td>
+<td>bad base class</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_GAP</strong></td>
+<td>-25</td>
+<td>bad gap</td>
+</tr>
+<tr>
+<td><strong>TERR_NESTED</strong></td>
+<td>-26</td>
+<td>recursive structure nesting is forbidden</td>
+</tr>
+<tr>
+<td><strong>TERR_NOT_COMPAT</strong></td>
+<td>-27</td>
+<td>the new type is not compatible with the old type</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_LAYOUT</strong></td>
+<td>-28</td>
+<td>failed to calculate the structure/union layout</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_GROUPS</strong></td>
+<td>-29</td>
+<td>bad group sizes for bitmask enum</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_SERIAL</strong></td>
+<td>-30</td>
+<td>enum value has too many serials</td>
+</tr>
+<tr>
+<td><strong>TERR_ALIEN_NAME</strong></td>
+<td>-31</td>
+<td>enum member name is used in another enum</td>
+</tr>
+<tr>
+<td><strong>TERR_STOCK</strong></td>
+<td>-32</td>
+<td>stock type info cannot be modified</td>
+</tr>
+<tr>
+<td><strong>TERR_ENUM_SIZE</strong></td>
+<td>-33</td>
+<td>bad enum size</td>
+</tr>
+<tr>
+<td><strong>TERR_NOT_IMPL</strong></td>
+<td>-34</td>
+<td>not implemented</td>
+</tr>
+<tr>
+<td><strong>TERR_TYPE_WORSE</strong></td>
+<td>-35</td>
+<td>the new type is worse than the old type</td>
+</tr>
+<tr>
+<td><strong>TERR_BAD_FX_SIZE</strong></td>
+<td>-36</td>
+<td>cannot extend struct beyond fixed size</td>
+</tr>
+</tbody>
+</table>
+<h2 id="alternative-examples">Alternative examples</h2>
+<p>This section gives examples of how to port some ida_struct and ida_enum functions using ida_typeinf.</p>
+<h3 id="del_struct_members">del_struct_members</h3>
+<p>The following code can be used as an example of how to replace ida_struct.del_struct_members.</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">del_struct_members</span><span class="p">(</span><span class="n">sid</span><span class="p">,</span> <span class="n">offset1</span><span class="p">,</span> <span class="n">offset2</span><span class="p">):</span>
+    <span class="n">tif</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">tinfo_t</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">tif</span><span class="o">.</span><span class="n">get_type_by_tid</span><span class="p">(</span><span class="n">sid</span><span class="p">)</span> <span class="ow">and</span> <span class="n">tif</span><span class="o">.</span><span class="n">is_udt</span><span class="p">():</span>
+        <span class="n">udm</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">udm_t</span><span class="p">()</span>
+        <span class="n">udm</span><span class="o">.</span><span class="n">offset</span> <span class="o">=</span> <span class="n">offset1</span> <span class="o">*</span> <span class="mi">8</span>
+        <span class="n">idx1</span> <span class="o">=</span> <span class="n">tif</span><span class="o">.</span><span class="n">find_udm</span><span class="p">(</span><span class="n">udm</span><span class="p">,</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">STRMEM_OFFSET</span><span class="p">)</span>
+        <span class="n">udm</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">udm_t</span><span class="p">()</span>
+        <span class="n">udm</span><span class="o">.</span><span class="n">offset</span> <span class="o">=</span> <span class="n">offset2</span> <span class="o">*</span> <span class="mi">8</span>
+        <span class="n">idx2</span> <span class="o">=</span> <span class="n">tif</span><span class="o">.</span><span class="n">find_udm</span><span class="p">(</span><span class="n">udm</span><span class="p">,</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">STRMEM_OFFSET</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">tif</span><span class="o">.</span><span class="n">del_udms</span><span class="p">(</span><span class="n">idx1</span><span class="p">,</span> <span class="n">idx2</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="get_member_by_fullname">get_member_by_fullname</h3>
+<p>The following code can be used as an example of how to replace ida_struct.get_member_by_fullname.</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_member_by_fullname</span><span class="p">(</span><span class="n">fullname</span><span class="p">):</span>
+    <span class="n">udm</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">udm_t</span><span class="p">()</span>
+    <span class="n">idx</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">get_udm_by_fullname</span><span class="p">(</span><span class="n">udm</span><span class="p">,</span> <span class="n">fullname</span><span class="p">)</span>
+    <span class="k">if</span>  <span class="n">idx</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">udm</span>
+</code></pre></div>
+
+<h3 id="get_struc_qty">get_struc_qty</h3>
+<p>The following code can be used as an example of how to replace ida_struct.get_struc_qty.</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_struc_qty</span><span class="p">():</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">limit</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">get_ordinal_limit</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">limit</span><span class="p">):</span>
+        <span class="n">tif</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">tinfo_t</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">tif</span><span class="o">.</span><span class="n">get_numbered_type</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">BTF_STRUCT</span><span class="p">):</span>
+            <span class="k">continue</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">count</span>
+</code></pre></div>
+
+<h3 id="is_special_member">is_special_member</h3>
+<p>The following code can be used as an example of how to replace ida_struct.is_special_member.</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">is_special_member</span><span class="p">(</span><span class="n">member_id</span><span class="p">):</span>
+    <span class="n">tif</span> <span class="o">=</span> <span class="n">ida_typeing</span><span class="o">.</span><span class="n">tinfo_t</span><span class="p">()</span>
+    <span class="n">udm</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">udm_t</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">tif</span><span class="o">.</span><span class="n">get_udm_by_tid</span><span class="p">(</span><span class="n">udm</span><span class="p">,</span> <span class="n">member_id</span><span class="p">)</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">udm</span><span class="o">.</span><span class="n">is_special_member</span><span class="p">()</span>
+    <span class="k">return</span> <span class="kc">False</span>
+</code></pre></div>
+
+<h3 id="get_sptr">get_sptr</h3>
+<p>The following code can be used as an example of how to replace ida_struct.get_sptr.</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_sptr</span><span class="p">(</span><span class="n">udm</span><span class="p">):</span>
+    <span class="n">tif</span> <span class="o">=</span> <span class="n">udm</span><span class="o">.</span><span class="n">type</span>
+    <span class="k">if</span> <span class="n">tif</span><span class="o">.</span><span class="n">is_udt</span><span class="p">()</span> <span class="ow">and</span> <span class="n">tif</span><span class="o">.</span><span class="n">is_struct</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">tif</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+</code></pre></div>
+
+<h2 id="how-to-examples">How to examples</h2>
+<h3 id="list-structure-members">List structure members</h3>
+<h4 id="example-1">Example 1</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">list_enum_members</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+    <span class="n">tid</span> <span class="o">=</span> <span class="n">idc</span><span class="o">.</span><span class="n">get_struc_id</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">tid</span> <span class="o">==</span> <span class="n">ida_idaapi</span><span class="o">.</span><span class="n">BADADDR</span><span class="p">:</span>
+        <span class="k">for</span> <span class="p">(</span><span class="n">offset</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">size</span><span class="p">)</span> <span class="ow">in</span> <span class="n">idautils</span><span class="o">.</span><span class="n">StructMembers</span><span class="p">(</span><span class="n">tid</span><span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Member </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1"> at offset </span><span class="si">{</span><span class="n">offset</span><span class="si">}</span><span class="s1"> of size </span><span class="si">{</span><span class="n">size</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<h4 id="example-2">Example 2</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">list_struct_members2</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="n">til</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">get_idati</span><span class="p">()</span>
+    <span class="n">tif</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">tinfo_t</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">tif</span><span class="o">.</span><span class="n">get_named_type</span><span class="p">(</span><span class="n">til</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">BTF_STRUCT</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;&#39;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&#39; is not a structure&quot;</span><span class="p">)</span>
+    <span class="k">elif</span>  <span class="n">tif</span><span class="o">.</span><span class="n">is_typedef</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;&#39;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&#39; is not a (non typedefed) structure.&quot;</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">udt</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">udt_type_data_t</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">tif</span><span class="o">.</span><span class="n">get_udt_details</span><span class="p">(</span><span class="n">udt</span><span class="p">):</span>
+            <span class="n">idx</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Listing the </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1"> structure </span><span class="si">{</span><span class="n">udt</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="si">}</span><span class="s1"> field names:&#39;</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">udm</span> <span class="ow">in</span> <span class="n">udt</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Field </span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">udm</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+                <span class="n">idx</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unable to get udt details for structure &#39;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&#39;&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="list-enum-members">List enum members</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">list_enum_members</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="n">til</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">get_idati</span><span class="p">()</span>
+    <span class="n">tif</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">tinfo_t</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">tif</span><span class="o">.</span><span class="n">get_named_type</span><span class="p">(</span><span class="n">til</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">BTF_ENUM</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;&#39;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&#39; is not an enum&quot;</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">tif</span><span class="o">.</span><span class="n">is_typedef</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;&#39;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&#39; is not a (non typedefed) enum.&quot;</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">edt</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">enum_type_data_t</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">tif</span><span class="o">.</span><span class="n">get_enum_details</span><span class="p">(</span><span class="n">edt</span><span class="p">):</span>
+            <span class="n">idx</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="n">bitfield</span> <span class="o">=</span> <span class="s1">&#39;&#39;</span>
+            <span class="k">if</span> <span class="n">edt</span><span class="o">.</span><span class="n">is_bf</span><span class="p">():</span>
+                <span class="n">bitfield</span> <span class="o">=</span> <span class="s1">&#39;(bitfield)&#39;</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Listing the &#39;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&#39; </span><span class="si">{</span><span class="n">bitfield</span><span class="si">}</span><span class="s2"> enum </span><span class="si">{</span><span class="n">edt</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="si">}</span><span class="s2"> field names:&quot;</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">edm</span> <span class="ow">in</span> <span class="n">edt</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Field </span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">edm</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1"> = </span><span class="si">{</span><span class="n">edm</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+                <span class="n">idx</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unable to get udt details for enum &#39;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&#39;&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="list-frame-information">List frame information</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">func</span> <span class="o">=</span> <span class="n">ida_funcs</span><span class="o">.</span><span class="n">get_func</span><span class="p">(</span><span class="n">here</span><span class="p">())</span>
+<span class="k">if</span> <span class="n">func</span><span class="p">:</span>
+    <span class="n">func_name</span> <span class="o">=</span> <span class="n">ida_funcs</span><span class="o">.</span><span class="n">get_func_name</span><span class="p">(</span><span class="n">func</span><span class="o">.</span><span class="n">start_ea</span><span class="p">)</span>
+    <span class="n">frame_tif</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">tinfo_t</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">ida_frame</span><span class="o">.</span><span class="n">get_func_frame</span><span class="p">(</span><span class="n">frame_tif</span><span class="p">,</span> <span class="n">func</span><span class="p">):</span>
+        <span class="n">frame_udt</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">udt_type_data_t</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">frame_tif</span><span class="o">.</span><span class="n">get_udt_details</span><span class="p">(</span><span class="n">frame_udt</span><span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;List frame information:&#39;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;-----------------------&#39;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">func_name</span><span class="si">}</span><span class="s1"> @ </span><span class="si">{</span><span class="n">func</span><span class="o">.</span><span class="n">start_ea</span><span class="si">:</span><span class="s1">x</span><span class="si">}</span><span class="s1"> framesize </span><span class="si">{</span><span class="n">frame_tif</span><span class="o">.</span><span class="n">get_size</span><span class="p">()</span><span class="si">:</span><span class="s1">x</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Local variable size: </span><span class="si">{</span><span class="n">func</span><span class="o">.</span><span class="n">frsize</span><span class="si">:</span><span class="s1">x</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Saved registers: </span><span class="si">{</span><span class="n">func</span><span class="o">.</span><span class="n">frregs</span><span class="si">:</span><span class="s1">x</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Argument size: </span><span class="si">{</span><span class="n">func</span><span class="o">.</span><span class="n">argsize</span><span class="si">:</span><span class="s1">x</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;{&#39;</span><span class="p">)</span>
+            <span class="n">idx</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="k">for</span> <span class="n">udm</span> <span class="ow">in</span> <span class="n">frame_udt</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;</span><span class="se">\t</span><span class="s1">[</span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s1">] </span><span class="si">{</span><span class="n">udm</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1">: soff=</span><span class="si">{</span><span class="n">udm</span><span class="o">.</span><span class="n">offset</span><span class="o">//</span><span class="mi">8</span><span class="si">:</span><span class="s1">x</span><span class="si">}</span><span class="s1"> eof=</span><span class="si">{</span><span class="n">udm</span><span class="o">.</span><span class="n">end</span><span class="p">()</span><span class="o">//</span><span class="mi">8</span><span class="si">:</span><span class="s1">x</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="n">udm</span><span class="o">.</span><span class="n">type</span><span class="o">.</span><span class="n">dstr</span><span class="p">()</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+                <span class="n">idx</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;}&#39;</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">here</span><span class="p">()</span><span class="si">:</span><span class="s1">x</span><span class="si">}</span><span class="s1"> is not inside a function.&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="list-stack-variables-xrefs">List stack variables xrefs</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">func</span> <span class="o">=</span> <span class="n">ida_funcs</span><span class="o">.</span><span class="n">get_func</span><span class="p">(</span><span class="n">here</span><span class="p">())</span>
+<span class="k">if</span> <span class="n">func</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Function @ </span><span class="si">{</span><span class="n">func</span><span class="o">.</span><span class="n">start_ea</span><span class="si">:</span><span class="s1">x</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+
+    <span class="n">frame_tif</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">tinfo_t</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">ida_frame</span><span class="o">.</span><span class="n">get_func_frame</span><span class="p">(</span><span class="n">frame_tif</span><span class="p">,</span> <span class="n">func</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Frame found&#39;</span><span class="p">)</span>
+        <span class="n">nmembers</span> <span class="o">=</span> <span class="n">frame_tif</span><span class="o">.</span><span class="n">get_udt_nmembers</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Frame has </span><span class="si">{</span><span class="n">nmembers</span><span class="si">}</span><span class="s1"> members&#39;</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">nmembers</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">frame_udt</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">udt_type_data_t</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">frame_tif</span><span class="o">.</span><span class="n">get_udt_details</span><span class="p">(</span><span class="n">frame_udt</span><span class="p">):</span>
+
+                <span class="k">for</span> <span class="n">frame_udm</span> <span class="ow">in</span> <span class="n">frame_udt</span><span class="p">:</span>
+                    <span class="n">start_off</span> <span class="o">=</span> <span class="n">frame_udm</span><span class="o">.</span><span class="n">begin</span><span class="p">()</span> <span class="o">//</span> <span class="mi">8</span>
+                    <span class="n">end_off</span> <span class="o">=</span> <span class="n">frame_udm</span><span class="o">.</span><span class="n">end</span><span class="p">()</span> <span class="o">//</span> <span class="mi">8</span>
+                    <span class="n">xreflist</span> <span class="o">=</span> <span class="n">ida_frame</span><span class="o">.</span><span class="n">xreflist_t</span><span class="p">()</span>
+                    <span class="n">ida_frame</span><span class="o">.</span><span class="n">build_stkvar_xrefs</span><span class="p">(</span><span class="n">xreflist</span><span class="p">,</span> <span class="n">func</span><span class="p">,</span> <span class="n">start_off</span><span class="p">,</span> <span class="n">end_off</span><span class="p">)</span>
+                    <span class="n">size</span> <span class="o">=</span> <span class="n">xreflist</span><span class="o">.</span><span class="n">size</span><span class="p">()</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">frame_udm</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1"> stack variable starts @ </span><span class="si">{</span><span class="n">start_off</span><span class="si">:</span><span class="s1">x</span><span class="si">}</span><span class="s1">, ends @ </span><span class="si">{</span><span class="n">end_off</span><span class="si">:</span><span class="s1">x</span><span class="si">}</span><span class="s1">, xref size: </span><span class="si">{</span><span class="n">size</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+
+                    <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">):</span>
+                        <span class="k">match</span> <span class="n">xreflist</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">type</span><span class="p">:</span>
+                            <span class="k">case</span> <span class="n">ida_xref</span><span class="o">.</span><span class="n">dr_R</span><span class="p">:</span>
+                                <span class="nb">type</span> <span class="o">=</span> <span class="s1">&#39;READ&#39;</span>
+                            <span class="k">case</span> <span class="n">ida_xref</span><span class="o">.</span><span class="n">dr_W</span><span class="p">:</span>
+                                <span class="nb">type</span> <span class="o">=</span> <span class="s1">&#39;WRITE&#39;</span>
+                            <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+                                <span class="nb">type</span> <span class="o">=</span> <span class="s1">&#39;UNK&#39;</span>
+                        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;</span><span class="se">\t</span><span class="s1">[</span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s1">]: xref @ </span><span class="si">{</span><span class="n">xreflist</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">ea</span><span class="si">:</span><span class="s1">x</span><span class="si">}</span><span class="s1"> of type </span><span class="si">{</span><span class="nb">type</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Unable to get the frame details.&#39;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;No members found.&#39;</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;No function under the cursor&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="create-a-structure-with-parsing">Create a structure with parsing</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">struct_str</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;struct pcap_hdr_s {</span>
+<span class="s2">        uint32_t magic_number;   /* magic number */</span>
+<span class="s2">        uint16_t version_major;  /* major version number */</span>
+<span class="s2">        uint16_t version_minor;  /* minor version number */</span>
+<span class="s2">        int32_t  thiszone;       /* GMT to local correction */</span>
+<span class="s2">        uint32_t sigfigs;        /* accuracy of timestamps */</span>
+<span class="s2">        uint32_t snaplen;        /* max length of captured packets, in octets */</span>
+<span class="s2">        uint32_t network;        /* data link type */</span>
+<span class="s2">};&quot;&quot;&quot;</span>
+<span class="n">tif</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">tinfo_t</span><span class="p">()</span>
+<span class="k">if</span> <span class="n">tif</span><span class="o">.</span><span class="n">get_named_type</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s1">&#39;pcap_hdr_s&#39;</span><span class="p">):</span>
+    <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">del_named_type</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s1">&#39;pcap_hdr_s&#39;</span><span class="p">,</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">NTF_TYPE</span><span class="p">)</span>
+<span class="n">ida_typeinf</span><span class="o">.</span><span class="n">idc_parse_types</span><span class="p">(</span><span class="n">struct_str</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">tif</span><span class="o">.</span><span class="n">get_named_type</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s1">&#39;pcap_hdr_s&#39;</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Unable to retrieve pcap_hdr_s structure&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="create-a-structure-member-by-member">Create a structure member by member</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">tif</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">tinfo_t</span><span class="p">()</span>
+<span class="k">if</span> <span class="n">tif</span><span class="o">.</span><span class="n">get_named_type</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s1">&#39;pcaprec_hdr_s&#39;</span><span class="p">):</span>
+    <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">del_named_type</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s1">&#39;pcaprec_hdr_s&#39;</span><span class="p">,</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">NTF_TYPE</span><span class="p">)</span>
+<span class="n">field_list</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">&#39;ts_sec&#39;</span><span class="p">,</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">BTF_UINT32</span><span class="p">),</span>
+             <span class="p">(</span><span class="s1">&#39;ts_usec&#39;</span><span class="p">,</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">BTF_UINT32</span><span class="p">),</span>
+             <span class="p">(</span><span class="s1">&#39;incl_len&#39;</span><span class="p">,</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">BTF_UINT32</span><span class="p">),</span>
+             <span class="p">(</span><span class="s1">&#39;orig_len&#39;</span><span class="p">,</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">BTF_UINT32</span><span class="p">)]</span>
+<span class="n">udt</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">udt_type_data_t</span><span class="p">()</span>
+<span class="n">udm</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">udm_t</span><span class="p">()</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">type</span><span class="p">)</span> <span class="ow">in</span> <span class="n">field_list</span><span class="p">:</span>
+    <span class="n">udm</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+    <span class="n">udm</span><span class="o">.</span><span class="n">type</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">tinfo_t</span><span class="p">(</span><span class="nb">type</span><span class="p">)</span>
+    <span class="n">udt</span><span class="o">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">udm</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">tif</span><span class="o">.</span><span class="n">create_udt</span><span class="p">(</span><span class="n">udt</span><span class="p">):</span>
+    <span class="n">tif</span><span class="o">.</span><span class="n">set_named_type</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s1">&#39;pcaprec_hdr_s&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="create-a-union-member-by-member">Create a union member by member</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">tif</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">tinfo_t</span><span class="p">()</span>
+<span class="k">if</span> <span class="n">tif</span><span class="o">.</span><span class="n">get_named_type</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s1">&#39;my_union&#39;</span><span class="p">):</span>
+    <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">del_named_type</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s1">&#39;my_union&#39;</span><span class="p">,</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">NTF_TYPE</span><span class="p">)</span>
+<span class="n">tif</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">tinfo_t</span><span class="p">()</span>
+<span class="n">udt</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">udt_type_data_t</span><span class="p">()</span>
+<span class="n">field_list</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">&#39;member1&#39;</span><span class="p">,</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">BTF_INT32</span><span class="p">),</span>
+              <span class="p">(</span><span class="s1">&#39;member2&#39;</span><span class="p">,</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">BTF_CHAR</span><span class="p">),</span>
+              <span class="p">(</span><span class="s1">&#39;member3&#39;</span><span class="p">,</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">BTF_FLOAT</span><span class="p">)]</span>
+<span class="n">udt</span><span class="o">.</span><span class="n">is_union</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="n">udm</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">udm_t</span><span class="p">()</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">type</span><span class="p">)</span> <span class="ow">in</span> <span class="n">field_list</span><span class="p">:</span>
+    <span class="n">udm</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+    <span class="n">udm</span><span class="o">.</span><span class="n">type</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">tinfo_t</span><span class="p">(</span><span class="nb">type</span><span class="p">)</span>
+    <span class="n">udt</span><span class="o">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">udm</span><span class="p">)</span>
+<span class="n">tif</span><span class="o">.</span><span class="n">get_named_type</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s1">&#39;pcap_hdr_s&#39;</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">tif</span><span class="o">.</span><span class="n">create_ptr</span><span class="p">(</span><span class="n">tif</span><span class="p">):</span>
+    <span class="n">udm</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s1">&#39;header_ptr&#39;</span>
+    <span class="n">udm</span><span class="o">.</span><span class="n">type</span> <span class="o">=</span> <span class="n">tif</span>
+    <span class="n">udt</span><span class="o">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">udm</span><span class="p">)</span>
+    <span class="n">tif</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+    <span class="n">tif</span><span class="o">.</span><span class="n">create_udt</span><span class="p">(</span><span class="n">udt</span><span class="p">,</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">BTF_UNION</span><span class="p">)</span>
+    <span class="n">tif</span><span class="o">.</span><span class="n">set_named_type</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s1">&#39;my_union&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="create-a-bitmask-enum">Create a bitmask enum</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">edt</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">enum_type_data_t</span><span class="p">()</span>
+<span class="n">edm</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">edm_t</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">&#39;field1&#39;</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s1">&#39;field2&#39;</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s1">&#39;field3&#39;</span><span class="p">,</span> <span class="mi">4</span><span class="p">)]:</span>
+    <span class="n">edm</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+    <span class="n">edm</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">value</span>
+    <span class="n">edt</span><span class="o">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">edm</span><span class="p">)</span>
+
+<span class="n">tif</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">tinfo_t</span><span class="p">()</span>
+<span class="k">if</span> <span class="n">tif</span><span class="o">.</span><span class="n">create_enum</span><span class="p">(</span><span class="n">edt</span><span class="p">):</span>
+    <span class="n">tif</span><span class="o">.</span><span class="n">set_enum_is_bitmask</span><span class="p">(</span><span class="n">ida_typeinf</span><span class="o">.</span><span class="n">tinfo_t</span><span class="o">.</span><span class="n">ENUMBM_ON</span><span class="p">)</span>
+    <span class="n">tif</span><span class="o">.</span><span class="n">set_named_type</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s1">&#39;bmenum&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="create-an-array">Create an array</h3>
+<h4 id="example-1_1">Example 1</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">tif</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">tinfo_t</span><span class="p">(</span><span class="n">ida_typeinf</span><span class="o">.</span><span class="n">BTF_INT</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">tif</span><span class="o">.</span><span class="n">create_array</span><span class="p">(</span><span class="n">tif</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">0</span><span class="p">):</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="n">tif</span><span class="o">.</span><span class="n">_print</span><span class="p">()</span>
+    <span class="n">tif</span><span class="o">.</span><span class="n">set_named_type</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s1">&#39;my_int_array1&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<h4 id="example-2_1">Example 2</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">atd</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">array_type_data_t</span><span class="p">()</span>
+<span class="n">atd</span><span class="o">.</span><span class="n">base</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">atd</span><span class="o">.</span><span class="n">nelems</span> <span class="o">=</span> <span class="mi">5</span>
+<span class="n">atd</span><span class="o">.</span><span class="n">elem_type</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">tinfo_t</span><span class="p">(</span><span class="n">ida_typeinf</span><span class="o">.</span><span class="n">BTF_INT</span><span class="p">)</span>
+<span class="n">tif</span> <span class="o">=</span> <span class="n">ida_typeinf</span><span class="o">.</span><span class="n">tinfo_t</span><span class="p">()</span>
+<span class="k">if</span> <span class="n">tif</span><span class="o">.</span><span class="n">create_array</span><span class="p">(</span><span class="n">atd</span><span class="p">):</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="n">tif</span><span class="o">.</span><span class="n">_print</span><span class="p">()</span>
+    <span class="n">tif</span><span class="o">.</span><span class="n">set_named_type</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s1">&#39;my_int_array2&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="log-local-type-events">Log local type events</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">lt_logger_hooks_t</span><span class="p">(</span><span class="n">ida_idp</span><span class="o">.</span><span class="n">IDB_Hooks</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">ida_idp</span><span class="o">.</span><span class="n">IDB_Hooks</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">inhibit_log</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_format_value</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_log</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">msg</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inhibit_log</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">msg</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;&gt;&gt;&gt; lt_logger_hooks_f: </span><span class="si">{</span><span class="n">msg</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">stack</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">stack</span><span class="p">()</span>
+                <span class="n">frame</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">stack</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+                <span class="n">args</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getargvalues</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+                <span class="n">method_name</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getframeinfo</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span>
+                <span class="n">argstrs</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="k">for</span> <span class="n">arg</span> <span class="ow">in</span> <span class="n">args</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+                    <span class="n">argstrs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">%s</span><span class="s2">=</span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_format_value</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">arg</span><span class="p">])))</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;&gt;&gt;&gt; lt_logger_hooks_t.</span><span class="si">{</span><span class="n">method_name</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="s2">&quot;, &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">args</span><span class="p">)</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="mi">0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">lt_udm_created</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">udtname</span><span class="p">,</span> <span class="n">udm</span><span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">&#39;UDM </span><span class="si">{</span><span class="n">udm</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1"> has been created in UDT </span><span class="si">{</span><span class="n">udtname</span><span class="si">}</span><span class="s1">&#39;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_log</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">lt_udm_deleted</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">udtname</span><span class="p">,</span> <span class="n">udm_tid</span><span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">&#39;UDM tid </span><span class="si">{</span><span class="n">udm_tid</span><span class="si">:</span><span class="s1">x</span><span class="si">}</span><span class="s1"> has been deleted from </span><span class="si">{</span><span class="n">udtname</span><span class="si">}</span><span class="s1">&#39;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_log</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">lt_udm_renamed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">udtname</span><span class="p">,</span> <span class="n">udm</span><span class="p">,</span> <span class="n">oldname</span><span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">&#39;UDM </span><span class="si">{</span><span class="n">oldname</span><span class="si">}</span><span class="s1"> from UDT </span><span class="si">{</span><span class="n">udtname</span><span class="si">}</span><span class="s1"> has been renamed to </span><span class="si">{</span><span class="n">udm</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1">&#39;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_log</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">lt_udm_changed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">udtname</span><span class="p">,</span> <span class="n">udm_tid</span><span class="p">,</span> <span class="n">udmold</span><span class="p">,</span> <span class="n">udmnew</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_log</span><span class="p">()</span>
+
+
+
+<span class="c1"># Remove an existing hook on second run</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">idp_hook_stat</span> <span class="o">=</span> <span class="s2">&quot;un&quot;</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Local type IDB hook: checking for hook...&quot;</span><span class="p">)</span>
+    <span class="n">lthook</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Local type IDB hook: unhooking....&quot;</span><span class="p">)</span>
+    <span class="n">idp_hook_stat2</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+    <span class="n">lthook</span><span class="o">.</span><span class="n">unhook</span><span class="p">()</span>
+    <span class="k">del</span> <span class="n">lthook</span>
+<span class="k">except</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;local type IDB hook: not installed, installing now....&quot;</span><span class="p">)</span>
+    <span class="n">idp_hook_stat</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+    <span class="n">idp_hook_stat2</span> <span class="o">=</span> <span class="s2">&quot;un&quot;</span>
+    <span class="n">lthook</span> <span class="o">=</span> <span class="n">lt_logger_hooks_t</span><span class="p">()</span>
+    <span class="n">lthook</span><span class="o">.</span><span class="n">hook</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Local type IDB hook </span><span class="si">{</span><span class="n">idp_hook_stat</span><span class="si">}</span><span class="s1">installed. Run the script again to </span><span class="si">{</span><span class="n">idp_hook_stat2</span><span class="si">}</span><span class="s1">install&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="log-frame-events">Log frame events</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">frame_logger_hooks_t</span><span class="p">(</span><span class="n">ida_idp</span><span class="o">.</span><span class="n">IDB_Hooks</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">ida_idp</span><span class="o">.</span><span class="n">IDB_Hooks</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">inhibit_log</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_format_value</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_log</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">msg</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inhibit_log</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">msg</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;&gt;&gt;&gt; frame_logger_hooks_f: </span><span class="si">{</span><span class="n">msg</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">stack</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">stack</span><span class="p">()</span>
+                <span class="n">frame</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">stack</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+                <span class="n">args</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getargvalues</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+                <span class="n">method_name</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getframeinfo</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span>
+                <span class="n">argstrs</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="k">for</span> <span class="n">arg</span> <span class="ow">in</span> <span class="n">args</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+                    <span class="n">argstrs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">%s</span><span class="s2">=</span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_format_value</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">arg</span><span class="p">])))</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;&gt;&gt;&gt; frame_logger_hooks_t.</span><span class="si">{</span><span class="n">method_name</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="s2">&quot;, &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">args</span><span class="p">)</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="mi">0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">frame_udm_created</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">func_ea</span><span class="p">,</span> <span class="n">udm</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_log</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">frame_udm_deleted</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">func_ea</span><span class="p">,</span> <span class="n">udm_tid</span><span class="p">,</span> <span class="n">udm</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_log</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">frame_udm_renamed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">func_ea</span><span class="p">,</span> <span class="n">udm</span><span class="p">,</span> <span class="n">oldname</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_log</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">frame_udm_changed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">func_ea</span><span class="p">,</span> <span class="n">udm_tid</span><span class="p">,</span> <span class="n">udmold</span><span class="p">,</span> <span class="n">udmnew</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_log</span><span class="p">()</span>
+
+
+
+<span class="c1"># Remove an existing hook on second run</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">frame_idp_hook_stat</span> <span class="o">=</span> <span class="s2">&quot;un&quot;</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Frame IDP hook: checking for hook...&quot;</span><span class="p">)</span>
+    <span class="n">framehook</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Frame IDP hook: unhooking....&quot;</span><span class="p">)</span>
+    <span class="n">frame_idp_hook_stat2</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+    <span class="n">framehook</span><span class="o">.</span><span class="n">unhook</span><span class="p">()</span>
+    <span class="k">del</span> <span class="n">framehook</span>
+<span class="k">except</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Frame IDP hook: not installed, installing now....&quot;</span><span class="p">)</span>
+    <span class="n">frame_idp_hook_stat</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+    <span class="n">frame_idp_hook_stat2</span> <span class="o">=</span> <span class="s2">&quot;un&quot;</span>
+    <span class="n">framehook</span> <span class="o">=</span> <span class="n">frame_logger_hooks_t</span><span class="p">()</span>
+    <span class="n">framehook</span><span class="o">.</span><span class="n">hook</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Frame IDB hook </span><span class="si">{</span><span class="n">frame_idp_hook_stat</span><span class="si">}</span><span class="s1">installed. Run the script again to </span><span class="si">{</span><span class="n">frame_idp_hook_stat2</span><span class="si">}</span><span class="s1">install&#39;</span><span class="p">)</span>
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../developer/idapython/how-tos/how-to-create-a-plugin.html"><span>Previous</span>How to create a plugin?</a><a class="pager-next" href="../../../developer/idc.html"><span>Next</span>IDC</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="developer/idapython/how-tos/idapython-porting-guide-ida-9.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

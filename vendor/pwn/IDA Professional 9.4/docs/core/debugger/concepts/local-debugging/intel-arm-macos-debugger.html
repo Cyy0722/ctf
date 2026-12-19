@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intel/ARM macOS debugger · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="intelarm-macos-debugger">Intel/ARM macOS debugger</h1>
+<p>On macOS, the suggested approach is to use <a href="../remote-debugging/">Remote debugging</a> with one of the mac_server* binaries that are shipped with IDA - even when debugging apps on your local machine.</p>
+<p>Using a standalone debug server application makes it easier to get around the codesigning and debugging restrictions that are built into macOS. Note that this is also the approach used by lldb. Internally lldb uses a dedicated debugserver that implements the core debugger engine - so IDA does the same.</p>
+<p>It is possible to use the Local Mac OS X Debugger in ida.app, but you must run IDA as root.</p>
+<p>For a deeper dive into macOS debugging, see our <a href="../../tutorials/debugger_mac/mac_debugger_primer2.html">tutorial</a>.</p>
+<p>See also</p>
+<ul>
+<li><a href="../remote-debugging/">How to launch remote debugging</a></li>
+<li><a href="../../../user-interface/reference/menu-bar/debugger/common-actions.html">Debugger menu</a></li>
+<li><a href="../remote-debugging/remote-ios-debugger.html">Remote iOS debugger</a></li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/concepts/local-debugging/linux-debugger.html"><span>Previous</span>Linux debugger</a><a class="pager-next" href="../../../../core/debugger/concepts/remote-debugging/index.html"><span>Next</span>Remote debugging</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/concepts/local-debugging/intel-arm-macos-debugger.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

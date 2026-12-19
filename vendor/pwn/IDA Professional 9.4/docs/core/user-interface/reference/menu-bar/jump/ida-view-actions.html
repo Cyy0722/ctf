@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDA View · IDA Help</title>
+<link rel="stylesheet" href="../../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="jump-menu-actions-for-ida-view">Jump menu actions for IDA View</h1>
+<div class="hint hint-info"><p>The options below appear when the <strong>Jump menu is opened from the <a href="../../../concepts/subviews.html#ida-view">IDA View</a></strong>. In other views, the menu adapts dynamically and may show a different set of options.</p></div>
+<p>Below is an overview of all actions that can be accessed from this menu.</p>
+<table>
+<thead>
+<tr>
+<th>UI Action Name</th>
+<th>Action Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../../../ida-actions/JumpEnter.html">Jump to operand</a></td>
+<td><code>JumpEnter</code></td>
+<td>Jump to the specified address.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpEnterNew.html">Jump in a new window</a></td>
+<td><code>JumpEnterNew</code></td>
+<td>Jump in a new window</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/Return.html">Jump to previous position</a></td>
+<td><code>Return</code></td>
+<td>Return to the previous saved position.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/UndoReturn.html">Jump to next position</a></td>
+<td><code>UndoReturn</code></td>
+<td>Go to the next saved position.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/EmptyStack.html">Empty navigation stack</a></td>
+<td><code>EmptyStack</code></td>
+<td>Remove everything from the jumps stack</td>
+</tr>
+<tr>
+<td>Jump to pseudocode</td>
+<td><code>hx:JumpPseudo</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpAsk.html">Jump to address...</a></td>
+<td><code>JumpAsk</code></td>
+<td>Jump to the specified address.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpAnywhere.html">Jump anywhere...</a></td>
+<td><code>JumpAnywhere</code></td>
+<td>Jump to any location in the database. Jump Anywhere simplifies navigating and quick jumps to any location within the IDB. The Jump Anywhere is designed as a fast, unified entry point to navigate "everywhere" - the dialog accept names, expressions, segment-relative addresses, and script identifiers.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpName.html">Jump by name...</a></td>
+<td><code>JumpName</code></td>
+<td>Jump to the selected name. This command allows you to jump to a name definition by selecting it from the list of the names.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpFunction.html">Jump to function...</a></td>
+<td><code>JumpFunction</code></td>
+<td>Jump to the selected function. This command shows you a list of functions: you can jump to the selected one by pressing <kbd>Enter</kbd>.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpSegment.html">Jump to segment...</a></td>
+<td><code>JumpSegment</code></td>
+<td>Jump to the selected segment.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpSegmentRegister.html">Jump to segment register...</a></td>
+<td><code>JumpSegmentRegister</code></td>
+<td>Jump to the selected segment register change point.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpQ.html">Jump to problem...</a></td>
+<td><code>JumpQ</code></td>
+<td>Jump to the selected problematic location.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpXref.html">List cross references to...</a></td>
+<td><code>JumpXref</code></td>
+<td>Jump to the selected cross reference</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpXrefFrom.html">List cross references from...</a></td>
+<td><code>JumpXrefFrom</code></td>
+<td>Jump to a cross reference from current location</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpOpXref.html">Jump to xref to operand...</a></td>
+<td><code>JumpOpXref</code></td>
+<td>Jump to the selected cross reference to operand. This command shows you a list of cross-references to the current operand: you can jump to the selected one by pressing <kbd>Enter</kbd>.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpEntryPoint.html">Jump to entry point...</a></td>
+<td><code>JumpEntryPoint</code></td>
+<td>This command shows you a list of entry points: you can jump to the selected one by pressing <kbd>Enter</kbd>.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpFileOffset.html">Jump to file offset...</a></td>
+<td><code>JumpFileOffset</code></td>
+<td>Jump to file offset. IDA will ask you for a target file offset. This command jumps to the address corresponding to this specified file offset. If this file offset corresponds to a valid address then:</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpIdaLink.html">Jump to link...</a></td>
+<td><code>JumpIdaLink</code></td>
+<td>Opens a dialog that accepts any <code>ida://</code> URL and navigates to the target inside the current IDA instance.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/MarkPosition.html">Mark position...</a></td>
+<td><code>MarkPosition</code></td>
+<td>Remember the current position in the disassembly.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpPosition.html">Jump to marked position...</a></td>
+<td><code>JumpPosition</code></td>
+<td>Jump to the selected marked position.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/ClearMark.html">Clear mark...</a></td>
+<td><code>ClearMark</code></td>
+<td>Clear mark</td>
+</tr>
+</tbody>
+</table>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../../core/user-interface/reference/menu-bar-actions/jump/index.html"><span>Previous</span>Jump</a><a class="pager-next" href="../../../../../core/user-interface/reference/menu-bar/jump/pseudocode-actions.html"><span>Next</span>Pseudocode</a></nav>
+</main>
+<script>var DOCROOT="../../../../../";var PAGE="core/user-interface/reference/menu-bar/jump/ida-view-actions.html";</script>
+<script src="../../../../../_assets/nav.js"></script>
+</body>
+</html>

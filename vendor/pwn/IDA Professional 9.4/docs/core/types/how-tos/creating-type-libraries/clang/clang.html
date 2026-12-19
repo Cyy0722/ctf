@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clang · IDA Help</title>
+<link rel="stylesheet" href="../../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="clang">clang</h1>
+<h2 id="overview">Overview</h2>
+<p>The clang parser is the most powerful and complete parser shipped with IDA Pro. It is based on the clang compiler and
+can handle a wide variety of C/C++/Obj-C header files, including those with complex preprocessor directives and macros.
+It is meant as a replacement for IDAClang.</p>
+<p>Note that <code>cfg/idaclang.cfg</code> is used as the config file for the clang parser as well, so that the new parser
+automatically picks up the settings you may have already configured for IDAClang.</p>
+<h3 id="llvm">LLVM</h3>
+<p>It is based on the LLVM project (21.1.5) and uses the clang compiler to parse header files and extract type information.</p>
+<h3 id="motivation">Motivation</h3>
+<h4 id="legacy-parser">Legacy parser</h4>
+<p>The built-in legacy parser is a simple yet efficient parser that can handle C header files.
+However, it is not very good at handling C++ header files.</p>
+<h4 id="idaclang-parser">IDAClang parser</h4>
+<p>The IDAClang parser can handle C++ header files, but it is purely based on the clang compiler and does not handle
+IDA-specific keywords, such as <code>_BYTE</code> or <code>_QWORD</code>.</p>
+<h4 id="clang-parser">clang parser</h4>
+<p>The official clang parser bridges the gap between the legacy parser and IDAClang, being able to handle both C and C++
+header files, while also supporting IDA-specific keywords. On top of that, it adds support for Objective-C and
+Objective-C++ header files. You can enable the clang parser by going to <strong>Options → Compiler</strong> and setting the <strong>Source parser</strong>
+to clang.</p>
+<p>There are three ways of importing types using the clang parser:</p>
+<ol>
+<li>Using the <strong>Add type</strong> option in <strong>Local Types</strong> window.</li>
+<li>Using the <strong>File → Load file → Parse C header file...</strong> option in the menu bar.</li>
+<li>Scripting the parsing process using IDAPython.</li>
+</ol>
+<h3 id="examples">Examples</h3>
+<h3 id="vtables">VTables</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">C</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">func</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<p>The following types will be generated in the database:</p>
+<div class="codehilite"><pre><span></span><code>00000000 struct __cppobj C // sizeof=0x4
+00000000 {
+00000000     C_vtbl *__vftable;
+00000004 };
+
+00000000 struct C_vtbl_layout // sizeof=0xC
+00000000 {
+00000000     __int32 thisOffset;                 // offset_to_top (0)
+00000004     void *rtti;                         // C
+00000008     void (*func)(C *__hidden this);
+0000000C };
+
+00000000 struct /*VFT*/ C_vtbl // sizeof=0x4
+00000000 {
+00000000     void (*func)(C *__hidden this);
+00000004 };
+</code></pre></div>
+
+<h3 id="ida-specific-keywords">IDA-specific keywords</h3>
+<p>The following code will be correctly parsed by the clang parser:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">foo</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">_DWORD</span><span class="w"> </span><span class="n">bar</span><span class="p">;</span>
+<span class="w">    </span><span class="n">__usercall</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">do_something</span><span class="p">();</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<p>It will be added to the database as:</p>
+<div class="codehilite"><pre><span></span><code>00000000 struct foo // sizeof=0x4
+00000000 {
+00000000     _DWORD bar;
+00000004 };
+</code></pre></div>
+
+<h3 id="c-templates">C++ templates</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">V</span><span class="o">&gt;</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">S</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">T</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<span class="w">  </span><span class="n">V</span><span class="w"> </span><span class="n">y</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">typedef</span><span class="w"> </span><span class="n">S</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*&gt;</span><span class="w"> </span><span class="n">instance_t</span><span class="p">;</span>
+</code></pre></div>
+
+<p>To parse this code:
+1. Go to <strong>Options → Compiler → Parser</strong> specific options and mark "No IDA specific extensions".
+2. Put it in an include file and select <strong>File → Load file → Parse C header file...</strong> from the menu bar.</p>
+<p>The parsed result will be:</p>
+<div class="codehilite"><pre><span></span><code>00000000 struct __cppobj S&lt;int, void *&gt; // sizeof=0x8
+00000000 {                                       // XREF: instance_t/r
+00000000     int x;
+00000004     void *y;
+00000008 };
+
+00000008 typedef S&lt;int, void *&gt; instance_t;
+</code></pre></div>
+
+<h3 id="c20">C++20</h3>
+<p>In order to parse C++20 code, make sure your <strong>Include directories</strong> and <strong>Arguments</strong> options are set up correctly. For example,
+You can use the following commands to figure out the correct include paths and arguments for your system:</p>
+<div class="codehilite"><pre><span></span><code>xcrun<span class="w"> </span>--show-sdk-path<span class="w">  </span><span class="c1"># get the SDK path (-isysroot)</span>
+xcrun<span class="w"> </span>clang++<span class="w"> </span>-std<span class="o">=</span>c++20<span class="w"> </span>-v<span class="w"> </span>-E<span class="w"> </span>-x<span class="w"> </span>c++<span class="w"> </span>/dev/null<span class="w">  </span><span class="c1"># get the include paths and arguments for C++20</span>
+</code></pre></div>
+
+<p>The <em>Arguments</em> option should include the <code>-std=c++20</code> flag:</p>
+<div class="codehilite"><pre><span></span><code>-x c++ -std=c++20 -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
+</code></pre></div>
+
+<p>Here's an example of C++20 code that can be parsed by the clang parser:</p>
+<div class="codehilite"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;concepts&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;compare&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdint&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;span&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string_view&gt;</span>
+
+<span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+<span class="k">concept</span><span class="w"> </span><span class="nc">Addable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">requires</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">same_as</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">Record</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">operator</span><span class="w"> </span><span class="o">&lt;=&gt;</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Record</span><span class="w"> </span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<p>Final result:</p>
+<div class="codehilite"><pre><span></span><code>00000000 struct __cppobj Record // sizeof=0x18
+00000000 {
+00000000     uint32_t id;
+00000004     // padding byte
+00000005     // padding byte
+00000006     // padding byte
+00000007     // padding byte
+00000008     std::string_view name;
+00000018 };
+</code></pre></div>
+
+<h3 id="objective-c">Objective-C</h3>
+<div class="codehilite"><pre><span></span><code><span class="cp">#import &lt;Foundation/Foundation.h&gt;</span>
+
+<span class="k">@interface</span> <span class="bp">MyClass</span> : <span class="bp">NSObject</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">_counter</span><span class="p">;</span>
+<span class="w">    </span><span class="bp">NSString</span><span class="w"> </span><span class="o">*</span><span class="n">_name</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">@property</span><span class="p">(</span><span class="k">nonatomic</span><span class="p">,</span><span class="w"> </span><span class="k">strong</span><span class="p">)</span><span class="w"> </span><span class="bp">NSString</span><span class="w"> </span><span class="o">*</span><span class="n">title</span><span class="p">;</span>
+<span class="k">@property</span><span class="p">(</span><span class="k">nonatomic</span><span class="p">,</span><span class="w"> </span><span class="k">assign</span><span class="p">)</span><span class="w"> </span><span class="n">NSInteger</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+
+<span class="p">-</span> <span class="p">(</span><span class="kt">instancetype</span><span class="p">)</span><span class="nf">init</span><span class="p">;</span>
+<span class="p">-</span> <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="nf">reset</span><span class="p">;</span>
+<span class="p">-</span> <span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="nf">add:</span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="nv">a</span><span class="w"> </span><span class="nf">to:</span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="nv">b</span><span class="p">;</span>
+
+<span class="p">+</span> <span class="p">(</span><span class="kt">BOOL</span><span class="p">)</span><span class="nf">isValid:</span><span class="p">(</span><span class="bp">NSString</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="nv">string</span><span class="p">;</span>
+<span class="p">+</span> <span class="p">(</span><span class="bp">MyClass</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="nf">sharedInstance</span><span class="p">;</span>
+
+<span class="k">@end</span>
+</code></pre></div>
+
+<p>Before parsing, make sure to set the right language in <strong>Options → Compiler → Parser specific options</strong> (Objective-C or Objective-C++),
+and to have the right include paths set in <strong>Options → Compiler → Include directories</strong>.</p>
+<p>To see what these are, for example on a macOS system, you can run the following command in the terminal:</p>
+<div class="codehilite"><pre><span></span><code>xcrun clang -v -E -x objective-c /dev/null
+</code></pre></div>
+
+<p>You might also have to include the proper presets, for example:</p>
+<div class="codehilite"><pre><span></span><code>-target arm64-apple-darwin -framework Foundation -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
+</code></pre></div>
+
+<p>In the end, the parsed result looks like this:</p>
+<div class="codehilite"><pre><span></span><code>00000000 __objc_interface __cppobj MyClass : NSObject // sizeof=0x18
+00000000 {
+00000004     int _counter;
+00000008     NSString *_name;
+0000000C     NSString *_title;
+00000010     NSInteger _value;
+00000018 };
+</code></pre></div>
+
+<p>All the dependent types, such as <code>NSString</code> and <code>NSInteger</code>, will also be added to the database.</p>
+<h3 id="fixed-structs">Fixed structs</h3>
+<p>Fixed layout structures can be created or edited directly in Local Types using the C-syntax editor. Make sure that
+<strong>IDA specific extensions</strong> are not disabled in <strong>Options → Compiler → Parser specific options</strong>. By default they are enabled,
+so you should be good to go.</p>
+<div class="codehilite"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">__fixed</span><span class="p">(</span><span class="mh">0x48</span><span class="p">)</span><span class="w"> </span><span class="n">x64_prologue_frame</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0000</span><span class="p">)</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">return_addr</span><span class="p">;</span>
+<span class="w">  </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0008</span><span class="p">)</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">saved_rbp</span><span class="p">;</span>
+<span class="w">  </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0010</span><span class="p">)</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">saved_rbx</span><span class="p">;</span>
+<span class="w">  </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x0038</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">local_var1</span><span class="p">;</span>
+<span class="w">  </span><span class="n">__at</span><span class="p">(</span><span class="mh">0x003C</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">local_var2</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<h2 id="the-parser-ui">The parser UI</h2>
+<h3 id="enabling-the-clang-parser">Enabling the clang parser</h3>
+<p>Make sure to select <code>clang</code> as the <strong>Source parser</strong> in the <strong>Options → Compiler</strong> dialog:</p>
+<figure><img src="../../../../../gitbook/assets/clang-parser-options.png" alt="Compiler Options"><figcaption></figcaption></figure>
+
+<p>The parser can be fine-tuned using the <strong>Parser specific options</strong> button.</p>
+<figure><img src="../../../../../gitbook/assets/clang-parser-specific-options.png" alt="Parser Specific Options"><figcaption></figcaption></figure>
+
+<h4 id="apply-tinfo-to-demangled-names">Apply tinfo to demangled names</h4>
+<p>If enabled, the parser will look for mangled names in the database as types are being parsed, and automatically apply the type info to the address where the name was found.</p>
+<p>For example, if this type is parsed:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">MyService</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">IOService</span>
+<span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">IOService</span><span class="w"> </span><span class="o">*</span><span class="n">probe</span><span class="p">(</span><span class="n">IOService</span><span class="w"> </span><span class="o">*</span><span class="n">provider</span><span class="p">,</span><span class="w"> </span><span class="n">SInt32</span><span class="w"> </span><span class="o">*</span><span class="n">score</span><span class="p">)</span><span class="w"> </span><span class="n">APPLE_KEXT_OVERRIDE</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<p>And the function <code>MyService::probe()</code> is present in the database, a more precise prototype will automatically be applied to the function:</p>
+<div class="codehilite"><pre><span></span><code>; =============== S U B R O U T I N E =======================================
+; IOService *__cdecl MyService::probe(MyService *__hidden this, IOService *provider, SInt32 *score)
+                public __ZN7MyClass5probeEP9IOServicePi
+__ZN7MyClass5probeEP9IOServicePi proc near
+</code></pre></div>
+
+<h4 id="no-ida-specific-extensions">No IDA specific extensions</h4>
+<p>If enabled, the parser will not recognize IDA-specific keywords, such as <code>_BYTE</code> or <code>_QWORD</code>. This is useful if you want to parse code that uses these keywords for other purposes, such as Windows driver code.</p>
+<h4 id="smart-pointers">Smart pointers</h4>
+<p>A semicolon-separated list of smart pointer template names. The parser will simplify instances of such templates to simple pointers when
+they are encountered in the input source.</p>
+<p>For example, consider the <code>OSSharedPtr</code> template class from the XNU kernel source code:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">__attribute__</span><span class="p">((</span><span class="n">trivial_abi</span><span class="p">))</span><span class="w"> </span><span class="n">OSSharedPtr</span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">libkern</span><span class="o">::</span><span class="n">intrusive_shared_ptr</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="n">intrusive_osobject_retainer</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="n">libkern</span><span class="o">::</span><span class="n">intrusive_shared_ptr</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="n">intrusive_osobject_retainer</span><span class="o">&gt;::</span><span class="n">intrusive_shared_ptr</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<p>Now let's say idaclang finds an instance of this template class in the input source:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="n">OSSharedPtr</span><span class="o">&lt;</span><span class="n">OSString</span><span class="o">&gt;</span><span class="w"> </span><span class="n">OSStringPtr</span><span class="p">;</span>
+</code></pre></div>
+
+<p>Previously, to describe this type, the parser had to create 4 different types:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="n">OSSharedPtr</span><span class="o">&lt;</span><span class="n">OSString</span><span class="o">&gt;</span><span class="w"> </span><span class="n">OSStringPtr</span><span class="p">;</span><span class="err">`</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">__cppobj</span><span class="w"> </span><span class="n">OSSharedPtr</span><span class="o">&lt;</span><span class="n">OSString</span><span class="o">&gt;</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">libkern</span><span class="o">::</span><span class="n">intrusive_shared_ptr</span><span class="o">&lt;</span><span class="n">OSString</span><span class="p">,</span><span class="w"> </span><span class="n">intrusive_osobject_retainer</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{};</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">__cppobj</span><span class="w"> </span><span class="n">libkern</span><span class="o">::</span><span class="n">intrusive_shared_ptr</span><span class="o">&lt;</span><span class="n">OSString</span><span class="p">,</span><span class="w"> </span><span class="n">intrusive_osobject_retainer</span><span class="o">&gt;</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">libkern</span><span class="o">::</span><span class="n">intrusive_shared_ptr</span><span class="o">&lt;</span><span class="n">OSString</span><span class="p">,</span><span class="w"> </span><span class="n">intrusive_osobject_retainer</span><span class="o">&gt;::</span><span class="n">pointer</span><span class="w"> </span><span class="n">ptr_</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="k">typedef</span><span class="w"> </span><span class="n">OSString</span><span class="w"> </span><span class="o">*</span><span class="n">libkern</span><span class="o">::</span><span class="n">intrusive_shared_ptr</span><span class="o">&lt;</span><span class="n">OSString</span><span class="p">,</span><span class="w"> </span><span class="n">intrusive_osobject_retainer</span><span class="o">&gt;::</span><span class="n">pointer</span><span class="p">;</span>
+</code></pre></div>
+
+<p>To avoid all that noise, you can add <code>OSSharedPtr</code> to the <strong>Smart pointers</strong> list, which will instruct the parser to reduce the
+template instances to simple pointers, simplifying the analysis:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="n">OSString</span><span class="w"> </span><span class="o">*</span><span class="n">OSStringPtr</span><span class="p">;</span>
+</code></pre></div>
+
+<p>For example, this is the configuration we use when generating the type libraries for <code>xnu_7195_x64.til</code>: <code>OSPtr;OSSharedPtr;OSTaggedPtr;OSTaggedSharedPtr</code></p>
+<h4 id="language">Language</h4>
+<p>The language to use for parsing. This can be set to C, C++, Objective-C, or Objective-C++.
+Make sure to set the right flags in the <strong>Options → Compiler → Arguments</strong> field as well, for example <code>-std=c++20</code> for C++20 code.</p>
+<h4 id="printdump-ast">Print/Dump AST</h4>
+<p>If enabled, the parser will print the abstract syntax tree (AST) of the parsed code in the output window.
+This is useful for debugging purposes. Slows down the parsing process significantly.</p>
+<h3 id="adding-types">Adding types</h3>
+<p>Go to <strong>Local Types</strong> window, right-click and select <strong>Add type</strong>. Paste the code you want to parse in the editor and click OK.</p>
+<figure><img src="../../../../../gitbook/assets/parser-add-type.png" alt="Add type"><figcaption></figcaption></figure>
+
+<p>Alternatively, you can use the <strong>File → Load file → Parse C header file...</strong> option in the menu bar to parse an entire header file.
+Using the parser in this way is generally faster and more robust than using the <strong>Add type</strong> option, which is meant for quick parsing of small code snippets.</p>
+<h2 id="the-parser-api">The parser API</h2>
+<p>It is possible to invoke the parser from IDAPython. You may want to take a look at the <code>ida_srclang</code> package.</p>
+<p>Here's a simple example of how one can use the API to parse an Objective-C header file:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">ida_srclang</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">idaapi</span>
+
+<span class="n">ida_srclang</span><span class="o">.</span><span class="n">set_parser_argv</span><span class="p">(</span>
+    <span class="s2">&quot;clang&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;-x objective-c -target arm64-apple-darwin -framework Foundation -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -ILibrary/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include&quot;</span>
+<span class="p">)</span>
+
+<span class="n">idaapi</span><span class="o">.</span><span class="n">parse_decls</span><span class="p">(</span>
+    <span class="kc">None</span><span class="p">,</span>
+    <span class="s2">&quot;/path/to/header.h&quot;</span><span class="p">,</span>
+    <span class="kc">None</span><span class="p">,</span>
+    <span class="n">idaapi</span><span class="o">.</span><span class="n">HTI_FIL</span> <span class="o">|</span> <span class="n">idaapi</span><span class="o">.</span><span class="n">HTI_NWR</span> <span class="o">|</span> <span class="n">idaapi</span><span class="o">.</span><span class="n">HTI_LOWER</span> <span class="o">|</span> <span class="n">idaapi</span><span class="o">.</span><span class="n">HTI_NDC</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<h2 id="building-type-libraries-with-tilib">Building type libraries with tilib</h2>
+<p>TILIB is a utility to create custom type libraries for IDA Pro. You can find it in the <code>tools</code> folder within the
+main IDA installation directory. For an overview just run <code>tilib</code>.</p>
+<h3 id="basic-examples">Basic examples</h3>
+<p>Important flags:
+- <code>-TC</code> - enables the clang parser
+- <code>-P</code> - enables C++ mode
+- <code>-I</code> - is used to specify include directories
+- <code>-CT</code> - is used to specify additional clang arguments, for example <code>-std=c++20</code> for C++20 code
+- <code>-v</code> - you'll see <code>CLANG command line:</code> printed, which is the easiest way to debug your configuration</p>
+<h4 id="c">C++</h4>
+<div class="codehilite"><pre><span></span><code>tilib -ch/path/to/header.hpp -TC -P -CT-std=c++20 -I/path/to/includes out.til
+</code></pre></div>
+
+<h4 id="objective-c_1">Objective-C</h4>
+<div class="codehilite"><pre><span></span><code>tilib -ch/path/to/header.h -TC -CT-xobjective-c -I/path/to/SDK/usr/include out.til
+</code></pre></div>
+
+<h4 id="objective-c_2">Objective-C++</h4>
+<div class="codehilite"><pre><span></span><code>tilib -ch/path/to/header.mm -TC -CT-xobjective-c++ -I/path/to/SDK/usr/include out.til
+</code></pre></div>
+
+<h3 id="complex-type-libraries">Complex type libraries</h3>
+<h4 id="qt">Qt</h4>
+<p>This example will be given using macOS and Qt 6.</p>
+<p>To install Qt, one can use Homebrew:</p>
+<div class="codehilite"><pre><span></span><code>brew install qt
+</code></pre></div>
+
+<p>For convenience, you can set some environment variables. These may vary based on your system and Qt installation.</p>
+<div class="codehilite"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">QTDIR</span><span class="o">=</span>/opt/homebrew/opt/qt@6
+<span class="nb">export</span><span class="w"> </span><span class="nv">SDK</span><span class="o">=</span>/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
+<span class="nb">export</span><span class="w"> </span><span class="nv">CLANG_HDRS</span><span class="o">=</span>/Library/Developer/CommandLineTools/usr/lib/clang/17/include
+</code></pre></div>
+
+<p>Create an umbrella header (qt.h):</p>
+<div class="codehilite"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;QtCore&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;QtGui&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;QtWidgets&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;QtPrintSupport&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;QtNetwork&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;QtConcurrent&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;QtDBus&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;QtHelp&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;QtOpenGL&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;QtSql&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;QtTest&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;QtUiTools&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;QtXml&gt;</span>
+</code></pre></div>
+
+<p>Create the type library:</p>
+<div class="codehilite"><pre><span></span><code>tilib -c -TC -P \
+  -t&quot;Qt 6 headers for arm64 macOS&quot; \
+  -CT--target=arm64-apple-darwin \
+  -CT-xobjective-c++ \
+  -CT-std=c++20 \
+  -CT-stdlib=libc++ \
+  -CT-isysroot -CT$SDK \
+  -CT-idirafter -CT$CLANG_HDRS \
+  -CT-F$QTDIR/lib \
+  -CT-Wno-nullability-completeness \
+  -I$QTDIR/lib/QtCore.framework/Headers \
+  -I$QTDIR/lib/QtGui.framework/Headers \
+  -I$QTDIR/lib/QtWidgets.framework/Headers \
+  -I$QTDIR/lib/QtPrintSupport.framework/Headers \
+  -I$QTDIR/lib/QtNetwork.framework/Headers \
+  -I$QTDIR/lib/QtConcurrent.framework/Headers \
+  -I$QTDIR/lib/QtDBus.framework/Headers \
+  -I$QTDIR/lib/QtHelp.framework/Headers \
+  -I$QTDIR/lib/QtOpenGL.framework/Headers \
+  -I$QTDIR/lib/QtSql.framework/Headers \
+  -I$QTDIR/lib/QtTest.framework/Headers \
+  -I$QTDIR/lib/QtUiTools.framework/Headers \
+  -I$QTDIR/lib/QtXml.framework/Headers \
+  -hqt.h qt_mac_arm64.til
+</code></pre></div>
+
+<p>Note that sometimes there may be inconsistencies between IDA's clang and the system's clang, which may cause parsing errors.
+For example, if Apple's clang header files use some features that are not supported by the LLVM clang, you may need to add
+some additional flags to the command line to work around the issue. You can use <code>-v</code> to see the exact command line used for
+parsing and debug the problem. However, if that doesn't work and the parser gets in your way, you can also pass <code>-e</code> in
+order to ignore potential parsing errors and get as much of the type information as possible. Most likely there will
+still be a good amount of useful information extracted.</p>
+<p>To verify what has been parsed into the type library, dump the information using <code>tilib -lc qt_mac_arm64.til &gt; qt_mac_arm64.txt</code>.</p>
+<h4 id="xnu-kernel">XNU Kernel</h4>
+<p>If you're on a macOS system, this is pretty straightforward, since you can use the system's SDK and clang headers.</p>
+<div class="codehilite"><pre><span></span><code>export SDK=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
+</code></pre></div>
+
+<p>Create <code>xnu.h</code> and include your headers of interest:</p>
+<div class="codehilite"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOTypes.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOConditionLock.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IONVRAM.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOEventSource.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOUserClient.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOMemoryCursor.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IONotifier.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOServicePM.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOKitDebug.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IODMACommand.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOMapTypes.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOBSD.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOService.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IORegistryEntry.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOPlatformExpert.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOKitKeys.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOMapper.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOMessage.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOReturn.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOSubMemoryDescriptor.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOReportTypes.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOServiceStateNotificationEventSource.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IODataQueue.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOCommandGate.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IODataQueueShared.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/PassthruInterruptController.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOCommand.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOCatalogue.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IODMAController.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOInterruptEventSource.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOReportMacros.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOInterleavedMemoryDescriptor.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOKernelReportStructs.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOBufferMemoryDescriptor.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOSharedLock.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOUserServer.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOTimeStamp.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOSharedDataQueue.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOWorkLoop.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IORPC.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IODeviceMemory.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IORangeAllocator.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOLocks.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOLib.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOMemoryDescriptor.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOKitServer.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOGuardPageMemoryDescriptor.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOCommandPool.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOInterrupts.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOInterruptController.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;IOKit/IOTimerEventSource.h&gt;</span>
+</code></pre></div>
+
+<p>You can check your OS version and the corresponding SDK version using <code>sw_vers</code>.</p>
+<div class="codehilite"><pre><span></span><code>ProductName:        macOS
+ProductVersion:     26.3.1
+ProductVersionExtra:    (a)
+BuildVersion:       25D771280a
+</code></pre></div>
+
+<p>Creating the type library for Darwin Kernel headers of macOS 26.3:</p>
+<div class="codehilite"><pre><span></span><code>tilib -c -TC -P \
+  -t&quot;Darwin Kernel headers for arm64 macOS&quot; \
+  -CT--target=arm64-apple-macos26.3 \
+  -CT-isysroot -CT$SDK \
+  -CT-nostdinc \
+  -CT-std=gnu++1z \
+  -CT-stdlib=libc++ \
+  -CT-mkernel \
+  -DKERNEL \
+  -DAPPLE \
+  -DNeXT \
+  -I$SDK/System/Library/Frameworks/Kernel.framework/Headers \
+  -hxnu.h xnu_mac_arm64.til
+</code></pre></div>
+
+<h4 id="macosios-sdk">macOS/iOS SDK</h4>
+<p>The same process can be applied to create type libraries for macOS or iOS SDKs. Just make sure to set the right target and include paths.</p>
+<div class="codehilite"><pre><span></span><code>export SDK=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
+export CLANG_INC=$(ls -1d /Library/Developer/CommandLineTools/usr/lib/clang/*/include | sort -V | tail -1)
+</code></pre></div>
+
+<p>An umbrella header (macos_sdk.h) can be found here:</p>
+<div class="file-download"><a href="../../../../../gitbook/assets/macos_sdk.h" download>📎 macos_sdk.h</a></div>
+<p>.</p>
+<p>Here's a recipe of how to generate the umbrella header on your system:</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">SDK</span><span class="o">=</span>/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
+<span class="k">for</span><span class="w"> </span>f<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="nv">$SDK</span>/System/Library/Frameworks/*.framework<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="nv">mm</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$f</span><span class="s2">/Modules/module.modulemap&quot;</span>
+<span class="w">  </span><span class="o">[</span><span class="w"> </span>-f<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$mm</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">continue</span>
+<span class="w">  </span><span class="nv">uh</span><span class="o">=</span><span class="k">$(</span>awk<span class="w"> </span><span class="s1">&#39;/umbrella header/{gsub(/&quot;/,&quot;&quot;,$3); print $3; exit}&#39;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$mm</span><span class="s2">&quot;</span><span class="k">)</span>
+<span class="w">  </span><span class="nv">fw</span><span class="o">=</span><span class="k">$(</span>basename<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$f</span><span class="s2">&quot;</span><span class="w"> </span>.framework<span class="k">)</span>
+<span class="w">  </span><span class="k">case</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$fw</span><span class="s2">&quot;</span><span class="w"> </span><span class="k">in</span><span class="w"> </span>_*<span class="o">)</span><span class="w"> </span><span class="k">continue</span><span class="p">;;</span><span class="w"> </span><span class="k">esac</span>
+<span class="w">  </span><span class="o">[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$uh</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">continue</span>
+<span class="w">  </span><span class="nv">hdr</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$f</span><span class="s2">/Headers/</span><span class="nv">$uh</span><span class="s2">&quot;</span>
+<span class="w">  </span>grep<span class="w"> </span>-lq<span class="w"> </span><span class="s2">&quot;UIKit/UIKit.h&quot;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$hdr</span><span class="s2">&quot;</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">continue</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;#include &lt;</span><span class="nv">$fw</span><span class="s2">/</span><span class="nv">$uh</span><span class="s2">&gt;&quot;</span>
+<span class="k">done</span><span class="w"> </span>&gt;<span class="w"> </span>macos_sdk.h
+</code></pre></div>
+
+<p>Generate the type library for macOS:</p>
+<div class="codehilite"><pre><span></span><code>tilib -c -TC \
+  -t&quot;macOS SDK headers for arm64&quot; \
+  -CT--target=arm64-apple-darwin \
+  -CT-x -CTobjective-c++ \
+  -CT-isysroot -CT$SDK \
+  -CT-isystem -CT$CLANG_INC \
+  -CT-ferror-limit=0 \
+  -CT-Wno-nullability-completeness \
+  -D__ARM_NEON_H \
+  -hmacos_sdk.h macos_sdk_arm64.til
+</code></pre></div>
+
+<p>For iOS, change the SDK path and the target:</p>
+<div class="codehilite"><pre><span></span><code>export SDK=/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk
+</code></pre></div>
+
+<p>Example tilib command:</p>
+<div class="codehilite"><pre><span></span><code>$TILIB -c -TC \
+  -t&quot;iPhoneOS SDK headers for arm64&quot; \
+  -CT--target=arm64-apple-ios \
+  -CT-x -CTobjective-c++ \
+  -CT-isysroot -CT$SDK \
+  -CT-isystem -CT$CLANG_INC \
+  -CT-ferror-limit=0 \
+  -CT-Wno-nullability-completeness \
+  -D__ARM_NEON_H \
+  -hios_sdk.h ios_sdk_arm64.til
+</code></pre></div>
+
+<p>Use <code>-v</code> (verbose) or <code>-e</code> (ignore errors) if you run into issues.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../../core/types/how-tos/creating-type-libraries/idaclang/idaclang_tutorial.html"><span>Previous</span>IDAClang</a><a class="pager-next" href="../../../../../core/types/how-tos/creating-type-libraries/tilib.html"><span>Next</span>TILIB</a></nav>
+</main>
+<script>var DOCROOT="../../../../../";var PAGE="core/types/how-tos/creating-type-libraries/clang/clang.html";</script>
+<script src="../../../../../_assets/nav.js"></script>
+</body>
+</html>

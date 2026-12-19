@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugging Linux Applications locally · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="debugging-linux-applications-locally">Debugging Linux Applications locally</h1>
+<p>You may either start a local debugging session on a new process or start a local debugging session and attach it to an existing process. Both options are accessible through the command line.</p>
+<p><code>ida -rlinux MY_PROGRAM</code></p>
+<p>will start the program, create a temporary database that allows the user to work with the target at once.</p>
+<p><img alt="start_local_process.png" src="../../../../gitbook/assets/00_start_local_process.png" /></p>
+<p>The command</p>
+<p><code>ida -rlinux+</code></p>
+<p>will offer you a choice of running processes to connect to.</p>
+<p><img alt="select_local_process" src="../../../../gitbook/assets/01_select_local_process.png" /></p>
+<p>and we can proceed with our local Linux debugging session.</p>
+<p><img alt="attached_to_local_process" src="../../../../gitbook/assets/03_attached_to_local_process.png" /></p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/tutorials/debugger_ios/ios_debugger_primer2.html"><span>Previous</span>Debugging iOS Applications with IDA Pro</a><a class="pager-next" href="../../../../core/debugger/tutorials/debugger_pin/debugger_pin.html"><span>Next</span>Debugging Linux/Windows Applications with PIN Tracer module</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/tutorials/linuxlocal/linuxlocal.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

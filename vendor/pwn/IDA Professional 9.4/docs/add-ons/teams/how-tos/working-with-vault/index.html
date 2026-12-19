@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working with Vault · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="working-with-vault">Working with Vault</h1>
+<div class="hint hint-info"><p>The legacy Vault backend is planned for deprecation in future releases. If you're still on Vault, see <a href="../migrating-from-vault-to-git.html">Migrating from Vault to Git</a> to switch to the recommended Git backend.</p></div>
+<p>This section introduces the most common, day-to-day operations you will want to perform on your files/IDBs while using the Vault backend (a dedicated Teams server).</p>
+<p>To enable it, go to <strong>Options → General → Teams</strong> and select <em>Vault</em> under the <strong>Teams backend</strong> dropdown. The Teams menu will update to reflect the familiar Vault actions.</p>
+<h3 id="adding-files-to-the-vault">Adding files to the vault</h3>
+<ol>
+<li>From the "Local files" widget, you can add a file that is not yet present in the Hex-Rays Vault server. From the context menu, click "Add to vault".</li>
+<li>That file will now be added to the current worklist (one will be created if needed):</li>
+<li>To make this new file available to all users, the worklist must be committed by using "Commit..."</li>
+<li>Once the worklist is committed, it becomes a commit, and the modifications are then available for everyone and visible in the Commits widget:</li>
+</ol>
+<p>TIP: Notice that this isn’t the first commit in the system: another user committed before.</p>
+<h3 id="modifying-files">Modifying files</h3>
+<p>When working on a file, a user must first check it out for modification.</p>
+<ol>
+<li>Right-click the file and select Checkout for Edit from the context menu.</li>
+</ol>
+<p>Just like with the adding, the file will now show in a worklists, and just like with the adding, whatever modification you make to the file, will only be visible to coworkers after committing that worklist.</p>
+<h3 id="committing">Committing</h3>
+<p>Files that have been checked out (e.g. for modification) or opened for adding will go into a worklist until they are committed, which then turns the worklist into a commit.</p>
+<ol>
+<li>A worklist can be committed to make its changes available to other users: right-click, commit</li>
+<li>The worklist becomes a commit, ​and the worklist is gone</li>
+</ol>
+<h3 id="synchronizing-files">Synchronizing files</h3>
+<p>To fetch the latest set of the changes (changes/additions/deletions), use <a href="../../reference/ui-actions.html#get-the-latest-revision">"Get latest revision"</a>.</p>
+<h3 id="viewing-the-history-of-a-file">Viewing the history of a file</h3>
+<p>To get an overview of all of the changes made to a file: right-click, File history</p>
+<p>From the "History of …​" widget, you can view any revision of a file.</p>
+<p>It’s also possible to synchronize files to older revisions, from this widget.</p>
+<p>When asked to do that, IDA will retrieve that older revision of the file from the server. This is what will now be present on your filesystem.</p>
+<p>Notice how the file now shows as 'outdated':</p>
+<h3 id="opening-files">Opening files</h3>
+<p>On many widgets, it's possible to view/open a file. If the file extension has a corresponding association it will be used to open the file.</p>
+<h4 id="file-associations">File associations</h4>
+<p>Out-of-the-box, <code>.i64</code> files are associated with IDA. In addition to that, it provides a default "fallback" <code>"*"</code> association that will cause matching files to be opened in IDA.</p>
+<p>Users can specify their file extension associations via the <strong>Teams → Options</strong> dialog.</p>
+<h3 id="deleting-files">Deleting files</h3>
+<p>Files can be removed from the server (if they have become unnecessary for example): right-click, Checkout for delete.</p>
+<p>Just like other file actions, the change (deletion) needs to be committed for its effects to be visible on the server.</p>
+<h3 id="reverting-changes-to-files">Reverting changes to files</h3>
+<p>To revert unwanted changes to a file: right-click, Revert</p>
+<p>It is also possible to use "Revert if unchanged" to only revert files that were checked out without actual changes. This is especially useful when used on a selection of files or a directory.</p>
+<h3 id="renaming-and-moving-files-or-folders">Renaming and Moving Files or Folders</h3>
+<p>One may wish to rename and/or move around files/folders in their workspace, for that "Checkout for move/rename..." can be used.</p>
+<h3 id="copying-files-or-folders">Copying Files or Folders</h3>
+<p>IDA with Teams provides an action to copy files or directories easily. Use "Checkout for copy...".</p>
+<h3 id="finding-a-file-in-the-vault">Finding a file in the vault</h3>
+<p>When a vault contains a lot of files, manually searching for a file in the directory tree becomes inefficient. To help you locate files easily, you can use the <a href="../../reference/ui-actions.html#find-in-vault">Find in vault…​</a> action.</p>
+<p>You can navigate between the search results by using <a href="../../reference/ui-actions.html#next-search-result">Next search result</a> and <a href="../../reference/ui-actions.html#previous-search-result">Previous search result</a>, located next to <a href="../../reference/ui-actions.html#find-in-vault">Find in vault…​</a>.</p>
+<h3 id="font-styles">Font styles</h3>
+<p>As you may have noticed by now, files are shown with different font styles in different circumstances.</p>
+<p>A gray font denotes a file that is not in the vault. It has been added or renamed and not yet committed.</p>
+<p>A <strong>bold</strong> font means that this file is being worked on, or has been changed.</p>
+<p>An <em>italic</em> font means that it’s not the latest version of this file.</p>
+<p>Some combinations are possible, for example a file being resolved (not latest version and being worked on) will have a bold and italic font style. The combination gray (not in vault) and italic (not latest version) is for example not possible.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/teams/how-tos/migrating-from-vault-to-git.html"><span>Previous</span>Migrating from Vault to Git</a><a class="pager-next" href="../../../../add-ons/teams/how-tos/working-with-vault/resolving-conflicts.html"><span>Next</span>Resolving conflicts</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/teams/how-tos/working-with-vault/index.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

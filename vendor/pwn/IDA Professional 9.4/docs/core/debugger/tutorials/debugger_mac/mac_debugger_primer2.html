@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugging Mac OSX Applications with IDA Pro · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="debugging-mac-osx-applications-with-ida-pro">Debugging Mac OSX Applications with IDA Pro</h1>
+<h2 id="debugging-mac-osx-applications-with-ida-pro_1">Debugging Mac OSX Applications with IDA Pro</h2>
+<p>Last updated on March 6, 2021 — v2.0</p>
+<h2 id="overview">Overview</h2>
+<p>IDA Pro fully supports debugging native macOS applications.</p>
+<p>Intel x86/64 debugging has been supported since IDA 5.6 (during OSX 10.5 Leopard), but due to IDA’s use of libc++ we can only officially support debugging on OSX 10.9 Mavericks and later. Apple Silicon arm64 debugging for macOS11 is also supported since IDA 7.6.</p>
+<p>Note that this task is riddled with gotchas, and often times it demands precise workarounds that are not required for other platforms. In this tutorial we will purposefully throw ourselves into the various pitfalls of debugging on a Mac, in the hopes that learning things the hard way will ultimately lead to a smoother experience overall.</p>
+<p>Begin by downloading samples:</p>
+<div class="file-download"><a href="../../../../gitbook/assets/samples.zip" download>📎 samples.zip</a></div>
+<p>which contains the sample applications used in this writeup.</p>
+<h2 id="codesigning-permissions">Codesigning &amp; Permissions</h2>
+<p>It is important to note that a debugger running on macOS requires <a href="https://developer.apple.com/documentation/bundleresources/entitlements/com_apple_security_cs_debugger">special permissions</a> in order to function properly. This means that the debugger itself must be codesigned in such a way that MacOS allows it to inspect other processes.</p>
+<p>The main IDA Pro application is <em>not</em> codesigned in this way. Later on we’ll discuss why.</p>
+<p>To quickly demonstrate this, let’s open a binary in IDA Pro and try to debug it. In this example we’ll be debugging the <strong>helloworld</strong> app from samples.zip:</p>
+<div class="file-download"><a href="../../../../gitbook/assets/samples.zip" download>📎 samples.zip</a></div>
+<p>on MacOSX 10.15 Catalina using IDA 7.5. Begin by loading the file in IDA:</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span><span class="nb">alias</span><span class="w"> </span><span class="nv">ida64</span><span class="o">=</span><span class="s2">&quot;/Applications/IDA\ Pro\ 7.5/ida64.app/Contents/MacOS/ida64&quot;</span>
+$<span class="w"> </span>ida64<span class="w"> </span>helloworld
+</code></pre></div>
+
+<p>Now go to menu <strong>Debugger&gt;Select debugger</strong> and select <strong>Local Mac OS X Debugger</strong>:</p>
+<figure><img src="../../../../gitbook/assets/choose_mac_debugger.png" alt="choose mac debugger"><figcaption></figcaption></figure>
+
+<p>Immediately IDA should print a warning message to the Output window:</p>
+<div class="codehilite"><pre><span></span><code>This program must either be codesigned or run as root to debug mac applications.
+</code></pre></div>
+
+<p>This is because IDA is aware that it is not codesigned, and is warning you that attempting to debug the target application will likely fail. Try launching the application with shortcut <strong>F9</strong>. You will likely get this error message:</p>
+<figure><img src="../../../../gitbook/assets/elevated_permissions.png" alt="elevated permissions"><figcaption></figcaption></figure>
+
+<p>Codesigning IDA Pro might resolve this issue, but we have purposefully decided not to do this. Doing so would require refactoring IDA’s internal plugin directory structure so that it abides by Apple’s bundle structure guidelines. This would potentially break existing plugins as well as third-party plugins written by users. We have no plans to inconvenience our users in such a way.</p>
+<p>Also note that running IDA as root will allow you to use the Local Mac OS X Debugger without issue, but this is not advisable.</p>
+<p>A much better option is to use IDA’s mac debug server - discussed in detail in the next section.</p>
+<h2 id="using-the-mac-debug-server">Using the Mac Debug Server</h2>
+<p>A good workaround for the debugging restrictions on macOS is to use IDA’s debug server - even when debugging local apps on your mac machine. The mac debug server is a standalone application that communicates with IDA Pro via IPC, so we can ship it pre-codesigned and ready for debugging right out of the box:</p>
+<div class="codehilite"><pre><span></span><code>$ codesign -dvv /Applications/IDA\ Pro\ 7.5/idabin/dbgsrv/mac_server64
+Executable=/Applications/IDA Pro 7.5/ida.app/Contents/MacOS/dbgsrv/mac_server64
+Identifier=com.hexrays.mac_serverx64
+Format=Mach-O thin (x86_64)
+CodeDirectory v=20100 size=6090 flags=0x0(none) hashes=186+2 location=embedded
+Signature size=9002
+Authority=Developer ID Application: Hex-Rays SA (ZP7XF62S2M)
+Authority=Developer ID Certification Authority
+Authority=Apple Root CA
+Timestamp=May 19, 2020 at 4:13:31 AM
+</code></pre></div>
+
+<p>Let’s try launching the server:</p>
+<div class="codehilite"><pre><span></span><code>$ /Applications/IDA\ Pro\ 7.5/idabin/dbgsrv/mac_server64
+IDA Mac OS X 64-bit remote debug server(MT) v7.5.26. Hex-Rays (c) 2004-2020
+Listening on 0.0.0.0:23946...
+</code></pre></div>
+
+<p>Now go back to IDA and use menu <strong>Debugger&gt;Switch debugger</strong> to switch to remote debugging:</p>
+<figure><img src="../../../../gitbook/assets/switch_debugger.png" alt="switch debugger"><figcaption></figcaption></figure>
+
+<p>Now use <strong>Debugger&gt;Process options</strong> to set the <strong>Hostname</strong> and <strong>Port</strong> fields to <strong>localhost</strong> and <strong>23946</strong>.</p>
+<p>(Note that the port number was printed by mac_server64 after launching it):</p>
+<figure><img src="../../../../gitbook/assets/process_options1.png" alt="process options1"><figcaption></figcaption></figure>
+
+<p>Also be sure to check the option <strong>Save network settings as default</strong> so IDA will remember this configuration.</p>
+<p>Now go to <strong>_main</strong> in the helloworld disassembly, press <strong>F2</strong> to set a breakpoint, then <strong>F9</strong> to launch the process. Upon launching the debugger you might receive this prompt from the OS:</p>
+<figure><img src="../../../../gitbook/assets/developer_tools.png" alt="developer tools"><figcaption></figcaption></figure>
+
+<p>macOS is picky about debugging permissions, and despite the fact that mac_server is properly codesigned you still must explicitly grant it permission to take control of another process. Thankfully this only needs to be done once per login session, so macOS should shut up until the next time you log out (we discuss how to disable this prompt entirely in the <a href="mac_debugger_primer2.html#debugging-over-ssh">Debugging Over SSH</a> section below).</p>
+<p>After providing your credentials the debugger should start up without issue:</p>
+<figure><img src="../../../../gitbook/assets/helloworld.png" alt="helloworld"><figcaption></figcaption></figure>
+
+<h3 id="using-a-launch-agent">Using a Launch Agent</h3>
+<p>To simplify using the mac server, save the following XML as com.hexrays.mac_server64.plist in \~/Library/LaunchAgents/:</p>
+<div class="codehilite"><pre><span></span><code><span class="cp">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;</span>
+<span class="cp">&lt;!DOCTYPE plist PUBLIC &quot;-//Apple//DTD PLIST 1.0//EN&quot; &quot;http://www.apple.com/DTDs/PropertyList-1.0.dtd&quot;&gt;</span>
+<span class="nt">&lt;plist</span><span class="w"> </span><span class="na">version=</span><span class="s">&quot;1.0&quot;</span><span class="nt">&gt;</span>
+<span class="nt">&lt;dict&gt;</span>
+<span class="w">    </span><span class="nt">&lt;key&gt;</span>Label<span class="nt">&lt;/key&gt;</span>
+<span class="w">    </span><span class="nt">&lt;string&gt;</span>com.hexrays.mac_server64<span class="nt">&lt;/string&gt;</span>
+<span class="w">    </span><span class="nt">&lt;key&gt;</span>ProgramArguments<span class="nt">&lt;/key&gt;</span>
+<span class="w">    </span><span class="nt">&lt;array&gt;</span>
+<span class="w">        </span><span class="nt">&lt;string&gt;</span>/Applications/IDA<span class="w"> </span>Pro<span class="w"> </span>7.5/dbgsrv/mac_server64<span class="nt">&lt;/string&gt;</span>
+<span class="w">        </span><span class="nt">&lt;string&gt;</span>-i<span class="nt">&lt;/string&gt;</span>
+<span class="w">        </span><span class="nt">&lt;string&gt;</span>localhost<span class="nt">&lt;/string&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/array&gt;</span>
+<span class="w">    </span><span class="nt">&lt;key&gt;</span>StandardOutPath<span class="nt">&lt;/key&gt;</span>
+<span class="w">    </span><span class="nt">&lt;string&gt;</span>/tmp/mac_server64.log<span class="nt">&lt;/string&gt;</span>
+<span class="w">    </span><span class="nt">&lt;key&gt;</span>StandardErrorPath<span class="nt">&lt;/key&gt;</span>
+<span class="w">    </span><span class="nt">&lt;string&gt;</span>/tmp/mac_server64.log<span class="nt">&lt;/string&gt;</span>
+<span class="w">    </span><span class="nt">&lt;key&gt;</span>KeepAlive<span class="nt">&lt;/key&gt;</span>
+<span class="w">    </span><span class="nt">&lt;true/&gt;</span>
+<span class="nt">&lt;/dict&gt;</span>
+<span class="nt">&lt;/plist&gt;</span>
+</code></pre></div>
+
+<p>Now mac_server64 will be launched in the background whenever you log in. You can connect to it from IDA at any time using the <strong>Remote Mac OS X Debugger</strong> option. Hopefully this will make local debugging on macOS almost as easy as other platforms.</p>
+<h2 id="debugging-system-applications">Debugging System Applications</h2>
+<p>There are some applications that macOS will refuse to allow IDA to debug.</p>
+<p>For example, load /System/Applications/Calculator.app/Contents/MacOS/Calculator in IDA and try launching the debugger. You will likely get this error message:</p>
+<figure><img src="../../../../gitbook/assets/permission_denied.png" alt="permission denied"><figcaption></figcaption></figure>
+
+<p>Despite the fact that mac_server64 is codesigned, it <em>still</em> failed to retrieve permission from the OS to debug the target app. This is because Calculator.app and all other apps in /System/Applications/ are protected by <a href="https://support.apple.com/en-us/HT204899">System Integrity Protection</a> and they cannot be debugged until SIP is <a href="https://apple.stackexchange.com/questions/208478/how-do-i-disable-system-integrity-protection-sip-aka-rootless-on-macos-os-x">disabled</a>. Note that the error message is a bit misleading because it implies that running mac_server64 as root will resolve the issue - it will not. Not even root can debug apps protected by SIP.</p>
+<p>Disabling SIP allows IDA to debug applications like Calculator without issue:</p>
+<figure><img src="../../../../gitbook/assets/calc.png" alt="calc"><figcaption></figcaption></figure>
+
+<p>The effects of SIP are also apparent when attaching to an existing process. Try using menu <strong>Debugger&gt;Attach to process</strong>, with SIP enabled there will likely only be a handful of apps that IDA can debug:</p>
+<figure><img src="../../../../gitbook/assets/proclist1.png" alt="proclist1"><figcaption></figcaption></figure>
+
+<p>Disabling SIP makes all system apps available for attach:</p>
+<figure><img src="../../../../gitbook/assets/proclist2.png" alt="proclist2"><figcaption></figcaption></figure>
+
+<p>It is unfortunate that such drastic measures are required to inspect system processes running on your own machine, but this is the reality of MacOS. We advise that you only disable System Integrity Protection when absolutely necessary, or use a virtual machine that can be compromised with impunity.</p>
+<h2 id="debugging-system-libraries">Debugging System Libraries</h2>
+<p>With IDA you can debug any system library in /usr/lib/ or any framework in /System/Library/.</p>
+<p>This functionality is fully supported, but surprisingly it is one of the hardest problems the mac debugger must handle. To demonstrate this, let’s try debugging the <strong>_getaddrinfo</strong> function in libsystem_info.dylib.</p>
+<p>Consider the <strong>getaddrinfo</strong> application from samples.zip:</p>
+<div class="file-download"><a href="../../../../gitbook/assets/samples.zip" download>📎 samples.zip</a></div>
+<div class="codehilite"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;sys/types.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;sys/socket.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;netdb.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;netinet/in.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;arpa/inet.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">**</span><span class="n">argv</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">argc</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;usage: %s &lt;hostname&gt;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">argv</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="k">struct</span><span class="w"> </span><span class="nc">addrinfo</span><span class="w"> </span><span class="n">hints</span><span class="p">;</span>
+<span class="w">  </span><span class="n">memset</span><span class="p">(</span><span class="o">&amp;</span><span class="n">hints</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">hints</span><span class="p">));</span>
+
+<span class="w">  </span><span class="n">hints</span><span class="p">.</span><span class="n">ai_family</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AF_INET</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hints</span><span class="p">.</span><span class="n">ai_flags</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">AI_CANONNAME</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">struct</span><span class="w"> </span><span class="nc">addrinfo</span><span class="w"> </span><span class="o">*</span><span class="n">result</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getaddrinfo</span><span class="p">(</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">hints</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">result</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;failed: %d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">code</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="k">struct</span><span class="w"> </span><span class="nc">sockaddr_in</span><span class="w"> </span><span class="o">*</span><span class="n">addr_in</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">sockaddr_in</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">result</span><span class="o">-&gt;</span><span class="n">ai_addr</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">ipstr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">inet_ntoa</span><span class="p">(</span><span class="n">addr_in</span><span class="o">-&gt;</span><span class="n">sin_addr</span><span class="p">);</span>
+<span class="w">  </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;IP address: %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ipstr</span><span class="p">);</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Try testing it out with a few hostnames:</p>
+<div class="codehilite"><pre><span></span><code>$ ./getaddrinfo localhost
+IP address: 127.0.0.1
+$ ./getaddrinfo hex-rays.com
+IP address: 104.26.10.224
+$ ./getaddrinfo foobar
+failed: 8
+</code></pre></div>
+
+<p>Now load libsystem_info.dylib in IDA and set a breakpoint at <strong>_getaddrinfo</strong>:</p>
+<div class="codehilite"><pre><span></span><code>$ ida64 -o/tmp/libsystem_info /usr/lib/system/libsystem_info.dylib
+</code></pre></div>
+
+<figure><img src="../../../../gitbook/assets/getaddrinfo_bpt.png" alt="getaddrinfo bpt"><figcaption></figcaption></figure>
+
+<p>Choose <strong>Remote Mac OS X Debugger</strong> from the Debugger menu and under <strong>Debugger&gt;Process options</strong> be sure to provide a hostname in the <strong>Parameters</strong> field. IDA will pass this argument to the executable when launching it:</p>
+<figure><img src="../../../../gitbook/assets/process_options2.png" alt="process options2"><figcaption></figcaption></figure>
+
+<p>Before launching the process, use <strong>Ctrl+S</strong> to pull up the segment list for libsystem_info.dylib. Pay special attention to the <strong>__eh_frame</strong> and <strong>__nl_symbol_ptr</strong> segments. Note that they appear to be next to each other in memory:</p>
+<figure><img src="../../../../gitbook/assets/segments1.png" alt="segments1"><figcaption></figcaption></figure>
+
+<p>This will be important later.</p>
+<p>Finally, use <strong>F9</strong> to launch the debugger and wait for our breakpoint at <strong>_getaddrinfo</strong> to be hit. We can now start stepping through the logic:</p>
+<figure><img src="../../../../gitbook/assets/getaddrinfo_bpt2.png" alt="getaddrinfo bpt2"><figcaption></figcaption></figure>
+
+<p>Everything appears to be working normally, but use <strong>Ctrl+S</strong> to pull up the segment information again. We can still see <strong>__eh_frame</strong>, but it looks like <strong>__nl_symbol_ptr</strong> has gone missing:</p>
+<figure><img src="../../../../gitbook/assets/segments2.png" alt="segments2"><figcaption></figcaption></figure>
+
+<p>It is actually still present, but we find it at a much higher address:</p>
+<figure><img src="../../../../gitbook/assets/segments3.png" alt="segments3"><figcaption></figcaption></figure>
+
+<p>Recall that we opened the file directly from the filesystem (/usr/lib/system/libsystem_info.dylib). However this is actually <em>not</em> the file that macOS loaded into memory. The libsystem_info image in process memory was mapped in from the <a href="http://iphonedevwiki.net/index.php/Dyld_shared_cache">dyld_shared_cache</a>, and the library’s segment mappings were modified before it was inserted into the cache.</p>
+<p>IDA was able to detect this situation and adjust the database so that it matches the layout in process memory. This functionality is fully supported, but it is not trivial. Essentially the debugger must split your database in half, rebase all code segments to one address, then rebase all data segments to a completely different address.</p>
+<p>It is worth noting there is another approach that achieves the same result, but without so much complexity.</p>
+<h3 id="debugging-modules-in-dyld_shared_cache">Debugging Modules in dyld_shared_cache</h3>
+<p>As an alternative for the above example, you can also debug a module loaded straight from the shared cache. Open the cache in IDA:</p>
+<div class="codehilite"><pre><span></span><code>$ ida64 -o/tmp/libsystem_info2 /var/db/dyld/dyld_shared_cache_x86_64h
+</code></pre></div>
+
+<p>then load the desired image from the DSC Index (here <code>libsystem_info</code>) — see <a href="../../../disassembler/concepts/dsc/dsc-workflow.html#loading-images">DSC Workflow</a> for the loading actions.</p>
+<p>Select the <strong>Remote Mac OS X Debugger</strong> and for <strong>Debugger&gt;Process options</strong> use the exact same options as before:</p>
+<figure><img src="../../../../gitbook/assets/process_options2.png" alt="process options2"><figcaption></figcaption></figure>
+
+<p>Now set a breakpoint at <strong>_getaddrinfo</strong> and launch the process with <strong>F9</strong>.</p>
+<p>After launching the debugger you might see this warning:</p>
+<figure><img src="../../../../gitbook/assets/dyld3.png" alt="dyld3"><figcaption></figcaption></figure>
+
+<p>This is normal. Modules from the dyld_shared_cache will contain tagged pointers, and IDA patched the pointers when loading the file so that analysis would not be hindered by the tags. IDA is warning us that the patches might cause a discrepancy between the database and the process, but in this case we know it’s ok. Check <strong>Don’t display this message again</strong> and don’t worry about it.</p>
+<p>Launching the process should work just like before, and we can start stepping through the function in the shared cache:</p>
+<figure><img src="../../../../gitbook/assets/dyld4.png" alt="dyld4"><figcaption></figcaption></figure>
+
+<p>This time there was no special logic to map the database into process memory. Since we loaded the module directly from the cache, segment mappings already match what’s expected in the process. Thus only one rebasing operation was required (as opposed to the segment scattering discussed in the previous example).</p>
+<p>Both techniques are perfectly viable and IDA goes out of its way to fully support both of them. In the end having multiple solutions to a complex problem is a good thing.</p>
+<h2 id="debugging-objective-c-applications">Debugging Objective-C Applications</h2>
+<p>When debugging macOS applications it is easy to get lost in some obscure Objective-C framework. IDA’s mac debugger provides tools to make debugging Objective-C code a bit less painful.</p>
+<p>Consider the <strong>bluetooth</strong> application from samples.zip:</p>
+<div class="file-download"><a href="../../../../gitbook/assets/samples.zip" download>📎 samples.zip</a></div>
+<div class="codehilite"><pre><span></span><code><span class="cp">#import &lt;IOBluetooth/IOBluetooth.h&gt;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">NSArray</span><span class="w"> </span><span class="o">*</span><span class="n">devices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">IOBluetoothDevice</span><span class="w"> </span><span class="n">pairedDevices</span><span class="p">];</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">devices</span><span class="w"> </span><span class="n">count</span><span class="p">];</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="w"> </span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">IOBluetoothDevice</span><span class="w"> </span><span class="o">*</span><span class="n">device</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">devices</span><span class="w"> </span><span class="n">objectAtIndex</span><span class="o">:</span><span class="n">i</span><span class="p">];</span>
+<span class="w">    </span><span class="n">NSLog</span><span class="p">(</span><span class="err">@</span><span class="s">&quot;%@:</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">device</span><span class="w"> </span><span class="n">name</span><span class="p">]);</span>
+<span class="w">    </span><span class="n">NSLog</span><span class="p">(</span><span class="err">@</span><span class="s">&quot;  paired:    %d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">device</span><span class="w"> </span><span class="n">isPaired</span><span class="p">]);</span>
+<span class="w">    </span><span class="n">NSLog</span><span class="p">(</span><span class="err">@</span><span class="s">&quot;  connected: %d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">device</span><span class="w"> </span><span class="n">isConnected</span><span class="p">]);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>The app will print all devices that have been paired with your host via Bluetooth. Try running it:</p>
+<div class="codehilite"><pre><span></span><code>$ ./bluetooth
+2020-05-22 16:27:14.443 bluetooth[17025:15645888] Magic Keyboard:
+2020-05-22 16:27:14.443 bluetooth[17025:15645888]   paired:    1
+2020-05-22 16:27:14.443 bluetooth[17025:15645888]   connected: 1
+2020-05-22 16:27:14.443 bluetooth[17025:15645888] Apple Magic Mouse:
+2020-05-22 16:27:14.443 bluetooth[17025:15645888]   paired:    1
+2020-05-22 16:27:14.443 bluetooth[17025:15645888]   connected: 1
+2020-05-22 16:27:14.443 bluetooth[17025:15645888] iPhone SE:
+2020-05-22 16:27:14.443 bluetooth[17025:15645888]   paired:    0
+2020-05-22 16:27:14.443 bluetooth[17025:15645888]   connected: 0
+</code></pre></div>
+
+<p>Let’s try debugging this app. First consider the call to method +[IOBluetoothDevice pairedDevices]:</p>
+<figure><img src="../../../../gitbook/assets/objc1.png" alt="objc1"><figcaption></figcaption></figure>
+
+<p>If we execute a regular instruction step with <strong>F7</strong>, IDA will step into the <strong>_objc_msgSend</strong> function in libobjc.A.dylib, which is probably not what we want here. Instead use shortcut <strong>Shift+O</strong>. IDA will automatically detect the address of the Objective-C method that is being invoked and break at it:</p>
+<figure><img src="../../../../gitbook/assets/objc2.png" alt="objc2"><figcaption></figcaption></figure>
+
+<p>This module appears to be Objective-C heavy, so it might be a good idea to extract Objective-C type info from the module using right click -&gt; <strong>Load debug symbols</strong> in the Modules window:</p>
+<figure><img src="../../../../gitbook/assets/objc3.png" alt="objc3"><figcaption></figcaption></figure>
+
+<p>This operation will extract any Objective-C types encoded in the module, which should give us some nice prototypes for the methods we’re stepping in:</p>
+<figure><img src="../../../../gitbook/assets/objc4.png" alt="objc4"><figcaption></figcaption></figure>
+
+<p>Let’s continue to another method call - but this time the code invokes a stub for <strong>_objc_msgSend</strong> that IDA has not analyzed yet, so its name has not been properly resolved:</p>
+<figure><img src="../../../../gitbook/assets/objc5.png" alt="objc5"><figcaption></figcaption></figure>
+
+<p>In this case <strong>Shift+O</strong> should still work:</p>
+<figure><img src="../../../../gitbook/assets/objc6.png" alt="objc6"><figcaption></figcaption></figure>
+
+<p><strong>Shift+O</strong> is purposefully flexible so that it can be invoked at any point before a direct or indirect call to <strong>_objc_msgSend</strong>. It will simply intercept execution at the function in libobjc.A.dylib and use the arguments to calculate the target method address.</p>
+<p>However, you must be careful. If you use this action in a process that does <em>not</em> call <strong>_objc_msgSend</strong>, you will lose control of the process. It is best to only use it when you’re certain the code is compiled from Objective-C and an <strong>_objc_msgSend</strong> call is imminent.</p>
+<h3 id="decompiling-objective-c-at-runtime">Decompiling Objective-C at Runtime</h3>
+<p>The Objective-C runtime analysis performed by <strong>Load debug symbols</strong> will also improve decompilation.</p>
+<p>Consider the method -[IOBluetoothDevice isConnected]:</p>
+<figure><img src="../../../../gitbook/assets/objc8.png" alt="objc8"><figcaption></figcaption></figure>
+
+<p>Before we start stepping through this method we might want to peek at the pseudocode to get a sense of how it works. Note that the Objective-C analysis created local types for the <strong>IOBluetoothDevice</strong> class, as well as many other classes:</p>
+<figure><img src="../../../../gitbook/assets/objc7.png" alt="objc7"><figcaption></figcaption></figure>
+
+<p>This type info results in some sensible pseudocode:</p>
+<figure><img src="../../../../gitbook/assets/objc9.png" alt="objc9"><figcaption></figcaption></figure>
+
+<p>We knew nothing about this method going in - but it’s immediately clear that device connectivity is determined by the state of an <strong>io_service_t</strong> handle in the <strong>IOBluetoothObject</strong> superclass, and we’re well on our way.</p>
+<h2 id="debugging-over-ssh">Debugging Over SSH</h2>
+<p>In this section we will discuss how to remotely debug an app on a mac machine using only an SSH connection. Naturally, this task introduces some unique complications.</p>
+<p>To start, copy the mac_server binaries and the <strong>bluetooth</strong> app from samples.zip:</p>
+<div class="file-download"><a href="../../../../gitbook/assets/samples.zip" download>📎 samples.zip</a></div>
+<p>to the target machine:</p>
+<div class="codehilite"><pre><span></span><code>$ scp &lt;IDA install dir&gt;/dbgsrv/mac_server* user@remote:
+$ scp bluetooth user@remote:
+</code></pre></div>
+
+<p>Now ssh to the target machine and launch the mac_server:</p>
+<div class="codehilite"><pre><span></span><code>$ ssh user@remote
+user@remote:~$ ./mac_server64
+IDA Mac OS X 64-bit remote debug server(MT) v7.5.26. Hex-Rays (c) 2004-2020
+Listening on 0.0.0.0:23946...
+</code></pre></div>
+
+<p>Now open the <strong>bluetooth</strong> binary on the machine with your IDA installation, select <strong>Remote Mac OS X Debugger</strong> from the debugger menu, and for <strong>Debugger&gt;Process options</strong> set the debugging parameters. Be sure to replace <strong>\<remote user></strong> and <strong>\<remote ip></strong> with the username and ip address of the target machine:</p>
+<figure><img src="../../../../gitbook/assets/process_options3.png" alt="process options3"><figcaption></figcaption></figure>
+
+<p>Try launching the debugger with <strong>F9</strong>. You might get the following error message:</p>
+<figure><img src="../../../../gitbook/assets/permission_denied.png" alt="permission denied"><figcaption></figcaption></figure>
+
+<p>This happened because debugging requires manual authentication from the user for every login session (via the <strong>Take Control</strong> prompt discussed under <a href="mac_debugger_primer2.html#using-the-mac-debug-server">Using the Mac Debug Server</a>, above).</p>
+<p>But since we’re logged into the mac via SSH, the OS has no way of prompting you with the authentication window and thus debugging permissions are refused.</p>
+<p>Note that mac_server64 might have printed this workaround:</p>
+<div class="codehilite"><pre><span></span><code>WARNING: The debugger could not acquire the necessary permissions from the OS to
+debug mac applications. You will likely have to specify the proper credentials at
+process start. To avoid this, you can set the MAC_DEBMOD_USER and MAC_DEBMOD_PASS
+environment variables.
+</code></pre></div>
+
+<p>But this is an extreme measure. As an absolute last resort you can launch the mac_server with your credentials in the environment variables, which should take care of authentication without requiring any interaction with the OS. However there is a more secure workaround.</p>
+<p>In your SSH session, terminate the mac_server process and run the following command:</p>
+<div class="codehilite"><pre><span></span><code>$ security authorizationdb read system.privilege.taskport &gt; taskport.plist
+</code></pre></div>
+
+<p>Edit taskport.plist and change the <strong>authenticate-user</strong> option to <strong>false</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="nt">&lt;key&gt;</span>authenticate-user<span class="nt">&lt;/key&gt;</span>
+<span class="nt">&lt;false/&gt;</span>
+</code></pre></div>
+
+<p>Then apply the changes:</p>
+<div class="codehilite"><pre><span></span><code>$ sudo security authorizationdb write system.privilege.taskport &lt; taskport.plist
+</code></pre></div>
+
+<p>This will completely disable the debugging authentication prompt (even across reboots), which should allow you to use the debug server over SSH without macOS bothering you about permissions.</p>
+<h3 id="dealing-with-slow-connections">Dealing With Slow Connections</h3>
+<p>When debugging over SSH you might experience some slowdowns. For example you might see this dialog appear for several seconds when starting the debugger:</p>
+<figure><img src="../../../../gitbook/assets/symbols1.png" alt="symbols1"><figcaption></figcaption></figure>
+
+<p>During this operation IDA is fetching function names from the symbol tables for all dylibs that have been loaded in the target process. It is a critical task (after all we want our stack traces to look nice), but it is made complicated by the sheer volume of dylibs loaded in a typical macOS process due to the dyld_shared_cache. This results in several megabytes of raw symbol names that mac_server must transmit over the wire every time the debugger is launched.</p>
+<p>We can fix this by using the same trick that IDA’s <a href="../debugger_ios/ios_debugger_primer2.html">Remote iOS Debugger</a> uses to speed up debugging - by extracting symbol files from the dyld cache and parsing them locally. Start by downloading the ios_deploy utility from our <a href="https://my.hex-rays.com/dashboard/download-center">download center</a>, and copy it to the remote mac:</p>
+<div class="codehilite"><pre><span></span><code>$ scp ios_deploy user@remote:
+</code></pre></div>
+
+<p>Then SSH to the remote mac and run it:</p>
+<div class="codehilite"><pre><span></span><code>$ ./ios_deploy symbols -c /var/db/dyld/dyld_shared_cache_x86_64h -d mac_symbols
+Extracting symbols from /var/db/dyld/dyld_shared_cache_x86_64h =&gt; mac_symbols
+Extracting symbol file: 1813/1813
+mac_symbols: done
+$ zip -r mac_symbols.zip mac_symbols
+</code></pre></div>
+
+<p>Copy mac_symbols.zip from the remote machine to your host machine and unzip it. Then open <strong>Debugger&gt;Debugger options&gt;Set specific options</strong> and set the <strong>Symbol path</strong> field:</p>
+<figure><img src="../../../../gitbook/assets/symbols2.png" alt="symbols2"><figcaption></figcaption></figure>
+
+<p>Now try launching the debugger again, it should start up much faster.</p>
+<p>Also keep the following in mind:</p>
+<ul>
+<li>Use /var/db/dyld/dyld_shared_cache_i386 if debugging 32-bit apps</li>
+<li>You must perform this operation after every macOS update. Updating the OS will update the dyld_shared_cache, which invalidates the extracted symbol files.</li>
+<li>The ios_deploy utility simply invokes <strong>dyld_shared_cache_extract_dylibs_progress</strong> from the <strong>dsc_extractor.bundle</strong> library in Xcode. If you don’t want to use ios_deploy there are likely other third-party tools that do something similar.</li>
+</ul>
+<h2 id="debugging-arm64-applications-on-apple-silicon">Debugging arm64 Applications on Apple Silicon</h2>
+<p>IDA 7.6 introduced the ARM Mac Debugger, which can debug any application that runs natively on Apple Silicon.</p>
+<p>On Apple Silicon, the same rules apply (see <a href="mac_debugger_primer2.html#codesigning-and-permissions">Codesigning &amp; Permissions</a> above). The Local ARM Mac Debugger can only be used when run as root, so it is better to use the Remote ARM Mac Debugger with the debug server (mac_server_arm64), which can debug any arm64 app out of the box (see <a href="mac_debugger_primer2.html#using-the-mac-debug-server">Using the Mac Debug Server</a>).</p>
+<p>We have included arm64 versions of the <a href="https://www.hex-rays.com/wp-content/uploads/2020/05/samples.zip">sample binaries</a> used in the previous examples. We encourage you to go back and try them. They should work just as well on Apple Silicon.</p>
+<h3 id="debugging-arm64e-system-applications">Debugging arm64e System Applications</h3>
+<p>Similar to Intel Macs, IDA cannot debug system apps on Apple Silicon until System Integrity Protection is disabled.</p>
+<p>But here macOS introduces another complication. All system apps shipped with macOS are built for arm64e - and thus have pointer authentication enabled. This is interesting because ptruath-enabled processes are treated much differently within the XNU kernel. All register values that typically contain pointers (PC, LR, SP, and FP) will be signed and authenticated by PAC.</p>
+<p>Thus, if a debugger wants to modify the register state of an arm64e process, it must know how to properly sign the register values. Only arm64e applications are allowed to do this (canonically, at least).</p>
+<p>You may have noticed that IDA 7.6 ships with two versions of the arm64 debug server:</p>
+<figure><img src="../../../../gitbook/assets/arm64e1.png" alt="arm64e1"><figcaption></figcaption></figure>
+
+<p><strong>mac_server_arm64e</strong> is built specifically for the arm64e architecture, and thus will be able to properly inspect other arm64e processes. We might want to try running this version right away, but by default macOS will refuse to run any third-party software built for arm64e:</p>
+<figure><img src="../../../../gitbook/assets/arm64e2.png" alt="arm64e2"><figcaption></figcaption></figure>
+
+<p><a href="https://developer.apple.com/forums/thread/652340">According to Apple</a>, this is because the arm64e ABI is not stable enough to be used generically. In order to run third-party arm64e binaries you must enable the following boot arg:</p>
+<div class="codehilite"><pre><span></span><code>$ sudo nvram boot-args=-arm64e_preview_abi
+</code></pre></div>
+
+<p>After rebooting you can finally run mac_server_arm64e:</p>
+<figure><img src="../../../../gitbook/assets/arm64e3.png" alt="arm64e3"><figcaption></figcaption></figure>
+
+<p>This allows you to debug any system application (e.g. /System/Applications/Calculator.app) without issue:</p>
+<figure><img src="../../../../gitbook/assets/arm64e4.png" alt="arm64e4"><figcaption></figcaption></figure>
+
+<figure><img src="../../../../gitbook/assets/arm64e5.png" alt="arm64e5"><figcaption></figcaption></figure>
+
+<p>Also note that the arm64e ABI limitation means you cannot use the <strong>Local</strong> ARM Mac Debugger to debug system arm64e apps, since IDA itself is not built for arm64e. It is likely that Apple will break the arm64e ABI in the future and IDA might cease to work. We want to avoid this scenario entirely.</p>
+<p>Using the Remote ARM Mac Debugger with mac_server_arm64e is a nice workaround. It guarantees ida.app will continue to work normally regardless of any breakages in the arm64e ABI, and we can easily ship new arm64e builds of the server to anybody who needs it.</p>
+<h3 id="apple-silicon-tldr">Apple Silicon: TL;DR</h3>
+<p>To summarize:</p>
+<ul>
+<li>Use <strong>mac_server_arm64</strong> if you’re debugging third-party arm64 apps that aren’t protected by SIP</li>
+<li>Use <strong>mac_server_arm64e</strong> if you’re feeling frisky and want to debug macOS system internals. You must disable SIP and enable <strong>nvram boot-args=-arm64e_preview_abi</strong>, then you can debug any app you want (arm64/arm64e apps, system/non-system apps, shouldn’t matter).</li>
+</ul>
+<h2 id="support">Support</h2>
+<p>If you have any questions about this writeup or encounter any issues with the debugger itself in your environment, don’t hesitate to contact our <a href="https://support.hex-rays.com/">support</a>.</p>
+<p>Our Mac support team has years of experience keeping the debugger functional through rapid changes in the Apple developer ecosystem. It is likely that we can resolve your issue quickly.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/tutorials/wintolinux/wintolinux.html"><span>Previous</span>Windows to Linux Debugging</a><a class="pager-next" href="../../../../core/debugger/tutorials/ios_debugging_coredevice/ios_debugging_coredevice.html"><span>Next</span>Debugging iOS Applications using CoreDevice (iOS 17 and up)</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/tutorials/debugger_mac/mac_debugger_primer2.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

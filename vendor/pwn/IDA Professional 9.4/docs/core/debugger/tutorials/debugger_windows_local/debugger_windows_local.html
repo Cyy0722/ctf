@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugging a Windows executable locally and remotely · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="debugging-a-windows-executable-locally-and-remotely">Debugging a Windows executable locally and remotely</h1>
+<h2 id="_1"></h2>
+<p>This short tutorial introduces the main functionality of the IDA Debugger on Windows. IDA supports debugging of various binaries on various platforms, locally and remotely, but in this tutorial we will focus on debugging regular applications running on Windows.</p>
+<p>Let’s see how the debugger can be used to locally debug a simple buggy C console program compiled under Windows.</p>
+<p>Please use <strong>sample.exe.idb</strong> from samples.zip:</p>
+<div class="file-download"><a href="../../../../gitbook/assets/samples%20(1).zip" download>📎 samples (1).zip</a></div>
+<p>to follow this tutorial.</p>
+<h2 id="the-buggy-program">The buggy program</h2>
+<p>This program computes averages of a set of values (1, 2, 3, 4 and 5). Those values are stored in two arrays: one containing 8 bit values, the other containing 32-bit values.</p>
+<div class="codehilite"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+
+<span class="kt">char</span><span class="w"> </span><span class="nf">char_average</span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">array</span><span class="p">[],</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">char</span><span class="w"> </span><span class="n">average</span><span class="p">;</span>
+<span class="w">  </span><span class="n">average</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">  </span><span class="n">average</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">array</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">  </span><span class="n">average</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">average</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">int_average</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">array</span><span class="p">[],</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">average</span><span class="p">;</span>
+<span class="w">  </span><span class="n">average</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">  </span><span class="n">average</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">array</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">  </span><span class="n">average</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">average</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="kt">char</span><span class="w"> </span><span class="n">chars</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="p">};</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">integers</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="p">};</span>
+<span class="w">  </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;chars[] - average = %d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="n">char_average</span><span class="p">(</span><span class="n">chars</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">chars</span><span class="p">)));</span>
+<span class="w">  </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;integers[] - average = %d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="n">int_average</span><span class="p">(</span><span class="n">integers</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">integers</span><span class="p">)));</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Running this program gives us the following results:</p>
+<div class="codehilite"><pre><span></span><code>&gt;sample.exe
+chars<span class="o">[]</span><span class="w"> </span>-<span class="w"> </span><span class="nv">average</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">3</span>
+integers<span class="o">[]</span><span class="w"> </span>-<span class="w"> </span><span class="nv">average</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>-65498543
+</code></pre></div>
+
+<p>Obviously, the computed average on the integer array is wrong. Let us use the IDA debugger to understand the origin of this error.</p>
+<h2 id="loading-the-file">Loading the file</h2>
+<p>The debugger is completely integrated into IDA: to debug, we usually load the executable into IDA and create a database. We can disassemble the file interactively, and all the information which he will have added to the disassembly will be available during debugging. If the disassembled file is recognized as debuggable, the Debugger menu automatically appears in main window:</p>
+<figure><img src="../../../../gitbook/assets/debugger-menu.png" alt="debugger menu"><figcaption></figcaption></figure>
+
+<p>Since IDA has many debugger backends, we have to select the desired backend. We will use <strong>Local Windows debugger</strong> in our tutorial:</p>
+<figure><img src="../../../../gitbook/assets/select-debugger.png" alt="select debugger"><figcaption></figcaption></figure>
+
+<h2 id="instruction-breakpoints">Instruction breakpoints</h2>
+<p>Once we located our <strong>int_average()</strong> function in the disassembly (it is at 0x40104A), we can add a breakpoint at its entry point, by selecting the <strong>Add breakpoint</strong> command in the popup menu, or by pressing the <strong>F2</strong> key:</p>
+<figure><img src="../../../../gitbook/assets/add-bpt.png" alt="add bpt"><figcaption></figcaption></figure>
+
+<h2 id="program-execution">Program execution</h2>
+<p>Now we can start the execution. We can launch the debugger by pressing the <strong>F9</strong> key or by clicking the <strong>Start</strong> button in the debugger toolbar. IDA displays a big warning message before really starting the debugger:</p>
+<figure><img src="../../../../gitbook/assets/debugger-warning.png" alt="debugger warning"><figcaption></figcaption></figure>
+
+<p>Indeed, running untrusted binaries on your computer may compromise it, so you should never run them. Since in our tutorial we are playing with a toy sample, it is okay, we can accept him. However, please consider using remote debugging for untrusted binaries.</p>
+<p>Once we accept it, the program runs until it reaches our breakpoint:</p>
+<figure><img src="../../../../gitbook/assets/start-debugger.png" alt="start debugger"><figcaption></figcaption></figure>
+
+<h2 id="address-evaluation">Address evaluation</h2>
+<p>By analyzing the disassembled code, we can now locate the loop which computes the sum of the values, and stores the result in <strong>EAX</strong>. The <strong>[edx+ecx*4]</strong> operand clearly shows us that <strong>EDX</strong> points to the array and <strong>ECX</strong> is used as an index in it. Thus, this operand will successively point to each integer from the integers array:</p>
+<figure><img src="../../../../gitbook/assets/loop-header.png" alt="loop header"><figcaption></figcaption></figure>
+
+<h2 id="step-by-step-and-jump-targets">Step by step and jump targets</h2>
+<p>Let us advance step by step in the loop, by clicking on the adequate button in the debugger toolbar or by pressing the <strong>F8</strong> key. If necessary, IDA draws a green arrow to show us the target of a jump instruction:</p>
+<figure><img src="../../../../gitbook/assets/green-arrow.png" alt="green arrow"><figcaption></figcaption></figure>
+
+<h2 id="the-bug-uncovered">The bug uncovered</h2>
+<p>Now, let’s have a look at value of <strong>[esp+count]</strong>. The ECX register (our index in the array) is compared to this register at each iteration: so, we can conclude that it is used as a counter in the loop. But, we also observe that it contains a rather strange number of elements: 14h (= 20). Remember that our original array contains only 5 elements! It seems we just found the source of our problem…​</p>
+<figure><img src="../../../../gitbook/assets/compare-to-20.png" alt="compare to 20"><figcaption></figcaption></figure>
+
+<h2 id="hardware-breakpoints">Hardware breakpoints</h2>
+<p>To be sure, let us add a hardware breakpoint, just behind the last value of our <strong>integers</strong> array (in fact, on the first value of the <strong>chars</strong> array). If we reach this breakpoint during the loop, it will indeed prove that we read integers outside our array. For that jump to <strong>EDX</strong>, which points to the array, by clicking on a small arrow in the CPU register view:</p>
+<figure><img src="../../../../gitbook/assets/jump-to-edx.png" alt="jump to edx"><figcaption></figcaption></figure>
+
+<p>IDA displays a sequence of bytes, so we need to create an array. Do the following:</p>
+<ul>
+<li>press Alt-D, D to create a doubleword</li>
+<li>press * and specify the size of 5 elements</li>
+</ul>
+<figure><img src="../../../../gitbook/assets/create-array.png" alt="create array"><figcaption></figcaption></figure>
+
+<p>Let us add a hardware breakpoint with a size of 4 bytes (the size of an integer) in <strong>Read/Write</strong> mode immediately after our array. Please note that the cursor is located after the array we created:</p>
+<figure><img src="../../../../gitbook/assets/add-hwbpt.png" alt="add hwbpt"><figcaption></figcaption></figure>
+
+<p>As foreseen, if we continue the execution, the hardware breakpoint detects a read access to the first byte of the chars array.</p>
+<figure><img src="../../../../gitbook/assets/hwbpt-hit.png" alt="hwbpt hit"><figcaption></figcaption></figure>
+
+<p>Please note that <strong>EIP</strong> points to the instruction following the one which caused the hardware breakpoint! It is in fact rather logical: to cause the hardware breakpoint, the preceding instruction has been fully executed, so <strong>EIP</strong> now points to the next one.</p>
+<figure><img src="../../../../gitbook/assets/hwbpt-hit2.png" alt="hwbpt hit2"><figcaption></figcaption></figure>
+
+<h2 id="callers-mistake">Caller’s mistake</h2>
+<p>By looking at the disassembly, we see that the value stored in <strong>[esp+count]</strong> comes from the <strong>count</strong> argument of our <strong>int_average()</strong> function. Let us try to understand why the caller gives us such a strange argument: if we go the call of <strong>int_average()</strong>, we easily locate the <strong>push 14h</strong> instruction, passing an erroneous count value to our function.</p>
+<figure><img src="../../../../gitbook/assets/buggy-push.png" alt="buggy push"><figcaption></figcaption></figure>
+
+<p>Now, by looking closer at the C source code, we understand our error: we used the sizeof() operator, which returns the <strong>number of bytes</strong> in the array, rather than returning the <strong>number of items</strong> in it! As, for the <strong>chars</strong> array, the number of bytes was equal to the number of items, we didn’t notice the error…​</p>
+<h2 id="debugging-a-remote-process">Debugging a remote process</h2>
+<p>Our debuggers support debugging processes running on a remote computer. We just need to set up a remote debugging session and then we can debug the same way as in local debugging. Let us consider the following three simple steps.</p>
+<h3 id="starting-the-remote-server">Starting the remote server</h3>
+<p>Regardless of the platform where IDA itself runs (be it Windows, Mac, or Linux), we need to launch a remote debugger server on the computer where the remotely debugged application will run.</p>
+<p>For Windows, we have two different debugger servers:</p>
+<ul>
+<li>for 32-bit programs, use win32_remote.exe</li>
+<li>for 64-bit programs, use win64_remote64.exe</li>
+</ul>
+<p>So, we copy the relevant debugger server to the remote computer and launch it:</p>
+<figure><img src="../../../../gitbook/assets/starting-the-server.png" alt="starting the server"><figcaption></figcaption></figure>
+
+<p>If the debugger server is accessible by others, it is a good idea to use a password for the connection (the <strong>-P</strong> command line option).</p>
+<p>Once this is done, we can return to the local computer, where we will run IDA, and configure it.</p>
+<h3 id="configuring-ida-to-connect-to-the-remote-server">Configuring IDA to connect to the remote server</h3>
+<p>We have to select the Remote Windows debugger:</p>
+<figure><img src="../../../../gitbook/assets/selecting-remote-debugger.png" alt="selecting remote debugger"><figcaption></figcaption></figure>
+
+<p>and specify the correct values in the <strong>Debugger &gt; Process options dialog</strong>:</p>
+<figure><img src="../../../../gitbook/assets/setting-remote-host-and-port.png" alt="setting remote host and port"><figcaption></figcaption></figure>
+
+<p>Please note that the <strong>Application</strong>, <strong>Input file</strong>, and <strong>Directory</strong> must be correct on the remote computer. We may eventually specify command line arguments for the application in the <strong>Parameters</strong> field.</p>
+<p>If you have specified a password when launching the remote debugger server, you must specify it in the <strong>Password</strong> field.</p>
+<h3 id="starting-a-debug-session">Starting a debug session</h3>
+<p>Once we have configured IDA, the rest is the same as with local debugging: press <strong>F9</strong> to start a debugging session.</p>
+<h2 id="attaching-to-a-running-process">Attaching to a running process</h2>
+<p>In some cases we cannot launch the debugged process ourselves. Instead, we need to attach to an existing process. This is possible and very easy to do: just select <strong>Debugger &gt; Attach to process</strong> from the menu and select the desired process.</p>
+<h2 id="other-features">Other features</h2>
+<p>IDA debugger gives you access to the entire process memory, allowing you to use all powerful features: you can create structure variables in memory, draw graphs, create breakpoints in DLLs, define and decompile functions, etc. It is even possible to single step in the pseudocode window, if you have the decompiler installed!</p>
+<figure><img src="../../../../gitbook/assets/pseudocode-step.png" alt="pseudocode step"><figcaption></figcaption></figure>
+
+<p>The way the debugger reacts to exceptions is fully configurable by the user. The user can select various <strong>Actions</strong> to be performed when the breakpoint is hit. An <strong>IDC</strong> or <strong>Python</strong> can be executed upon hitting a breakpoint:</p>
+<figure><img src="../../../../gitbook/assets/bpt-script.png" alt="bpt script"><figcaption></figcaption></figure>
+
+<p>We invite you to play with the debugger and discover its many unique and powerful features!</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/tutorials/debugger_windbg_kernel/debugger_windbg_kernel.html"><span>Previous</span>Debugging Windows Kernel with VMWare and IDA WinDbg Plugin</a><a class="pager-next" href="../../../../core/debugger/tutorials/debugger_xnu/xnu_debugger_primer.html"><span>Next</span>Debugging the XNU Kernel with IDA Pro</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/tutorials/debugger_windows_local/debugger_windows_local.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting Started · IDA Help</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+<link rel="stylesheet" href="../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="getting-started">Getting Started</h1>
+<h2 id="intro">Intro</h2>
+<p>The IDA C++ SDK provides set of tools to interact with IDA Pro's disassembler, allowing you to navigate, analyze, and manipulate various elements such as functions, instructions, and data. This guide is designed to accelerate your learning curve with the IDA C++ SDK and kickstart your development journey, assuming you are already familiar with IDA Pro and its basic usage.</p>
+<p>Our IDA SDK is open source and available on <a href="https://github.com/HexRaysSA/ida-sdk">GitHub</a>.</p>
+<h2 id="how-this-guide-is-structured">How This Guide is Structured</h2>
+<p>First, check Basics for core concepts and commonly used variables. Next, explore our Code Snippets to see examples of commonly used functions. Once you're comfortable with these, you can delve into more complex Examples that showcase advanced usage of the SDK.</p>
+<h2 id="c-sdk-installation">C++ SDK Installation</h2>
+<p>Download the latest version of the SDK directly from <a href="https://github.com/HexRaysSA/ida-sdk">GitHub</a> and follow the setup instructions provided in the README.</p>
+<h2 id="basics">Basics</h2>
+<h3 id="common-types-and-constants">Common Types and Constants</h3>
+<p>One of the most extensivly used type is <code>ea_t</code>, commonly used to represent an effective address (EA) within a binary.</p>
+<h3 id="common-header-files-and-namespaces">Common header files and namespaces</h3>
+<p>The IDA C++ SDK is organized into header files containing various classes and functions. Below is a short description of commonly used IDA SDK header files:</p>
+<ul>
+<li><code>pro.h</code>: This is the first header included in the IDA project. It defines the most common types, functions, and data. It also contains compiler- and platform-related definitions.</li>
+<li><code>ida.hpp</code>: In this file the 'inf' structure is defined: it keeps all parameters of the disassembled file.</li>
+<li><code>idp.hpp</code>: The 'main' header file for IDP modules. Contains definition of the interface to IDP modules. The interface consists of 2 structures: processor_t - description of processor\
+  asm_t - description of assembler\
+  Each IDP has one processor_t and several asm_t structures.</li>
+<li><code>loader.hpp</code>: Definitions of IDP, LDR, and PLUGIN module interfaces. This file also contains:</li>
+<li>functions to load files into the database</li>
+<li>functions to generate output files</li>
+<li>high level functions to work with the database (open, save, close)</li>
+<li><code>ua.hpp</code>: Functions that deal with the disassembling of program instructions. Disassembly of an instruction is made in three steps:</li>
+<li>analysis</li>
+<li>emulation</li>
+<li>conversion to text</li>
+<li><code>kernwin.hpp</code>: Defines the interface between the kernel and the UI. Some string processing functions are also kept in this header.</li>
+<li><code>idd.hpp</code>: Debugger plugin API for debugger module writers. Contains definition of the interface to IDD modules.</li>
+<li><code>bytes.hpp</code>: Functions and definitions used to describe and manipulate each byte of the disassembled program. Information about the byte includes associated features (comments, names, references, etc), data types (dword, qword, string literal, etc), instruction operands, status (mapped, loaded, patched, etc), among others.</li>
+<li><code>netnode.hpp</code>: Functions that provide the lowest level public interface to the database. Modules can use this to keep some private information in the database. A description of the concept is available in the header file itself.</li>
+<li><code>allins.hpp</code>: List of instructions available from all processor modules.</li>
+<li><code>auto.hpp</code>: Auto-analysis related functions.</li>
+<li><code>compress.hpp</code>: Data compression functions.</li>
+<li><code>config.hpp</code>: Functions that deal with configuration options and files.</li>
+<li><code>dbg.hpp</code>: Contains functions to control the debugging of a process.</li>
+<li><code>diskio.hpp</code>: File I/O functions for IDA. You should not use standard C file I/O functions in modules. Use functions from this header, pro.h, and fpro.h instead.</li>
+<li><code>entry.hpp</code>: Functions that deal with entry points to the program being disassembled.</li>
+<li><code>enum.hpp</code>: Enumeration type management (assembly level types).</li>
+<li><code>err.h</code>: Thread safe functions that deal with error codes.</li>
+<li><code>expr.hpp</code>: Functions that deal with C-like expressions, external languages, and the built-in IDC language.</li>
+<li><code>fixup.hpp</code>: Functions that deal with fixup (relocation) information.</li>
+<li><code>fpro.h</code>: System independent counterparts of file I/O functions. These functions do check errors but never exit even if an error occurs. They return extended error code in qerrno variable. NOTE: You must use these functions instead of the C standard I/O functions.</li>
+<li><code>frame.hpp</code>: Routines to manipulate function stack frames, stack variables, register variables and local labels.</li>
+<li><code>funcs.hpp</code>: Routines for working with functions within the disassembled program. This file also contains routines for working with library signatures (e.g. FLIRT).</li>
+<li><code>gdl.hpp</code>: Low level graph drawing operations.</li>
+<li><code>graph.hpp</code>: Graph view management.</li>
+<li><code>help.h</code>: Help subsystem. This subsystem is not used in IDP files. We put it just in case.</li>
+<li><code>ieee.h</code>: IEEE floating point functions.</li>
+<li><code>intel.hpp</code>: Header file from the IBM PC module. For information only. It will not compile because it contains references to internal files!</li>
+<li><code>lex.hpp</code>: Tools for parsing C-like input.</li>
+<li><code>lines.hpp</code>: High level functions that deal with the generation of the disassembled text lines.</li>
+<li><code>nalt.hpp</code>: Definitions of various information kept in netnodes. These functions should not be used directly since they are very low level.</li>
+<li><code>moves.hpp</code>: Functions and classes related to location history.</li>
+<li><code>name.hpp</code>: Functions that deal with names (setting, deleting, getting, validating, etc).</li>
+<li><code>offset.hpp</code>: Functions that deal with offsets.</li>
+<li><code>problems.hpp</code>: Functions that deal with the list of problems.</li>
+<li><code>prodir.h</code>: Low level functions to find files in the file system. It is better to use enumerate_files2() from diskio.hpp.</li>
+<li><code>pronet.h</code>: Network related functions.</li>
+<li><code>range.hpp</code>: Contains the definition of the 'range_t' class. This is a base class used by many parts of IDA, such as the 'segment_t' and 'segreg_range_t' (segment register) classes.</li>
+<li><code>registry.hpp</code>: Registry related functions. IDA uses the registry to store global configuration options that must persist after IDA has been closed.</li>
+<li><code>segment.hpp</code>: Functions that deal with program segmentation.</li>
+<li><code>segregs.hpp</code>: Functions that deal with the segment registers. If your processor doesn't use segment registers, then you don't need this file.</li>
+<li><code>strlist.hpp</code>: Functions that deal with the strings list.</li>
+<li><code>struct.hpp</code>: Structure type management (assembly level types).</li>
+<li><code>typeinf.hpp</code>: Describes the type information records in IDA.</li>
+<li><code>xref.hpp</code>: Functions that deal with cross-references.</li>
+</ul>
+<div class="hint hint-info"><p>All functions usable in the modules are marked by the <strong>"ida_export"</strong> keyword.</p></div>
+<p>Here are the most common namespaces to start with:</p>
+<p><code>idc</code>: This namespace provides access to IDC scripting functions via C++ SDK. It is often used for common tasks like setting comments or modifying bytes.</p>
+<p><code>idati</code>: This namespace is used for interacting with type information, such as function signatures and type definitions.</p>
+<p><code>idaapi</code>: This namespace contains core classes and functions for interacting with IDA's API, including functions for handling UI elements, plugins, and database access.</p>
+<p><code>idamisc</code>: This namespace includes utility functions for various tasks, such as working with the address space and disassembly.</p>
+<h2 id="code-snippets">Code Snippets</h2>
+<p>Here are common functions and examples grouped by topics:</p>
+<h2 id="part-1-addresses-and-names">Part 1: Addresses and Names</h2>
+<h3 id="get-the-current-address">Get the Current Address</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">ea_t</span><span class="w"> </span><span class="n">ea</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_screen_ea</span><span class="p">();</span><span class="w">  </span><span class="c1">// Get the current address</span>
+<span class="n">printf</span><span class="p">(</span><span class="s">&quot;Current address: %llx</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ea</span><span class="p">);</span>
+</code></pre></div>
+
+<h3 id="jump-to-the-address">Jump to the address</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">jumpto</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">);</span><span class="w">  </span><span class="c1">// Jump to address 0x401000</span>
+</code></pre></div>
+
+<h3 id="get-the-minimum-and-maximum-address-in-idb">Get the Minimum and Maximum Address in IDB</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">ea_t</span><span class="w"> </span><span class="n">min_ea</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_inf_attr</span><span class="p">(</span><span class="n">INF_MIN_EA</span><span class="p">);</span>
+<span class="n">ea_t</span><span class="w"> </span><span class="n">max_ea</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_inf_attr</span><span class="p">(</span><span class="n">INF_MAX_EA</span><span class="p">);</span>
+</code></pre></div>
+
+<h3 id="list-all-instruction-addresses">List All Instruction Addresses</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">ea_t</span><span class="w"> </span><span class="n">ea</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_segm_by_name</span><span class="p">(</span><span class="s">&quot;CODE&quot;</span><span class="p">);</span><span class="w"> </span><span class="n">ea</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">BADADDR</span><span class="p">;</span><span class="w"> </span><span class="n">ea</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_next_head</span><span class="p">(</span><span class="n">ea</span><span class="p">,</span><span class="w"> </span><span class="n">badaddr</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Instruction address: %llx</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ea</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="get-the-name-associated-with-a-given-address">Get the Name Associated with a Given Address</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_name</span><span class="p">(</span><span class="mh">0x100000da0</span><span class="p">);</span>
+<span class="n">printf</span><span class="p">(</span><span class="s">&quot;Name: %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
+</code></pre></div>
+
+<h3 id="get-the-address-associated-with-a-given-name">Get the Address Associated with a Given Name</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">ea_t</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_name_ea</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;_main&quot;</span><span class="p">);</span>
+<span class="n">printf</span><span class="p">(</span><span class="s">&quot;Address: %llx</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">address</span><span class="p">);</span>
+</code></pre></div>
+
+<h2 id="part-2-reading-and-writing-data">Part 2: Reading and Writing Data</h2>
+<h3 id="reading-bytes-and-words">Reading Bytes and Words</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">u8</span><span class="w"> </span><span class="n">byte_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_byte</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">);</span><span class="w">  </span><span class="c1">// Read a byte at address 0x401000</span>
+<span class="n">u16</span><span class="w"> </span><span class="n">word_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_word</span><span class="p">(</span><span class="mh">0x401002</span><span class="p">);</span><span class="w">  </span><span class="c1">// Read a word (2 bytes) at address 0x401002</span>
+<span class="n">u32</span><span class="w"> </span><span class="n">dword_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_dword</span><span class="p">(</span><span class="mh">0x401004</span><span class="p">);</span><span class="w">  </span><span class="c1">// Read a double word (4 bytes) at address 0x401004</span>
+
+<span class="n">printf</span><span class="p">(</span><span class="s">&quot;Byte: %x, Word: %x, Dword: %x</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">byte_value</span><span class="p">,</span><span class="w"> </span><span class="n">word_value</span><span class="p">,</span><span class="w"> </span><span class="n">dword_value</span><span class="p">);</span>
+</code></pre></div>
+
+<h3 id="writing-bytes-and-words">Writing Bytes and Words</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">patch_byte</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">,</span><span class="w"> </span><span class="mh">0x90</span><span class="p">);</span><span class="w">  </span><span class="c1">// Write a byte (0x90) at address 0x401000</span>
+<span class="n">patch_word</span><span class="p">(</span><span class="mh">0x401002</span><span class="p">,</span><span class="w"> </span><span class="mh">0x9090</span><span class="p">);</span><span class="w">  </span><span class="c1">// Write a word (0x9090) at address 0x401002</span>
+<span class="n">patch_dword</span><span class="p">(</span><span class="mh">0x401004</span><span class="p">,</span><span class="w"> </span><span class="mh">0x90909090</span><span class="p">);</span><span class="w">  </span><span class="c1">// Write a double word (0x90909090) at address 0x401004</span>
+</code></pre></div>
+
+<h2 id="part-3-comments">Part 3: Comments</h2>
+<h3 id="add-a-regular-or-repeatable-comment">Add a Regular or Repeatable Comment</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">set_cmt</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;This is a comment&quot;</span><span class="p">,</span><span class="w"> </span><span class="nb">false</span><span class="p">);</span><span class="w">  </span><span class="c1">// Add a regular comment at address 0x401000</span>
+<span class="n">set_cmt</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;This is a repeatable comment&quot;</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">);</span><span class="w">  </span><span class="c1">// Add a repeatable comment at address 0x401000</span>
+</code></pre></div>
+
+<h3 id="get-a-regular-comment">Get a Regular Comment</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">comment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_cmt</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">,</span><span class="w"> </span><span class="nb">false</span><span class="p">);</span><span class="w">  </span><span class="c1">// Get a regular comment at address 0x401000</span>
+<span class="n">printf</span><span class="p">(</span><span class="s">&quot;Comment: %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">comment</span><span class="p">);</span>
+</code></pre></div>
+
+<h2 id="part-4-segments">Part 4: Segments</h2>
+<h3 id="get-a-segment-name">Get a Segment Name</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">seg_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_segm_name</span><span class="p">(</span><span class="n">ea</span><span class="p">);</span>
+<span class="n">printf</span><span class="p">(</span><span class="s">&quot;Segment name: %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">seg_name</span><span class="p">);</span>
+</code></pre></div>
+
+<h3 id="iterate-through-all-segments">Iterate Through All Segments</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">seg_t</span><span class="o">*</span><span class="w"> </span><span class="n">seg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_first_seg</span><span class="p">();</span><span class="w"> </span><span class="n">seg</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span><span class="w"> </span><span class="n">seg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_next_seg</span><span class="p">(</span><span class="n">seg</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Segment name: %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">get_segm_name</span><span class="p">(</span><span class="n">seg</span><span class="o">-&gt;</span><span class="n">start_ea</span><span class="p">));</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="part-5-functions">Part 5: Functions</h2>
+<h3 id="create-and-delete-function">Create and Delete Function</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">add_func</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">,</span><span class="w"> </span><span class="mh">0x401050</span><span class="p">);</span><span class="w">  </span><span class="c1">// Create a function starting at 0x401000 and ending at 0x401050</span>
+<span class="n">del_func</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">);</span><span class="w">  </span><span class="c1">// Delete the function at 0x401000</span>
+</code></pre></div>
+
+<h3 id="get-the-name-of-the-function">Get the Name of the Function</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">func_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_func_name</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">);</span>
+<span class="n">printf</span><span class="p">(</span><span class="s">&quot;Function name: %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">func_name</span><span class="p">);</span>
+</code></pre></div>
+
+<h3 id="iterate-through-all-functions">Iterate Through All Functions</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">func_t</span><span class="o">*</span><span class="w"> </span><span class="n">func</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_first_func</span><span class="p">();</span><span class="w"> </span><span class="n">func</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span><span class="w"> </span><span class="n">func</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_next_func</span><span class="p">(</span><span class="n">func</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Function address: %llx, name: %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">func</span><span class="o">-&gt;</span><span class="n">start_ea</span><span class="p">,</span><span class="w"> </span><span class="n">get_func_name</span><span class="p">(</span><span class="n">func</span><span class="o">-&gt;</span><span class="n">start_ea</span><span class="p">));</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="part-6-navigating-cross-references-xrefs">Part 6: Navigating Cross-References (Xrefs)</h2>
+<h3 id="list-cross-references-to-an-address">List Cross-References to an Address</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">xref_t</span><span class="o">*</span><span class="w"> </span><span class="n">xref</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_first_xref_to</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">);</span><span class="w"> </span><span class="n">xref</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span><span class="w"> </span><span class="n">xref</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_next_xref_to</span><span class="p">(</span><span class="n">xref</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Xref to 0x401000 from %llx</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">xref</span><span class="o">-&gt;</span><span class="n">from</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="list-cross-references-from-an-address">List Cross-References from an Address</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">xref_t</span><span class="o">*</span><span class="w"> </span><span class="n">xref</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_first_xref_from</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">);</span><span class="w"> </span><span class="n">xref</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span><span class="w"> </span><span class="n">xref</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_next_xref_from</span><span class="p">(</span><span class="n">xref</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Xref from 0x401000 to %llx</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">xref</span><span class="o">-&gt;</span><span class="n">to</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="part-7-ui">Part 7: UI</h2>
+<h3 id="set-background-color-of-a-function">Set Background Color of a Function</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">set_color</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">,</span><span class="w"> </span><span class="n">CIC_FUNC</span><span class="p">,</span><span class="w"> </span><span class="mh">0x007fff</span><span class="p">);</span><span class="w">  </span><span class="c1">// Set background color for the function starting at address 0x401000</span>
+</code></pre></div>
+
+<h3 id="display-a-custom-dialog">Display a Custom Dialog</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">msg</span><span class="p">(</span><span class="s">&quot;This is a custom message dialog. Good luck with learning the IDA C++ SDK!</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+</code></pre></div>
+
+<h2 id="complex-script-examples">Complex Script Examples</h2>
+<p>If you’re comfortable with the basics, explore <a href="cpp-sdk-examples.html">advanced examples</a> included in the SDK itself. These examples often leverage multiple modules to accomplish more sophisticated tasks.</p>
+<h2 id="whats-next">What’s Next?</h2>
+<p>Explore our tutorial on <a href="../../developer/cpp-sdk/how-tos/how-to-create-a-plugin.html">how to create your first custom plugin</a> in IDA using C++.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../developer/cpp-sdk.html"><span>Previous</span>C++ SDK</a><a class="pager-next" href="../../developer/cpp-sdk/cpp-sdk-examples.html"><span>Next</span>Examples</a></nav>
+</main>
+<script>var DOCROOT="../../";var PAGE="developer/cpp-sdk/cpp-sdk-getting-started.html";</script>
+<script src="../../_assets/nav.js"></script>
+</body>
+</html>

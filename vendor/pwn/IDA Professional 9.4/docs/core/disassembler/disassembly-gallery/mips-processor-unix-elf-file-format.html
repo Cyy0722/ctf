@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIPS Processor: Unix ELF File Format · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="mips-processor-unix-elf-file-format">MIPS Processor : Unix ELF File Format</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:5FFE29A8                 li      $s1, 1
+.text:5FFE29AC
+.text:5FFE29AC $L137:                                   # CODE XREF: read_logfile(char const *)+138↑j
+.text:5FFE29AC                                          # read_logfile(char const *)+158↑j
+.text:5FFE29AC                 beqz    $s1, $L134
+.text:5FFE29B0                 nop
+.text:5FFE29B4
+.text:5FFE29B4 $Lb69:                                   # Alternative name is &#39;LM268&#39;
+.text:5FFE29B4                 addiu   $v0, $fp, 0x750+var_428
+.text:5FFE29B8                 move    $a0, $v0         # char *
+.text:5FFE29BC                 jal     get_time__FPCc   # get_time(char const *)
+.text:5FFE29C0                 nop
+.text:5FFE29C4                 sw      $v0, 0x750+var_110($fp)
+.text:5FFE29C8                 lw      $v0, 0x750+var_110($fp)
+.text:5FFE29CC                 nop
+.text:5FFE29D0                 bnez    $v0, $L138
+.text:5FFE29D4                 nop
+.text:5FFE29D8
+.text:5FFE29D8 LM269:
+.text:5FFE29D8                 li      $v0, $LC37       # &quot;Illegal time&quot;
+.text:5FFE29E0                 sw      $v0, 0x750+var_11C($fp)
+.text:5FFE29E4
+.text:5FFE29E4 LM270:
+.text:5FFE29E4                 j       $L139
+.text:5FFE29E8                 nop
+.text:5FFE29EC  # ---------------------------------------------------------------------------
+.text:5FFE29EC
+.text:5FFE29EC $L138:                                   # CODE XREF: read_logfile(char const *)+188↑j
+.text:5FFE29EC                 lw      $v0, from_time   # Alternative name is &#39;LM271&#39;
+.text:5FFE29F0                 lw      $v1, 0x750+var_110($fp)
+.text:5FFE29F4                 nop
+.text:5FFE29F8                 sltu    $v0, $v1
+.text:5FFE29FC                 bnez    $v0, $L140
+.text:5FFE2A00                 nop
+.text:5FFE2A04                 j       LM259
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/mips-processor-unix-coff-file-format.html"><span>Previous</span>MIPS Processor: Unix COFF File Format</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/mips-processor-windows-ce-pe-file-format.html"><span>Next</span>MIPS Processor: Windows CE PE File Format</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/mips-processor-unix-elf-file-format.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARM Processor EPOC App · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="arm-processor-epoc-app">ARM Processor EPOC App</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:8012235E                 MOVS    R4, R5
+.text:80122360                 ADDS    R4, #0x4C ; &#39;L&#39;
+.text:80122362
+.text:80122362 loc_80122362                            ; CODE XREF: sub_8012234E+C4↓j
+.text:80122362                 LDR     R4, [R4,#4]
+.text:80122364                 CMP     R4, #0
+.text:80122366                 BNE     loc_8012236C
+.text:80122368                 LDR     R4, [R5,#0x3C]
+.text:8012236A                 B       loc_801223FA
+.text:8012236C ; ---------------------------------------------------------------------------
+.text:8012236C
+.text:8012236C loc_8012236C                            ; CODE XREF: sub_8012234E+18↑j
+.text:8012236C                 LDR     R0, [R5,#0x3C]
+.text:8012236E                 CMP     R0, R4
+.text:80122370                 BLS     loc_8012237C
+.text:80122372                 LDR     R0, [R4,#4]
+.text:80122374                 CMP     R0, #0
+.text:80122376                 BEQ     loc_8012238E
+.text:80122378                 CMP     R0, R4
+.text:8012237A                 BHI     loc_8012238E
+.text:8012237C
+.text:8012237C loc_8012237C                            ; CODE XREF: sub_8012234E+22↑j
+.text:8012237C                 LDR     R0, [SP,#0x28+var_24]
+.text:8012237E                 BLX     arm_euser_eka2_1417
+.text:80122382                 MOVS    R2, R4
+.text:80122384                 MOVS    R1, #4
+.text:80122386                 LDR     R0, [SP,#0x28+var_18]
+.text:80122388                 LDR     R7, [SP,#0x28+var_1C]
+.text:8012238A                 MOVS    R3, #0
+.text:8012238C                 B       loc_801223F2
+.text:8012238E ; ---------------------------------------------------------------------------
+.text:8012238E
+.text:8012238E loc_8012238E                            ; CODE XREF: sub_8012234E+28↑j
+.text:8012238E                                         ; sub_8012234E+2C↑j
+.text:8012238E                 LDR     R7, [R4]
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/arc-processor.html"><span>Previous</span>ARC Processor</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/arm-processor-epoc-pe-file.html"><span>Next</span>ARM Processor EPOC PE File</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/arm-processor-epoc-app.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

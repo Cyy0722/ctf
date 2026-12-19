@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="git">Git</h1>
+<p>Starting with IDA 9.4, Git is the default version control backend for all new repositories.</p>
+<p>Teams Git integration follows the standard software development workflow, using familiar version control concepts, adapted for working with IDB files.</p>
+<p>The Git backend eliminates the need for a dedicated Teams server. If your team already has a GitHub, GitLab, or self-hosted Git account, that's all you need.</p>
+<h2 id="migration-from-vault">Migration from Vault</h2>
+<p>If you have existing Vault repositories, a dedicated migration tool makes moving to Git straightforward.</p>
+<div class="hint hint-success"><p>See the <a href="../how-tos/migrating-from-vault-to-git.html">Vault to Git Migration</a> tutorial to get started.</p></div>
+<p>To keep using Vault, go to <strong>Options → General → Teams</strong> and select <em>Vault</em> under the <strong>Teams backend</strong> dropdown. The Teams menu updates to reflect the familiar Vault actions.</p>
+<h2 id="key-concepts">Key Concepts</h2>
+<ul>
+<li>All operations apply to the currently open database.</li>
+<li>The Git backend is accessible directly from the Teams menu, with available Git-native actions, like Commit, Push, Pull, and more.</li>
+<li>A small helper, <strong><code>git-ida</code></strong>, lets Git store and reconstruct IDA databases efficiently. It runs transparently during commits and checkouts. You only interact with it directly from a terminal or a script. See <a href="../how-tos/git_ida_cli.html">Using <code>git-ida</code> from the command line</a>.</li>
+</ul>
+<h2 id="branching">Branching</h2>
+<p>IDA works with whichever branch is currently checked out in the repository. The status bar shows the active branch name at all times.</p>
+<p>Switching branches is not yet supported from within the IDA GUI. Use the command line with standard Git commands:</p>
+<div class="codehilite"><pre><span></span><code>git<span class="w"> </span>checkout<span class="w"> </span>&lt;branch-name&gt;
+</code></pre></div>
+
+<p>See <a href="../how-tos/git_ida_cli.html#switching-branches">Switching branches</a> in the <a href="../how-tos/git_ida_cli.html">Using <code>git-ida</code> from the command-line</a> guide.</p>
+<h2 id="automerging-and-merging">Automerging and Merging</h2>
+<p>When you pull and the remote has changed since your last sync, IDA needs to reconcile two diverged versions of the same IDB. It does this with a <strong>three-way merge</strong>: it takes your local copy, the remote copy, and the last common ancestor (base), and computes a result that incorporates both sets of changes.</p>
+<p>IDA always attempts an <strong>automatic merge</strong> first. A background IDA instance runs the merge without any user interaction. Most everyday divergences (renames at different addresses, comments on separate locations, non-overlapping type changes) are resolved at this stage automatically, and the result is saved as a merge commit.</p>
+<p>If the automatic merge cannot resolve everything, IDA falls back to the <strong>interactive merge view</strong>, presenting the three versions side by side so you can decide each conflict manually. Once you finish and save, IDA records a merge commit and reloads the database in your main session.</p>
+<p>The merge result is always recorded as a commit in the repository history.</p>
+<p>For the step-by-step procedure, see <a href="../how-tos/working-with-git.html#resolving-conflicts">Resolving Conflicts</a>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../add-ons/teams/concepts/index.html"><span>Previous</span>Concepts</a><a class="pager-next" href="../../../add-ons/teams/concepts/vault/index.html"><span>Next</span>Vault</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="add-ons/teams/concepts/git.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

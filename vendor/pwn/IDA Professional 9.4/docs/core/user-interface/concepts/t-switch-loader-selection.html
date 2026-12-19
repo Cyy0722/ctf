@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>-T switch loader selection · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="-t-switch-loader-selection">-T switch loader selection</h1>
+<p>The <code>-T</code> switch allows the user to specify the loader to be used by IDA.</p>
+<h2 id="command-line-syntax">Command line syntax</h2>
+<div class="codehilite"><pre><span></span><code>ida -T&lt;prefix&gt; &lt;filename&gt;
+</code></pre></div>
+
+<p><code>&lt;prefix&gt;</code> is a unique prefix of the loader description as shown in the Load file dialog. For example, when loading a .NET executable, IDA proposes the following options:</p>
+<p><img alt="" src="../../../gitbook/assets/load_new_file_diag.png" /></p>
+<p>For each of them, the corresponding <code>T</code> option could be:</p>
+<ul>
+<li><code>-TMicrosoft</code></li>
+<li><code>-TPortable</code></li>
+<li><code>-TMS</code></li>
+<li><code>-TBinary</code></li>
+</ul>
+<p>If the prefix contains spaces, quotes should be used:</p>
+<p><code>ida -T"Apple DYLD shared cache for arm64e" dyld_shared_cache_arm64e</code></p>
+<p>In case of an archive format like ZIP, you can specify the archive member to load after a colon (and additional loader names nested as needed).</p>
+<p>For instance, to load <code>ObjDir.exe</code> contained in <code>AllTools.zip</code>:</p>
+<p><code>ida -TZIP:ObjDir.exe C:\Temp\AllTools.zip</code></p>
+<p>To load the main dex file from an <code>.apk</code> (which is also a zip file):</p>
+<p><code>ida -TZIP:classes.dex:Android file.apk</code></p>
+<p>However, it is usually better to pick the APK loader at the top level (especially in the case of multi-dex files):</p>
+<p><code>ida -TAPK file.apk</code></p>
+<p>When <code>-T</code> is specified, the initial load dialog is skipped and IDA proceeds directly to loading the file using the specified loader (but any additional prompts may still be shown).</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/user-interface/concepts/command-line-switches.html"><span>Previous</span>Command line switches</a><a class="pager-next" href="../../../core/user-interface/concepts/configuration-files.html"><span>Next</span>Configuration files</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/user-interface/concepts/t-switch-loader-selection.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

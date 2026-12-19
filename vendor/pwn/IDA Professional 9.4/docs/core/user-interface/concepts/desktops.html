@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desktops · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="desktops">Desktops</h1>
+<p>In IDA, desktops are <strong>saved layouts of the user interface</strong> — your workspace configuratio&#x6E;<strong>.</strong> You can create different desktops for different workflows. Switching desktops instantly rearranges all the windows.</p>
+<h3 id="how-to-use-desktops">How to Use Desktops</h3>
+<p>Desktop-related actions are available from the <a href="../reference/menu-bar/windows/common-actions.html">Windows</a> menu in the top menu bar.</p>
+<p>To switch to a different desktop, select <strong>Windows → Load desktop...</strong> and choose the desired layout.\
+To save the current window layout as a new desktop, select <strong>Windows → Save desktop...</strong>.</p>
+<h3 id="available-desktop-types">Available Desktop Types</h3>
+<p>Different desktops are available:</p>
+<ul>
+<li><strong>\<Database></strong>\
+  This desktop configuration is stored in the database itself, and is automatically loaded each time you open this database. IDA also automatically saves the current desktop configuration to this desktop if you close and save the database.</li>
+<li><strong>\<Database debugger></strong>\
+  This desktop configuration is also stored in the database, and is loaded each time you start the debugger. As for the \<Database> desktop, IDA automatically saves the current desktop configuration to this desktop once the debugger stops.</li>
+<li><strong>\<Default></strong>\
+  This desktop configuration is stored in the registry, and is loaded each time you start IDA without opening a database, or the first time you create a new database.</li>
+<li><strong>\<Default debugger></strong>\
+  This desktop configuration is stored in the registry, and is loaded the first time you start the debugger.</li>
+<li><strong>Named desktops</strong>\
+  These desktop configurations are stored in the registry, and can be loaded manually by the user during the disassembly or the debugging.</li>
+</ul>
+<p>Notice IDA will use a default configuration for main windows and toolbars if the screen resolution changes.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/user-interface/concepts/subviews.html"><span>Previous</span>Subviews</a><a class="pager-next" href="../../../core/user-interface/concepts/jump-anywhere.html"><span>Next</span>Jump Anywhere</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/user-interface/concepts/desktops.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apply signatures using IDA Feeds · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="apply-signatures-using-ida-feeds">Apply signatures using IDA Feeds</h1>
+<p><a href="../overview.html#ida-feeds">IDA Feeds</a> plugin automatically scans and applies a wide range of signatures in just a few seconds.</p>
+<p>Follow this guide to get up and running with IDA Feeds and learn how to apply signatures to your binary.</p>
+<h2 id="ida-feeds-configuration-and-setup">IDA Feeds configuration and setup</h2>
+<p>You can download the latest IDA FLIRT Signature Bundle from our <a href="https://my.hex-rays.com/dashboard/download-center/downloads">Download Center in My Hex-Rays portal</a> under <strong>SDK and utilities</strong>.</p>
+<p>Although IDA Feeds plugin basic options works out-of-the-box, to experience it full functionality, you may need to install some dependencies.</p>
+<h3 id="requirements-and-dependencies">Requirements and dependencies</h3>
+<ul>
+<li>idalib configured properly (check <a href="../../idalib/getting-started.html#installation-for-python">idalib installation</a> and <a href="../../idalib/getting-started.html#setting-up-the-ida-library-python-module">activation steps</a>) if you want to use fully functional IDA Feeds plugin (including parallel probing and generating Rust signatures) or run IDA Feeds as a standalone app</li>
+<li>RPyc 5.x for parallel probing</li>
+<li>Rust installed, if you want to generate Rust signatures</li>
+<li>Path to FLAIR correctly set in the config.json file inside your <code>ida_feeds</code> folder</li>
+</ul>
+<p>Check README file inside <code>ida_feeds</code> folder for details.</p>
+<h3 id="installing-requirementsdependencies-optional">Installing requirements/dependencies (optional)</h3>
+<p>Install requirements for Python modules in the interpreter that IDA is using or from within your virtual environment (venv).</p>
+<ol>
+<li>Navigate to the <code>plugin/ida_feeds</code> folder within the IDA Pro installation directory and install the requirements.</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>python3 -m pip install -r requirements.txt
+</code></pre></div>
+
+<ol start="2">
+<li>Create symbolic link (optional)</li>
+</ol>
+<p><strong>Linux &amp; OSX</strong></p>
+<div class="codehilite"><pre><span></span><code>ln -s $(pwd) $HOME/.idapro/plugins/ida_feeds
+</code></pre></div>
+
+<p><strong>Windows</strong></p>
+<div class="codehilite"><pre><span></span><code>mklink /D &quot;%APPDATA%\Hex-Rays\IDA Pro\plugins\ida_feeds&quot; &quot;%cd%&quot;
+</code></pre></div>
+
+<h2 id="how-to-use-ida-feeds-plugin">How to use IDA Feeds plugin?</h2>
+<ol>
+<li>Go to the <strong>Edit -&gt; Plugins -&gt; IDA Feeds</strong>. IDA Feeds will open in a new <strong>IDA Feeds</strong> subview.</li>
+<li>In the <strong>Signature Tools</strong> window, click <strong>Open signatures folder</strong> and select the folder with the downloaded FLIRT signature bundle (1), or leave the preloaded signatures already provided with your IDA instance.</li>
+</ol>
+<p><img alt="" src="../../../gitbook/assets/ida-feeds.png" /></p>
+<ol start="3">
+<li>Select chosen signature files, pick the type of probing from the dropdown menu: <strong>Parallel probing</strong> or <strong>Sequential probing</strong> (2), and then click <strong>Run probe</strong> (3) to match functions in the binary against a specific selected signature file(s).</li>
+</ol>
+<div class="hint hint-info"><p><strong>Parallel vs Sequential Probing</strong></p>
+<p>Parallel probing runs multiple probing processes on the copies of IDB, and although is faster, it's also more resource intensive. It requires idalib, idapro module and RPyC 5.x to work. Parallel type is available only when all prerequisites and dependencies are correctly installed. If any are missing, you can still use <strong>Sequential probing</strong> as a slower alternative.</p></div>
+<ol start="4">
+<li>Check the results and click <strong>Apply signatures</strong> to bulk apply (4) correct matches to selected signatures.</li>
+</ol>
+<h3 id="creating-rust-signatures">Creating Rust signatures</h3>
+<h4 id="dependencies">Dependencies</h4>
+<ul>
+<li>idalib with idapro module installed</li>
+<li>Path to FLAIR correctly set in the config.json file inside your <code>ida_feeds</code> folder</li>
+</ul>
+<ol>
+<li>Go to the <strong>Edit -&gt; Plugins -&gt; IDA Feeds</strong>. In the <strong>IDA Feeds</strong> subview, navigate to the folder tree view (Signatures panel) on the left and find <strong>FLIRT for Rust libraries</strong> at the bottom of the view.</li>
+<li>Click <strong>Create and apply signature</strong>.</li>
+</ol>
+<p><img alt="" src="../../../gitbook/assets/create-sig.png" /></p>
+<ol start="3">
+<li>After generation:</li>
+</ol>
+<p><img alt="" src="../../../gitbook/assets/generated-sig.png" /></p>
+<p>you can find the .sig file in your <code>.idapro/cache/rust</code> folder.</p>
+<p><img alt="" src="../../../gitbook/assets/applied-sig.png" /></p>
+<h3 id="faq">FAQ</h3>
+<h4 id="signature-bundles-versus-standard-ida-sig-files">Signature bundles versus standard IDA sig files</h4>
+<ul>
+<li><strong>Q: What's the difference between signatures shipped with IDA installer (in the <code>sig</code> folder) and FLIRT signatures bundle?</strong></li>
+</ul>
+<p>IDA comes with a set of standard FLIRT signatures, which you can find in the <code>sig</code> folder in the IDA installation directory.</p>
+<p>The signature bundles for IDA Feeds (downloadable from <a href="https://my.hex-rays.com/dashboard/download-center/downloads">My Hex-Rays portal</a>) provide additional signatures to improve function recognition for various libraries and frameworks. What's more, these bundles are available with additional metadata files that may enhance your analysis.</p>
+<ul>
+<li><strong>Q: Should I place the additional signatures, like these from the FLIRT signature bundles, always in the <code>sig</code> folder?</strong></li>
+</ul>
+<p>It's up to you whether to keep some signatures separate or store them in the <code>sig</code> folder inside IDA installation directory.\
+Placing them in the <code>sig</code> folder makes them available globally for all IDBs opened in IDA and pre-loaded whenever you run the IDA Feeds plugin. It can be convenient if you usually work with the same set of libraries, but it can clutter the space if you don't need all signatures handy all the time.</p>
+<h4 id="signature-bundles-types">Signature bundles types</h4>
+<ul>
+<li><strong>Q: What is the difference between signature bundle with metadata and the one without?</strong></li>
+</ul>
+<p>The signature bundle with metadata contains a txt file for each signature (.sig file) that explains in detail what is inside that particular signature (listing libraries and versions). If this information is useful for your analysis, opting for bundles with metadata can be beneficial. However, if you don’t require these details for your regular reverse engineering tasks, you may prefer a more lightweight bundle without metadata.</p>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<h4 id="creating-rust-signatures-is-unavailable">Creating Rust signatures is unavailable</h4>
+<p><strong>Check the Rust compiler version</strong></p>
+<p>Your binary/executable may be compiled with a Rust compiler that is not known by IDA Feeds, meaning that it is not included in the <code>rust-git-tags.json</code> file in <code>ida-feeds</code> folder. Before you proceed, verify that the rust compiler version is present in <code>rust-git-tags.json</code>.</p>
+<h4 id="debugging-other-issues">Debugging other issues</h4>
+<p>When you encounter unexpected errors, set <code>IDA_FEEDS_LOG_LEVEL</code> environment variable to <code>DEBUG</code>, and then restart IDA and try again to obtain additional information from the Output Window.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/flirt/how-tos/generate-flirt-signatures-from-libraries.html"><span>Previous</span>Generate FLIRT signatures from libraries</a><a class="pager-next" href="../../../core/idalib/index.html"><span>Next</span>idalib</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/flirt/how-tos/apply-signatures-using-ida-feeds.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

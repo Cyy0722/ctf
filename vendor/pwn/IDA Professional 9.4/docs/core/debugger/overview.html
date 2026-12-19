@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · IDA Help</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+<link rel="stylesheet" href="../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="overview">Overview</h1>
+<h2 id="what-is-ida-debugger">What is IDA Debugger?</h2>
+<p>The IDA Debugger is an integrated dynamic analysis feature built into IDA that lets you execute and inspect programs directly within the IDA environment. Rather than switching between a disassembler and an external debugging tool, IDA Debugger bridges static and dynamic analysis in a single workflow. You can set breakpoints, step through instructions, inspect registers and more, all without leaving IDA.</p>
+<h2 id="where-to-find-it">Where to find it</h2>
+<p>Debugger functionality is primarily accessed through the <a href="../user-interface/reference/menu-bar/debugger/common-actions.html">Debugger menu</a>. On first use, select a debugger to populate the list of available actions. From there you configure process options (application path, hostname, port, password), manage breakpoints, and open debugger-specific windows such as <strong>Locals</strong>, <strong>Watches</strong>, <strong>Stack Trace</strong>, and the <strong>Tracing</strong> window.</p>
+<p>You can also launch the debugger directly from the command line without creating a database in advance using the <code>-r</code> switch (see the <em>Instant Debugger</em> section below).</p>
+<h2 id="debugger-modes">Debugger Modes</h2>
+<p>The IDA Debugger offers a few available modes, depending on your target and needs.</p>
+<h3 id="local-debugging">Local Debugging</h3>
+<p>Local debugging runs the target process on the same machine as IDA. This is the simplest setup and requires no additional configuration beyond selecting the right backend for your platform. IDA ships with local debugger backends for:</p>
+<ul>
+<li><strong>Windows</strong> via the Win32 backend or the WinDbg backend (which also supports kernel-mode debugging and Time Travel Debugging)</li>
+<li><strong>Linux</strong> via the Linux debugger backend</li>
+<li><strong>macOS</strong> via the Intel/ARM macOS debugger backend</li>
+</ul>
+<h3 id="remote-debugging">Remote Debugging</h3>
+<p>Remote debugging lets IDA control a process running on a separate machine. This is essential when the target environment cannot run IDA itself (such as an Android device, an embedded Linux board, or a remote Windows server).</p>
+<p>The workflow is straightforward: you start a lightweight <strong>debugger server</strong> on the remote host and then connect to it from IDA using the <strong>Debugger → Process Options</strong> dialog, where you specify the hostname, port, and an optional password.</p>
+<h3 id="instant-debugger-command-line">Instant Debugger (Command-Line)</h3>
+<p>The <code>-r</code> switch lets you start a debugging session directly from the command line, skipping the normal database creation step. The full format is:</p>
+<div class="codehilite"><pre><span></span><code>ida -rdebname{params}:pass@hostname:port+pid
+</code></pre></div>
+
+<h3 id="specialized-debugger-modes">Specialized Debugger Modes</h3>
+<p>Beyond the standard local and remote modes, IDA offers several specialized debugger backends for specific use cases.</p>
+<h4 id="android-native-debugger">Android Native Debugger</h4>
+<p>Targets ARM32, AArch64, x86, and x86_64 Android processes. Both ARM and Thumb mode code are supported, and multithreaded applications can be debugged.</p>
+<h4 id="dalvik-debugger">Dalvik Debugger</h4>
+<p>A dedicated plugin for debugging Android applications running on the <strong>Dalvik Virtual Machine</strong>, with full source-level debugging support. It integrates with the Android Debug Bridge (<code>adb</code>) and requires the package name and activity from <code>AndroidManifest.xml</code> to launch an application.</p>
+<h4 id="remote-ios-debugger">Remote iOS Debugger</h4>
+<p>Allows debugging iOS applications from IDA by acting as a client to Apple's <code>debugserver</code>, which must already be installed on the target device. It supports both traditional iOS debugging and the newer CoreDevice approach introduced in iOS 17.</p>
+<h4 id="replayer-debugger">Replayer Debugger</h4>
+<p>A pseudo-debugger for replaying previously recorded execution traces. Traces can be recorded at instruction level, function level, or basic block level using any of IDA's supported debugger backends. The key advantage of the replayer is the ability to <strong>step backwards</strong> through a trace — the <em>Debugger → Step Back</em> command — making it significantly easier to reconstruct what happened during a specific execution.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../core/debugger/index.html"><span>Previous</span>Debugger</a><a class="pager-next" href="../../core/debugger/concepts/index.html"><span>Next</span>Concepts</a></nav>
+</main>
+<script>var DOCROOT="../../";var PAGE="core/debugger/overview.html";</script>
+<script src="../../_assets/nav.js"></script>
+</body>
+</html>

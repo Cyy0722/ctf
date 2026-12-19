@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>68HC16 Disassembler · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="68hc16-disassembler">68HC16 Disassembler</h1>
+<p>The 68HC16 is a Motorola microcontroller that is used, among other things, in the automotive industry: IDA is the most powerful disassembler for the 68HC16Y1 , 68HC16Z1, 68HC16Z3 processors and is widely used by car tuners and race teams.</p>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>RESERVED:01BC                 fcb  $D
+RESERVED:01BD                 fcb $7F ; 
+RESERVED:01BE                 fcb  $D
+RESERVED:01BF                 fcb $80 ; €
+RESERVED:01C0 ; ---------------------------------------------------------------------------
+RESERVED:01C0                 sec
+RESERVED:01C1                 stx     byte_E00
+RESERVED:01C4                 cli
+RESERVED:01C5                 nop
+RESERVED:01C6                 cli
+RESERVED:01C7                 clr     byte_E80
+RESERVED:01CA                 cli
+RESERVED:01CB                 stx     byte_F00
+RESERVED:01CE                 sei
+RESERVED:01CF                 nop
+RESERVED:01D0                 sei
+RESERVED:01D1                 clr     byte_F80
+RESERVED:01D4                 sei
+RESERVED:01D5                 stx     PORTA           ; Port A data
+RESERVED:01D8                 sba
+RESERVED:01D9                 nop
+RESERVED:01DA                 sba
+RESERVED:01DB                 clr     byte_1080
+RESERVED:01DE                 sba
+RESERVED:01DF                 stx     byte_1100
+RESERVED:01E2                 cba
+RESERVED:01E3                 nop
+RESERVED:01E4                 cba
+RESERVED:01E5                 clr     byte_1180
+RESERVED:01E8                 cba
+RESERVED:01E9                 stx     byte_1200
+RESERVED:01EC                 brset   &lt;byte_1 $12 loc_26F
+RESERVED:01F0
+RESERVED:01F0 loc_1F0:                                ; CODE XREF: RESERVED:loc_1F0↑j
+RESERVED:01F0                 brset   &lt;byte_80 $12 loc_1F0+3
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/68hc12-disassembler.html"><span>Previous</span>68HC12 Disassembler</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/68k-amiga-disassembler.html"><span>Next</span>68k Amiga Disassembler</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/68hc16-disassembler.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

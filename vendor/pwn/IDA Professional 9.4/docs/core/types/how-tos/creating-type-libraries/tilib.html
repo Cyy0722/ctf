@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TILIB · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="tilib">TILIB</h1>
+<p>TILIB is a utility to create custom type libraries for IDA Pro. Since IDA 9.1, TILIB is shipped with IDA, in the <code>tools</code> folder within the main IDA installation directory.</p>
+<p>This small utility creates type library (til) files for IDA Pro.
+Its functionality overlaps with "Parse C header file..." from IDA Pro.
+However, this utility is easier to use and provides more control
+over the output. Also, it can handle the preprocessor symbols, while
+the built-in command ignores them.</p>
+<p>The utility takes a C/C++/Obj-C header file and extracts all type information from it.
+The extracted type information is stored in an internal format as a type
+library file. Type library files can be loaded and used in IDA Pro by
+opening the Type Library Window and pressing Insert.</p>
+<h2 id="installation">Installation</h2>
+<ol>
+<li>Just copy the tilib executable file into the IDA Pro directory.</li>
+</ol>
+<p>If you prefer to keep it in another directory, you will need to
+specify the location of the ida.hlp file using the NLSPATH variable:</p>
+<div class="codehilite"><pre><span></span><code>set NLSPATH=c:\program files\ida
+</code></pre></div>
+
+<p>Please note that you do not need to define this variable if you just copy
+the tilib executable file to the IDA Pro directory.</p>
+<h2 id="usage">Usage</h2>
+<p>If started without parameters, the utility displays a short explanation.
+Below are some command line samples.</p>
+<p>Parse a header file and create a new type library:</p>
+<div class="codehilite"><pre><span></span><code>tilib -c -hinput_header_file output_til_file
+</code></pre></div>
+
+<ul>
+<li><code>-c</code> means to create a new type library</li>
+<li><code>-h</code> denotes the name of the input file to read</li>
+</ul>
+<p>If you need to parse multiple files into one type library, you may create
+a text file with #include directives and specify it as the input.</p>
+<p>TILIB can handle input files for Visual Studio, Borland, GCC out of the box.
+Please check the configuration files for them in the archive (*.cfg).</p>
+<p>If you need to fine-tune TILIB for another compiler (or unusual compiler settings),
+feel free to copy the provided configuration files and modify them.</p>
+<p>TILIB is not very good at error handling and some error messages may be quite
+unhelpful (e.g. syntax error). To alleviate this problem, use the <code>-z</code> switch.
+If this switch is specified, TILIB will create a .i file with the preprocessed
+contents. All recognized type names are prepended with @, like this: @my_type_name.</p>
+<p>In some urgent cases, the <code>-e</code> switch may be used to ignore any parsing errors.
+Please note that the problematic type definitions will be skipped in this mode.
+This switch may be used together with the -R switch to allow type redeclarations.</p>
+<p>If your input file uses another header file (e.g. windows.h), you may opt to use
+the vc6win.til file instead of parsing it again. For that, just use the <code>-b</code> switch
+and specify vc6win.til as the base til. TILIB will load the contents of the
+specified file into the memory and parse the input file. All definitions from
+windows.h, including the preprocessor definitions, will be available:</p>
+<div class="codehilite"><pre><span></span><code>tilib -c -hinput_header_file -bbase_til_file output_til_file
+</code></pre></div>
+
+<p>TILIB can also be used to list the contents of a til file:</p>
+<div class="codehilite"><pre><span></span><code>tilib -l input_til_file
+</code></pre></div>
+
+<p>If the <code>-c</code> switch is not specified, TILIB uses the specified til file as the input
+and as the output file. This mode allows you to modify existing til files.</p>
+<h2 id="how-to-create-preprocessor-macro-enums">How to create preprocessor macro enums?</h2>
+<p>TILIB can also convert selected preprocessor macros into enums. If the input file
+has lines like the following:</p>
+<div class="codehilite"><pre><span></span><code>#define MY_SYMBOL_ONE   1
+#define MY_SYMBOL_TWO   2
+#define MY_SYMBOL_THREE 3
+</code></pre></div>
+
+<p>they can be converted to enum and used in IDA Pro. This is a three step process.
+At the first step, we create a .mac file (note the <code>-M</code> switch):</p>
+<div class="codehilite"><pre><span></span><code>tilib -c -Moutput_mac_file -hinput_header_file output_til_file
+</code></pre></div>
+
+<p>The second step is to edit the generated MAC file: to remove undesired macro definitions and regroup macros if necessary. Macro group names start at the beginning of a line, symbol definitions are indented:</p>
+<div class="codehilite"><pre><span></span><code>MY_SYMBOL
+  MY_SYMBOL_ONE   1
+  MY_SYMBOL_TWO   2
+  MY_SYMBOL_THREE 3
+</code></pre></div>
+
+<p>Feel free to edit the macro file to your taste.</p>
+<p>It is also possible to describe the changes to the macro group names and rerun
+TILIB to regenerate the macro file. There are two ways to describe the changes:</p>
+<ol>
+<li>
+<p>Through the -g[nb]X:Y command-line options. If the regex X matches the macro
+   name (n) or the macro body (b), the group is set to Y. For example:</p>
+<p><code>tilib -gnFOO_:ERRORS -gbERR:ERRORS -c -Moutput_mac_file -hinput_header_file output_til_file</code></p>
+<p>with this header file:</p>
+<p>```</p>
+<h1 id="define-errx-x">define ERR(x)  x</h1>
+<h1 id="define-foo_ok-0">define FOO_OK  0</h1>
+<h1 id="define-foo_bad-1">define FOO_BAD 1</h1>
+<h1 id="define-bar_bad-err-1">define BAR_BAD ERR(-1)</h1>
+<p>```</p>
+<p>produces this macro file:</p>
+<p><code>ERRORS
+FOO_OK 0
+FOO_BAD 1
+BAR_BAD -1</code></p>
+<p>Using an empty regex will prevent the group from being created (useful when
+you want to leave a group name available from a base til).</p>
+</li>
+<li>
+<p>Adding a tilib-specific #pragma to the header files:</p>
+<p>``` </p>
+<h1 id="pragma-tilib-group-errno">pragma tilib-group ERRNO</h1>
+<p>// all macros before resetting tilib-group will be added to the ERRNO group</p>
+<h1 id="include">include <errno.h></h1>
+<h1 id="pragma-tilib-group">pragma tilib-group</h1>
+<p>```</p>
+</li>
+<li>
+<p>The third and last step is to specify the macro file as the input for TILIB:</p>
+<p><code>tilib -c -minput_mac_file -hinput_header_file output_til_file</code></p>
+</li>
+</ol>
+<p>The generated til file will have all normal type definitions and all macro
+definitions from the .mac file.</p>
+<h2 id="list-of-supported-keywords">List of supported keywords</h2>
+<p>Below is the list of supported keywords. If your header files happen to have
+an unsupported keyword, you take one of the following actions:</p>
+<ul>
+<li>edit the input files and remove the unsupported keywords</li>
+<li>use #define to replace or hide the unsupported keywords</li>
+<li>use the -D command line switch for the same purpose</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>__cdecl     do       goto      return     protected      __ptr32
+__pascal    if       long      signed     __unaligned    __ptr64
+__stdcall   _es      cpp_this  sizeof     __userpurge    __restrict
+__fastcall  _cs      void      static     _BYTE          __hidden
+__thiscall  _ss      break     struct     _WORD          __array_ptr
+__usercall  _ds      catch     switch     _DWORD         __struct_ptr
+__export    asm      class     default    _QWORD         __return_ptr
+__import    for      const     mutable    _OWORD
+__thread    int      float     private    _TBYTE
+__declspec  new      short     typedef    _UNKNOWN
+__far       try      throw     virtual    _BOOL1
+__near      auto     union     continue   _BOOL2
+__huge      bool     while     register   _BOOL4
+__int8      case     double    template   __spoils
+__int16     char     extern    unsigned   __attribute__
+__int32     else     friend    volatile   __pure
+__int64     enum     inline    interrupt  __noreturn
+__int128    flat     public    namespace  __cppobj
+</code></pre></div>
+
+<h2 id="whats-next">What's next?</h2>
+<p>Learn more about TILIB utility and check <a href="https://hex-rays.com/blog/igors-tip-of-the-week-62-creating-custom-type-libraries/">Igor's tip of the week</a> about creating custom libraries.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/types/how-tos/creating-type-libraries/clang/clang.html"><span>Previous</span>Clang</a><a class="pager-next" href="../../../../core/flirt/index.html"><span>Next</span>FLIRT</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/types/how-tos/creating-type-libraries/tilib.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

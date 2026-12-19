@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hitachi SH-4 Processor: ELF File Format · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="hitachi-sh-4-processor-elf-file-format">Hitachi SH-4 Processor : ELF File Format</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>LOAD:08041080
+LOAD:08041080 ; =============== S U B R O U T I N E =======================================
+LOAD:08041080
+LOAD:08041080
+LOAD:08041080 sub_8041080:                            ; CODE XREF: LOAD:08040F1A↑p
+LOAD:08041080                                         ; DATA XREF: LOAD:08040F18↑o ...
+LOAD:08041080                 mov.l   r8, @-r15
+LOAD:08041082                 mov.l   r9, @-r15
+LOAD:08041084                 mov.l   r10, @-r15
+LOAD:08041086                 mov.l   r14, @-r15
+LOAD:08041088                 sts.l   pr, @-r15
+LOAD:0804108A                 mov     r15, r14
+LOAD:0804108C                 mov     r4, r8
+LOAD:0804108E                 mov     r5, r10
+LOAD:08041090                 mov     r6, r9
+LOAD:08041092                 mov     #h&#39;C, r4
+LOAD:08041094                 mov.l   #malloc, r1
+LOAD:08041096                 jsr     @r1 ; malloc
+LOAD:08041098                 nop
+LOAD:0804109A                 tst     r0, r0
+LOAD:0804109C                 bf      loc_80410A4
+LOAD:0804109E                 mov     #h&#39;FFFFFFFF, r0
+LOAD:080410A0                 bra     loc_80410F6
+LOAD:080410A2                 nop
+LOAD:080410A4 ; ---------------------------------------------------------------------------
+LOAD:080410A4
+LOAD:080410A4 loc_80410A4:                            ; CODE XREF: sub_8041080+1C↑j
+LOAD:080410A4                 mov.l   r10, @(4,r0)
+LOAD:080410A6                 mov.l   r9, @(8,r0)
+LOAD:080410A8                 mov     r8, r1
+LOAD:080410AA                 add     #h&#39;40, r1 ; &#39;@&#39;
+LOAD:080410AC                 mov.l   @(h&#39;34,r1), r1
+LOAD:080410AE                 tst     r1, r1
+LOAD:080410B0                 bt      loc_80410B8
+LOAD:080410B2                 mov.l   @(8,r1), r1
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/hitachi-sh-3-processor-windows-ce-pe-format.html"><span>Previous</span>Hitachi SH-3 Processor: Windows CE PE format</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/hitachi-sh-4-processor-windows-ce-pe-file-format.html"><span>Next</span>Hitachi SH-4 Processor: Windows CE PE File Format</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/hitachi-sh-4-processor-elf-file-format.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

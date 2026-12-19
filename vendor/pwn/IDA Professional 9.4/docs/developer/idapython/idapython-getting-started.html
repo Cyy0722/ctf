@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting Started · IDA Help</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+<link rel="stylesheet" href="../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="getting-started">Getting Started</h1>
+<h2 id="getting-started-with-idapython">Getting started with IDAPython</h2>
+<h2 id="intro">Intro</h2>
+<p>This guide is designed to speed up the learning curve in IDAPython and kickstart your journey with scripting in IDA, assuming that you have already found your way around IDA and are familiar with <a href="../../getting-started/basic-usage.html">IDA basics</a>.</p>
+<h2 id="what-is-idapython-sdk">What is IDAPython SDK?</h2>
+<p>IDAPython SDK allows you to use Python code in IDA to write scripts and customize basic IDA functionality. IDAPython offers more advanced and powerful automation than the IDC language and gives you access to Python modules and native Python abilities to interact with our API.</p>
+<h2 id="where-to-find-the-idapython-sdk">Where to find the IDAPython SDK?</h2>
+<ul>
+<li><strong>IDA Pro</strong>: IDAPython SDK is shipped out-of-the-box with IDA Pro. You can find it in the <code>python</code> folder located in your IDA installation directory.</li>
+<li><strong>Other IDA Products</strong>: Check our IDA SDK <a href="https://github.com/HexRaysSA/ida-sdk">GitHub repository</a></li>
+</ul>
+<h3 id="how-is-this-guide-structured">How is this guide structured?</h3>
+<p>First, check <a href="idapython-getting-started.html#basics">basics</a> for the core concepts like common variables, then dive into our simple, short and reusable <a href="idapython-getting-started.html#code-snippets">code snippets</a> showing basic examples of commonly used functions.</p>
+<h4 id="where-can-i-find-the-complete-examples-library">Where can I find the complete examples library?</h4>
+<p>When you feel comfortable with most popular IDAPython API usage, you can delve into our set of more complex <a href="idapython-examples.html">examples</a>. The full library of our examples is shipped with your IDA instance in the python/examples folder. You can find them also in the <a href="https://github.com/HexRaysSA/IDAPython">GitHub repository</a>.</p>
+<h2 id="basics">Basics</h2>
+<h3 id="common-modules">Common modules</h3>
+<p>IDAPython API is organized in modules, however their number may be a bit overwhelming at first glance. Here's the list of modules that should catch your attention first:</p>
+<ul>
+<li><strong><code>idautils</code></strong>: This module extracts the most useful and handy functions allowing you to jump right away and interact with the disassembly without the need to scrutinize the whole IDAPython API from the start. You can find here functions to iterate through whole segments, functions (founded by IDA and also user-defined), named locations, etc.</li>
+<li><strong><code>ida_idaapi</code></strong>: The <code>ida_idaapi</code> module comes handy when you want to create custom plugins or handle events, as it gives you access to more advanced functions and allows interaction with overall system</li>
+<li><strong><code>idc</code></strong>: This module provides functions that were originally part of native IDA IDC scripting language, wrapped for use in IDAPython API. This is a great starting point if you're already familiar with IDC scripting.</li>
+<li><strong><code>ida_funcs</code></strong>: This module gives you tools to create and manipulate functions within IDA.</li>
+<li><strong><code>ida_kernwin</code></strong>: This module provides functionality to interact with IDA UI, so you can create custom dialogs and more.</li>
+</ul>
+<h3 id="common-variables-and-constants">Common variables and constants</h3>
+<p>When you start working with IDAPython, you'll realize that one of the most commonly passed variables is <code>ea</code>, which refers to the valid memory address (effective address). On the other hand, the <code>BADADDR</code> is a constant that indicates an invalid address. It is used to indicate that an operation (such as querying a function) has failed or returned an invalid result, or signify that a specific memory location is unusable. Whenever you're working with functions that return memory addresses, it's a best practice to check whether the result equals BADADDR to ensure the operation was successful.</p>
+<h2 id="code-snippets">Code snippets</h2>
+<p>Here you can check the most common functions grouped by topics and short code samples that can serve as building blocks for longer scripts. They are usually focused on performing one specific action and can be easily reusable in more complex scripts, which you can find later under examples.</p>
+<h3 id="part-1-navigating-the-disassemblyaddresses-and-names">Part 1: Navigating the disassembly—addresses and names</h3>
+<h4 id="get-the-current-address">Get the current address:**</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">ea</span> <span class="o">=</span> <span class="n">idc</span><span class="o">.</span><span class="n">here</span><span class="p">()</span>  <span class="c1"># Get the current address</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Current address: </span><span class="si">{</span><span class="nb">hex</span><span class="p">(</span><span class="n">ea</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="n">idc</span><span class="o">.</span><span class="n">get_screen_ea</span><span class="p">()</span>
+</code></pre></div>
+
+<h3 id="set-the-current-address">Set the current address</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">idc</span><span class="o">.</span><span class="n">jumpto</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">)</span>  <span class="c1"># Jump to address 0x401000</span>
+</code></pre></div>
+
+<h4 id="get-the-minimum-address-in-idb">Get the minimum address in IDB</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">idc</span><span class="o">.</span><span class="n">get_inf_attr</span><span class="p">(</span><span class="n">INF_MIN_EA</span><span class="p">)</span>
+</code></pre></div>
+
+<h4 id="get-the-maximum-address-in-idb">Get the maximum address in IDB</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">idc</span><span class="o">.</span><span class="n">get_inf_attr</span><span class="p">(</span><span class="n">INF_MAX_EA</span><span class="p">)</span>
+</code></pre></div>
+
+<h4 id="list-all-instruction-addresses">List all instruction addresses</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span> <span class="n">ea</span> <span class="ow">in</span> <span class="n">idautils</span><span class="o">.</span><span class="n">Heads</span><span class="p">():</span>
+  <span class="nb">print</span><span class="p">(</span><span class="nb">hex</span><span class="p">(</span><span class="n">ea</span><span class="p">))</span>
+</code></pre></div>
+
+<h4 id="get-the-name-associated-with-a-given-address">Get the name associated with a given address</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">ida_name</span><span class="o">.</span><span class="n">get_name</span><span class="p">(</span><span class="mh">0x100000da0</span><span class="p">)</span>
+</code></pre></div>
+
+<h4 id="get-the-address-associated-with-a-given-name">Get the address associated with a given name</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">ida_name</span><span class="o">.</span><span class="n">get_name_ea</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;_main&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="part-2-reading-and-writing-data">Part 2: Reading and Writing Data</h3>
+<h4 id="reading-bytes-and-words">Reading Bytes and Words</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">byte_value</span> <span class="o">=</span> <span class="n">idc</span><span class="o">.</span><span class="n">get_wide_byte</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">)</span>  <span class="c1"># Read a byte at address 0x401000</span>
+<span class="n">word_value</span> <span class="o">=</span> <span class="n">idc</span><span class="o">.</span><span class="n">get_wide_word</span><span class="p">(</span><span class="mh">0x401002</span><span class="p">)</span>  <span class="c1"># Read a word (2 bytes) at address 0x401002</span>
+<span class="n">dword_value</span> <span class="o">=</span> <span class="n">idc</span><span class="o">.</span><span class="n">get_wide_dword</span><span class="p">(</span><span class="mh">0x401004</span><span class="p">)</span>  <span class="c1"># Read a double word (4 bytes) at address 0x401004</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Byte: </span><span class="si">{</span><span class="n">byte_value</span><span class="si">}</span><span class="s2">, Word: </span><span class="si">{</span><span class="n">word_value</span><span class="si">}</span><span class="s2">, Dword: </span><span class="si">{</span><span class="n">dword_value</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h4 id="writing-bytes-and-words">Writing Bytes and Words</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">idc</span><span class="o">.</span><span class="n">patch_byte</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">,</span> <span class="mh">0x90</span><span class="p">)</span>  <span class="c1"># Write a byte (0x90) at address 0x401000</span>
+<span class="n">idc</span><span class="o">.</span><span class="n">patch_word</span><span class="p">(</span><span class="mh">0x401002</span><span class="p">,</span> <span class="mh">0x9090</span><span class="p">)</span>  <span class="c1"># Write a word (0x9090) at address 0x401002</span>
+<span class="n">idc</span><span class="o">.</span><span class="n">patch_dword</span><span class="p">(</span><span class="mh">0x401004</span><span class="p">,</span> <span class="mh">0x90909090</span><span class="p">)</span>  <span class="c1"># Write a double word (0x90909090) at address 0x401004</span>
+</code></pre></div>
+
+<h3 id="part-3-comments">Part 3: Comments</h3>
+<h3 id="add-a-regular-non-repeatable-or-repeatable-comment">Add a regular (non-repeatable) or repeatable comment</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">idc</span><span class="o">.</span><span class="n">set_cmt</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">,</span> <span class="s2">&quot;This is a comment&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># Add a regular comment at address 0x401000</span>
+<span class="n">idc</span><span class="o">.</span><span class="n">set_cmt</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">,</span> <span class="s2">&quot;This is a repeatable comment&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># Add a repeatable comment at address 0x401000</span>
+</code></pre></div>
+
+<h4 id="get-a-regular-comment">Get a regular comment</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">comment</span> <span class="o">=</span> <span class="n">idc</span><span class="o">.</span><span class="n">get_cmt</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># Get a regular comment at address 0x401000</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Comment: </span><span class="si">{</span><span class="n">comment</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="segments">Segments</h3>
+<h4 id="get-a-segment-name">Get a segment name</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">idc</span><span class="o">.</span><span class="n">get_segm_name</span><span class="p">(</span><span class="n">ea</span><span class="p">)</span>
+</code></pre></div>
+
+<h4 id="get-the-first-segment-address">Get the first segment address:</h4>
+<p><code>get_first_seg()</code></p>
+<h4 id="iterate-through-all-segments-and-return-segment-names">Iterate through all segments and return segment names</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span> <span class="n">seg</span> <span class="ow">in</span> <span class="n">idautils</span><span class="o">.</span><span class="n">Segments</span><span class="p">():</span> <span class="nb">print</span> <span class="p">(</span><span class="n">idc</span><span class="o">.</span><span class="n">get_segm_name</span><span class="p">(</span><span class="n">seg</span><span class="p">))</span>
+</code></pre></div>
+
+<h4 id="add-segment">Add segment</h4>
+<h3 id="part-x-functions">Part X: Functions</h3>
+<h4 id="create-and-delete-function">Create and delete function</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">idc</span><span class="o">.</span><span class="n">add_func</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">,</span> <span class="mh">0x401050</span><span class="p">)</span>  <span class="c1"># Create a function starting at 0x401000 and ending at 0x401050</span>
+<span class="n">idc</span><span class="o">.</span><span class="n">del_func</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">)</span>  <span class="c1"># Delete the function at 0x401000</span>
+</code></pre></div>
+
+<h4 id="get-the-name-of-the-function">Get the name of the function</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">get_func_name</span><span class="p">(</span><span class="n">ea</span><span class="p">)</span>
+</code></pre></div>
+
+<h4 id="iterate-through-all-functions-and-print-their-effective-addresses-and-names">Iterate through all functions and print their effective addresses and names</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span> <span class="n">func_ea</span> <span class="ow">in</span> <span class="n">idautils</span><span class="o">.</span><span class="n">Functions</span><span class="p">():</span> <span class="n">func_name</span> <span class="o">=</span> <span class="n">idc</span><span class="o">.</span><span class="n">get_func_name</span><span class="p">(</span><span class="n">func_ea</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="nb">hex</span><span class="p">(</span><span class="n">func_ea</span><span class="p">),</span> <span class="n">func_name</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="part-navigating-cross-references-xrefs">Part: Navigating cross-references (Xrefs)</h3>
+<h4 id="list-cross-references-to-an-address">List cross-references to an address</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span> <span class="n">xref</span> <span class="ow">in</span> <span class="n">idautils</span><span class="o">.</span><span class="n">XrefsTo</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Xref to 0x401000 from </span><span class="si">{</span><span class="nb">hex</span><span class="p">(</span><span class="n">xref</span><span class="o">.</span><span class="n">frm</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h4 id="list-cross-references-from-an-address">List cross-references from an address:**</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span> <span class="n">xref</span> <span class="ow">in</span> <span class="n">idautils</span><span class="o">.</span><span class="n">XrefsFrom</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Xref from 0x401000 to </span><span class="si">{</span><span class="nb">hex</span><span class="p">(</span><span class="n">xref</span><span class="o">.</span><span class="n">to</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h4 id="iterate-through-all-cross-references-to-the-specific-address-and-print-the-address-from-where-the-reference-originates">Iterate through all cross-references to the specific address and print the address from where the reference originates.</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span> <span class="n">ref</span> <span class="ow">in</span> <span class="n">idautils</span><span class="o">.</span><span class="n">XrefsTo</span><span class="p">(</span><span class="n">ea</span><span class="p">):</span>
+  <span class="nb">print</span><span class="p">(</span><span class="nb">hex</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">frm</span><span class="p">))</span>
+</code></pre></div>
+
+<h3 id="part-x-ui">Part X: UI</h3>
+<h4 id="set-background-color-of-a-function">Set background color of a function</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">set_color</span><span class="p">(</span><span class="mh">0x401000</span><span class="p">,</span> <span class="n">idc</span><span class="o">.</span><span class="n">CIC_FUNC</span><span class="p">,</span> <span class="mh">0x007fff</span><span class="p">)</span>  <span class="c1"># Set background color for the function starting at address 0x401000</span>
+</code></pre></div>
+
+<h4 id="display-a-custom-dialog">Display a custom dialog</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">ida_kernwin</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;This is a custom message dialog. Good luck with learning IDAPython API!&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="complex-script-examples">Complex script examples</h2>
+<p>If you feel more comfortable with IDAPython now, you can delve into more complex and advanced examples shipped with your IDA instance. You can find them in the <code>python/examples</code> folder where your IDA is installed or check them from our <a href="idapython-examples.html">docs</a>. These collection gathered more advanced code samples, which usually make use of more modules and APIs.</p>
+<h2 id="whats-next">What's next?</h2>
+<p>Delve into our tutorial on <a href="../../developer/idapython/how-tos/how-to-create-a-plugin.html">how to create your first custom plugin in IDAPython</a>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../developer/idapython.html"><span>Previous</span>IDAPython SDK</a><a class="pager-next" href="../../developer/idapython/idapython-examples.html"><span>Next</span>Examples</a></nav>
+</main>
+<script>var DOCROOT="../../";var PAGE="developer/idapython/idapython-getting-started.html";</script>
+<script src="../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hv Command Reference · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="hv-command-reference">hv Command Reference</h1>
+<p>This section provides a complete reference of all commands available in the HV Command Line Interface (CLI). The HV CLI is a complementary tool for Teams available out of the box in the IDA installation directory.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Configured HV credentials</li>
+</ul>
+<h3 id="sites">Sites</h3>
+<p>Commands in this section manipulate <a href="../concepts/vault/site.html">sites</a>.</p>
+<p>A user must be <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#hv-credentials">using</a> a site in order for most commands to work correctly.</p>
+<h4 id="site-add"><code>site add</code></h4>
+<p><strong>site add [-u USER] SITENAME ROOTDIR [HOST]</strong></p>
+<p>Creates a new <a href="../concepts/vault/site.html">site</a>.</p>
+<p>The specified user will be the owner of the new site. If the user is not specified, the current user will own the site. Only the site owner can use a site.</p>
+<p>Only admins can create sites for other users.</p>
+<p>To use a site, it must be specified as described in the <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#hv-credentials">credentials</a> section.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-u USER</code></td>
+<td>The user (owner) of the new site, must be an existing username. Defaults to the current user. Admins can specify a different user.</td>
+</tr>
+<tr>
+<td><code>SITENAME</code></td>
+<td>The name of the site that will be created, it must be unique (no site can already exist with that name). It must not exceed 64 characters, and it must be composed of alphanumerics or underscore or dash. The first character cannot be a digit or a dash.</td>
+</tr>
+<tr>
+<td><code>ROOTDIR</code></td>
+<td>The absolute path to the directory that will hold the vault files.</td>
+</tr>
+<tr>
+<td><code>HOST</code></td>
+<td>The computer from which the site can be used. It can be specified as an empty string. In this case the server will let the site to be used by any computer. However, since it is a safety feature that prevents from inadvertently using a site from a wrong computer, specifying an empty string is not recommended. When creating a site for the current user, the host defaults to the current computer.</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Create a new site:</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>site<span class="w"> </span>add<span class="w"> </span>alicepc<span class="w"> </span>/home/alice/vault_site
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Ensure that is exists:</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>sites
+Site<span class="w"> </span>name<span class="w"> </span>User<span class="w">  </span>Host<span class="w">     </span>Last<span class="w"> </span>Used<span class="w">  </span>Rootdir
+---------<span class="w"> </span>-----<span class="w"> </span>--------<span class="w"> </span>----------<span class="w"> </span>------------
+alicepc<span class="w">   </span>alice<span class="w"> </span>alice_PC<span class="w"> </span>Never<span class="w">     </span>/home/alice/vault_site
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Remember the new site in the registry:</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>--set<span class="w"> </span>-salicepc
+Information<span class="w"> </span>has<span class="w"> </span>been<span class="w"> </span>saved<span class="w"> </span>into<span class="w"> </span>the<span class="w"> </span>registry.
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: The new site is used in all future commands:</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>info<span class="w"> </span><span class="p">|</span>grep<span class="w"> </span>site
+Client<span class="w"> </span>site:<span class="w"> </span>alicepc
+</code></pre></div>
+
+<hr />
+<h4 id="site-del"><code>site del</code></h4>
+<p><strong>site del [-f] SITENAME</strong></p>
+<p>Deletes a site.</p>
+<p>If <code>-f</code> was passed and the site has some pending worklists, they will be deleted.</p>
+<p>This is not a reversible operation, so proceed with caution.</p>
+<p>Only admins can delete sites that belong to other users.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-f</code></td>
+<td>Force the deletion even if the site still has worklists.</td>
+</tr>
+<tr>
+<td><code>SITENAME</code></td>
+<td>Name of the site to delete.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Delete the site, forcing deletion of the site&#39;s worklists</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>site<span class="w"> </span>del<span class="w"> </span>alice_old_laptop
+<span class="s1">&#39;alice_old_laptop&#39;</span><span class="w"> </span>not<span class="w"> </span>empty
+
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>site<span class="w"> </span>del<span class="w"> </span>-f<span class="w"> </span>alice_old_laptop
+</code></pre></div>
+
+<hr />
+<h4 id="site-edit"><code>site edit</code></h4>
+<p><strong>site edit [-u USER] SITENAME ROOTDIR [HOST]</strong></p>
+<p>Edits an existing site's details, such as the <a href="../concepts/vault/site.html#root-directory">rootdir</a> and the host it is bound to.</p>
+<p>Admins can reassign a site to a new user or edit sites of other users.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-u USER</code></td>
+<td>The new user (owner) of the site, can only be different than the previous owner if the current user is admin.</td>
+</tr>
+<tr>
+<td><code>SITENAME</code></td>
+<td>The name of the site that will be edited. It must exist and be owned by the current user, unless if the current user is admin.</td>
+</tr>
+<tr>
+<td><code>ROOTDIR</code></td>
+<td>The new absolute path to the directory that will hold the site files.</td>
+</tr>
+<tr>
+<td><code>HOST</code></td>
+<td>The new hostname that will be used for the site. It can be omitted if no changes are desired.</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Change the root directory of a site:</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>site<span class="w"> </span>edit<span class="w"> </span>alicepc<span class="w"> </span>/home/alice/vault
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Transfer ownership of site &quot;local_on_shared_machine&quot; to Bob:</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>site<span class="w"> </span>edit<span class="w"> </span>-u<span class="w"> </span>bob<span class="w"> </span>local_on_shared_machine<span class="w"> </span>/home/shared/projects<span class="w"> </span>re.acme.com
+</code></pre></div>
+
+<hr />
+<h4 id="sites_1"><code>sites</code></h4>
+<p><strong>sites [SITENAME]</strong></p>
+<p>Lists all sites.</p>
+<p>Show a list of sites, and their associated information.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SITENAME</code></td>
+<td>Name of the site to show.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>sites<span class="w"> </span>
+Site<span class="w"> </span>name<span class="w">  </span>User<span class="w">   </span>Host<span class="w">       </span>Last<span class="w"> </span>Used<span class="w">  </span>Rootdir<span class="w">                </span>Cur
+----------<span class="w"> </span>------<span class="w"> </span>----------<span class="w"> </span>----------<span class="w"> </span>----------------------<span class="w"> </span>---
+alicepc<span class="w">    </span>alice<span class="w">  </span>alice_PC<span class="w">   </span><span class="m">2022</span>-06-22<span class="w"> </span>/home/alice/vault_site<span class="w">  </span>*
+joe_laptop<span class="w"> </span>joe<span class="w">    </span>ThinkPad14<span class="w"> </span><span class="m">2022</span>-05-30<span class="w"> </span>c:/work/vault
+chrispc<span class="w">    </span>chris<span class="w">  </span>chris_PC<span class="w">   </span>Never<span class="w">      </span>W:/vault
+</code></pre></div>
+
+<hr />
+<h4 id="site-filters">Site filters</h4>
+<p><strong><code>filt get</code></strong></p>
+<p><strong>filt get [-s SITENAME]</strong></p>
+<p>Displays the <a href="../concepts/vault/site.html#path-filters">filter table</a> associated with the site.</p>
+<p>Only admins can see filter tables of other users.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-s SITENAME</code></td>
+<td>The sitename whose filter table should be displayed. If omitted, defaults to the current site.</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Show the default (i.e., empty) filter table</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>filt<span class="w"> </span>get<span class="w"> </span>
+<span class="c1">##### If the site filters were not set yet, the following info will be displayed:</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>filt<span class="w"> </span>get
+<span class="c1">##### By default all vault files are visible.</span>
+<span class="c1">##### The admin can set up permissions to deny access</span>
+<span class="c1">##### to some files. The user too can set up filter</span>
+<span class="c1">##### patterns to make some files invisible. For that,</span>
+<span class="c1">##### each site has a user-controlled filter table.</span>
+<span class="c1">#####</span>
+<span class="c1">##### The below table controls vault file visibility.</span>
+<span class="c1">##### The table is scanned from the beginning to the end.</span>
+<span class="c1">##### Lines starting with &#39;!&#39; hide the matching files.</span>
+<span class="c1">##### Other lines make the matching files visible.</span>
+<span class="c1">##### If the first line starts with &#39;!&#39;, all files are</span>
+<span class="c1">##### visible by default. Otherwise, all files are</span>
+<span class="c1">##### invisible by default.</span>
+<span class="c1"># Example: !*.mov will hide all *.mov files.</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Set site filters from the standard input:</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>filt<span class="w"> </span><span class="nb">set</span>
+/work/research/
+&lt;Ctrl-D&gt;
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Verify the new filters:</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>filt<span class="w"> </span>get<span class="w"> </span>
+/work/research/
+<span class="c1">##### The files outside of /work/research/ are not visible anymore</span>
+</code></pre></div>
+
+<hr />
+<p><strong><code>filt set</code></strong></p>
+<p><strong>filt set [-s SITENAME] [@file]</strong></p>
+<p>Sets the <a href="../concepts/vault/site.html#path-filters">filter table</a> associated to the site, either interactively or from @file.</p>
+<p>Information about the format of site filters can be retrieved by issuing the <a href="hv-commands.html#site-filters">filt get</a> command.</p>
+<p>Only admins can modify filter tables of other users.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-s SITENAME</code></td>
+<td>The sitename whose filter table should be set. If omitted, defaults to current site.</td>
+</tr>
+<tr>
+<td><code>@file</code></td>
+<td>File containing the new table.</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Make everything in the current site hidden, but `.bak` files</span>
+alice@alice_PC$<span class="w"> </span><span class="nb">echo</span><span class="w"> </span>*.bak<span class="w"> </span><span class="p">|</span><span class="w"> </span>hv<span class="w"> </span>filt<span class="w"> </span><span class="nb">set</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Set site filters, from a file</span>
+alice@alice_PC$<span class="w"> </span>cat<span class="w"> </span>@tablefile
+*.idb
+*.exe
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>filt<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-s<span class="w"> </span>site1<span class="w"> </span>@tablefile
+</code></pre></div>
+
+<hr />
+<h3 id="file-manipulation">File manipulation</h3>
+<h4 id="add"><code>add</code></h4>
+<p><strong>add [-s] [-w WORKLIST_ID]</strong> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH_PATTERN...</strong></a></p>
+<p>Adds new file(s) to a worklist.</p>
+<p>Issuing this command will not upload the file(s) to the server right away: the new file name(s) will be placed into a worklist, which then needs to be <a href="hv-commands.html#committing-a-worklist-to-the-server">committed</a> to the server. Once a worklist is committed, its files will be available to other users.</p>
+<p>The specified file(s) are not required to exist, it is possible to add a file that does not exist yet.</p>
+<p>The files must be inside the site's <a href="../concepts/vault/site.html#root-directory">rootdir</a>.</p>
+<p>The files will be filtered using <a href="../concepts/vault/hvignore.html">hvignore</a> rules.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-s</code></td>
+<td>Silent mode; do not output any messages.</td>
+</tr>
+<tr>
+<td><code>-w WORKLIST_ID</code></td>
+<td>The id of the worklist that the file(s) will be added to. If omitted, defaults to worklist 1.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH_PATTERN...</a></td>
+<td>Local path to file(s) to add to the vault.</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>add<span class="w"> </span>new.idb
+ok<span class="w"> </span>added<span class="w"> </span><span class="s1">&#39;//new.idb&#39;</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: add files to worklist 2</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>add<span class="w"> </span>-w<span class="w"> </span><span class="m">2</span><span class="w"> </span>cuda_demo_suite/*
+ok<span class="w"> </span>added<span class="w"> </span><span class="s1">&#39;//cuda_demo_suite/bandwidthTest&#39;</span>
+ok<span class="w"> </span>added<span class="w"> </span><span class="s1">&#39;//cuda_demo_suite/busGrind&#39;</span>
+ok<span class="w"> </span>added<span class="w"> </span><span class="s1">&#39;//cuda_demo_suite/deviceQuery&#39;</span>
+ok<span class="w"> </span>added<span class="w"> </span><span class="s1">&#39;//cuda_demo_suite/nbody&#39;</span>
+ok<span class="w"> </span>added<span class="w"> </span><span class="s1">&#39;//cuda_demo_suite/nbody_data_files/nbody_galaxy_20K.bin&#39;</span>
+ok<span class="w"> </span>added<span class="w"> </span><span class="s1">&#39;//cuda_demo_suite/oceanFFT&#39;</span>
+ok<span class="w"> </span>added<span class="w"> </span><span class="s1">&#39;//cuda_demo_suite/oceanFFT_data_files/ocean.frag&#39;</span>
+ok<span class="w"> </span>added<span class="w"> </span><span class="s1">&#39;//cuda_demo_suite/oceanFFT_data_files/ocean.vert&#39;</span>
+ok<span class="w"> </span>added<span class="w"> </span><span class="s1">&#39;//cuda_demo_suite/oceanFFT_data_files/ref_slopeShading.bin&#39;</span>
+ok<span class="w"> </span>added<span class="w"> </span><span class="s1">&#39;//cuda_demo_suite/oceanFFT_data_files/ref_spatialDomain.bin&#39;</span>
+ok<span class="w"> </span>added<span class="w"> </span><span class="s1">&#39;//cuda_demo_suite/randomFog&#39;</span>
+ok<span class="w"> </span>added<span class="w"> </span><span class="s1">&#39;//cuda_demo_suite/randomFog_data_files/ref_randomFog.bin&#39;</span>
+ok<span class="w"> </span>added<span class="w"> </span><span class="s1">&#39;//cuda_demo_suite/vectorAdd&#39;</span>
+</code></pre></div>
+
+<hr />
+<h4 id="copy"><code>copy</code></h4>
+<p><strong>copy [-s] [-w WORKLIST_ID]</strong> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>SRC_PATH</strong></a> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>DST_PATH</strong></a></p>
+<p>Makes a copy of vault file(s).</p>
+<p>This command creates a copy of the original file at the requested destination, and place the new file into a worklist. Once the worklist is committed, the new file will be visible to other users.</p>
+<p>NOTE: The source file will be downloaded from the server to the new file. If the source file was modified locally, those modifications won't be part of the copy. This implies that if a file has just been <a href="hv-commands.html#add">added</a> to the the vault server but not committed yet, it can't be copied because it does not exist on the server yet.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-s</code></td>
+<td>Silent mode; do not output any messages.</td>
+</tr>
+<tr>
+<td><code>-w WORKLIST_ID</code></td>
+<td>The id of the worklist that the files will be added to. If omitted, defaults to worklist 1.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">SRC_PATH</a></td>
+<td>The source path.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">DST_PATH</a></td>
+<td>The destination path.</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Copy `newfile` into the `rust_samples` subdirectory. The worklist #2 will hold the change.</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>copy<span class="w"> </span>-w<span class="w"> </span><span class="m">2</span><span class="w"> </span>newfile<span class="w"> </span>rust_samples/newfile
+ok<span class="w"> </span>copied<span class="w"> </span><span class="s1">&#39;//newfile#1&#39;</span><span class="w"> </span>to<span class="w"> </span><span class="s1">&#39;//rust_samples/newfile&#39;</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Copy an entire subdirectory (note the trailing slash at the destination):</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>copy<span class="w"> </span>source_subdir/<span class="w"> </span>destination/subdir/
+ok<span class="w"> </span>copied<span class="w"> </span><span class="s1">&#39;//source_subdir/aaa/sample.idb#1&#39;</span><span class="w"> </span>to<span class="w"> </span><span class="s1">&#39;//destination/subdir/aaa/sample.idb&#39;</span>
+ok<span class="w"> </span>copied<span class="w"> </span><span class="s1">&#39;//source_subdir/common.idb#1&#39;</span><span class="w"> </span>to<span class="w"> </span><span class="s1">&#39;//destination/subdir/common.idb&#39;</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Copy a subdirectory without recursion:</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>copy<span class="w"> </span>source_subdir/*<span class="w"> </span>destination/subdir/
+ok<span class="w"> </span>copied<span class="w"> </span><span class="s1">&#39;//source_subdir/common.idb#1&#39;</span><span class="w"> </span>to<span class="w"> </span><span class="s1">&#39;//destination/subdir/common.idb&#39;</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Copy a file that was just added but not yet committed, it will fail:</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>add<span class="w"> </span>test.text
+ok<span class="w"> </span>added<span class="w"> </span><span class="s1">&#39;//test.text&#39;</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>copy<span class="w"> </span>test.text<span class="w"> </span>test.text.copy
+no<span class="w"> </span>matching<span class="w"> </span>files<span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s1">&#39;//test.text&#39;</span>
+</code></pre></div>
+
+<hr />
+<h4 id="move"><code>move</code></h4>
+<p><strong>move [-s] [-w WORKLIST_ID]</strong> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>SRC_PATH</strong></a> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>DST_PATH</strong></a></p>
+<p>Opens tracked file(s) for moving/renaming.</p>
+<p>This is similar to performing a <a href="hv-commands.html#copy">copy</a>, followed by a <a href="hv-commands.html#del">del</a>: the new file will be checked out for copy while the original file will be checked out for deletion.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-s</code></td>
+<td>Silent mode; do not output any messages.</td>
+</tr>
+<tr>
+<td><code>-w WORKLIST_ID</code></td>
+<td>The id of the worklist that the file(s) will be added to. If omitted, defaults to the worklist 1.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">SRC_PATH</a></td>
+<td>The source path.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">DST_PATH</a></td>
+<td>The destination path.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>move<span class="w"> </span>//VxWorks/CP05x/info.txt<span class="w"> </span>//VxWorks/CP05x/info.md
+ok<span class="w"> </span>moved<span class="w"> </span><span class="s1">&#39;//VxWorks/CP05x/info.txt#1&#39;</span><span class="w"> </span>to<span class="w"> </span><span class="s1">&#39;//VxWorks/CP05x/info.md&#39;</span>
+
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>wk<span class="w"> </span>show<span class="w"> </span><span class="m">1</span>
+WL<span class="w"> </span><span class="m">1</span><span class="w"> </span>copy<span class="w"> </span>//VxWorks/CP05x/info.md#0
+WL<span class="w"> </span><span class="m">1</span><span class="w"> </span>del<span class="w">  </span>//VxWorks/CP05x/info.txt#1
+
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>edit<span class="w"> </span>//VxWorks/CP05x/info.txt
+file<span class="w"> </span><span class="s1">&#39;//VxWorks/CP05x/info.txt&#39;</span><span class="w"> </span>is<span class="w"> </span>already<span class="w"> </span>checked<span class="w"> </span>out
+</code></pre></div>
+
+<hr />
+<h4 id="del"><code>del</code></h4>
+<p><strong>del [-s] [-w WORKLIST_ID]</strong> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH_PATTERN...</strong></a></p>
+<p>Opens tracked file(s) for deletion, adding them to a worklist.</p>
+<p>Once the worklist is committed, the file(s) won't be tracked anymore by the the vault server, and will be removed from the local filesystem.</p>
+<p>NOTE: That this does not remove all revisions of the file on the server: that is the role of the <a href="hv-commands.html#others">purge</a> command.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-s</code></td>
+<td>Silent mode; do not output any messages.</td>
+</tr>
+<tr>
+<td><code>-w WORKLIST_ID</code></td>
+<td>The id of the worklist that the file(s) will be added to. If omitted, defaults to worklist 1.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH_PATTERN...</a></td>
+<td>Vault path of file(s) to delete.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>ls<span class="w"> </span>/path/to/site_rootdir/cat
+/path/to/site_rootdir/cat
+
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>del<span class="w"> </span>-w2<span class="w"> </span>cat
+ok<span class="w"> </span>checked<span class="w"> </span>out<span class="w"> </span><span class="s1">&#39;//cat&#39;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s1">&#39;del&#39;</span><span class="w"> </span><span class="o">(</span>worklist<span class="w"> </span><span class="m">2</span><span class="o">)</span>
+
+alice@alice_PC$<span class="w"> </span>ls<span class="w"> </span>/path/to/site_rootdir/cat
+/path/to/site_rootdir/cat
+
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>commit<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="s2">&quot;Deleted &#39;cat&#39;&quot;</span>
+ok<span class="w"> </span>commit<span class="w"> </span><span class="c1">#39 completed</span>
+
+alice@alice_PC$<span class="w"> </span>ls<span class="w"> </span>/path/to/site_rootdir/cat
+ls:<span class="w"> </span>cannot<span class="w"> </span>access<span class="w"> </span><span class="s1">&#39;/path/to/site/rootdir/cat&#39;</span>:<span class="w"> </span>No<span class="w"> </span>such<span class="w"> </span>file<span class="w"> </span>or<span class="w"> </span>directory
+</code></pre></div>
+
+<hr />
+<h4 id="edit"><code>edit</code></h4>
+<p><strong>edit [-s] [-w WORKLIST_ID]</strong> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH_PATTERN...</strong></a></p>
+<p>Opens tracked file(s) for edit, adding them to a worklist.</p>
+<p>This command is used to instruct the the vault server that we will be working on files, so that it knows what revision of the file(s) that work will be based on and so later <a href="hv-commands.html#diff">diff</a> or <a href="hv-commands.html#resolve">resolve</a> commands can work correctly.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-s</code></td>
+<td>Silent mode; do not output any messages.</td>
+</tr>
+<tr>
+<td><code>-w WORKLIST_ID</code></td>
+<td>The id of the worklist that the file(s) will be added to. If omitted, defaults to worklist 1.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH_PATTERN...</a></td>
+<td>Vault path of file(s) to checkout for edit.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>edit<span class="w"> </span>cat.i64
+ok<span class="w"> </span>checked<span class="w"> </span>out<span class="w"> </span><span class="s1">&#39;//cat.i64&#39;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s1">&#39;edit&#39;</span><span class="w"> </span><span class="o">(</span>worklist<span class="w"> </span><span class="m">1</span><span class="o">)</span>
+
+<span class="o">(</span>...do<span class="w"> </span>some<span class="w"> </span>work...<span class="o">)</span>
+
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>commit<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="s2">&quot;Analyzed &#39;main&#39; function&quot;</span>
+ok<span class="w"> </span>commit<span class="w"> </span><span class="c1">#12 completed</span>
+</code></pre></div>
+
+<hr />
+<h4 id="scan"><code>scan</code></h4>
+<p><strong>scan [-a] [-e] [-d] [-s] [</strong><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH_PATTERN...</strong></a><strong>]</strong></p>
+<p>Reconciles the contents of the current directory (or the one(s) provided) on the local filesystem, with those of the corresponding path(s) on the server.</p>
+<p>This command will recursively look for:</p>
+<ul>
+<li>new files (if <code>-a</code> is provided)</li>
+<li>deleted files (if <code>-d</code> is provided)</li>
+<li>modified files (if <code>-e</code> is provided)</li>
+</ul>
+<p>If any is found will create a new worklist and, add those for addition/deletion/modification.</p>
+<p>This command is particularly useful if the user didn't have access to the server at a time it was necessary (e.g., to issue an <a href="hv-commands.html#edit">edit</a> command, while flying across the Atlantic.) Users can still get work done in such cases, and once they gain access to the server again, issue a <a href="hv-commands.html#scan">scan</a> to commit the changes.</p>
+<p>NOTE: The <code>-e</code> option causes the <a href="hv-commands.html#scan">scan</a> command to compute checksums of the local files, in order to compare them against those known to the server, in order to spot modifications.</p>
+<p>NOTE: If no options were given, defaults to <code>-e -d</code>.</p>
+<p>The files found by the <code>scan</code> command will be filtered by <a href="../concepts/vault/hvignore.html">hvignore</a>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-a</code></td>
+<td>Checkout for add files that are present only on the client side.</td>
+</tr>
+<tr>
+<td><code>-e</code></td>
+<td>Checkout for edit files that are present on both the vault and the client side but differ.</td>
+</tr>
+<tr>
+<td><code>-d</code></td>
+<td>Checkout for delete files that are present only on the server side.</td>
+</tr>
+<tr>
+<td><code>-s</code></td>
+<td>Silent mode; do not output any messages.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH_PATTERN...</a></td>
+<td>Local path of file(s) to scan, if omitted defaults to current directory.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>scan<span class="w"> </span>-a<span class="w"> </span>-e<span class="w"> </span>-d<span class="w"> </span>//
+added<span class="w"> </span>worklist<span class="w"> </span><span class="m">3</span>
+checked<span class="w"> </span>out<span class="w"> </span><span class="s1">&#39;//afile&#39;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s1">&#39;del&#39;</span><span class="w"> </span><span class="o">(</span>worklist<span class="w"> </span><span class="m">3</span><span class="o">)</span>
+checked<span class="w"> </span>out<span class="w"> </span><span class="s1">&#39;//Win32.Emotet/29D6161522C7F7F21B35401907C702BDDB05ED47.bin.i64&#39;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s1">&#39;edit&#39;</span><span class="w"> </span><span class="o">(</span>worklist<span class="w"> </span><span class="m">3</span><span class="o">)</span>
+</code></pre></div>
+
+<hr />
+<h3 id="working-with-worklists">Working with worklists</h3>
+<h4 id="worklists"><code>worklists</code></h4>
+<p><strong>worklists [WORKLIST_ID] [USER]</strong></p>
+<p>Lists information about worklists.</p>
+<p>Show a (possibly filtered) list of pending worklists, and their metadata:</p>
+<ul>
+<li>the timestamp of when they were last changed</li>
+<li>the number of files they contain</li>
+<li>the owner</li>
+<li>the site</li>
+<li>their description</li>
+</ul>
+<p>See also <a href="hv-commands.html#worklist-show">worklist show</a></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WORKLIST_ID</code></td>
+<td>Restrict to the provided worklist, defaults to showing all worklists.</td>
+</tr>
+<tr>
+<td><code>USER</code></td>
+<td>Restrict to user USER, defaults to the current user.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>worklists<span class="w"> </span>
+WL<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="m">2022</span>-06-27<span class="w"> </span><span class="m">17</span>:24:51<span class="w"> </span><span class="m">2</span><span class="w"> </span>files<span class="p">;</span><span class="w"> </span><span class="nv">$USER</span>@<span class="nv">$ALICE_SITE</span><span class="w"> </span>More<span class="w"> </span>work<span class="w"> </span>on<span class="w"> </span>L30DS2<span class="w"> </span>firmware
+</code></pre></div>
+
+<hr />
+<h4 id="manipulating-a-worklist">Manipulating a worklist</h4>
+<p>The following <code>worklist</code> commands will also work with the shorter <code>wk</code> alias.</p>
+<p><strong><code>worklist add</code></strong></p>
+<p><strong>worklist add DESCRIPTION</strong></p>
+<p>Creates a new worklist, with the provided description.</p>
+<p>The worklist will initially be empty, and assigned a free ID.</p>
+<p>Files can be associated to that new worklist when they are marked for <a href="hv-commands.html#add">addition</a>, <a href="hv-commands.html#del">deletion</a>, or <a href="hv-commands.html#edit">edition</a>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DESCRIPTION</code></td>
+<td>The description of the new worklist.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>worklist<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;Working on the &#39;TMutexLocker&#39; vtable&quot;</span>
+added<span class="w"> </span>worklist<span class="w"> </span><span class="m">3</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>edit<span class="w"> </span>-w<span class="w"> </span><span class="m">3</span><span class="w"> </span>//cppobj*
+ok<span class="w"> </span>checked<span class="w"> </span>out<span class="w"> </span><span class="s1">&#39;//cppobj_virtcall.i64&#39;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s1">&#39;edit&#39;</span><span class="w"> </span><span class="o">(</span>worklist<span class="w"> </span><span class="m">3</span><span class="o">)</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>worklist<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;vm2vm: WIP&quot;</span>
+added<span class="w"> </span>worklist<span class="w"> </span><span class="m">4</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>edit<span class="w"> </span>-w<span class="w"> </span><span class="m">4</span><span class="w"> </span>//REsearch/*
+ok<span class="w"> </span>checked<span class="w"> </span>out<span class="w"> </span><span class="s1">&#39;//REsearch/vm2vm.exe&#39;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s1">&#39;edit&#39;</span><span class="w"> </span><span class="o">(</span>worklist<span class="w"> </span><span class="m">4</span><span class="o">)</span>
+ok<span class="w"> </span>checked<span class="w"> </span>out<span class="w"> </span><span class="s1">&#39;//REsearch/vm2vm.i64&#39;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s1">&#39;edit&#39;</span><span class="w"> </span><span class="o">(</span>worklist<span class="w"> </span><span class="m">4</span><span class="o">)</span>
+</code></pre></div>
+
+<hr />
+<p><strong><code>worklist show</code></strong></p>
+<p><strong>worklist show [-s SITE] [-u USER] [WORKLIST_ID]</strong></p>
+<p>Lists worklist contents.</p>
+<p>Show a list of files opened for editing, addition or deletion, and their associated worklist(s).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-s SITE</code></td>
+<td>Restrict to site SITE. If omitted, defaults to the current site.</td>
+</tr>
+<tr>
+<td><code>-u USER</code></td>
+<td>Restrict to user USER. If omitted, defaults to the current user.</td>
+</tr>
+<tr>
+<td><code>WORKLIST_ID</code></td>
+<td>Restrict to the provided worklist, defaults to showing all worklists.</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>worklist<span class="w"> </span>show<span class="w"> </span><span class="m">3</span>
+WL<span class="w"> </span><span class="m">3</span><span class="w"> </span>edit<span class="w"> </span>//cppobj_virtcall.i64#9
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>worklist<span class="w"> </span>show<span class="w"> </span><span class="m">4</span>
+WL<span class="w"> </span><span class="m">4</span><span class="w"> </span>edit<span class="w"> </span>//REsearch/vm2vm.exe#1
+WL<span class="w"> </span><span class="m">4</span><span class="w"> </span>edit<span class="w"> </span>//REsearch/vm2vm.i64#1
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>worklist<span class="w"> </span>show<span class="w"> </span>
+WL<span class="w"> </span><span class="m">4</span><span class="w"> </span>edit<span class="w"> </span>//REsearch/vm2vm.exe#1
+WL<span class="w"> </span><span class="m">4</span><span class="w"> </span>edit<span class="w"> </span>//REsearch/vm2vm.i64#1
+WL<span class="w"> </span><span class="m">3</span><span class="w"> </span>edit<span class="w"> </span>//cppobj_virtcall.i64#9
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Show the worklist contents of another user</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>worklist<span class="w"> </span>show<span class="w"> </span>-u<span class="w"> </span>ted
+WL<span class="w"> </span><span class="m">4</span><span class="w"> </span>edit<span class="w"> </span>//malware/unk_2022#1/6<span class="w"> </span><span class="nv">SITE</span><span class="o">=</span>ted_laptop
+WL<span class="w"> </span><span class="m">2</span><span class="w"> </span>copy<span class="w"> </span>//docs/onboarding.md#0<span class="w"> </span><span class="nv">SITE</span><span class="o">=</span>TEDPC
+WL<span class="w"> </span><span class="m">1</span><span class="w"> </span>del<span class="w">  </span>//ida64.i64#6<span class="w"> </span><span class="nv">SITE</span><span class="o">=</span>TEDPC
+</code></pre></div>
+
+<hr />
+<p><strong><code>worklist edit</code></strong></p>
+<p><strong>worklist edit WORKLIST_ID DESCRIPTION</strong></p>
+<p>Edits a worklist description.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WORKLIST_ID</code></td>
+<td>The worklist to modify.</td>
+</tr>
+<tr>
+<td><code>DESCRIPTION</code></td>
+<td>The new description for the worklist.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: change description of worklist 4</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>worklist<span class="w"> </span>edit<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="s2">&quot;vm2vm: resolved all offsets in &#39;main&#39; function&quot;</span>
+</code></pre></div>
+
+<hr />
+<p><strong><code>worklist del</code></strong></p>
+<p><strong>worklist del WORKLIST_ID</strong></p>
+<p>Deletes a worklist.</p>
+<p>This command will only succeed if the worklist is currently empty.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WORKLIST_ID</code></td>
+<td>The worklist to delete.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>worklist<span class="w"> </span>del<span class="w"> </span><span class="m">3</span>
+worklist<span class="w"> </span><span class="m">3</span><span class="w"> </span>is<span class="w"> </span>not<span class="w"> </span>empty
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>revert<span class="w"> </span>//cppobj*
+ok<span class="w"> </span>reverted<span class="w"> </span>//cppobj_virtcall.i64
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>worklist<span class="w"> </span>del<span class="w"> </span><span class="m">3</span>
+</code></pre></div>
+
+<hr />
+<h4 id="committing-a-worklist-to-the-server">Committing a worklist to the server</h4>
+<p><strong><code>commit</code></strong></p>
+<p><strong>commit [-f] [-s] WORKLIST_ID [DESCRIPTION]</strong></p>
+<p>Commits files to the vault (push).</p>
+<p>This command uploads files from the local computer to the vault.</p>
+<p>After a successful commit, the modifications made to the files contained in the worklist will be made available for other users.</p>
+<p>A commit may fail if another user uploaded another revision of the changed files meanwhile. In this case <a href="hv-commands.html#syncing-files-resolving-and-reverting">resolve</a> is necessary to merge the changes.</p>
+<p>If the worklist does not yet have a proper description, the DESCRIPTION is mandatory.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-f</code></td>
+<td>Force commit of unchanged files.</td>
+</tr>
+<tr>
+<td><code>-s</code></td>
+<td>Silent mode; do not output any messages.</td>
+</tr>
+<tr>
+<td><code>WORKLIST_ID</code></td>
+<td>The id of the worklist to commit to the vault.</td>
+</tr>
+<tr>
+<td><code>DESCRIPTION</code></td>
+<td>A description for the commit.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>commit<span class="w"> </span><span class="m">1</span>
+worklist<span class="w"> </span><span class="m">1</span><span class="w"> </span>has<span class="w"> </span>empty<span class="w"> </span>description
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>commit<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="s2">&quot;more samples&quot;</span>
+ok<span class="w"> </span>accepted<span class="w"> </span>//newfile#1<span class="w"> </span><span class="o">(</span><span class="m">5</span><span class="w"> </span>bytes<span class="o">)</span>
+ok<span class="w"> </span>commit<span class="w"> </span><span class="c1">#2 completed</span>
+</code></pre></div>
+
+<hr />
+<h4 id="syncing-files-resolving-reverting">Syncing files, resolving &amp; reverting</h4>
+<p><strong><code>sync</code></strong></p>
+<p><strong>sync [-f] [-p] [-s] [@COMMIT_ID] [</strong><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH_PATTERN[=REVISION]</strong></a><strong>...]</strong></p>
+<p>Downloads the requested revisions of the files from the server, and stores them on the local filesystem.</p>
+<p>NOTE: If no paths are provided, all files from the server will be retrieved.</p>
+<p>Requires that a site to be currently selected.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-f</code></td>
+<td>Force sync. This will force a download of the files, even when the server thinks the client has the desired revision. This is a dangerous operation: any modification made to local files will be lost.</td>
+</tr>
+<tr>
+<td><code>-p</code></td>
+<td>The server will perform sync without really transferring files. This options is useful if the local files are already in sync but the server has stale info about them.</td>
+</tr>
+<tr>
+<td><code>-s</code></td>
+<td>Silent mode; do not output any messages.</td>
+</tr>
+<tr>
+<td><code>@COMMIT_ID</code></td>
+<td>Sync to state right after <code>COMMIT_ID</code> was committed, cannot be used with <code>=REVISION</code>.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH_PATTERN[=REVISION]</a>...</td>
+<td>Vault path of file(s) to sync, if path is omitted, defaults to current directory, if no revision is specified, defaults to last revision available on vault (<code>#^</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Sync all</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>sync<span class="w"> </span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Sync only the specified subtree</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>sync<span class="w"> </span>-f<span class="w"> </span>//work/ds1_10
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Sync a file to specific revision</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>sync<span class="w"> </span>//malware/Trojan.Shylock.Skype/D57D.i64#1
+ok<span class="w"> </span>synced<span class="w"> </span>//malware/Trojan.Shylock.Skype/D57D.i64#1<span class="w"> </span><span class="o">(</span><span class="m">4374263</span><span class="w"> </span>bytes<span class="o">)</span>
+ok<span class="w"> </span>sync<span class="w"> </span>completed
+</code></pre></div>
+
+<hr />
+<p><strong><code>resolve</code></strong></p>
+<p><strong>resolve METHOD</strong> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH_PATTERN</strong></a></p>
+<p>Resolves conflicts in a file, using the specified <a href="../how-tos/working-with-vault/resolving-conflicts.html">strategy</a>.</p>
+<p>After the strategy is successfully applied and the local file has incorporated both the "local" and "remote" changes, it will be ready to be committed.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>METHOD</code></td>
+<td>One of "auto", "lmerge", "rmerge", "manual", "local" or "remote".</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH_PATTERN</a></td>
+<td>Vault path of file(s) to resolve.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>resolve<span class="w"> </span>lmerge<span class="w"> </span>depot/file1.txt
+</code></pre></div>
+
+<hr />
+<p><strong><code>revert</code></strong></p>
+<p><strong>revert [-a] [-p] [-s]</strong> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH_PATTERN...</strong></a></p>
+<p>Reverts opened files to their current revisions.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-a</code></td>
+<td>Revert only unchanged files.</td>
+</tr>
+<tr>
+<td><code>-p</code></td>
+<td>The server will revert the files without transferring files.</td>
+</tr>
+<tr>
+<td><code>-s</code></td>
+<td>Silent mode; do not output any messages. This options is useful if the local files are already in sync but the server has stale info about them.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH_PATTERN...</a></td>
+<td>Vault path of file(s) to revert.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>revert<span class="w"> </span>-a<span class="w"> </span>//
+ok<span class="w"> </span>reverted<span class="w"> </span>//Win32.Emotet/29D6161522C7F7F21B35401907C702BDDB05ED47.bin
+ok<span class="w"> </span>reverted<span class="w"> </span>//Win32.Emotet/29D6161522C7F7F21B35401907C702BDDB05ED47.bin.asm
+ok<span class="w"> </span>reverted<span class="w"> </span>//Win32.Emotet/29D6161522C7F7F21B35401907C702BDDB05ED47.bin.log
+</code></pre></div>
+
+<hr />
+<p><strong><code>migrate</code></strong></p>
+<p><strong>migrate [-s]</strong> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH_PATTERN...</strong></a> <strong>WORKLIST_ID</strong></p>
+<p>Moves opened files between worklists.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-s</code></td>
+<td>Silent Mode; do not output any messages.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH_PATTERN...</a></td>
+<td>Vault path of file(s) to move.</td>
+</tr>
+<tr>
+<td><code>WORKLIST_ID</code></td>
+<td>The id of the worklist to move the files to, the worklist must already exist.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>migrate<span class="w"> </span>afile<span class="w"> </span>subdir/for/fred/interfaces<span class="w"> </span><span class="m">3</span>
+ok<span class="w"> </span>migrated<span class="w"> </span>//afile#1<span class="w"> </span>to<span class="w"> </span>worklist<span class="w"> </span><span class="m">3</span>
+ok<span class="w"> </span>migrated<span class="w"> </span>//subdir/for/fred/interfaces#0<span class="w"> </span>to<span class="w"> </span>worklist<span class="w"> </span><span class="m">3</span>
+</code></pre></div>
+
+<hr />
+<h3 id="various-information">Various information</h3>
+<h4 id="files"><code>files</code></h4>
+<p><strong>files [-d] [-s] [</strong><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH_PATTERN_OR_SUBSTRING[=REVISION]</strong></a><strong>...]</strong></p>
+<p>Displays the list of the files present in the vault.</p>
+<p>The command will collect files from the vault (that match the selection) and display for each file:</p>
+<ul>
+<li>the file path</li>
+<li>the revision</li>
+<li>the file size if it hasn't been deleted</li>
+<li>the last commit id</li>
+<li>the last action</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-d</code></td>
+<td>Include deleted files.</td>
+</tr>
+<tr>
+<td><code>-s</code></td>
+<td>Search for substring instead of using a path.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH_PATTERN_OR_SUBSTRING[=REVISION]</a>...</td>
+<td>Vault path of file(s) to include in search or substring to search for if <code>-s</code>. If revision is not specified, defaults to current revision (<code>#=</code>). If no path is specified, defaults to the root directory of the vault.</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>files<span class="w"> </span>-d<span class="w"> </span>//malware/Ransomware.WannaCry
+//malware/Ransomware.WannaCry/ed01ebfbc9eb5bbea545af4d01bf5f1071661840480439c6e5babe8e080e41aa.exe#1<span class="w"> </span><span class="o">(</span>size<span class="w"> </span><span class="m">3514368</span><span class="w"> </span>CL1/add<span class="o">)</span>
+//malware/Ransomware.WannaCry/ed01ebfbc9eb5bbea545af4d01bf5f1071661840480439c6e5babe8e080e41aa.exe.asm#2<span class="w"> </span><span class="o">(</span>CL2/del<span class="o">)</span>
+//malware/Ransomware.WannaCry/ed01ebfbc9eb5bbea545af4d01bf5f1071661840480439c6e5babe8e080e41aa.exe.i64#1<span class="w"> </span><span class="o">(</span>size<span class="w"> </span><span class="m">838724</span><span class="w"> </span>CL1/add<span class="o">)</span>
+//malware/Ransomware.WannaCry/ed01ebfbc9eb5bbea545af4d01bf5f1071661840480439c6e5babe8e080e41aa.exe.log#2<span class="w"> </span><span class="o">(</span>CL2/del<span class="o">)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>files<span class="w"> </span>-s<span class="w"> </span>i64
+//malware/EquationGroup.GrayFish/GrayFish_9B1CA66AAB784DC5F1DFE635D8F8A904.i64#1<span class="w"> </span><span class="o">(</span>size<span class="w"> </span><span class="m">2929035</span><span class="w"> </span>CL1/add<span class="o">)</span>
+//malware/Ransomware.WannaCry/ed01ebfbc9eb5bbea545af4d01bf5f1071661840480439c6e5babe8e080e41aa.exe.i64#1<span class="w"> </span><span class="o">(</span>size<span class="w"> </span><span class="m">838724</span><span class="w"> </span>CL1/add<span class="o">)</span>
+//malware/Trojan.Ransom.Petya/eefa052da01c3faa1d1f516ddfefa8ceb8a5185bb9b5368142ffdf839aea4506.i64#1<span class="w"> </span><span class="o">(</span>size<span class="w"> </span><span class="m">4535045</span><span class="w"> </span>CL1/add<span class="o">)</span>
+//malware/Trojan.Shylock.Skype/Shylock-skype_8FBEB78B06985C3188562E2F1B82D57D.i64#1<span class="w"> </span><span class="o">(</span>size<span class="w"> </span><span class="m">4374263</span><span class="w"> </span>CL1/add<span class="o">)</span>
+//malware/Win32.Emotet/29D6161522C7F7F21B35401907C702BDDB05ED47.bin.i64#1<span class="w"> </span><span class="o">(</span>size<span class="w"> </span><span class="m">319858</span><span class="w"> </span>CL1/add<span class="o">)</span>
+</code></pre></div>
+
+<hr />
+<h4 id="dir"><code>dir</code></h4>
+<p><strong>dir [-d] [-s] [-u]</strong> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH_PATTERN_OR_SUBSTRING...</strong></a></p>
+<p>Displays vault directory listing (current revisions).</p>
+<p>For each file entry the command will display:</p>
+<ul>
+<li>the timestamp of when the file was committed</li>
+<li>the file size</li>
+<li>the commit id</li>
+<li>the type of action that was executed on the file in the commit</li>
+<li>the path</li>
+<li>the current revision on disk</li>
+<li>an extra label if the file is unsynced</li>
+</ul>
+<p>Directories will be displayed as: <code>&lt;subdir&gt; PATH</code></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-d</code></td>
+<td>Include deleted files.</td>
+</tr>
+<tr>
+<td><code>-s</code></td>
+<td>Path patterns are simple substrings.</td>
+</tr>
+<tr>
+<td><code>-u</code></td>
+<td>Include unsynced files.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH_PATTERN_OR_SUBSTRING...</a></td>
+<td>Vault path of file(s) to include in search or substring to search for if <code>-s</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>dir<span class="w"> </span>-u<span class="w"> </span>-d<span class="w"> </span>//
+<span class="m">1970</span>-02-04<span class="w"> </span><span class="m">01</span>:52:08<span class="w">       </span><span class="m">573440</span><span class="w"> </span>CL1/add<span class="w">  </span>//malware/EquationGroup.GrayFish/A904#1
+<span class="m">2022</span>-06-29<span class="w"> </span><span class="m">11</span>:30:10<span class="w">            </span><span class="m">0</span><span class="w"> </span>CL2/del<span class="w">  </span>//malware/EquationGroup.GrayFish/A904.asm#0/2<span class="w"> </span>UNSYNCED
+<span class="m">1970</span>-02-04<span class="w"> </span><span class="m">01</span>:52:08<span class="w">      </span><span class="m">2929035</span><span class="w"> </span>CL1/add<span class="w">  </span>//malware/EquationGroup.GrayFish/A904.i64#1
+<span class="m">2022</span>-06-29<span class="w"> </span><span class="m">11</span>:30:10<span class="w">            </span><span class="m">0</span><span class="w"> </span>CL2/del<span class="w">  </span>//malware/EquationGroup.GrayFish/A904.log#0/2<span class="w"> </span>UNSYNCED
+<span class="m">1970</span>-02-04<span class="w"> </span><span class="m">01</span>:52:08<span class="w">      </span><span class="m">3514368</span><span class="w"> </span>CL1/add<span class="w">  </span>//malware/Ransomware.WannaCry/41aa.exe#1
+<span class="m">2022</span>-06-29<span class="w"> </span><span class="m">11</span>:30:10<span class="w">            </span><span class="m">0</span><span class="w"> </span>CL2/del<span class="w">  </span>//malware/Ransomware.WannaCry/41aa.exe.asm#0/2<span class="w"> </span>UNSYNCED
+<span class="m">2022</span>-06-29<span class="w"> </span><span class="m">13</span>:52:57<span class="w">       </span><span class="m">846916</span><span class="w"> </span>CL3/edit<span class="w"> </span>//malware/Ransomware.WannaCry/41aa.exe.i64#2/3<span class="w"> </span>UNSYNCED
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>dir<span class="w"> </span><span class="s2">&quot;//*&quot;</span>
+<span class="w">                    </span>&lt;subdir&gt;<span class="w">              </span>//malware
+</code></pre></div>
+
+<hr />
+<h4 id="show"><code>show</code></h4>
+<p><strong>show</strong> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH_PATTERN[=REVISION]</strong></a></p>
+<p>Writes the contents of a file on the vault to the command line.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH_PATTERN[=REVISION]</a></td>
+<td>Vault path to file(s) to display. If no revision is specified, defaults to current revision (<code>#=</code>). If the file revision denotes a deleted revision of the file, the contents will not be displayed.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>show<span class="w"> </span>patterns/ubuntu-libgcc-10.pat
+415729CE415641554D89C54154554C89CD5389D34881EC280100004C8BBC2470<span class="w"> </span>FF<span class="w"> </span>15C2<span class="w"> </span>14AD<span class="w"> </span>:0000<span class="w"> </span>add_and_round.constprop.0<span class="w"> </span>010000F30F6F842470010000C7442474000000004C8B842480010000C7442478000000000F294424504C8B742458F30F6F8C24800100004C897C2428488B9424
+415729CE415641554D89C54154554C89CD5389D34881EC280100004C8BBC2470<span class="w"> </span>FF<span class="w"> </span>90F7<span class="w"> </span>14A0<span class="w"> </span>:0000<span class="w"> </span>add_and_round.constprop.0<span class="w"> </span>010000F30F6F842470010000C7442474000000004C8B842480010000C7442478000000000F294424504C8B742458F30F6F8C24800100004C897C2428488B9424
+415729CE415641554D89C54154554C89CD5389D34881EC380100004C8BBC2480<span class="w"> </span>FF<span class="w"> </span><span class="m">2016</span><span class="w"> </span>157D<span class="w"> </span>:0000<span class="w"> </span>add_and_round.constprop.0<span class="w"> </span>0100004C8B842490010000C784248400000000000000F30F6F842480010000F30F6F8C2490010000C7842488000000000000004C897C2438488B842470010000
+415741564155415455534881EC780100004889542410488B9424B80100004889<span class="w"> </span>FF<span class="w"> </span>26D7<span class="w"> </span><span class="m">8168</span><span class="w"> </span>:0000<span class="w"> </span>bid128_ext_fma<span class="w"> </span>4C24184C8BB424B001000048B9DDBADDBADDBADDBA4889742408488B8424C801000048..................48893C244C89F34C8B9C24C001000048898C24C0
+415741564155415455534881EC780100004889542410488B9424B80100004889<span class="w"> </span>FF<span class="w"> </span>D77A<span class="w"> </span>80B0<span class="w"> </span>:0000<span class="w"> </span>bid128_ext_fma<span class="w"> </span>4C24184C8BB424B001000048B9DDBADDBADDBADDBA4889742408488B8424C801000048..................48893C244C89F34C8B9C24C001000048898C24C0
+<span class="w"> </span>...
+</code></pre></div>
+
+<hr />
+<h4 id="diff"><code>diff</code></h4>
+<p><strong>diff</strong> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH[=REVISION]</strong></a> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH_OR_REV[=REVISION]</strong></a></p>
+<p>Compares two databases, will launch IDA in diff mode.</p>
+<p>Only IDA databases (<code>.i64</code>, <code>.idb</code>) can be diffed with this command. If revisions of databases requested for comparison are currently not in the site, they will be downloaded to a temporary directory and will be deleted when IDA exits. On unix the temporary directory can be specified with <code>$TMPDIR</code>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH[=REVISION]</a></td>
+<td>Database 1.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH_OR_REV[=REVISION]</a></td>
+<td>Database 2. If no path is specified, it will default to the path of Database 1. If no revision is specified, it will default to the current revision (<code>#=</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: with `interfaces.i64` opened for edit and changed, this will open IDA and show the differences with the current revision on vault</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>diff<span class="w"> </span>interfaces.i64
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>changes<span class="w"> </span>interfaces.i64
+CM<span class="w"> </span><span class="m">9</span><span class="w"> </span><span class="m">2022</span>-06-30<span class="w"> </span><span class="m">23</span>:55:33<span class="w"> </span>edit<span class="w"> </span>alice@alicepc<span class="w"> </span>interfaces.i64:<span class="w"> </span>deobfuscated<span class="w"> </span>some<span class="w"> </span>string
+CM<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="m">2022</span>-06-28<span class="w"> </span><span class="m">23</span>:30:17<span class="w"> </span>edit<span class="w"> </span>john@johnpc<span class="w"> </span>interfaces.i64:<span class="w"> </span>annotated<span class="w"> </span>areas<span class="w"> </span>to<span class="w"> </span>inves
+CM<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">1970</span>-02-04<span class="w"> </span><span class="m">01</span>:52:08<span class="w"> </span>add<span class="w">  </span>john@johnpc<span class="w"> </span>added<span class="w"> </span>samples
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>diff<span class="w"> </span>interfaces.i64<span class="w"> </span><span class="s2">&quot;#2&quot;</span>
+</code></pre></div>
+
+<hr />
+<h4 id="md5"><code>md5</code></h4>
+<p><strong>md5</strong> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH_PATTERN[=REVISION]</strong></a></p>
+<p>Prints the md5 checksum of a file on the vault.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH_PATTERN[=REVISION]</a></td>
+<td>Vault path of file(s) to process, if no revision is specified, defaults to the current revision (<code>#=</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>md5<span class="w"> </span>Win32.Emotet/29D6161522C7F7F21B35401907C702BDDB05ED47.bin
+ok<span class="w"> </span>D243C0B2DBA37565CE3601AD78A73E07<span class="w"> </span>//Win32.Emotet/29D6161522C7F7F21B35401907C702BDDB05ED47.bin#1
+</code></pre></div>
+
+<hr />
+<h4 id="info"><code>info</code></h4>
+<p><strong>info</strong></p>
+<p>Displays info about the vault and current session.</p>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>info<span class="w"> </span>
+Hex-Rays<span class="w"> </span>Vault<span class="w"> </span>Server<span class="w"> </span>v1
+Vault<span class="w"> </span>time:<span class="w"> </span><span class="m">2022</span>-06-29<span class="w"> </span><span class="m">00</span>:13:55,<span class="w"> </span>up<span class="w"> </span>since<span class="w"> </span><span class="m">2022</span>-06-28<span class="w"> </span><span class="m">09</span>:40:53
+License<span class="w"> </span>user<span class="w"> </span>:<span class="w"> </span>Johnny<span class="w"> </span>Appleseed
+License<span class="w"> </span>email:<span class="w"> </span>john@appleseed.net
+License:<span class="w"> </span>IDAULTTL<span class="p">;</span><span class="w"> </span><span class="m">10</span><span class="w"> </span>users<span class="w"> </span>out<span class="w"> </span>of<span class="w"> </span><span class="m">30</span><span class="p">;</span><span class="w"> </span>expires<span class="w"> </span>on<span class="w"> </span><span class="m">2023</span>-10-13
+MAC<span class="w"> </span>address:<span class="w"> </span>7F:A7:B3:C1:8D:79
+Vault<span class="w"> </span>directory:<span class="w"> </span>/opt/hexvault/files
+Client<span class="w"> </span>name:<span class="w"> </span>john<span class="w"> </span>*ADMIN*
+Client<span class="w"> </span>site:<span class="w"> </span>johnpc
+Client<span class="w"> </span>host:<span class="w"> </span>johnpc<span class="w"> </span><span class="o">(</span><span class="m">127</span>.0.0.1<span class="o">)</span>
+Client<span class="w"> </span>root:<span class="w"> </span>/home/john/vault
+Login<span class="w"> </span><span class="nb">time</span><span class="w"> </span>:<span class="w"> </span><span class="m">2022</span>-06-29<span class="w"> </span><span class="m">00</span>:13:55
+Last<span class="w"> </span>active:<span class="w"> </span><span class="m">2022</span>-06-29<span class="w"> </span><span class="m">00</span>:13:55
+</code></pre></div>
+
+<hr />
+<h4 id="changes"><code>changes</code></h4>
+<p><strong>changes [-s SITENAME] [-u USERNAME] [-c MIN_COMMIT] [-C MAX_COMMIT] [-m MAX_REPORTED_ENTRIES] [-d MIN_DATE] [-D MAX_DATE] [-l] [</strong><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH_PATTERN...</strong></a><strong>]</strong></p>
+<p>Displays list of commits that affect a path.</p>
+<p>List can be refined using options.</p>
+<p>For each commit the following info will be displayed:</p>
+<ul>
+<li>the commit id</li>
+<li>the timestamp of the commit</li>
+<li>if only one file was changed, the action that was done to it (e.g. <code>edit</code>)</li>
+<li>the user who sent the commit</li>
+<li>the site from which the commit was sent</li>
+<li>a description of the commit, truncated to 40 chars unless if <code>-l</code> is enabled</li>
+</ul>
+<p>[horizontal] TIP:: This command is also available under the alias <code>commits</code>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-s SITENAME</code></td>
+<td>Restrict to commits from SITENAME.</td>
+</tr>
+<tr>
+<td><code>-u USERNAME</code></td>
+<td>Restrict to commits from USERNAME.</td>
+</tr>
+<tr>
+<td><code>-c MIN_COMMIT</code></td>
+<td>Restrict to commits after commit: MIN_COMMIT.</td>
+</tr>
+<tr>
+<td><code>-C MAX_COMMIT</code></td>
+<td>Restrict to commits prior to commit: MAX_COMMIT.</td>
+</tr>
+<tr>
+<td><code>-m MAX_REPORTED_ENTRIES</code></td>
+<td>Limit number of reported commits to: MAX_REPORTED_ENTRIES.</td>
+</tr>
+<tr>
+<td><code>-d MIN_DATE</code></td>
+<td>Restrict to commits after MIN_DATE using format <code>YYYY-MM-DD</code>.</td>
+</tr>
+<tr>
+<td><code>-D MAX_DATE</code></td>
+<td>Restrict to commits prior to MAX_DATE using format <code>YYYY-MM-DD</code>.</td>
+</tr>
+<tr>
+<td><code>-l</code></td>
+<td>Display long (&gt;40 characters) commit descriptions.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH_PATTERN...</a></td>
+<td>Filter commits by vault paths. If omitted, defaults to all files.</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: find all commits made by john</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>changes<span class="w"> </span>-u<span class="w"> </span>john
+CM<span class="w"> </span><span class="m">109</span><span class="w"> </span><span class="m">2022</span>-04-05<span class="w"> </span><span class="m">17</span>:09:18<span class="w"> </span>john@johnpc<span class="w"> </span>reverted<span class="w"> </span>commit<span class="w"> </span><span class="m">85</span>
+CM<span class="w"> </span><span class="m">108</span><span class="w"> </span><span class="m">2022</span>-04-05<span class="w"> </span><span class="m">17</span>:00:02<span class="w"> </span>john@johnpc<span class="w"> </span>added<span class="w"> </span>more<span class="w"> </span>malware<span class="w"> </span>samples
+CM<span class="w"> </span><span class="m">107</span><span class="w"> </span><span class="m">2022</span>-04-05<span class="w"> </span><span class="m">16</span>:37:02<span class="w"> </span>john@johnpc<span class="w"> </span>WannaCry:<span class="w"> </span>annotated<span class="w"> </span>a<span class="w"> </span>few<span class="w"> </span>funcs
+CM<span class="w"> </span><span class="m">106</span><span class="w"> </span><span class="m">2022</span>-04-05<span class="w"> </span><span class="m">16</span>:35:57<span class="w"> </span>john@johnpc<span class="w"> </span>removed<span class="w"> </span>unused<span class="w"> </span>files
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: show last 2 commits on a file with full descriptions</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>changes<span class="w"> </span>-m<span class="w"> </span><span class="m">2</span><span class="w"> </span>-l<span class="w"> </span>//iOS/dyld_ios16.i64
+Commit<span class="w"> </span><span class="m">42</span><span class="w"> </span><span class="m">2022</span>-06-14<span class="w"> </span><span class="m">16</span>:44:19<span class="w"> </span>edit<span class="w"> </span>gregm@gregpc
+<span class="w">        </span>iOS:<span class="w"> </span>dyld<span class="w"> </span>iOS<span class="w"> </span><span class="m">16</span><span class="w"> </span>WIP
+
+<span class="w">        </span>annotated<span class="w"> </span>more<span class="w"> </span>struct<span class="w"> </span>members
+
+Commit<span class="w"> </span><span class="m">35</span><span class="w"> </span><span class="m">2022</span>-06-14<span class="w"> </span><span class="m">00</span>:35:43<span class="w"> </span>edit<span class="w"> </span>gregm@gregpc
+<span class="w">        </span>iOS:<span class="w"> </span>RE<span class="w"> </span>of<span class="w"> </span>ios16<span class="w"> </span>split<span class="w"> </span>cache<span class="w"> </span>loading
+
+<span class="w">        </span>discovered<span class="w"> </span>some<span class="w"> </span>structures<span class="w"> </span>and<span class="w"> </span>their<span class="w"> </span>members
+</code></pre></div>
+
+<hr />
+<h4 id="users"><code>users</code></h4>
+<p><strong>users</strong></p>
+<p>Shows users.</p>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>users<span class="w"> </span>
+LastActive<span class="w"> </span>Adm<span class="w"> </span>Login<span class="w">   </span>RealName/Email<span class="w">         </span>Notes
+----------<span class="w"> </span>---<span class="w"> </span>-------<span class="w"> </span>----------------------<span class="w"> </span>-----
+<span class="m">2022</span>-07-27<span class="w">  </span>*<span class="w">  </span>admin<span class="w">   </span>
+<span class="m">2022</span>-09-16<span class="w">     </span>alice<span class="w">   </span>Alice<span class="w"> </span>&lt;alice@acme.com&gt;
+Never<span class="w">          </span>bob<span class="w">     </span>Bob<span class="w"> </span>&lt;bob@acme.com&gt;
+</code></pre></div>
+
+<hr />
+<h4 id="groups"><code>groups</code></h4>
+<p><strong>groups</strong></p>
+<p>Displays all the existing groups and their users.</p>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>groups<span class="w"> </span>
+malware:<span class="w"> </span>alice<span class="w"> </span>michael<span class="w"> </span>matt<span class="w"> </span>sarah<span class="w"> </span>jason
+audit:<span class="w"> </span>stephen<span class="w"> </span>ilse
+interns:<span class="w"> </span>russ
+</code></pre></div>
+
+<hr />
+<h4 id="group-show"><code>group show</code></h4>
+<p><strong>group show GROUP_NAME</strong></p>
+<p>Displays the list of users in a group.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GROUP_NAME</code></td>
+<td>A group name.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>group<span class="w"> </span>show<span class="w"> </span><span class="s2">&quot;malware&quot;</span>
+malware:<span class="w"> </span>alice<span class="w"> </span>michael<span class="w"> </span>matt<span class="w"> </span>sarah<span class="w"> </span>jason
+</code></pre></div>
+
+<hr />
+<h4 id="user-show"><code>user show</code></h4>
+<p><strong>user show USERNAME</strong></p>
+<p>Displays the full details of a specific user.</p>
+<p>The following details will be displayed:</p>
+<ul>
+<li>the timestamp of when the user was last active</li>
+<li>the username, with a <code>*</code> next to it if the user has admin privileges</li>
+<li>the license id of the user</li>
+<li>the full name of the user</li>
+<li>the email address of the user</li>
+<li>notes about the user</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>USERNAME</code></td>
+<td>The username of the user to display.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>user<span class="w"> </span>show<span class="w"> </span>johndoe
+<span class="m">2022</span>-06-27<span class="w">     </span>johndoe<span class="w">      </span><span class="m">99</span>-9999-9999-99<span class="w"> </span>John<span class="w"> </span>doe<span class="w"> </span>&lt;johndoe@doe.net&gt;<span class="w"> </span>NOTES
+</code></pre></div>
+
+<hr />
+<h4 id="commit-show"><code>commit show</code></h4>
+<p><strong>commit show COMMIT_ID</strong></p>
+<p>Displays the contents of a commit.</p>
+<p>This will list all of the files that were changed by the commit.</p>
+<p>For each file the following details will be displayed:</p>
+<ul>
+<li>the action that was performed on it in the commit</li>
+<li>the path</li>
+<li>the revision</li>
+<li>if it's unsynced, an extra label will be displayed</li>
+<li>the size of the file</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>COMMIT_ID</code></td>
+<td>The id of the commit to display.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>commit<span class="w"> </span>show<span class="w"> </span><span class="m">5</span>
+add<span class="w">  </span>//cat.i64#1<span class="w"> </span><span class="o">(</span>size<span class="w"> </span><span class="m">503909</span><span class="o">)</span>
+</code></pre></div>
+
+<hr />
+<h3 id="misc">Misc.</h3>
+<h4 id="passwd"><code>passwd</code></h4>
+<p><strong>passwd PASS [USER]</strong></p>
+<p>Sets a new password for a user.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PASS</code></td>
+<td>The new password.</td>
+</tr>
+<tr>
+<td><code>USER</code></td>
+<td>The username whose password should be changed. Only admins can change other users' passwords. If omitted, defaults to the current user.</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>passwd<span class="w"> </span>newpw
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>passwd<span class="w"> </span>newpw<span class="w"> </span>user1
+</code></pre></div>
+
+<hr />
+<h4 id="commit-edit"><code>commit edit</code></h4>
+<p><strong>commit edit COMMIT_ID DESCRIPTION</strong></p>
+<p>Edits a commit description.</p>
+<p>Regular users may modify only their own commits. Admins may modify any commit.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>COMMIT_ID</code></td>
+<td>The id of the commit to amend.</td>
+</tr>
+<tr>
+<td><code>DESCRIPTION</code></td>
+<td>New description of the commit.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>commit<span class="w"> </span>edit<span class="w"> </span><span class="m">42</span><span class="w"> </span><span class="s2">&quot;removed unused file, it had been wrongfully added with commit #39&quot;</span>
+</code></pre></div>
+
+<hr />
+<h4 id="licenses"><code>licenses</code></h4>
+<p><strong>licenses</strong></p>
+<p>Shows active licenses</p>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>licenses<span class="w"> </span>
+Vault<span class="w"> </span>licenses:
+<span class="w">  </span><span class="m">99</span>-9999-9999-99<span class="w"> </span>IDAULTTW:<span class="w"> </span>used<span class="w"> </span><span class="m">2</span><span class="w"> </span>out<span class="w"> </span>of<span class="w"> </span><span class="m">10</span><span class="w"> </span>seat<span class="o">(</span>s<span class="o">)</span>
+<span class="w">  </span>Expires:<span class="w"> </span><span class="m">2023</span>-04-15
+<span class="w">  </span>Online<span class="w"> </span>users:<span class="w"> </span>john@johnpc<span class="w"> </span><span class="o">(</span><span class="m">99</span>.999.99.99<span class="o">)</span>:<span class="w"> </span><span class="m">1</span><span class="w"> </span>IDA<span class="w"> </span>instance<span class="o">(</span>s<span class="o">)</span>
+</code></pre></div>
+
+<hr />
+<h4 id="borrow"><code>borrow</code></h4>
+<p><strong>borrow PRODUCT END_DATE</strong></p>
+<p>Borrow a license</p>
+<p>A borrowed license can be used offline but other users will not have access to it.</p>
+<p>A borrowed license can be returned to the vault using <a href="hv-commands.html#return">return</a>. If not returned earlier, it will automatically be returned to the vault at the expiration time.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PRODUCT</code></td>
+<td>The product code or license id.</td>
+</tr>
+<tr>
+<td><code>END_DATE</code></td>
+<td>YYYY-MM-DD - exact date, +Nd - N days since now, +Nw - N weeks since now. DD-MON-YYYY can be used to specify an exact date too.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>borrow<span class="w"> </span>IDAULTTW<span class="w"> </span><span class="m">2022</span>-07-31
+License<span class="w"> </span>IDAULTTW<span class="w"> </span><span class="m">99</span>-9999-9999-99<span class="w"> </span>has<span class="w"> </span>been<span class="w"> </span>borrowed<span class="w"> </span><span class="k">until</span><span class="w"> </span><span class="m">2022</span>-07-31<span class="w"> </span><span class="m">00</span>:00:00
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>borrow<span class="w"> </span>IDAULTTL<span class="w"> </span>+6d
+License<span class="w"> </span>IDAULTTL<span class="w"> </span><span class="m">99</span>-9999-9999-99<span class="w"> </span>has<span class="w"> </span>been<span class="w"> </span>borrowed<span class="w"> </span><span class="k">until</span><span class="w"> </span><span class="m">2022</span>-07-31<span class="w"> </span><span class="m">13</span>:53:23
+</code></pre></div>
+
+<hr />
+<h4 id="return"><code>return</code></h4>
+<p><strong>return PRODUCT</strong></p>
+<p>Return a borrowed license</p>
+<p>A returned license becomes available to other vault users.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PRODUCT</code></td>
+<td>The product code or license id.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span><span class="k">return</span><span class="w"> </span>IDAULTTW
+Licence<span class="w"> </span><span class="m">99</span>-9999-9999-99<span class="w"> </span>has<span class="w"> </span>been<span class="w"> </span>returned
+</code></pre></div>
+
+<hr />
+<h4 id="gc"><code>gc</code></h4>
+<p><strong>gc [-r] [-s] MAX_SIZE</strong> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH_PATTERN...</strong></a></p>
+<p>Deletes old files from the vault cache on the client.</p>
+<p>This command examines the contents of the .vault subdirectory in the specified directories and deletes old files from them, so that the total size of files does not exceed MAX_SIZE. MAX_SIZE can be specified as a plain number of bytes or using the k,M,G suffixes to denote KBs, MBs, GBs. The default value is 1GB.</p>
+<p>If <code>-r</code> is specified, all subdirectories of the current directory will be processed.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-r</code></td>
+<td>Recursive</td>
+</tr>
+<tr>
+<td><code>-s</code></td>
+<td>Silent mode; do not output any messages.</td>
+</tr>
+<tr>
+<td><code>MAX_SIZE</code></td>
+<td>max size of the cache.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH_PATTERN...</a></td>
+<td>Local directories to process</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>gc<span class="w"> </span>3G<span class="w"> </span>/mydir
+deleted<span class="w"> </span>/mydir/.vault/B52C6B8E8039752CE8BC6793816EB490:<span class="w"> </span>120M<span class="w"> </span>freed,<span class="w"> </span>still<span class="w"> </span><span class="m">4</span>.19G<span class="w"> </span>used
+deleted<span class="w"> </span>/mydir/.vault/C693254A5A370F609CC86A1F31CE5B84:<span class="w"> </span>149M<span class="w"> </span>freed,<span class="w"> </span>still<span class="w"> </span><span class="m">4</span>.05G<span class="w"> </span>used
+deleted<span class="w"> </span>/mydir/.vault/90CFB553818B2C44DE25759C0D14C811:<span class="w"> </span>670M<span class="w"> </span>freed,<span class="w"> </span>still<span class="w"> </span><span class="m">3</span>.39G<span class="w"> </span>used
+deleted<span class="w"> </span>/mydir/.vault/E8652439192CD33E8D4417C468AFFA49:<span class="w"> </span>213M<span class="w"> </span>freed,<span class="w"> </span>still<span class="w"> </span><span class="m">3</span>.18G<span class="w"> </span>used
+deleted<span class="w"> </span>/mydir/.vault/D0F3CF8A94A646E6EBBB15BD54847B31:<span class="w"> </span>404M<span class="w"> </span>freed,<span class="w"> </span>still<span class="w"> </span><span class="m">2</span>.79G<span class="w"> </span>used
+</code></pre></div>
+
+<hr />
+<h3 id="administrative-commands">Administrative commands</h3>
+<p>These commands require that the user executing them has admin privileges.</p>
+<h4 id="managing-users">Managing users</h4>
+<p><strong><code>user add</code></strong></p>
+<p><strong>user add USERNAME REALNAME EMAIL IS_ADMIN NOTES</strong></p>
+<p>Adds a user.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>USERNAME</code></td>
+<td>The username of the user.</td>
+</tr>
+<tr>
+<td><code>REALNAME</code></td>
+<td>The full name of the user.</td>
+</tr>
+<tr>
+<td><code>EMAIL</code></td>
+<td>The email address of the user.</td>
+</tr>
+<tr>
+<td><code>IS_ADMIN</code></td>
+<td>Should be 1 if the user is admin, otherwise 0.</td>
+</tr>
+<tr>
+<td><code>NOTES</code></td>
+<td>Extra notes about the user.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>user<span class="w"> </span>add<span class="w"> </span>johndoe<span class="w"> </span><span class="s2">&quot;John Doe&quot;</span><span class="w"> </span>johndoe@doe.net<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="s2">&quot;NOTES&quot;</span>
+</code></pre></div>
+
+<hr />
+<p><strong><code>user edit</code></strong></p>
+<p><strong>user edit USERNAME REALNAME EMAIL IS_ADMIN NOTES</strong></p>
+<p>Edits a user definition.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>USERNAME</code></td>
+<td>The username of the user to modify.</td>
+</tr>
+<tr>
+<td><code>REALNAME</code></td>
+<td>The full name of the user.</td>
+</tr>
+<tr>
+<td><code>EMAIL</code></td>
+<td>The email address of the user.</td>
+</tr>
+<tr>
+<td><code>IS_ADMIN</code></td>
+<td>Should be 1 if the user is admin, otherwise 0.</td>
+</tr>
+<tr>
+<td><code>NOTES</code></td>
+<td>Extra notes about the user.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>user<span class="w"> </span>edit<span class="w"> </span>johndoe<span class="w"> </span><span class="s2">&quot;John Doe&quot;</span><span class="w"> </span>john_doe@doe.net<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="s2">&quot;NOTES&quot;</span>
+</code></pre></div>
+
+<hr />
+<p><strong><code>user del</code></strong></p>
+<p><strong>user del [-b] [-f] USERNAME</strong></p>
+<p>Deletes a user.</p>
+<p>Caution: deleting a user with borrowed licenses will make the borrowed licenses unavailable until their expiration date.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-b</code></td>
+<td>Force deletion even if the user has borrowed licenses.</td>
+</tr>
+<tr>
+<td><code>-f</code></td>
+<td>Force deletion even if the user has checked out files.</td>
+</tr>
+<tr>
+<td><code>USERNAME</code></td>
+<td>The name of the user to delete from the vault.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>user<span class="w"> </span>del<span class="w"> </span>-f<span class="w"> </span>johndoe
+</code></pre></div>
+
+<hr />
+<h4 id="managing-groups">Managing groups</h4>
+<p><strong><code>group add</code></strong></p>
+<p><strong>group add GROUP_NAME</strong></p>
+<p>Adds a new group.</p>
+<p>An empty group with the specified name is created.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GROUP_NAME</code></td>
+<td>the name of the new group.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>group<span class="w"> </span>add<span class="w"> </span>my_group
+</code></pre></div>
+
+<hr />
+<p><strong><code>group edit</code></strong></p>
+<p><strong>group edit GROUP_NAME USER ADD_OR_DELETE</strong></p>
+<p>Edits a group by adding or deleting users.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GROUP_NAME</code></td>
+<td>the name of the group.</td>
+</tr>
+<tr>
+<td><code>USER</code></td>
+<td>the name of the user.</td>
+</tr>
+<tr>
+<td><code>ADD_OR_DELETE</code></td>
+<td>add or delete the specified user from the group, 0 is delete, 1 is add.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>group<span class="w"> </span>edit<span class="w"> </span><span class="s2">&quot;my_group&quot;</span><span class="w"> </span><span class="s2">&quot;user1&quot;</span><span class="w"> </span><span class="m">1</span>
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>group<span class="w"> </span>edit<span class="w"> </span><span class="s2">&quot;my_group&quot;</span><span class="w"> </span><span class="s2">&quot;user1&quot;</span><span class="w"> </span><span class="m">0</span>
+</code></pre></div>
+
+<hr />
+<p><strong><code>group del</code></strong></p>
+<p><strong>group del GROUP_NAME</strong></p>
+<p>Deletes a group.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GROUP_NAME</code></td>
+<td>the name of the group to delete.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>group<span class="w"> </span>del<span class="w"> </span>my_group
+</code></pre></div>
+
+<hr />
+<h4 id="managing-permissions">Managing permissions</h4>
+<p><strong><code>perm get</code></strong></p>
+<p><strong>perm get</strong></p>
+<p>Displays <a href="../concepts/vault/users-permissions.html#managing-permissions-on-a-vault">permission table</a>.</p>
+<p>The current permission table is printed to the standard output.</p>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>perm<span class="w"> </span>get<span class="w"> </span>
+<span class="c1">##### The permission for each vault file is determined as the result of applying</span>
+<span class="c1">##### all matching lines, from the beginning of the permission table to the end.</span>
+<span class="c1">##### An empty permission table grants all access to everyone.</span>
+<span class="c1">##### A non-empty permission table starts by denying all access to everyone.</span>
+grant<span class="w"> </span>user<span class="w"> </span>fred<span class="w"> </span>write<span class="w"> </span>//subdir-for-fred/
+deny<span class="w"> </span>group<span class="w"> </span>remote<span class="w"> </span>list<span class="w"> </span>//local-secret
+grant<span class="w"> </span>group<span class="w"> </span>analysts<span class="w"> </span>write<span class="w"> </span>//subdir/for/idbs/
+grant<span class="w"> </span>user<span class="w"> </span>*<span class="w"> </span><span class="nb">read</span><span class="w"> </span>//subdir/for/idbs/
+</code></pre></div>
+
+<hr />
+<p><strong><code>perm set</code></strong></p>
+<p><strong>perm set [@FILE]</strong></p>
+<p>Sets new <a href="../concepts/vault/users-permissions.html#managing-permissions-on-a-vault">permissions table</a> from STDIN or from file.</p>
+<p>The installed permission table becomes active immediately.</p>
+<p>We recommend using <a href="hv-commands.html#managing-permissions">perm check</a> to ensure that the new permission table works correctly.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@FILE</code></td>
+<td>The file from which to set the new permissions table.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>perm<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;perms.txt
+</code></pre></div>
+
+<hr />
+<p><strong><code>perm check</code></strong></p>
+<p><strong>perm check USERNAME</strong> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH_PATTERN</strong></a></p>
+<p>Checks <a href="../concepts/vault/users-permissions.html#managing-permissions-on-a-vault">permissions</a> for a user.</p>
+<p>The list of files that are visible to the user is printed, along with the permissions that the user has. The read access is denoted by 'r' and the write access is denoted by 'w'.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>USERNAME</code></td>
+<td>The USERNAME of the user whose permissions that will be tested.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH_PATTERN</a></td>
+<td>Vault path of file(s) that will be tested.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>perm<span class="w"> </span>check<span class="w"> </span>fred
+rw<span class="w"> </span>//subdir-for-fred/afile
+rw<span class="w"> </span>//subdir-for-fred/anotherfile
+r-<span class="w"> </span>//subdir/for/idbs/interfaces.i64
+
+alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>perm<span class="w"> </span>check<span class="w"> </span>fred<span class="w"> </span>//local-secret
+</code></pre></div>
+
+<hr />
+<h4 id="others">Others</h4>
+<p><strong><code>sessions</code></strong></p>
+<p><strong>sessions</strong></p>
+<p>Displays the sessions info.</p>
+<p>For each session on the vault, the following info will be displayed:</p>
+<ul>
+<li>the site</li>
+<li>the user</li>
+<li>the hostname</li>
+<li>the timestamp of the login time</li>
+<li>the timestamp of the last activity</li>
+<li>"ADM" if the user has admin privileges</li>
+<li>"*" for the session executing the command</li>
+</ul>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>sessions<span class="w"> </span>
+gregpc<span class="w">       </span>gregm<span class="w">        </span>GREGPC-554HW<span class="w">             </span><span class="nv">LOGIN</span><span class="o">=</span><span class="m">2022</span>-07-04<span class="w"> </span><span class="nv">LAST</span><span class="o">=</span><span class="m">2022</span>-07-04<span class="w"> </span>ADM<span class="w"> </span>*
+lindapc<span class="w">      </span>linda<span class="w">        </span>lindasmac<span class="w">                </span><span class="nv">LOGIN</span><span class="o">=</span><span class="m">2022</span>-07-02<span class="w"> </span><span class="nv">LAST</span><span class="o">=</span><span class="m">2022</span>-07-04
+</code></pre></div>
+
+<hr />
+<p><strong><code>purge</code></strong></p>
+<p><strong>purge [-s] [-y]</strong> <a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats"><strong>PATH_PATTERN...</strong></a></p>
+<p>Purges file(s) from the Vault server, permanently deleting it and all of its history.</p>
+<p>The path patterns must be specified using full paths, starting with //</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-s</code></td>
+<td>Silent mode; do not output any messages.</td>
+</tr>
+<tr>
+<td><code>-y</code></td>
+<td>Really purge the files, without this parameter the command does a dry-run.</td>
+</tr>
+<tr>
+<td><a href="../getting-started/getting-started-vault/getting-started-with-hv.html#path-formats">PATH_PATTERN...</a></td>
+<td>Vault path of file(s) to purge from the vault.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>hv<span class="w"> </span>purge<span class="w"> </span>-s<span class="w"> </span>-y<span class="w"> </span>//work/ds1_10<span class="w"> </span>//work/more_work
+</code></pre></div>
+
+<hr />
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../add-ons/teams/reference/ui-actions.html"><span>Previous</span>Vault UI Actions</a><a class="pager-next" href="../../../add-ons/lumina/index.html"><span>Next</span>Lumina</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="add-ons/teams/reference/hv-commands.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

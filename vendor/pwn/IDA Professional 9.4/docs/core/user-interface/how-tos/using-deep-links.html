@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using Deep Links · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="using-deep-links">Using Deep Links</h1>
+<p>Deep links let you share an exact location in a database — a function, an address, a type — as a URL that anyone on your team can click to land in the right place. </p>
+<p>This page walks through the three main usage scenarios: copying and following links inside IDA UI, setting up system-wide <code>ida://</code> handling with HCLI for cross-application use, and generating links programmatically from scripts and plugins.</p>
+<p>For the URL format, supported parameters and other low-level details, see the <a href="../concepts/deep-links.html">Deep Links</a> concepts page.</p>
+<h2 id="using-deep-links-from-the-ida-ui">Using deep links from the IDA UI</h2>
+<h3 id="copy-link">Copy link</h3>
+<p>Right-click any supported view (Disassembly, Pseudocode, Hex View, Functions,
+Names, Imports, Exports, Segments, Strings, Local Types, Bookmarks) and
+choose <strong>Copy link</strong>. IDA generates a deep link for the current cursor
+position or selected row and copies it to the system clipboard. The link is
+also echoed to the <em>Output</em> window.</p>
+<p>The action is enabled whenever a database is open and a valid link can be
+generated for the current cursor location.</p>
+<p>Links produced by <strong>Copy link</strong> are written in the <strong>relative form</strong> —
+<code>ida:///&lt;idb-name&gt;/&lt;resource&gt;?...</code>, with no source. IDA does not know
+about the sources you may have configured in <code>hcli</code>, so it cannot pick
+one for you; the empty source also happens to be the most portable
+choice — the link works inside IDA without any extra setup, and when
+followed via <code>hcli</code> on another machine it is resolved against <em>all</em>
+configured sources. If you want a link bound to a specific named
+source, edit the URL by hand to <code>ida://&lt;source&gt;/&lt;idb-name&gt;/&lt;resource&gt;?...</code>.</p>
+<h3 id="jump-to-link">Jump to link…</h3>
+<p>In the <strong>Jump</strong> menu, choose <strong>Jump to link…</strong> to open a prompt that accepts
+any <code>ida://</code> URL. 
+This is the easiest way to follow a link that arrived in chat, an issue tracker, or a document — paste, press OK, and IDA navigates to the target inside the current instance. (For cross-process navigation — i.e., clicking a link in a browser — see the <a href="#using-deep-links-across-applications--hcli">next section</a>.)</p>
+<h2 id="using-deep-links-across-applications-hcli">Using deep links across applications — HCLI</h2>
+<p>This approach is intended for teams working on the same binaries.</p>
+<ol>
+<li>To make <code>ida://</code> links clickable system-wide, install <a href="https://hcli.docs.hex-rays.com/getting-started/installation/">HCLI</a> and run:</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>hcli ida protocol register
+</code></pre></div>
+
+<p>This registers <code>hcli</code> as the system handler for the <code>ida</code> scheme.</p>
+<ol start="2">
+<li>After registration, clicking an <code>ida://</code> link in any application invokes
+<code>hcli ida open &lt;uri&gt;</code>, which then takes the steps described in <em><a href="../concepts/deep-links.html#how-it-fits-together">How it fits together</a></em>.</li>
+</ol>
+<p>You can run the same dispatch manually:</p>
+<div class="codehilite"><pre><span></span><code>hcli ida open ida:///myfile.i64/functions?rva=0x1240&amp;view=pseudocode
+hcli ida open --list                # show running IDA instances (IPC)
+hcli ida open --no-launch &lt;uri&gt;     # only navigate if an instance is already running
+hcli ida protocol unregister        # remove the OS-level handler
+</code></pre></div>
+
+<h3 id="named-sources">Named sources</h3>
+<p>A <em>source</em> is a name registered with <code>hcli</code> that maps to a directory on disk
+containing IDB files. Sources let you write portable URLs — the same
+<code>ida://malware-samples/trojan1.i64/...</code> link works on every teammate's
+machine, even when their files live in different directories.</p>
+<div class="codehilite"><pre><span></span><code>hcli ida source add malware-samples /home/alice/idbs/malware
+hcli ida source add reversing       ~/work/idbs
+hcli ida source list
+hcli ida source remove malware-samples
+</code></pre></div>
+
+<p>Source names are lowercase alphanumeric plus hyphens. The name <code>localhost</code>
+is reserved.</p>
+<p>When a link without a source is followed (<code>ida:///&lt;idb&gt;/&lt;resource&gt;?...</code>),
+<code>hcli</code> searches <em>all</em> configured sources for the named IDB.</p>
+<h3 id="ipc-and-ida-versions">IPC and IDA versions</h3>
+<p>In-place navigation into a <em>running</em> IDA depends on the IPC server that runs
+inside <strong>IDA 9.4 and later</strong>. On older versions, <code>hcli</code> can still launch IDA
+on the right IDB, but it cannot reach into a running instance to navigate;
+URLs against an already-open IDB will print a notice to that effect.</p>
+<div class="hint hint-info"><p>The IPC Server can be disabled via <code>DisableIpcServer</code> registry setting
+but is enabled by default and is required for communicating with <code>hcli</code>.</p></div>
+<h2 id="using-deep-links-from-idapython">Using deep links from IDAPython</h2>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">ida_kernwin</span>
+
+<span class="n">ida_kernwin</span><span class="o">.</span><span class="n">open_ida_link</span><span class="p">(</span><span class="s2">&quot;ida:///functions?rva=0x1240&amp;view=pseudocode&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>open_ida_link(uri)</code> returns <code>True</code> on success and <code>False</code> on any failure
+(invalid URL, unknown resource, address not in the database, view
+incompatible with resource, etc.). On failure a description is written to
+the <em>Output</em> window.</p>
+<h2 id="using-deep-links-from-cc-plugins">Using deep links from C/C++ plugins</h2>
+<p>The SDK exposes the same call as a single inline function in <code>kernwin.hpp</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;kernwin.hpp&gt;</span>
+
+<span class="kt">bool</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open_ida_link</span><span class="p">(</span><span class="s">&quot;ida:///functions?rva=0x1240&amp;view=pseudocode&quot;</span><span class="p">);</span>
+</code></pre></div>
+
+<h2 id="notes-and-limitations">Notes and limitations</h2>
+<ul>
+<li>Inside IDA, <code>open_ida_link</code> must be invoked on the UI thread. From a worker
+  thread, marshal the call onto the main thread (e.g. <code>execute_sync</code> in C++
+  or <code>ida_kernwin.execute_sync</code> in Python).</li>
+<li><code>open_ida_link</code> works in the IDA Pro GUI. It is not meaningful in
+  headless / <code>idalib</code> contexts and returns <code>False</code> there.</li>
+<li>Cross-process navigation requires HCLI to be installed and the
+  protocol handler to be registered (<code>hcli ida protocol register</code>).</li>
+<li>In-place navigation into a running instance requires IDA 9.4 or later
+  (which ships the IPC server). Older IDA versions can still be launched
+  on a specific IDB but cannot be steered after the fact.</li>
+<li>Because <code>idb-name</code> is matched against the basename of the open database,
+  links remain valid if you move the database to a different directory, but
+  not if you rename it. With <code>hcli</code> named sources, the source name is the
+  stable handle even when paths differ across machines.</li>
+<li>If the same IDB filename exists in more than one configured source, a link
+  written without a source — <code>ida:///&lt;idb-name&gt;/...</code> — resolves to the
+  <strong>first match</strong> <code>hcli</code> finds. Sources are searched in the order they were
+  registered, recursively, and <code>hcli</code> stops at the first hit; there is no
+  warning about the collision. To disambiguate, pin the link to a specific
+  source: <code>ida://&lt;source&gt;/&lt;idb-name&gt;/...</code>.</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/user-interface/how-tos/index.html"><span>Previous</span>How-tos</a><a class="pager-next" href="../../../core/user-interface/how-tos/css-based-styling.html"><span>Next</span>CSS-based styling</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/user-interface/how-tos/using-deep-links.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

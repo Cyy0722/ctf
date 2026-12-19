@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borland RTTI descriptors plugin · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="borland-rtti-descriptors-plugin">Borland RTTI descriptors plugin</h1>
+<h4 id="borland-rtti-descriptors-plugin_1">Borland RTTI descriptors plugin</h4>
+<p>This plugin allows you to create/delete/view Borland RTTI descriptors.</p>
+<p>These descriptors appear in programs written on BCC++ or Borland C++ Builder or Borland Delphi.</p>
+<p>The plugin is available for 32 bits binaries for PE or OMF format.</p>
+<h4 id="dialog-box">Dialog box</h4>
+<div class="codehilite"><pre><span></span><code>  - List RTTI descriptors      : Displays the list of recognized RTTI
+                                 descriptors. IDA automatically recognizes
+                                 most descriptors. The list will include only
+                                 the descriptors specified by the &#39;RTTI type&#39;
+                                 radiobuttons. You can also delete any
+                                 descriptor from list.
+  - List RTTI problems        :  Displays the list of problematic RTTI
+                                 descriptors. The list will include only the
+                                 descriptors specified by the &#39;RTTI type&#39;
+                                 radiobuttons. You can also delete any
+                                 descriptor from list.
+  - Delete list of descriptors : Delete the whole list of RTTI descriptors.
+  - Delete list of problems    : Delete the whole list of problematic RTTI
+                                 descriptors.
+  - Create C++ descriptor      : Manually invoke creation of a C++ descriptor
+                                 at the current cursor location.
+  - Create Pascal descriptor   : Manually invoke creation of a Pascal
+                                 descriptor at the current cursor location.
+  - Create Pascal or C++ descriptor : Manually invoke creation of a Pascal or
+                                      C++ descriptor at the current cursor
+                                      location. This action tries to create a
+                                      Pascal descriptor. If it fails, then it
+                                      tries to create a C++ descriptor.
+
+  - RTTI type radiobutton group : Controls which descriptors will appear in
+                                  the displayed lists.
+                                  Options are :
+                                    * Include C++
+                                    * Include Pascal
+                                    * Include both
+
+   - Create recursive : If this option is set, then IDA tries to create
+                        descriptors recursively: if a created descriptor
+                        refers to another unknown descriptor, then it will be
+                        created and so on.
+</code></pre></div>
+
+<h4 id="configuration">Configuration</h4>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/plugins/concepts/plugins-shipped-with-ida/dyld-shared-cache-utils.html"><span>Previous</span>DYLD Shared Cache Utils</a><a class="pager-next" href="../../../../add-ons/plugins/concepts/plugins-shipped-with-ida/dwarf-plugin.html"><span>Next</span>DWARF plugin</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/plugins/concepts/plugins-shipped-with-ida/borland-rtti-descriptors-plugin.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

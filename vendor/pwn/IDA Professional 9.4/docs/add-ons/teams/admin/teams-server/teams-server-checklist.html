@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation Checklist · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="installation-checklist">Installation Checklist</h1>
+<div class="hint hint-info"><p>The legacy Vault backend is planned for deprecation in future releases. If you're still on Vault, see <a href="../../how-tos/migrating-from-vault-to-git.html">Migrating from Vault to Git</a> to switch to the recommended Git backend.</p></div>
+<h2 id="new-vault-teams-server">New Vault Teams server</h2>
+<ul>
+<li>[ ] Create the Teams server in the portal. See: <a href="../../../../getting-started/licensing.html#add-servers">Add servers</a></li>
+</ul>
+<h2 id="download-the-required-files">Download the required files</h2>
+<ul>
+<li>[ ] Download the <strong>Teams server license</strong> file and <strong>certificate bundle</strong> from the <a href="https://my.hex-rays.com/dashboard/servers">Servers tab</a>.</li>
+<li>[ ] Download the installers (<strong>Teams server</strong> and <strong>IDA Pro</strong>) from the <a href="https://my.hex-rays.com/dashboard/download-center/installers/release">Download center</a>.</li>
+</ul>
+<h2 id="installation">Installation</h2>
+<ul>
+<li>[ ] Start the Teams server installer and follow the steps on the screen.</li>
+<li>[ ] Copy the Teams server license, the certificate and the private key previously downloaded to the installation directory.</li>
+<li>[ ] Change the license, certificate and private key ownership and access mode:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>&gt;cd /opt/hexvault
+&gt;cp .../path/to/hexvault.crt .
+&gt;cp .../path/to/hexvault.key .
+&gt;cp .../path/to/teams_server_*.hexlic .
+&gt;chown hexvault:hexvault hexvault.crt hexvault.key teams_server_*.hexlic
+&gt;chmod 640 hexvault.crt hexvault.key teams_server_*.hexlic
+</code></pre></div>
+
+<ul>
+<li>[ ] Create the initial database:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>&gt;sudo -u hexvault ./vault_server --config-file hexvault.conf \
+                                 --vault-dir ./files \
+                                 --certchain-file hexvault.crt \
+                                 --privkey-file hexvault.key \
+                                 --recreate-schema
+&gt;2022-04-14 14:30:28 Vault Server v1.0 Hex-Rays (c) 2022-2024
+&gt;2022-04-14 14:30:28 Database initialized; exiting.
+</code></pre></div>
+
+<ul>
+<li>[ ] Test the server:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>&gt;sudo -u hexvault ./vault_server --config-file hexvault.conf \
+                                 --certchain-file hexvault.crt \
+                                 --privkey-file hexvault.key \
+                                 --license-file teams_server_&lt;LID&gt;.hexlic \
+                                 --vault-dir ./files
+&gt;2022-04-14 14:35:47 Vault Server v1.0 Hex-Rays (c) 2022-2024
+&gt;2022-04-14 14:35:47 Using a license with 5 seats
+&gt;2022-04-14 14:35:47 Listening on 0.0.0.0:65433...
+</code></pre></div>
+
+<ul>
+<li>[ ] <kbd>Ctrl</kbd> + <kbd>C</kbd> to stop the server.</li>
+<li>[ ] Start the service: <code>systemctl start hexvault</code></li>
+<li>[ ] Check that the service is active: <code>systemctl status hexvault</code></li>
+</ul>
+<p>In case of startup problems, check the <a href="./#troubleshooting">troubleshooting</a> section.</p>
+<h2 id="creating-the-administrator">Creating the administrator</h2>
+<ul>
+<li>[ ] Create the administrator using hv tool. The hv is bundled with IDA Pro. The first user to log in to the Teams server will have administrator privileges.</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>./hv -h&lt;host&gt;:&lt;port&gt; -u&lt;user&gt; -p&lt;password&gt;
+</code></pre></div>
+
+<p>At that point you can create <a href="./#adding-users">users</a>, <a href="./#adding-groups">groups</a>, ...</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/teams/admin/teams-server/index.html"><span>Previous</span>Vault Server Administration</a><a class="pager-next" href="../../../../add-ons/teams/reference/index.html"><span>Next</span>Reference</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/teams/admin/teams-server/teams-server-checklist.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

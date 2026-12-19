@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Decompilation vs. Disassembly · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="introduction-to-decompilation-vs-disassembly">Introduction to Decompilation vs. Disassembly</h1>
+<p>A decompiler represents executable binary files in a readable form. More precisely, it transforms binary code into text that software developers can read and modify. The software security industry relies on this transformation to analyze and validate programs. The analysis is performed on the binary code because the source code (the text form of the software) traditionally is not available, because it is considered a commercial secret.</p>
+<p>Programs to transform binary code into text form have always existed. Simple one-to-one mapping of processor instruction codes into instruction mnemonics is performed by disassemblers. Many disassemblers are available on the market, both free and commercial. The most powerful disassembler is our own IDA Pro. It can handle binary code for a huge number of processors and has open architecture that allows developers to write add-on analytic modules.</p>
+<p>Decompilers are different from disassemblers in one very important aspect. While both generate human readable text, decompilers generate much higher level text which is more concise and much easier to read.</p>
+<p>Compared to low level assembly language, high level language representation has several advantages:</p>
+<ul>
+<li>It is consise.</li>
+<li>It is structured.</li>
+<li>It doesn't require developers to know the assembly language.</li>
+<li>It recognizes and converts low level idioms into high level notions.</li>
+<li>It is less confusing and therefore easier to understand.</li>
+<li>It is less repetitive and less distracting.</li>
+<li>It uses data flow analysis.</li>
+</ul>
+<p>Let's consider these points in detail.</p>
+<p>Usually the decompiler's output is five to ten times shorter than the disassembler's output. For example, a typical modern program contains from 400KB to 5MB of binary code. The disassembler's output for such a program will include around 5-100MB of text, which can take anything from several weeks to several months to analyze completely. Analysts cannot spend this much time on a single program for economic reasons.</p>
+<p>The decompiler's output for a typical program will be from 400KB to 10MB. Although this is still a big volume to read and understand (about the size of a thick book), the time needed for analysis time is divided by 10 or more.</p>
+<p>The second big difference is that the decompiler output is structured. Instead of a linear flow of instructions where each line is similar to all the others, the text is indented to make the program logic explicit. Control flow constructs such as conditional statements, loops, and switches are marked with the appropriate keywords.</p>
+<p>The decompiler's output is easier to understand than the disassembler's output because it is high level. To be able to use a disassembler, an analyst must know the target processor's assembly language. Mainstream programmers do not use assembly languages for everyday tasks, but virtually everyone uses high level languages today. Decompilers remove the gap between the typical programming languages and the output language. More analysts can use a decompiler than a disassembler.</p>
+<p>Decompilers convert assembly level idioms into high-level abstractions. Some idioms can be quite long and time consuming to analyze. The following one line code</p>
+<p><code>x = y / 2;</code></p>
+<p>can be transformed by the compiler into a series of 20-30 processor instructions. It takes at least 15- 30 seconds for an experienced analyst to recognize the pattern and mentally replace it with the original line. If the code includes many such idioms, an analyst is forced to take notes and mark each pattern with its short representation. All this slows down the analysis tremendously. Decompilers remove this burden from the analysts.</p>
+<p>The amount of assembler instructions to analyze is huge. They look very similar to each other and their patterns are very repetitive. Reading disassembler output is nothing like reading a captivating story. In a compiler generated program 95% of the code will be really boring to read and analyze. It is extremely easy for an analyst to confuse two similar looking snippets of code, and simply lose his way in the output. These two factors (the size and the boring nature of the text) lead to the following phenomenon: binary programs are never fully analyzed. Analysts try to locate suspicious parts by using some heuristics and some automation tools. Exceptions happen when the program is extremely small or an analyst devotes a disproportionally huge amount of time to the analysis. Decompilers alleviate both problems: their output is shorter and less repetitive. The output still contains some repetition, but it is manageable by a human being. Besides, this repetition can be addressed by automating the analysis.</p>
+<p>Repetitive patterns in the binary code call for a solution. One obvious solution is to employ the computer to find patterns and somehow reduce them into something shorter and easier for human analysts to grasp. Some disassemblers (including IDA Pro) provide a means to automate analysis. However, the number of available analytical modules stays low, so repetitive code continues to be a problem. The main reason is that recognizing binary patterns is a surprisingly difficult task. Any "simple" action, including basic arithmetic operations such as addition and subtraction, can be represented in an endless number of ways in binary form. The compiler might use the addition operator for subtraction and vice versa. It can store constant numbers somewhere in its memory and load them when needed. It can use the fact that, after some operations, the register value can be proven to be a known constant, and just use the register without reinitializing it. The diversity of methods used explains the small number of available analytical modules.</p>
+<p>The situation is different with a decompiler. Automation becomes much easier because the decompiler provides the analyst with high level notions. Many patterns are automatically recognized and replaced with abstract notions. The remaining patterns can be detected easily because of the formalisms the decompiler introduces. For example, the notions of function parameters and calling conventions are strictly formalized. Decompilers make it extremely easy to find the parameters of any function call, even if those parameters are initialized far away from the call instruction. With a disassembler, this is a daunting task, which requires handling each case individually.</p>
+<p>Decompilers, in contrast with disassemblers, perform extensive data flow analysis on the input. This means that questions such as, "Where is the variable initialized?"" and, "Is this variable used?" can be answered immediately, without doing any extensive search over the function. Analysts routinely pose and answer these questions, and having the answers immediately increases their productivity.</p>
+<h3 id="side-by-side-comparisons-of-disassembly-and-decompilation">Side-by-side comparisons of disassembly and decompilation</h3>
+<p>Below you will find side-by-side comparisons of disassembly and decompilation outputs. The following examples are available:</p>
+<p>The following examples are displayed on this page:</p>
+<ol>
+<li><a href="introduction-to-decompilation-vs-disassembly.html#division-by-two">Division by two</a></li>
+<li><a href="introduction-to-decompilation-vs-disassembly.html#simple-enough">Simple enough?</a></li>
+<li><a href="introduction-to-decompilation-vs-disassembly.html#wheres-my-variable">Where's my variable?</a></li>
+<li><a href="introduction-to-decompilation-vs-disassembly.html#arithmetics-is-not-a-rocket-science">Arithmetics is not a rocket science</a></li>
+<li><a href="introduction-to-decompilation-vs-disassembly.html#sample-window-procedure">Sample window procedure</a></li>
+<li><a href="introduction-to-decompilation-vs-disassembly.html#short-circuit-evaluation">Short-circuit evaluation</a></li>
+<li><a href="introduction-to-decompilation-vs-disassembly.html#inlined-string-operations">Inlined string operations</a></li>
+</ol>
+<h3 id="division-by-two">Division by two</h3>
+<p>Just note the difference in size! While the disassemble output requires you not only to know that the compilers generate such convoluted code for signed divisions and modulo operations, but you will also have to spend your time recognizing the patterns. Needless to say, the decompiler makes things really simple.</p>
+<div class="tabs"><input type="radio" name="tg-1" id="tg-1-0" checked><input type="radio" name="tg-1" id="tg-1-1"><div class="tab-labels"><label for="tg-1-0">Assembler code</label><label for="tg-1-1">Pseudocode</label></div><div class="tab-panels"><div class="panel"><div class="codehilite"><pre><span></span><code>; =============== S U B R O U T I N E =======================================
+; int __cdecl sub_4061C0(char *Str, char *Dest)
+sub_4061C0      proc near               ; CODE XREF: sub_4062F0+15p
+                                        ; sub_4063D4+21p ...
+Str             = dword ptr  4
+Dest            = dword ptr  8
+                push    esi
+                push    offset aSmtp_   ; &quot;smtp.&quot;
+                push    [esp+8+Dest]    ; Dest
+                call    _strcpy
+                mov     esi, [esp+0Ch+Str]
+                push    esi             ; Str
+                call    _strlen
+                add     esp, 0Ch
+                xor     ecx, ecx
+                test    eax, eax
+                jle     short loc_4061ED
+loc_4061E2:                             ; CODE XREF: sub_4061C0+2Bj
+                cmp     byte ptr [ecx+esi], 40h
+                jz      short loc_4061ED
+                inc     ecx
+                cmp     ecx, eax
+                jl      short loc_4061E2
+loc_4061ED:                             ; CODE XREF: sub_4061C0+20j
+                                        ; sub_4061C0+26j
+                dec     eax
+                cmp     ecx, eax
+                jl      short loc_4061F6
+                xor     eax, eax
+                pop     esi
+                retn
+; ---------------------------------------------------------------------------
+loc_4061F6:                             ; CODE XREF: sub_4061C0+30j
+                lea     eax, [ecx+esi+1]
+                push    eax             ; Source
+                push    [esp+8+Dest]    ; Dest
+                call    _strcat
+                pop     ecx
+                pop     ecx
+                push    1
+                pop     eax
+                pop     esi
+                retn
+sub_4061C0      endp
+</code></pre></div></div><div class="panel"><div class="codehilite"><pre><span></span><code>signed int __cdecl sub_4061C0(char *Str, char *Dest)
+{
+  int len; // eax@1
+  int i; // ecx@1
+  char *str2; // esi@1
+  signed int result; // eax@5
+  strcpy(Dest, &quot;smtp.&quot;);
+  str2 = Str;
+  len = strlen(Str);
+  for ( i = 0; i &lt; len; ++i )
+  {
+    if ( str2[i] == 64 )
+      break;
+  }
+  if ( i &lt; len - 1 )
+  {
+    strcat(Dest, &amp;str2[i + 1]);
+    result = 1;
+  }
+  else
+  {
+    result = 0;
+  }
+  return result;
+}
+</code></pre></div></div></div></div>
+<h3 id="simple-enough">Simple enough?</h3>
+<p>Questions like</p>
+<ul>
+<li>What are the possible return values of the function?</li>
+<li>Does the function use any strings?</li>
+<li>What does the function do?</li>
+</ul>
+<p>can be answered almost instantaneously looking at the decompiler output. Needless to say that it looks better because I renamed the local variables. In the disassembler, registers are renamed very rarely because it hides the register use and can lead to confusion.</p>
+<div class="tabs"><input type="radio" name="tg-2" id="tg-2-0" checked><input type="radio" name="tg-2" id="tg-2-1"><div class="tab-labels"><label for="tg-2-0">Assembler code</label><label for="tg-2-1">Pseudocode</label></div><div class="tab-panels"><div class="panel"><div class="codehilite"><pre><span></span><code>; =============== S U B R O U T I N E =======================================
+; int __cdecl sub_4061C0(char *Str, char *Dest)
+sub_4061C0      proc near               ; CODE XREF: sub_4062F0+15p
+                                        ; sub_4063D4+21p ...
+Str             = dword ptr  4
+Dest            = dword ptr  8
+                push    esi
+                push    offset aSmtp_   ; &quot;smtp.&quot;
+                push    [esp+8+Dest]    ; Dest
+                call    _strcpy
+                mov     esi, [esp+0Ch+Str]
+                push    esi             ; Str
+                call    _strlen
+                add     esp, 0Ch
+                xor     ecx, ecx
+                test    eax, eax
+                jle     short loc_4061ED
+loc_4061E2:                             ; CODE XREF: sub_4061C0+2Bj
+                cmp     byte ptr [ecx+esi], 40h
+                jz      short loc_4061ED
+                inc     ecx
+                cmp     ecx, eax
+                jl      short loc_4061E2
+loc_4061ED:                             ; CODE XREF: sub_4061C0+20j
+                                        ; sub_4061C0+26j
+                dec     eax
+                cmp     ecx, eax
+                jl      short loc_4061F6
+                xor     eax, eax
+                pop     esi
+                retn
+; ---------------------------------------------------------------------------
+loc_4061F6:                             ; CODE XREF: sub_4061C0+30j
+                lea     eax, [ecx+esi+1]
+                push    eax             ; Source
+                push    [esp+8+Dest]    ; Dest
+                call    _strcat
+                pop     ecx
+                pop     ecx
+                push    1
+                pop     eax
+                pop     esi
+                retn
+sub_4061C0      endp
+</code></pre></div></div><div class="panel"><div class="codehilite"><pre><span></span><code><span class="n">signed</span> <span class="nb">int</span> <span class="n">__cdecl</span> <span class="n">sub_4061C0</span><span class="p">(</span><span class="n">char</span> <span class="o">*</span><span class="n">Str</span><span class="p">,</span> <span class="n">char</span> <span class="o">*</span><span class="n">Dest</span><span class="p">)</span>
+<span class="p">{</span>
+  <span class="nb">int</span> <span class="nb">len</span><span class="p">;</span> <span class="o">//</span> <span class="n">eax</span><span class="o">@</span><span class="mi">1</span>
+  <span class="nb">int</span> <span class="n">i</span><span class="p">;</span> <span class="o">//</span> <span class="n">ecx</span><span class="o">@</span><span class="mi">1</span>
+  <span class="n">char</span> <span class="o">*</span><span class="n">str2</span><span class="p">;</span> <span class="o">//</span> <span class="n">esi</span><span class="o">@</span><span class="mi">1</span>
+  <span class="n">signed</span> <span class="nb">int</span> <span class="n">result</span><span class="p">;</span> <span class="o">//</span> <span class="n">eax</span><span class="o">@</span><span class="mi">5</span>
+  <span class="n">strcpy</span><span class="p">(</span><span class="n">Dest</span><span class="p">,</span> <span class="s2">&quot;smtp.&quot;</span><span class="p">);</span>
+  <span class="n">str2</span> <span class="o">=</span> <span class="n">Str</span><span class="p">;</span>
+  <span class="nb">len</span> <span class="o">=</span> <span class="n">strlen</span><span class="p">(</span><span class="n">Str</span><span class="p">);</span>
+  <span class="k">for</span> <span class="p">(</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span> <span class="p">)</span>
+  <span class="p">{</span>
+    <span class="k">if</span> <span class="p">(</span> <span class="n">str2</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="mi">64</span> <span class="p">)</span>
+      <span class="k">break</span><span class="p">;</span>
+  <span class="p">}</span>
+  <span class="k">if</span> <span class="p">(</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span> <span class="o">-</span> <span class="mi">1</span> <span class="p">)</span>
+  <span class="p">{</span>
+    <span class="n">strcat</span><span class="p">(</span><span class="n">Dest</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">str2</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]);</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>
+  <span class="p">}</span>
+  <span class="k">else</span>
+  <span class="p">{</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+  <span class="p">}</span>
+  <span class="k">return</span> <span class="n">result</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div></div></div>
+<h3 id="wheres-my-variable">Where's my variable?</h3>
+<p>IDA highlights the current identifier. This feature turns out to be much more useful with high level output. In this sample, I tried to trace how the retrieved function pointer is used by the function. In the disassembly output, many wrong eax occurrences are highlighted while the decompiler did exactly what I wanted.</p>
+<div class="tabs"><input type="radio" name="tg-3" id="tg-3-0" checked><input type="radio" name="tg-3" id="tg-3-1"><div class="tab-labels"><label for="tg-3-0">Assembler code</label><label for="tg-3-1">Pseudocode</label></div><div class="tab-panels"><div class="panel"><p><img alt="IDA disassembler output" src="../../../gitbook/assets/assembler-code.png" /></p></div><div class="panel"><p><img alt="IDA decompiler output" src="../../../gitbook/assets/pseudocode%20(1).png" /></p></div></div></div>
+<div class="tabs"><input type="radio" name="tg-4" id="tg-4-0" checked><input type="radio" name="tg-4" id="tg-4-1"><div class="tab-labels"><label for="tg-4-0">Assembler code</label><label for="tg-4-1">Pseudocode</label></div><div class="tab-panels"><div class="panel"><div class="codehilite"><pre><span></span><code>; =============== S U B R O U T I N E =======================================
+; int __cdecl myfunc(wchar_t *Str, int)
+myfunc          proc near               ; CODE XREF: sub_4060+76p
+                                        ; .text:42E4p
+Str             = dword ptr  4
+arg_4           = dword ptr  8
+                mov     eax, dword_1001F608
+                cmp     eax, 0FFFFFFFFh
+                jnz     short loc_10003AB6
+                push    offset aGetsystemwindo ; &quot;GetSystemWindowsDirectoryW&quot;
+                push    offset aKernel32_dll ; &quot;KERNEL32.DLL&quot;
+                call    ds:GetModuleHandleW
+                push    eax             ; hModule
+                call    ds:GetProcAddress
+                mov     dword_1001F608, eax
+loc_10003AB6:                           ; CODE XREF: myfunc+8j
+                test    eax, eax
+                push    esi
+                mov     esi, [esp+4+arg_4]
+                push    edi
+                mov     edi, [esp+8+Str]
+                push    esi
+                push    edi
+                jz      short loc_10003ACA
+                call    eax ; dword_1001F608
+                jmp     short loc_10003AD0
+; ---------------------------------------------------------------------------
+loc_10003ACA:                           ; CODE XREF: myfunc+34j
+                call    ds:GetWindowsDirectoryW
+loc_10003AD0:                           ; CODE XREF: myfunc+38j
+                sub     esi, eax
+                cmp     esi, 5
+                jnb     short loc_10003ADD
+                pop     edi
+                add     eax, 5
+                pop     esi
+                retn
+; ---------------------------------------------------------------------------
+loc_10003ADD:                           ; CODE XREF: myfunc+45j
+                push    offset aInf_0   ; &quot;\\inf&quot;
+                push    edi             ; Dest
+                call    _wcscat
+                push    edi             ; Str
+                call    _wcslen
+                add     esp, 0Ch
+                pop     edi
+                pop     esi
+                retn
+myfunc          endp
+</code></pre></div></div><div class="panel"><div class="codehilite"><pre><span></span><code><span class="n">size_t</span> <span class="n">__cdecl</span> <span class="n">myfunc</span><span class="p">(</span><span class="n">wchar_t</span> <span class="o">*</span><span class="n">buf</span><span class="p">,</span> <span class="nb">int</span> <span class="n">bufsize</span><span class="p">)</span>
+<span class="p">{</span>
+  <span class="nb">int</span> <span class="p">(</span><span class="n">__stdcall</span> <span class="o">*</span><span class="n">func</span><span class="p">)(</span><span class="n">_DWORD</span><span class="p">,</span> <span class="n">_DWORD</span><span class="p">);</span> <span class="o">//</span> <span class="n">eax</span><span class="o">@</span><span class="mi">1</span>
+  <span class="n">wchar_t</span> <span class="o">*</span><span class="n">buf2</span><span class="p">;</span> <span class="o">//</span> <span class="n">edi</span><span class="o">@</span><span class="mi">3</span>
+  <span class="nb">int</span> <span class="n">bufsize</span><span class="p">;</span> <span class="o">//</span> <span class="n">esi</span><span class="o">@</span><span class="mi">3</span>
+  <span class="n">UINT</span> <span class="n">dirlen</span><span class="p">;</span> <span class="o">//</span> <span class="n">eax</span><span class="o">@</span><span class="mi">4</span>
+  <span class="n">size_t</span> <span class="n">outlen</span><span class="p">;</span> <span class="o">//</span> <span class="n">eax</span><span class="o">@</span><span class="mi">7</span>
+  <span class="n">HMODULE</span> <span class="n">h</span><span class="p">;</span> <span class="o">//</span> <span class="n">eax</span><span class="o">@</span><span class="mi">2</span>
+  <span class="n">func</span> <span class="o">=</span> <span class="n">g_fptr</span><span class="p">;</span>
+  <span class="k">if</span> <span class="p">(</span> <span class="n">g_fptr</span> <span class="o">==</span> <span class="p">(</span><span class="nb">int</span> <span class="p">(</span><span class="n">__stdcall</span> <span class="o">*</span><span class="p">)(</span><span class="n">_DWORD</span><span class="p">,</span> <span class="n">_DWORD</span><span class="p">))</span><span class="o">-</span><span class="mi">1</span> <span class="p">)</span>
+  <span class="p">{</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="n">GetModuleHandleW</span><span class="p">(</span><span class="n">L</span><span class="s2">&quot;KERNEL32.DLL&quot;</span><span class="p">);</span>
+    <span class="n">func</span> <span class="o">=</span> <span class="p">(</span><span class="nb">int</span> <span class="p">(</span><span class="n">__stdcall</span> <span class="o">*</span><span class="p">)(</span><span class="n">_DWORD</span><span class="p">,</span> <span class="n">_DWORD</span><span class="p">))</span>
+                <span class="n">GetProcAddress</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="s2">&quot;GetSystemWindowsDirectoryW&quot;</span><span class="p">);</span>
+    <span class="n">g_fptr</span> <span class="o">=</span> <span class="n">func</span><span class="p">;</span>
+  <span class="p">}</span>
+  <span class="n">bufsize</span> <span class="o">=</span> <span class="n">bufsize</span><span class="p">;</span>
+  <span class="n">buf2</span> <span class="o">=</span> <span class="n">buf</span><span class="p">;</span>
+  <span class="k">if</span> <span class="p">(</span> <span class="n">func</span> <span class="p">)</span>
+    <span class="n">dirlen</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span> <span class="n">bufsize</span><span class="p">);</span>
+  <span class="k">else</span>
+    <span class="n">dirlen</span> <span class="o">=</span> <span class="n">GetWindowsDirectoryW</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span> <span class="n">bufsize</span><span class="p">);</span>
+  <span class="k">if</span> <span class="p">(</span> <span class="n">bufsize</span> <span class="o">-</span> <span class="n">dirlen</span> <span class="o">&gt;=</span> <span class="mi">5</span> <span class="p">)</span>
+  <span class="p">{</span>
+    <span class="n">wcscat</span><span class="p">(</span><span class="n">buf2</span><span class="p">,</span> <span class="n">L</span><span class="s2">&quot;</span><span class="se">\\</span><span class="s2">inf&quot;</span><span class="p">);</span>
+    <span class="n">outlen</span> <span class="o">=</span> <span class="n">wcslen</span><span class="p">(</span><span class="n">buf2</span><span class="p">);</span>
+  <span class="p">}</span>
+  <span class="k">else</span>
+  <span class="p">{</span>
+    <span class="n">outlen</span> <span class="o">=</span> <span class="n">dirlen</span> <span class="o">+</span> <span class="mi">5</span><span class="p">;</span>
+  <span class="p">}</span>
+  <span class="k">return</span> <span class="n">outlen</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div></div></div>
+<h3 id="arithmetics-is-not-a-rocket-science">Arithmetics is not a rocket science</h3>
+<p>Arithmetics is not a rocket science but it is always better if someone handles it for you. You have more important things to focus on.</p>
+<div class="tabs"><input type="radio" name="tg-5" id="tg-5-0" checked><input type="radio" name="tg-5" id="tg-5-1"><div class="tab-labels"><label for="tg-5-0">Assembler code</label><label for="tg-5-1">Pseudocode</label></div><div class="tab-panels"><div class="panel"><div class="codehilite"><pre><span></span><code><span class="p">;</span><span class="w"> </span><span class="o">===============</span><span class="w"> </span><span class="nx">S</span><span class="w"> </span><span class="nx">U</span><span class="w"> </span><span class="nx">B</span><span class="w"> </span><span class="nx">R</span><span class="w"> </span><span class="nx">O</span><span class="w"> </span><span class="nx">U</span><span class="w"> </span><span class="nx">T</span><span class="w"> </span><span class="nx">I</span><span class="w"> </span><span class="nx">N</span><span class="w"> </span><span class="nx">E</span><span class="w"> </span><span class="o">=======================================</span>
+<span class="p">;</span><span class="w"> </span><span class="nx">Attributes</span><span class="o">:</span><span class="w"> </span><span class="nx">bp</span><span class="o">-</span><span class="nx">based</span><span class="w"> </span><span class="nx">frame</span>
+<span class="p">;</span><span class="w"> </span><span class="nx">sgell</span><span class="p">(</span><span class="nx">__int64</span><span class="p">,</span><span class="w"> </span><span class="nx">__int64</span><span class="p">)</span>
+<span class="w">                </span><span class="kr">public</span><span class="w"> </span><span class="err">@</span><span class="nx">sgell$qjj</span>
+<span class="err">@</span><span class="nx">sgell$qjj</span><span class="w">      </span><span class="nx">proc</span><span class="w"> </span><span class="nx">near</span>
+<span class="nx">arg_0</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="nx">dword</span><span class="w"> </span><span class="nx">ptr</span><span class="w">  </span><span class="mf">8</span>
+<span class="nx">arg_4</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="nx">dword</span><span class="w"> </span><span class="nx">ptr</span><span class="w">  </span><span class="mf">0</span><span class="nx">Ch</span>
+<span class="nx">arg_8</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="nx">dword</span><span class="w"> </span><span class="nx">ptr</span><span class="w">  </span><span class="mf">10</span><span class="nx">h</span>
+<span class="nx">arg_C</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="nx">dword</span><span class="w"> </span><span class="nx">ptr</span><span class="w">  </span><span class="mf">14</span><span class="nx">h</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">ebp</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">ebp</span><span class="p">,</span><span class="w"> </span><span class="nx">esp</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">ebp</span><span class="o">+</span><span class="nx">arg_0</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">edx</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">ebp</span><span class="o">+</span><span class="nx">arg_4</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">cmp</span><span class="w">     </span><span class="nx">edx</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">ebp</span><span class="o">+</span><span class="nx">arg_C</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">jnz</span><span class="w">     </span><span class="kr">short</span><span class="w"> </span><span class="nx">loc_10226</span>
+<span class="w">                </span><span class="nx">cmp</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">ebp</span><span class="o">+</span><span class="nx">arg_8</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">setnb</span><span class="w">   </span><span class="nx">al</span>
+<span class="w">                </span><span class="nx">jmp</span><span class="w">     </span><span class="kr">short</span><span class="w"> </span><span class="nx">loc_10229</span>
+<span class="p">;</span><span class="w"> </span><span class="o">---------------------------------------------------------------------------</span>
+<span class="nx">loc_10226</span><span class="o">:</span><span class="w">                          </span><span class="p">;</span><span class="w"> </span><span class="nx">CODE</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">sgell</span><span class="p">(</span><span class="nx">__int64</span><span class="p">,</span><span class="nx">__int64</span><span class="p">)</span><span class="o">+</span><span class="nx">Cj</span>
+<span class="w">                </span><span class="nx">setnl</span><span class="w">   </span><span class="nx">al</span>
+<span class="nx">loc_10229</span><span class="o">:</span><span class="w">                          </span><span class="p">;</span><span class="w"> </span><span class="nx">CODE</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">sgell</span><span class="p">(</span><span class="nx">__int64</span><span class="p">,</span><span class="nx">__int64</span><span class="p">)</span><span class="o">+</span><span class="mf">14</span><span class="nx">j</span>
+<span class="w">                </span><span class="nx">and</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span>
+<span class="w">                </span><span class="nx">pop</span><span class="w">     </span><span class="nx">ebp</span>
+<span class="w">                </span><span class="nx">retn</span>
+<span class="err">@</span><span class="nx">sgell$qjj</span><span class="w">      </span><span class="nx">endp</span>
+</code></pre></div></div><div class="panel"><div class="codehilite"><pre><span></span><code><span class="nb">bool</span> <span class="n">__cdecl</span> <span class="n">sgell</span><span class="p">(</span><span class="n">__int64</span> <span class="n">a1</span><span class="p">,</span> <span class="n">__int64</span> <span class="n">a2</span><span class="p">)</span>
+<span class="p">{</span>
+  <span class="k">return</span> <span class="n">a1</span> <span class="o">&gt;=</span> <span class="n">a2</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div></div></div>
+<h3 id="sample-window-procedure">Sample window procedure</h3>
+<p>The decompiler recognized a switch statement and nicely represented the window procedure. Without this little help the user would have to calculate the message numbers herself. Nothing particularly difficult, just time consuming and boring. What if she makes a mistake?...</p>
+<div class="tabs"><input type="radio" name="tg-6" id="tg-6-0" checked><input type="radio" name="tg-6" id="tg-6-1"><div class="tab-labels"><label for="tg-6-0">Assembler code</label><label for="tg-6-1">Pseudocode</label></div><div class="tab-panels"><div class="panel"><div class="codehilite"><pre><span></span><code><span class="p">;</span><span class="w"> </span><span class="o">===============</span><span class="w"> </span><span class="nx">S</span><span class="w"> </span><span class="nx">U</span><span class="w"> </span><span class="nx">B</span><span class="w"> </span><span class="nx">R</span><span class="w"> </span><span class="nx">O</span><span class="w"> </span><span class="nx">U</span><span class="w"> </span><span class="nx">T</span><span class="w"> </span><span class="nx">I</span><span class="w"> </span><span class="nx">N</span><span class="w"> </span><span class="nx">E</span><span class="w"> </span><span class="o">=======================================</span>
+<span class="nx">wndproc</span><span class="w">         </span><span class="nx">proc</span><span class="w"> </span><span class="nx">near</span><span class="w">               </span><span class="p">;</span><span class="w"> </span><span class="nx">DATA</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">sub_4010E0</span><span class="o">+</span><span class="mf">21</span><span class="nx">o</span>
+<span class="nx">Paint</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="nx">tagPAINTSTRUCT</span><span class="w"> </span><span class="nx">ptr</span><span class="w"> </span><span class="o">-</span><span class="mf">0</span><span class="nx">A4h</span>
+<span class="nx">Buffer</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="kr">byte</span><span class="w"> </span><span class="nx">ptr</span><span class="w"> </span><span class="o">-</span><span class="mf">64</span><span class="nx">h</span>
+<span class="nx">hWnd</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="nx">dword</span><span class="w"> </span><span class="nx">ptr</span><span class="w">  </span><span class="mf">4</span>
+<span class="nx">Msg</span><span class="w">             </span><span class="o">=</span><span class="w"> </span><span class="nx">dword</span><span class="w"> </span><span class="nx">ptr</span><span class="w">  </span><span class="mf">8</span>
+<span class="nx">wParam</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="nx">dword</span><span class="w"> </span><span class="nx">ptr</span><span class="w">  </span><span class="mf">0</span><span class="nx">Ch</span>
+<span class="nx">lParam</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="nx">dword</span><span class="w"> </span><span class="nx">ptr</span><span class="w">  </span><span class="mf">10</span><span class="nx">h</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">ecx</span><span class="p">,</span><span class="w"> </span><span class="nx">hInstance</span>
+<span class="w">                </span><span class="nx">sub</span><span class="w">     </span><span class="nx">esp</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="nx">A4h</span>
+<span class="w">                </span><span class="nx">lea</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">0</span><span class="nx">A4h</span><span class="o">+</span><span class="nx">Buffer</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="mf">64</span><span class="nx">h</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">nBufferMax</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">eax</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">lpBuffer</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="mf">6</span><span class="nx">Ah</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">uID</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">ecx</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">hInstance</span>
+<span class="w">                </span><span class="nx">call</span><span class="w">    </span><span class="nx">ds</span><span class="o">:</span><span class="nx">LoadStringA</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">ecx</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">0</span><span class="nx">A4h</span><span class="o">+</span><span class="nx">Msg</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">ecx</span>
+<span class="w">                </span><span class="nx">sub</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span>
+<span class="w">                </span><span class="nx">jz</span><span class="w">      </span><span class="nx">loc_4013E8</span>
+<span class="w">                </span><span class="nx">sub</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="nx">Dh</span>
+<span class="w">                </span><span class="nx">jz</span><span class="w">      </span><span class="nx">loc_4013B2</span>
+<span class="w">                </span><span class="nx">sub</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="mf">102</span><span class="nx">h</span>
+<span class="w">                </span><span class="nx">jz</span><span class="w">      </span><span class="kr">short</span><span class="w"> </span><span class="nx">loc_401336</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">edx</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">0</span><span class="nx">A4h</span><span class="o">+</span><span class="nx">lParam</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">0</span><span class="nx">A4h</span><span class="o">+</span><span class="nx">wParam</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">edx</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">lParam</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">eax</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">wParam</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">ecx</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">Msg</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">ecx</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mb">0B0</span><span class="nx">h</span><span class="o">+</span><span class="nx">hWnd</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">ecx</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">hWnd</span>
+<span class="w">                </span><span class="nx">call</span><span class="w">    </span><span class="nx">ds</span><span class="o">:</span><span class="nx">DefWindowProcA</span>
+<span class="w">                </span><span class="nx">add</span><span class="w">     </span><span class="nx">esp</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="nx">A4h</span>
+<span class="w">                </span><span class="nx">retn</span><span class="w">    </span><span class="mf">10</span><span class="nx">h</span>
+<span class="p">;</span><span class="w"> </span><span class="o">---------------------------------------------------------------------------</span>
+<span class="nx">loc_401336</span><span class="o">:</span><span class="w">                             </span><span class="p">;</span><span class="w"> </span><span class="nx">CODE</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">wndproc</span><span class="o">+</span><span class="mf">3</span><span class="nx">Cj</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">ecx</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">0</span><span class="nx">A4h</span><span class="o">+</span><span class="nx">wParam</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">ecx</span>
+<span class="w">                </span><span class="nx">and</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="nx">FFFFh</span>
+<span class="w">                </span><span class="nx">sub</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="mf">68</span><span class="nx">h</span>
+<span class="w">                </span><span class="nx">jz</span><span class="w">      </span><span class="kr">short</span><span class="w"> </span><span class="nx">loc_40138A</span>
+<span class="w">                </span><span class="nx">dec</span><span class="w">     </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">jz</span><span class="w">      </span><span class="kr">short</span><span class="w"> </span><span class="nx">loc_401371</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">edx</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">0</span><span class="nx">A4h</span><span class="o">+</span><span class="nx">lParam</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">0</span><span class="nx">A4h</span><span class="o">+</span><span class="nx">hWnd</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">edx</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">lParam</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">ecx</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">wParam</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="mf">111</span><span class="nx">h</span><span class="w">            </span><span class="p">;</span><span class="w"> </span><span class="nx">Msg</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">eax</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">hWnd</span>
+<span class="w">                </span><span class="nx">call</span><span class="w">    </span><span class="nx">ds</span><span class="o">:</span><span class="nx">DefWindowProcA</span>
+<span class="w">                </span><span class="nx">add</span><span class="w">     </span><span class="nx">esp</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="nx">A4h</span>
+<span class="w">                </span><span class="nx">retn</span><span class="w">    </span><span class="mf">10</span><span class="nx">h</span>
+<span class="p">;</span><span class="w"> </span><span class="o">---------------------------------------------------------------------------</span>
+<span class="nx">loc_401371</span><span class="o">:</span><span class="w">                             </span><span class="p">;</span><span class="w"> </span><span class="nx">CODE</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">wndproc</span><span class="o">+</span><span class="mf">7</span><span class="nx">Aj</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">ecx</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">0</span><span class="nx">A4h</span><span class="o">+</span><span class="nx">hWnd</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">ecx</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">hWnd</span>
+<span class="w">                </span><span class="nx">call</span><span class="w">    </span><span class="nx">ds</span><span class="o">:</span><span class="nx">DestroyWindow</span>
+<span class="w">                </span><span class="nx">xor</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">add</span><span class="w">     </span><span class="nx">esp</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="nx">A4h</span>
+<span class="w">                </span><span class="nx">retn</span><span class="w">    </span><span class="mf">10</span><span class="nx">h</span>
+<span class="p">;</span><span class="w"> </span><span class="o">---------------------------------------------------------------------------</span>
+<span class="nx">loc_40138A</span><span class="o">:</span><span class="w">                             </span><span class="p">;</span><span class="w"> </span><span class="nx">CODE</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">wndproc</span><span class="o">+</span><span class="mf">77</span><span class="nx">j</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">edx</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">0</span><span class="nx">A4h</span><span class="o">+</span><span class="nx">hWnd</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">hInstance</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="mf">0</span><span class="w">               </span><span class="p">;</span><span class="w"> </span><span class="nx">dwInitParam</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">offset</span><span class="w"> </span><span class="nx">DialogFunc</span><span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="nx">lpDialogFunc</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">edx</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">hWndParent</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="mf">67</span><span class="nx">h</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">lpTemplateName</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">eax</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">hInstance</span>
+<span class="w">                </span><span class="nx">call</span><span class="w">    </span><span class="nx">ds</span><span class="o">:</span><span class="nx">DialogBoxParamA</span>
+<span class="w">                </span><span class="nx">xor</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">add</span><span class="w">     </span><span class="nx">esp</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="nx">A4h</span>
+<span class="w">                </span><span class="nx">retn</span><span class="w">    </span><span class="mf">10</span><span class="nx">h</span>
+<span class="p">;</span><span class="w"> </span><span class="o">---------------------------------------------------------------------------</span>
+<span class="nx">loc_4013B2</span><span class="o">:</span><span class="w">                             </span><span class="p">;</span><span class="w"> </span><span class="nx">CODE</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">wndproc</span><span class="o">+</span><span class="mf">31</span><span class="nx">j</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">esi</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">esi</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">0</span><span class="nx">A8h</span><span class="o">+</span><span class="nx">hWnd</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">lea</span><span class="w">     </span><span class="nx">ecx</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">0</span><span class="nx">A8h</span><span class="o">+</span><span class="nx">Paint</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">ecx</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">lpPaint</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">esi</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">hWnd</span>
+<span class="w">                </span><span class="nx">call</span><span class="w">    </span><span class="nx">ds</span><span class="o">:</span><span class="nx">BeginPaint</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">eax</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">HDC</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">esi</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">hWnd</span>
+<span class="w">                </span><span class="nx">call</span><span class="w">    </span><span class="nx">my_paint</span>
+<span class="w">                </span><span class="nx">add</span><span class="w">     </span><span class="nx">esp</span><span class="p">,</span><span class="w"> </span><span class="mf">8</span>
+<span class="w">                </span><span class="nx">lea</span><span class="w">     </span><span class="nx">edx</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">0</span><span class="nx">A8h</span><span class="o">+</span><span class="nx">Paint</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">edx</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">lpPaint</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">esi</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">hWnd</span>
+<span class="w">                </span><span class="nx">call</span><span class="w">    </span><span class="nx">ds</span><span class="o">:</span><span class="nx">EndPaint</span>
+<span class="w">                </span><span class="nx">pop</span><span class="w">     </span><span class="nx">esi</span>
+<span class="w">                </span><span class="nx">xor</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">add</span><span class="w">     </span><span class="nx">esp</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="nx">A4h</span>
+<span class="w">                </span><span class="nx">retn</span><span class="w">    </span><span class="mf">10</span><span class="nx">h</span>
+<span class="p">;</span><span class="w"> </span><span class="o">---------------------------------------------------------------------------</span>
+<span class="nx">loc_4013E8</span><span class="o">:</span><span class="w">                             </span><span class="p">;</span><span class="w"> </span><span class="nx">CODE</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">wndproc</span><span class="o">+</span><span class="mf">28</span><span class="nx">j</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="mf">0</span><span class="w">               </span><span class="p">;</span><span class="w"> </span><span class="nx">nExitCode</span>
+<span class="w">                </span><span class="nx">call</span><span class="w">    </span><span class="nx">ds</span><span class="o">:</span><span class="nx">PostQuitMessage</span>
+<span class="w">                </span><span class="nx">xor</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">add</span><span class="w">     </span><span class="nx">esp</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="nx">A4h</span>
+<span class="w">                </span><span class="nx">retn</span><span class="w">    </span><span class="mf">10</span><span class="nx">h</span>
+<span class="nx">wndproc</span><span class="w">         </span><span class="nx">endp</span>
+</code></pre></div></div><div class="panel"><div class="codehilite"><pre><span></span><code><span class="n">LRESULT</span> <span class="n">__stdcall</span> <span class="n">wndproc</span><span class="p">(</span><span class="n">HWND</span> <span class="n">hWnd</span><span class="p">,</span> <span class="n">UINT</span> <span class="n">Msg</span><span class="p">,</span> <span class="n">WPARAM</span> <span class="n">wParam</span><span class="p">,</span> <span class="n">LPARAM</span> <span class="n">lParam</span><span class="p">)</span>
+<span class="p">{</span>
+  <span class="n">LRESULT</span> <span class="n">result</span><span class="p">;</span> <span class="o">//</span> <span class="n">eax</span><span class="o">@</span><span class="mi">4</span>
+  <span class="n">HWND</span> <span class="n">h</span><span class="p">;</span> <span class="o">//</span> <span class="n">esi</span><span class="o">@</span><span class="mi">10</span>
+  <span class="n">HDC</span> <span class="n">dc</span><span class="p">;</span> <span class="o">//</span> <span class="n">eax</span><span class="o">@</span><span class="mi">10</span>
+  <span class="n">CHAR</span> <span class="n">Buffer</span><span class="p">;</span> <span class="o">//</span> <span class="p">[</span><span class="n">sp</span><span class="o">+</span><span class="mi">40</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="n">bp</span><span class="o">-</span><span class="mi">64</span><span class="n">h</span><span class="p">]</span><span class="o">@</span><span class="mi">1</span>
+  <span class="n">struct</span> <span class="n">tagPAINTSTRUCT</span> <span class="n">Paint</span><span class="p">;</span> <span class="o">//</span> <span class="p">[</span><span class="n">sp</span><span class="o">+</span><span class="mi">0</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="n">bp</span><span class="o">-</span><span class="n">A4h</span><span class="p">]</span><span class="o">@</span><span class="mi">10</span>
+  <span class="n">LoadStringA</span><span class="p">(</span><span class="n">hInstance</span><span class="p">,</span> <span class="mh">0x6A</span><span class="n">u</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">Buffer</span><span class="p">,</span> <span class="mi">100</span><span class="p">);</span>
+  <span class="n">switch</span> <span class="p">(</span> <span class="n">Msg</span> <span class="p">)</span>
+  <span class="p">{</span>
+    <span class="k">case</span> <span class="mi">2</span><span class="n">u</span><span class="p">:</span>
+      <span class="n">PostQuitMessage</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+      <span class="n">result</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+      <span class="k">break</span><span class="p">;</span>
+    <span class="k">case</span> <span class="mi">15</span><span class="n">u</span><span class="p">:</span>
+      <span class="n">h</span> <span class="o">=</span> <span class="n">hWnd</span><span class="p">;</span>
+      <span class="n">dc</span> <span class="o">=</span> <span class="n">BeginPaint</span><span class="p">(</span><span class="n">hWnd</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">Paint</span><span class="p">);</span>
+      <span class="n">my_paint</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">dc</span><span class="p">);</span>
+      <span class="n">EndPaint</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">Paint</span><span class="p">);</span>
+      <span class="n">result</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+      <span class="k">break</span><span class="p">;</span>
+    <span class="k">case</span> <span class="mi">273</span><span class="n">u</span><span class="p">:</span>
+      <span class="k">if</span> <span class="p">(</span> <span class="p">(</span><span class="n">_WORD</span><span class="p">)</span><span class="n">wParam</span> <span class="o">==</span> <span class="mi">104</span> <span class="p">)</span>
+      <span class="p">{</span>
+        <span class="n">DialogBoxParamA</span><span class="p">(</span><span class="n">hInstance</span><span class="p">,</span> <span class="p">(</span><span class="n">LPCSTR</span><span class="p">)</span><span class="mh">0x67</span><span class="p">,</span> <span class="n">hWnd</span><span class="p">,</span> <span class="n">DialogFunc</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+      <span class="p">}</span>
+      <span class="k">else</span>
+      <span class="p">{</span>
+        <span class="k">if</span> <span class="p">(</span> <span class="p">(</span><span class="n">_WORD</span><span class="p">)</span><span class="n">wParam</span> <span class="o">==</span> <span class="mi">105</span> <span class="p">)</span>
+        <span class="p">{</span>
+          <span class="n">DestroyWindow</span><span class="p">(</span><span class="n">hWnd</span><span class="p">);</span>
+          <span class="n">result</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+        <span class="p">}</span>
+        <span class="k">else</span>
+        <span class="p">{</span>
+          <span class="n">result</span> <span class="o">=</span> <span class="n">DefWindowProcA</span><span class="p">(</span><span class="n">hWnd</span><span class="p">,</span> <span class="mh">0x111</span><span class="n">u</span><span class="p">,</span> <span class="n">wParam</span><span class="p">,</span> <span class="n">lParam</span><span class="p">);</span>
+        <span class="p">}</span>
+      <span class="p">}</span>
+      <span class="k">break</span><span class="p">;</span>
+    <span class="n">default</span><span class="p">:</span>
+      <span class="n">result</span> <span class="o">=</span> <span class="n">DefWindowProcA</span><span class="p">(</span><span class="n">hWnd</span><span class="p">,</span> <span class="n">Msg</span><span class="p">,</span> <span class="n">wParam</span><span class="p">,</span> <span class="n">lParam</span><span class="p">);</span>
+      <span class="k">break</span><span class="p">;</span>
+  <span class="p">}</span>
+  <span class="k">return</span> <span class="n">result</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div></div></div>
+<h3 id="short-circuit-evaluation">Short-circuit evaluation</h3>
+<p>This is an excerpt from a big function to illustrate <a href="http://en.wikipedia.org/wiki/Short-circuit_evaluation">short-circuit evaluation</a>. Complex things happen in long functions and it is very handy to have the decompiler to represent things in a human way. Please note how the code that was scattered over the address space is concisely displayed in two <code>if</code> statements.</p>
+<div class="tabs"><input type="radio" name="tg-7" id="tg-7-0" checked><input type="radio" name="tg-7" id="tg-7-1"><div class="tab-labels"><label for="tg-7-0">Assembler code</label><label for="tg-7-1">Pseudocode</label></div><div class="tab-panels"><div class="panel"><div class="codehilite"><pre><span></span><code><span class="nx">loc_804BCC7</span><span class="o">:</span><span class="w">                            </span><span class="p">;</span><span class="w"> </span><span class="nx">CODE</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">sub_804BB10</span><span class="o">+</span><span class="nx">A42j</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">28</span><span class="nx">h</span><span class="o">+</span><span class="nx">var_24</span><span class="p">],</span><span class="w"> </span><span class="nx">offset</span><span class="w"> </span><span class="nx">aUnzip</span><span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="s2">&quot;unzip&quot;</span>
+<span class="w">                </span><span class="nx">xor</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">test</span><span class="w">    </span><span class="nx">esi</span><span class="p">,</span><span class="w"> </span><span class="nx">esi</span>
+<span class="w">                </span><span class="nx">setnz</span><span class="w">   </span><span class="nx">al</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">edx</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">ds</span><span class="o">:</span><span class="nx">dword_804FBAC</span><span class="p">,</span><span class="w"> </span><span class="nx">edx</span>
+<span class="w">                </span><span class="nx">lea</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">eax</span><span class="o">+</span><span class="nx">eax</span><span class="o">+</span><span class="mf">1</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">ds</span><span class="o">:</span><span class="nx">dword_804F780</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">ds</span><span class="o">:</span><span class="nx">dword_804FFD4</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">28</span><span class="nx">h</span><span class="o">+</span><span class="nx">var_28</span><span class="p">],</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">call</span><span class="w">    </span><span class="nx">_strstr</span>
+<span class="w">                </span><span class="nx">test</span><span class="w">    </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">jz</span><span class="w">      </span><span class="nx">loc_804C4F1</span>
+<span class="nx">loc_804BCFF</span><span class="o">:</span><span class="w">                            </span><span class="p">;</span><span class="w"> </span><span class="nx">CODE</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">sub_804BB10</span><span class="o">+</span><span class="mf">9</span><span class="nx">F8j</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">ds</span><span class="o">:</span><span class="nx">dword_804FBAC</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="nx">loc_804BD09</span><span class="o">:</span><span class="w">                            </span><span class="p">;</span><span class="w"> </span><span class="nx">CODE</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">sub_804BB10</span><span class="o">+</span><span class="mf">9</span><span class="nx">FEj</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">28</span><span class="nx">h</span><span class="o">+</span><span class="nx">var_24</span><span class="p">],</span><span class="w"> </span><span class="nx">offset</span><span class="w"> </span><span class="nx">aZ2cat</span><span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="s2">&quot;z2cat&quot;</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">ds</span><span class="o">:</span><span class="nx">dword_804FFD4</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">28</span><span class="nx">h</span><span class="o">+</span><span class="nx">var_28</span><span class="p">],</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">call</span><span class="w">    </span><span class="nx">_strstr</span>
+<span class="w">                </span><span class="nx">test</span><span class="w">    </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">jz</span><span class="w">      </span><span class="nx">loc_804C495</span>
+<span class="nx">loc_804BD26</span><span class="o">:</span><span class="w">                            </span><span class="p">;</span><span class="w"> </span><span class="nx">CODE</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">sub_804BB10</span><span class="o">+</span><span class="mf">99</span><span class="nx">Cj</span>
+<span class="w">                                        </span><span class="p">;</span><span class="w"> </span><span class="nx">sub_804BB10</span><span class="o">+</span><span class="mf">9</span><span class="nx">B9j</span><span class="w"> </span><span class="p">...</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">ds</span><span class="o">:</span><span class="nx">dword_804FBAC</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">xor</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">test</span><span class="w">    </span><span class="nx">esi</span><span class="p">,</span><span class="w"> </span><span class="nx">esi</span>
+<span class="w">                </span><span class="nx">setnz</span><span class="w">   </span><span class="nx">al</span>
+<span class="w">                </span><span class="nx">inc</span><span class="w">     </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">ds</span><span class="o">:</span><span class="nx">dword_804F780</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">  </span><span class="p">..............................</span><span class="w"> </span><span class="nx">SKIP</span><span class="w"> </span><span class="p">............................</span>
+<span class="nx">loc_804C495</span><span class="o">:</span><span class="w">                            </span><span class="p">;</span><span class="w"> </span><span class="nx">CODE</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">sub_804BB10</span><span class="o">+</span><span class="mf">210</span><span class="nx">j</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">28</span><span class="nx">h</span><span class="o">+</span><span class="nx">var_24</span><span class="p">],</span><span class="w"> </span><span class="nx">offset</span><span class="w"> </span><span class="nx">aZ2cat_0</span><span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="s2">&quot;Z2CAT&quot;</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">ds</span><span class="o">:</span><span class="nx">dword_804FFD4</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">28</span><span class="nx">h</span><span class="o">+</span><span class="nx">var_28</span><span class="p">],</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">call</span><span class="w">    </span><span class="nx">_strstr</span>
+<span class="w">                </span><span class="nx">test</span><span class="w">    </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">jnz</span><span class="w">     </span><span class="nx">loc_804BD26</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">28</span><span class="nx">h</span><span class="o">+</span><span class="nx">var_24</span><span class="p">],</span><span class="w"> </span><span class="nx">offset</span><span class="w"> </span><span class="nx">aZcat</span><span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="s2">&quot;zcat&quot;</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">ds</span><span class="o">:</span><span class="nx">dword_804FFD4</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">28</span><span class="nx">h</span><span class="o">+</span><span class="nx">var_28</span><span class="p">],</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">call</span><span class="w">    </span><span class="nx">_strstr</span>
+<span class="w">                </span><span class="nx">test</span><span class="w">    </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">jnz</span><span class="w">     </span><span class="nx">loc_804BD26</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">28</span><span class="nx">h</span><span class="o">+</span><span class="nx">var_24</span><span class="p">],</span><span class="w"> </span><span class="nx">offset</span><span class="w"> </span><span class="nx">aZcat_0</span><span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="s2">&quot;ZCAT&quot;</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">ds</span><span class="o">:</span><span class="nx">dword_804FFD4</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">28</span><span class="nx">h</span><span class="o">+</span><span class="nx">var_28</span><span class="p">],</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">call</span><span class="w">    </span><span class="nx">_strstr</span>
+<span class="w">                </span><span class="nx">test</span><span class="w">    </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">jnz</span><span class="w">     </span><span class="nx">loc_804BD26</span>
+<span class="w">                </span><span class="nx">jmp</span><span class="w">     </span><span class="nx">loc_804BD3D</span>
+<span class="p">;</span><span class="w"> </span><span class="o">---------------------------------------------------------------------------</span>
+<span class="nx">loc_804C4F1</span><span class="o">:</span><span class="w">                            </span><span class="p">;</span><span class="w"> </span><span class="nx">CODE</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">sub_804BB10</span><span class="o">+</span><span class="mf">1E9</span><span class="nx">j</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">28</span><span class="nx">h</span><span class="o">+</span><span class="nx">var_24</span><span class="p">],</span><span class="w"> </span><span class="nx">offset</span><span class="w"> </span><span class="nx">aUnzip_0</span><span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="s2">&quot;UNZIP&quot;</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">ds</span><span class="o">:</span><span class="nx">dword_804FFD4</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">28</span><span class="nx">h</span><span class="o">+</span><span class="nx">var_28</span><span class="p">],</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">call</span><span class="w">    </span><span class="nx">_strstr</span>
+<span class="w">                </span><span class="nx">test</span><span class="w">    </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">jnz</span><span class="w">     </span><span class="nx">loc_804BCFF</span>
+<span class="w">                </span><span class="nx">jmp</span><span class="w">     </span><span class="nx">loc_804BD09</span>
+</code></pre></div></div><div class="panel"><div class="codehilite"><pre><span></span><code><span class="n">dword_804F780</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">v9</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+  <span class="k">if</span> <span class="p">(</span> <span class="n">strstr</span><span class="p">(</span><span class="n">dword_804FFD4</span><span class="p">,</span> <span class="s2">&quot;unzip&quot;</span><span class="p">)</span> <span class="o">||</span> <span class="n">strstr</span><span class="p">(</span><span class="n">dword_804FFD4</span><span class="p">,</span> <span class="s2">&quot;UNZIP&quot;</span><span class="p">)</span> <span class="p">)</span>
+    <span class="n">dword_804FBAC</span> <span class="o">=</span> <span class="mi">2</span><span class="p">;</span>
+  <span class="k">if</span> <span class="p">(</span> <span class="n">strstr</span><span class="p">(</span><span class="n">dword_804FFD4</span><span class="p">,</span> <span class="s2">&quot;z2cat&quot;</span><span class="p">)</span>
+    <span class="o">||</span> <span class="n">strstr</span><span class="p">(</span><span class="n">dword_804FFD4</span><span class="p">,</span> <span class="s2">&quot;Z2CAT&quot;</span><span class="p">)</span>
+    <span class="o">||</span> <span class="n">strstr</span><span class="p">(</span><span class="n">dword_804FFD4</span><span class="p">,</span> <span class="s2">&quot;zcat&quot;</span><span class="p">)</span>
+    <span class="o">||</span> <span class="n">strstr</span><span class="p">(</span><span class="n">dword_804FFD4</span><span class="p">,</span> <span class="s2">&quot;ZCAT&quot;</span><span class="p">)</span> <span class="p">)</span>
+  <span class="p">{</span>
+    <span class="n">dword_804FBAC</span> <span class="o">=</span> <span class="mi">2</span><span class="p">;</span>
+    <span class="n">dword_804F780</span> <span class="o">=</span> <span class="p">(</span><span class="n">v9</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+  <span class="p">}</span>
+</code></pre></div></div></div></div>
+<h3 id="inlined-string-operations">Inlined string operations</h3>
+<p>The decompiler tries to recognize frequently inlined string functions such as strcmp, strchr, strlen, etc. In this code snippet, calls to the <code>strlen</code> function has been recognized.</p>
+<div class="tabs"><input type="radio" name="tg-8" id="tg-8-0" checked><div class="tab-labels"><label for="tg-8-0">Assembler code</label></div><div class="tab-panels"><div class="panel"><div class="codehilite"><pre><span></span><code><span class="w"> </span><span class="nx">mov</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="nx">argc</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">sub</span><span class="w">     </span><span class="nx">esp</span><span class="p">,</span><span class="w"> </span><span class="mf">8</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">ebx</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">ebp</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">esi</span>
+<span class="w">                </span><span class="nx">lea</span><span class="w">     </span><span class="nx">ecx</span><span class="p">,</span><span class="w"> </span><span class="nx">ds</span><span class="o">:</span><span class="mf">0</span><span class="nx">Ch</span><span class="p">[</span><span class="nx">eax</span><span class="o">*</span><span class="mf">4</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">edi</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">ecx</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">unsigned</span><span class="w"> </span><span class="kr">int</span>
+<span class="w">                </span><span class="nx">call</span><span class="w">    </span><span class="o">??</span><span class="mf">2</span><span class="err">@</span><span class="nx">YAPAXI</span><span class="err">@</span><span class="nx">Z</span><span class="w">    </span><span class="p">;</span><span class="w"> </span><span class="nx">operator</span><span class="w"> </span><span class="ow">new</span><span class="p">(</span><span class="nx">uint</span><span class="p">)</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">edx</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">esp</span><span class="o">+</span><span class="mf">1</span><span class="nx">Ch</span><span class="o">+</span><span class="nx">argv</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">ebp</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">or</span><span class="w">      </span><span class="nx">ecx</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="nx">FFFFFFFFh</span>
+<span class="w">                </span><span class="nx">xor</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">esi</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">edx</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">add</span><span class="w">     </span><span class="nx">esp</span><span class="p">,</span><span class="w"> </span><span class="mf">4</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">edi</span><span class="p">,</span><span class="w"> </span><span class="nx">esi</span>
+<span class="w">                </span><span class="nx">repne</span><span class="w"> </span><span class="nx">scasb</span>
+<span class="w">                </span><span class="nx">not</span><span class="w">     </span><span class="nx">ecx</span>
+<span class="w">                </span><span class="nx">dec</span><span class="w">     </span><span class="nx">ecx</span>
+<span class="w">                </span><span class="nx">cmp</span><span class="w">     </span><span class="nx">ecx</span><span class="p">,</span><span class="w"> </span><span class="mf">4</span>
+<span class="w">                </span><span class="nx">jl</span><span class="w">      </span><span class="kr">short</span><span class="w"> </span><span class="nx">loc_401064</span>
+<span class="w">                </span><span class="nx">cmp</span><span class="w">     </span><span class="kr">byte</span><span class="w"> </span><span class="nx">ptr</span><span class="w"> </span><span class="p">[</span><span class="nx">ecx</span><span class="o">+</span><span class="nx">esi</span><span class="o">-</span><span class="mf">4</span><span class="p">],</span><span class="w"> </span><span class="s1">&#39;.&#39;</span>
+<span class="w">                </span><span class="nx">jnz</span><span class="w">     </span><span class="kr">short</span><span class="w"> </span><span class="nx">loc_401064</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">al</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">ecx</span><span class="o">+</span><span class="nx">esi</span><span class="o">-</span><span class="mf">3</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">cmp</span><span class="w">     </span><span class="nx">al</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;e&#39;</span>
+<span class="w">                </span><span class="nx">jz</span><span class="w">      </span><span class="kr">short</span><span class="w"> </span><span class="nx">loc_401047</span>
+<span class="w">                </span><span class="nx">cmp</span><span class="w">     </span><span class="nx">al</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;E&#39;</span>
+<span class="w">                </span><span class="nx">jnz</span><span class="w">     </span><span class="kr">short</span><span class="w"> </span><span class="nx">loc_401064</span>
+<span class="nx">loc_401047</span><span class="o">:</span><span class="w">                             </span><span class="p">;</span><span class="w"> </span><span class="nx">CODE</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">_main</span><span class="o">+</span><span class="mf">41</span><span class="nx">j</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">al</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">ecx</span><span class="o">+</span><span class="nx">esi</span><span class="o">-</span><span class="mf">2</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">cmp</span><span class="w">     </span><span class="nx">al</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;x&#39;</span>
+<span class="w">                </span><span class="nx">jz</span><span class="w">      </span><span class="kr">short</span><span class="w"> </span><span class="nx">loc_401053</span>
+<span class="w">                </span><span class="nx">cmp</span><span class="w">     </span><span class="nx">al</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;X&#39;</span>
+<span class="w">                </span><span class="nx">jnz</span><span class="w">     </span><span class="kr">short</span><span class="w"> </span><span class="nx">loc_401064</span>
+<span class="nx">loc_401053</span><span class="o">:</span><span class="w">                             </span><span class="p">;</span><span class="w"> </span><span class="nx">CODE</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">_main</span><span class="o">+</span><span class="mf">4</span><span class="nx">Dj</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">al</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">ecx</span><span class="o">+</span><span class="nx">esi</span><span class="o">-</span><span class="mf">1</span><span class="p">]</span>
+<span class="w">                </span><span class="nx">cmp</span><span class="w">     </span><span class="nx">al</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;e&#39;</span>
+<span class="w">                </span><span class="nx">jz</span><span class="w">      </span><span class="kr">short</span><span class="w"> </span><span class="nx">loc_40105F</span>
+<span class="w">                </span><span class="nx">cmp</span><span class="w">     </span><span class="nx">al</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;E&#39;</span>
+<span class="w">                </span><span class="nx">jnz</span><span class="w">     </span><span class="kr">short</span><span class="w"> </span><span class="nx">loc_401064</span>
+<span class="nx">loc_40105F</span><span class="o">:</span><span class="w">                             </span><span class="p">;</span><span class="w"> </span><span class="nx">CODE</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">_main</span><span class="o">+</span><span class="mf">59</span><span class="nx">j</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="kr">byte</span><span class="w"> </span><span class="nx">ptr</span><span class="w"> </span><span class="p">[</span><span class="nx">ecx</span><span class="o">+</span><span class="nx">esi</span><span class="o">-</span><span class="mf">4</span><span class="p">],</span><span class="w"> </span><span class="mf">0</span>
+<span class="nx">loc_401064</span><span class="o">:</span><span class="w">                             </span><span class="p">;</span><span class="w"> </span><span class="nx">CODE</span><span class="w"> </span><span class="nx">XREF</span><span class="o">:</span><span class="w"> </span><span class="nx">_main</span><span class="o">+</span><span class="mf">32</span><span class="nx">j</span><span class="w"> </span><span class="nx">_main</span><span class="o">+</span><span class="mf">39</span><span class="nx">j</span><span class="w"> </span><span class="p">...</span><span class="w"> </span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">edi</span><span class="p">,</span><span class="w"> </span><span class="nx">esi</span>
+<span class="w">                </span><span class="nx">or</span><span class="w">      </span><span class="nx">ecx</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="nx">FFFFFFFFh</span>
+<span class="w">                </span><span class="nx">xor</span><span class="w">     </span><span class="nx">eax</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+<span class="w">                </span><span class="nx">repne</span><span class="w"> </span><span class="nx">scasb</span>
+<span class="w">                </span><span class="nx">not</span><span class="w">     </span><span class="nx">ecx</span>
+<span class="w">                </span><span class="nx">add</span><span class="w">     </span><span class="nx">ecx</span><span class="p">,</span><span class="w"> </span><span class="mf">3</span>
+<span class="w">                </span><span class="nx">push</span><span class="w">    </span><span class="nx">ecx</span><span class="w">             </span><span class="p">;</span><span class="w"> </span><span class="nx">unsigned</span><span class="w"> </span><span class="kr">int</span>
+<span class="w">                </span><span class="nx">call</span><span class="w">    </span><span class="o">??</span><span class="mf">2</span><span class="err">@</span><span class="nx">YAPAXI</span><span class="err">@</span><span class="nx">Z</span><span class="w">    </span><span class="p">;</span><span class="w"> </span><span class="nx">operator</span><span class="w"> </span><span class="ow">new</span><span class="p">(</span><span class="nx">uint</span><span class="p">)</span>
+<span class="w">                </span><span class="nx">mov</span><span class="w">     </span><span class="nx">edx</span><span class="p">,</span><span class="w"> </span><span class="nx">eax</span>
+</code></pre></div></div></div></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/decompiler/overview/index.html"><span>Previous</span>Overview</a><a class="pager-next" href="../../../core/decompiler/get-started.html"><span>Next</span>Getting started</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/decompiler/overview/introduction-to-decompilation-vs-disassembly.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

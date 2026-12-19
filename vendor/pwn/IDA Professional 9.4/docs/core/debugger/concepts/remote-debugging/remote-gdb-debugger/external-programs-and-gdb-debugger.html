@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>External programs and GDB Debugger · IDA Help</title>
+<link rel="stylesheet" href="../../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="external-programs-and-gdb-debugger">External programs and GDB Debugger</h1>
+<p>The "Run a program before debugging" option in <a href="remote-gdb-debugger-options.html">Remote GDB Debugger options</a> allows to automatically run a program (such as a debugging server) when starting a debugging session. If you enable it, the following options become available:</p>
+<p>Command line</p>
+<div class="codehilite"><pre><span></span><code>        Command line of the program to run. The following special symbols can be used:
+</code></pre></div>
+
+<p>%i: input file name from the <a href="../../../../user-interface/reference/menu-bar/debugger/common-actions.html#process-options">Process options</a> dialog %p: port number from the <a href="../../../../user-interface/reference/menu-bar/debugger/common-actions.html#process-options">Process options</a> dialog %e: file name of a temporary ELF file created from the database contents Initial SP</p>
+<div class="codehilite"><pre><span></span><code>        IDA will set the SP (or a similar register) after connecting to the server
+</code></pre></div>
+
+<p>Choose a configuration</p>
+<div class="codehilite"><pre><span></span><code>        Load one of the pre-defined configurations (command line, memory map and SP value)
+        described in the gdb_arch.cfg file.
+</code></pre></div>
+
+<p>Memory map</p>
+<div class="codehilite"><pre><span></span><code>        Edit the memory map for the external server. It will be used during debugging.
+</code></pre></div>
+
+<p>One use of these options is to <a href="debugging-code-snippets-with-qemu.html">debug small code snippets</a> using the QEMU emulator.</p>
+<p>See also</p>
+<ul>
+<li><a href="remote-gdb-debugger-options.html">Remote GDB Debugger options</a></li>
+<li><a href="../../../../user-interface/reference/menu-bar/debugger/common-actions.html">Debugger submenu</a>.</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../../core/debugger/concepts/remote-debugging/remote-gdb-debugger/debugging-with-qemu.html"><span>Previous</span>Debugging with QEMU</a><a class="pager-next" href="../../../../../core/debugger/concepts/remote-debugging/remote-gdb-debugger/debugging-code-snippets-with-qemu.html"><span>Next</span>Debugging code snippets with QEMU</a></nav>
+</main>
+<script>var DOCROOT="../../../../../";var PAGE="core/debugger/concepts/remote-debugging/remote-gdb-debugger/external-programs-and-gdb-debugger.html";</script>
+<script src="../../../../../_assets/nav.js"></script>
+</body>
+</html>

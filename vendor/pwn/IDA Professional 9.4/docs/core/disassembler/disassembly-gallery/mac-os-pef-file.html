@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mac OS PEF File · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="mac-os-pef-file">Mac OS PEF File</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>seg000:00002BDC
+seg000:00002BDC # =============== S U B R O U T I N E =======================================
+seg000:00002BDC
+seg000:00002BDC # Attributes: noreturn
+seg000:00002BDC
+seg000:00002BDC                 .globl .start
+seg000:00002BDC .start:                                 # DATA XREF: seg000:00003A60↓o
+seg000:00002BDC                                         # seg001:start↓o
+seg000:00002BDC
+seg000:00002BDC .set sender_sp, -0x450
+seg000:00002BDC .set saved_toc, -0x43C
+seg000:00002BDC .set var_20, -0x20
+seg000:00002BDC .set var_C, -0xC
+seg000:00002BDC .set var_8, -8
+seg000:00002BDC .set var_4, -4
+seg000:00002BDC .set sender_lr,  8
+seg000:00002BDC
+seg000:00002BDC                 mflr      r0
+seg000:00002BE0                 stw       r31, var_4(r1)
+seg000:00002BE4                 stw       r30, var_8(r1)
+seg000:00002BE8                 stw       r29, var_C(r1)
+seg000:00002BEC                 stw       r0, sender_lr(r1)
+seg000:00002BF0                 stwu      r1, sender_sp(r1)
+seg000:00002BF4                 mr        r29, r3
+seg000:00002BF8                 mr        r30, r4
+seg000:00002BFC                 mr        r31, r5
+seg000:00002C00                 lwz       r3, TC_argv_save # argv_save
+seg000:00002C04                 cmplwi    r31, 0
+seg000:00002C08                 lwz       r4, TC_environ # environ
+seg000:00002C0C                 stw       r30, 0(r3)
+seg000:00002C10                 stw       r31, 0(r4)
+seg000:00002C14                 bne       loc_2C20
+seg000:00002C18                 addi      r0, r2, (off_3E44 - 0x3A70) # &quot;NO_ENVIRON=true&quot;
+seg000:00002C1C                 stw       r0, 0(r4)
+seg000:00002C20
+seg000:00002C20 loc_2C20:                               # CODE XREF: .start+38↑j
+seg000:00002C20                 li        r3, 0
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/power-pc-linux-elf.html"><span>Previous</span>Power PC Linux ELF</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/mac-os-x-file.html"><span>Next</span>Mac OS X File</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/mac-os-pef-file.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

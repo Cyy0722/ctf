@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hv · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="getting-started-with-hv">Getting started with hv</h1>
+<p>This section covers the essentials you need to start using hv command-line tool: setting up authentication and understanding vault path formats.</p>
+<h2 id="hv-credentials">hv credentials</h2>
+<p>In order to connect to the vault server, hv must at least have:</p>
+<ul>
+<li>a username</li>
+<li>a password</li>
+<li>a hostname</li>
+</ul>
+<p>For example:</p>
+<div class="codehilite"><pre><span></span><code>$ hv -hhexvault.acme.com:65433 -uadmin -psecret users
+LastActive Adm    Login        Email
+---------- --- ------------ ------------
+2022-06-27  *  admin
+2022-06-22     alice       Alice &lt;alice@acme.com&gt;
+Never          bob         Bob &lt;bob@acme.com&gt;
+...
+</code></pre></div>
+
+<p>There are 3 ways to specify credentials (in decreasing order of priority):</p>
+<ul>
+<li>providing them as command-line arguments (as in the example above)</li>
+<li>storing them in <a href="#environment-variables">environment variables</a></li>
+<li>storing them in <a href="#registry--keychain">the registry+keychain</a> (recommended)</li>
+</ul>
+<p>All credentials, including usernames, are case-sensitive, meaning that "Joe" and "joe" would be different users.</p>
+<h3 id="command-line">Command line</h3>
+<p>Passing credentials on the command line will always take precedence over <a href="#environment-variables">environment variables</a> and <a href="#registry--keychain">registry+keychain</a>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-uUSERNAME</code></td>
+<td>specify username</td>
+</tr>
+<tr>
+<td><code>-pPASSWORD</code></td>
+<td>specify password</td>
+</tr>
+<tr>
+<td><code>-hHOST</code></td>
+<td>specify host (server:port) (if port is omitted, defaults to 65433)</td>
+</tr>
+<tr>
+<td><code>-sSITENAME</code></td>
+<td>specify site</td>
+</tr>
+<tr>
+<td><code>--set</code></td>
+<td>remember credentials. This option doesn’t require the credentials to be passed through the command line, credentials passed through environment variables will work as well</td>
+</tr>
+</tbody>
+</table>
+<h3 id="environment-variables">Environment variables</h3>
+<p>Credentials can also be passed through environment variables. They will take precedence over those possibly found in the <a href="#registry--keychain">registry+keychain</a>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VAULT_HOST</code></td>
+<td>the server host name</td>
+</tr>
+<tr>
+<td><code>VAULT_PORT</code></td>
+<td>the server port</td>
+</tr>
+<tr>
+<td><code>VAULT_USER</code></td>
+<td>the username to connect to the server</td>
+</tr>
+<tr>
+<td><code>VAULT_PASS</code></td>
+<td>the user’s password</td>
+</tr>
+<tr>
+<td><code>VAULT_SITE</code></td>
+<td>the site to use (most commands need a site to operate)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="registry-keychain">Registry + keychain</h3>
+<p>Unless environment variables or command-line arguments are provided, <code>hv</code> will look for credentials in <a href="../../concepts/vault/site.html#the-registry">the registry</a> (and <a href="../../concepts/vault/users-permissions.html#passwords-storage-in-the-oss-keychain">the OS’s keychain</a> for passwords.)</p>
+<p>Credentials can be stored in the registry (and keychain) like so:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$ hv --set -ualice -palice -hvaultserver -salice_on_alicepc
+</code></pre></div>
+
+<p>The user, host (and optional site) will be persisted in <a href="../../concepts/vault/site.html#the-registry">the registry</a>, while the password will be saved to <a href="../../concepts/vault/users-permissions.html#passwords-storage-in-the-oss-keychain">the OS’s keychain</a>.</p>
+<p>For this operation to succeed, at least a user and host must be provided</p>
+<p>In order to keep the various commands' syntax as clear as possible, the rest of this manual assumes stored credentials (in either the <a href="#registry--keychain">registry+keychain</a> or <a href="#environment-variables">environment variables</a>).</p>
+<h3 id="best-practices">Best practices</h3>
+<p>We recommend persisting credentials using <a href="#registry--keychain">the registry+keychain method</a>.</p>
+<p>Once that is done, commands will become cleaner:</p>
+<div class="codehilite"><pre><span></span><code>&gt;./hv info
+
+Hex-Rays Vault Server v1
+Vault time: 2022-04-14 15:36:29, up since 2022-04-14 15:17:25
+...
+</code></pre></div>
+
+<p>if you login to the server using <code>hvui</code> and save the login information, it will end up in the <a href="#registry--keychain">the registry+keychain method</a>, and thus <code>hv</code> will then be able to use that information as well.</p>
+<h2 id="path-formats">Path formats</h2>
+<p><strong>Local paths</strong> refer to a file on the host file system.</p>
+<p><strong>Vault paths</strong> refer to a file mapped on the vault. They can start with <code>//</code> to refer to the root of the vault.</p>
+<p>Some vault paths can optionally specify the revision of the path.</p>
+<p>Special symbols were created to access specific revisions:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>^</code></td>
+<td>last revision available on the vault</td>
+</tr>
+<tr>
+<td><code>=</code></td>
+<td>current revision, that is synced on the site</td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>all revisions</td>
+</tr>
+</tbody>
+</table>
+<p>Special file revision symbols</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>subdir/</code></td>
+<td>means all files in all subdirectories</td>
+</tr>
+<tr>
+<td><code>subdir</code></td>
+<td>means all files in all subdirectories (same as subdir/)</td>
+</tr>
+<tr>
+<td><code>subdir/*</code></td>
+<td>means all files in the directory</td>
+</tr>
+</tbody>
+</table>
+<p>Directories and wildcards</p>
+<h3 id="examples">Examples</h3>
+<p>Get the first revision of a file:</p>
+<div class="codehilite"><pre><span></span><code>$ hv sync //malware/Ransomware.WannaCry/41aa.exe.i64#1
+ok synced //malware/Ransomware.WannaCry/41aa.exe.i64#1 (838724 bytes)
+ok sync completed
+</code></pre></div>
+
+<p>Sync to the last version of a file:</p>
+<div class="codehilite"><pre><span></span><code>$ hv sync malware/Ransomware.WannaCry/41aa.exe.i64#^
+ok synced //malware/Ransomware.WannaCry/41aa.exe.i64#3 (846916 bytes)
+ok sync completed
+</code></pre></div>
+
+<p>Force sync to the current revision (we must specify -f to force a file transfer):</p>
+<div class="codehilite"><pre><span></span><code>$ hv sync -f malware/Ransomware.WannaCry/41aa.exe.i64#=
+ok synced //malware/Ransomware.WannaCry/41aa.exe.i64#2 (846916 bytes)
+ok sync completed
+</code></pre></div>
+
+<p>Display md5 checksums of all revisions of a file:</p>
+<div class="codehilite"><pre><span></span><code>$ hv md5 malware/Ransomware.WannaCry/41aa.exe.i64#*
+ok 8F464140FA3DA4A20B03166F2E80325B //malware/Ransomware.WannaCry/41aa.exe.i64#1
+ok E0F7B984151FEF497985F375C64FA5C7 //malware/Ransomware.WannaCry/41aa.exe.i64#2
+ok 5C3B88306CF0D93DC35FFD67A710AE3B //malware/Ransomware.WannaCry/41aa.exe.i64#3
+</code></pre></div>
+
+<p>List Hex-Rays Vault server’s toplevel directory contents:</p>
+<div class="codehilite"><pre><span></span><code>$ hv dir //
+2022-06-02 10:29:30       140267 CL29/edit //malware/cppobj_virtcall.i64#9
+2022-06-14 16:44:19      2173541 CL36/edit //iOS/dyld_ios16.i64#3
+</code></pre></div>
+
+<p>Plan to add a file to the vault:</p>
+<div class="codehilite"><pre><span></span><code>$ hv add /path/to/local_rootdir/enable.png
+ok added &#39;//enabled.png&#39;
+</code></pre></div>
+
+<p>Plan to add a directory:</p>
+<div class="codehilite"><pre><span></span><code>$ hv add /path/to/local_rootdir/REsearch
+ok added &#39;//REsearch/vm2vm.dat&#39;
+ok added &#39;//REsearch/vm2vm.exe&#39;
+ok added &#39;//REsearch/vm2vm.i64&#39;
+</code></pre></div>
+
+<p>Plan to delete a file:</p>
+<div class="codehilite"><pre><span></span><code>$ hv del /path/to/local_rootdir/REsearch/*.dat
+ok checked out &#39;//REsearch/vm2vm.dat&#39; for &#39;del&#39; (worklist 1)
+</code></pre></div>
+
+<p>Show worklist to which files were added:</p>
+<div class="codehilite"><pre><span></span><code>$ hv worklist show
+WL 1 add  //REsearch/vm2vm.exe#0
+WL 1 add  //REsearch/vm2vm.i64#0
+WL 1 edit //cppobj_virtcall.i64#9
+WL 1 add  //enabled.png#0
+</code></pre></div>
+
+<p>It is safe to interrupt a command using Ctrl-C. The file transfers in action will be gracefully terminated, so that no partially received files will be left on the disk. However, the requests that were delivered to the server will still be carried out up to the completion. For example, if the user asked to check out thousands of files for editing, this will be performed even if the user presses Ctrl-C after invoking the command.</p>
+<p>If the command syntax specifies ellipsis (…​), it means that multiple path patterns can be specified. The path patterns can be specified using local paths or vault paths, which start with a double slash (<code>//</code>).</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/teams/getting-started/getting-started-vault/index.html"><span>Previous</span>Vault</a><a class="pager-next" href="../../../../add-ons/teams/how-tos/index.html"><span>Next</span>How-Tos</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/teams/getting-started/getting-started-vault/getting-started-with-hv.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

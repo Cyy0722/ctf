@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using git-ida from the command line · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="using-git-ida-from-the-command-line">Using git-ida from the command line</h1>
+<p>Teams stores your databases in an ordinary Git repository, so you are
+never locked into IDA's UI to manage them. You can <code>clone</code>, <code>fetch</code>,
+<code>pull</code>, <code>push</code>, <code>branch</code>, <code>tag</code>, and inspect history with the standard
+<code>git</code> command line or any Git client.</p>
+<p>The one IDA-specific piece is <strong><code>git-ida</code></strong>: a small helper that lets Git
+store, transfer, and reconstruct packed IDA databases efficiently. This
+page explains how to make <code>git-ida</code> available to your shell and how to
+use it directly.</p>
+<div class="hint hint-info"><p>For day-to-day work inside IDA (<em>Commit</em>, <em>Push</em>, <em>Pull</em>, etc.) see
+<strong><a href="working-with-git.html">Working with Git</a></strong>. This tutorial is intended for users who also want to drive the repository from a terminal or a script.</p></div>
+<hr />
+<h2 id="what-git-ida-is">What <code>git-ida</code> is</h2>
+<p>The <code>git-ida</code> binary ships with IDA and lives under <code>tools/teams/</code> in your IDA installation (<code>git-ida</code> on Linux/macOS, <code>git-ida.exe</code> on Windows).</p>
+<p>Git invokes it as a subcommand: when you type <code>git ida &lt;something&gt;</code>, Git
+looks for an executable named <code>git-ida</code> on your <code>PATH</code> and runs it. IDA
+configures it as a Git <strong>filter</strong> so that, whenever a database is checked
+out or committed, Git transparently produces a clean, compact
+representation instead of a raw, opaque blob. That is what makes IDA
+databases "diffable" and keeps repository size under control.</p>
+<div class="hint hint-warning"><p><strong>Storage and transport of databases</strong> is what <code>git-ida</code> handles. <strong>Diffing and merging the analysis itself is always done in IDA.</strong> <code>git diff</code> on a
+database is not meaningful, and content conflicts must be resolved in
+IDA's merge view. See <a href="../concepts/git.html#automerging-and-merging">Merging and automerging</a>.</p></div>
+<hr />
+<h2 id="making-git-ida-available-to-your-shell">Making <code>git-ida</code> available to your shell</h2>
+<p>Inside IDA <strong>everything works out of the box</strong> because IDA adds its
+<code>tools/teams/</code> directory to <code>PATH</code> before calling Git. A terminal does
+not have that directory on <code>PATH</code>, so <code>git ida …</code> will not resolve until
+you set it up once.</p>
+<p><strong>First, check whether it already works:</strong></p>
+<div class="codehilite"><pre><span></span><code>git<span class="w"> </span>ida<span class="w"> </span>version
+</code></pre></div>
+
+<div class="hint hint-success"><p>If you see a version string (e.g. <code>git-ida 1.x.x</code>), you are done. Skip the rest of this section.</p></div>
+<p>If you instead get an error like
+<code>'ida' is not a git command</code>, pick one of the two options below.</p>
+<h3 id="option-a-recommended-add-toolsteams-to-your-path">Option A (recommended): add <code>tools/teams</code> to your <code>PATH</code></h3>
+<p>Point your shell at IDA's <code>tools/teams</code> directory. Adjust the path to
+match your installation.</p>
+<ul>
+<li>Linux / macOS (add to <code>~/.bashrc</code>, <code>~/.zshrc</code>, …):</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PATH</span><span class="s2">:/path/to/ida/tools/teams&quot;</span>
+</code></pre></div>
+
+<ul>
+<li>Windows (PowerShell, persistent for the current user):</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="n">setx</span> <span class="n">PATH</span> <span class="s2">&quot;$env:PATH;C:\Program Files\IDA Professional 9.4\tools\teams&quot;</span>
+</code></pre></div>
+
+<p>Open a new terminal and run <code>git ida version</code> again to confirm.</p>
+<h3 id="option-b-define-a-git-ida-alias">Option B: define a <code>git ida</code> alias</h3>
+<p>If you would rather not change <code>PATH</code>, register a Git alias that points
+directly at the bundled binary. Quote the path if it contains spaces.</p>
+<div class="codehilite"><pre><span></span><code>git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>alias.ida<span class="w"> </span><span class="s1">&#39;!&quot;/path/to/ida/tools/teams/git-ida&quot;&#39;</span>
+</code></pre></div>
+
+<p>After this, <code>git ida version</code>, <code>git ida initialize</code>, etc. resolve through
+the alias regardless of <code>PATH</code>.</p>
+<div class="hint hint-info"><p>The alias is only needed if <code>git ida version</code> does not already work. If
+<code>git-ida</code> is on your <code>PATH</code>, Git finds it automatically and the alias is
+redundant.</p></div>
+<hr />
+<h2 id="what-ida-already-configured-for-you">What IDA already configured for you</h2>
+<p>When a repository is created or cloned through IDA, a few local settings
+are written so that command-line use behaves the same as the in-IDA
+workflow. Knowing they exist helps when scripting:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Why it's there</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>filter.*</code> (via <code>.gitattributes</code>)</td>
+<td>The <code>git-ida</code> clean/smudge filter that compacts and reconstructs databases on commit/checkout.</td>
+</tr>
+<tr>
+<td><code>pull.rebase = false</code></td>
+<td>Makes a manual <code>git pull</code> use a <strong>merge</strong> (the same model IDA's Pull uses), so CLI and UI pulls behave consistently.</td>
+</tr>
+<tr>
+<td><code>ida.path</code></td>
+<td>Absolute path to the IDA executable, so <code>git-ida</code> can launch IDA when a diff or merge is required.</td>
+</tr>
+<tr>
+<td><code>credential.helper</code></td>
+<td>For HTTPS remotes, lets Git authenticate without re-prompting (credentials are stored by IDA in the OS keychain).</td>
+</tr>
+</tbody>
+</table>
+<p>These are stored in the repository's local config (<code>.git/config</code>), so
+they travel with that working copy and do not affect your other repos.</p>
+<hr />
+<h2 id="everyday-command-line-operations">Everyday command-line operations</h2>
+<p>Once <code>git-ida</code> is available, the usual Git commands work as expected:</p>
+<div class="codehilite"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>&lt;url&gt;<span class="w">           </span><span class="c1"># git-ida reconstructs databases on checkout</span>
+git<span class="w"> </span>status
+git<span class="w"> </span>log<span class="w"> </span>--<span class="w"> </span>malware.i64<span class="w">    </span><span class="c1"># history for a specific database</span>
+git<span class="w"> </span>fetch
+git<span class="w"> </span>pull<span class="w">                  </span><span class="c1"># merge-style, matching IDA</span>
+git<span class="w"> </span>push
+git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>experiment<span class="w">  </span><span class="c1"># branches and tags work normally</span>
+git<span class="w"> </span>tag<span class="w"> </span>v1
+</code></pre></div>
+
+<p>Because the repository is a standard Git repository, third-party Git
+GUIs, IDE integrations, CI pipelines, and your provider's web UI all work
+too.</p>
+<hr />
+<h2 id="switching-branches">Switching branches</h2>
+<p>Switching to another branch checks out a different set of databases. Git
+does not always re-run the <code>git-ida</code> smudge filter on files it considers
+unchanged, so the databases in your working copy may not be fully
+reconstructed after a plain <code>git switch</code> / <code>git checkout</code>.</p>
+<p>To be safe, force Git to re-materialize every file through the filter by
+resetting hard to the branch tip right after switching:</p>
+<div class="codehilite"><pre><span></span><code>git<span class="w"> </span>switch<span class="w"> </span>&lt;branch&gt;<span class="w">               </span><span class="c1"># or: git checkout &lt;branch&gt;</span>
+git<span class="w"> </span>reset<span class="w"> </span>--hard<span class="w"> </span>origin/&lt;branch&gt;
+</code></pre></div>
+
+<p>This is exactly what IDA does internally after cloning a repository, and
+it guarantees every database on the branch is correctly rebuilt.</p>
+<div class="hint hint-warning"><p>Running <code>git reset --hard</code> <strong>discards uncommitted local changes</strong>. Before running
+it, commit or stash your work, and make sure none of the affected
+databases are open in IDA (the files are about to be overwritten on disk).</p></div>
+<hr />
+<h2 id="git-ida-initialize"><code>git ida initialize</code></h2>
+<div class="hint hint-info"><p>IDA runs <code>git ida initialize</code> automatically when you use <em>Create Repository</em> or <em>Clone Repository</em>. 
+<strong>Run it yourself only when you set up a repository outside of IDA</strong>.</p></div>
+<p>The <code>git ida initialize</code> command configures the current repository to handle IDA
+databases: it registers the <code>git-ida</code> filter, writes the <code>.gitattributes</code>
+and <code>.gitignore</code> entries IDA relies on, and sets up the merge driver.</p>
+<p>For example:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># You created or cloned a repo with plain git and want IDA support in it</span>
+<span class="nb">cd</span><span class="w"> </span>my-repo
+git<span class="w"> </span>ida<span class="w"> </span>initialize
+</code></pre></div>
+
+<p>Useful flags:</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--lfs</code></td>
+<td>Track databases with <strong>Git LFS</strong> (recommended when databases exceed your server's file-size limit). Requires <code>git-lfs</code> to be installed.</td>
+</tr>
+<tr>
+<td><code>--override</code></td>
+<td>Re-apply the IDA configuration even if some of it is already present. Handy for repairing a repository whose <code>.gitattributes</code>/filter config got out of sync.</td>
+</tr>
+</tbody>
+</table>
+<div class="codehilite"><pre><span></span><code>git<span class="w"> </span>ida<span class="w"> </span>initialize<span class="w"> </span>--lfs<span class="w">          </span><span class="c1"># enable LFS for large databases</span>
+git<span class="w"> </span>ida<span class="w"> </span>initialize<span class="w"> </span>--override<span class="w">     </span><span class="c1"># re-apply / repair configuration</span>
+</code></pre></div>
+
+<p>After running it, you can inspect what was set up:</p>
+<div class="codehilite"><pre><span></span><code>cat<span class="w"> </span>.gitattributes<span class="w">        </span><span class="c1"># filter / merge attributes for *.i64 / *.idb</span>
+git<span class="w"> </span>config<span class="w"> </span>--local<span class="w"> </span>--list<span class="w"> </span><span class="c1"># ida.* and filter.* entries</span>
+</code></pre></div>
+
+<h2 id="quick-reference">Quick reference</h2>
+<div class="codehilite"><pre><span></span><code>git<span class="w"> </span>ida<span class="w"> </span>version<span class="w">                 </span><span class="c1"># verify git-ida is reachable</span>
+git<span class="w"> </span>ida<span class="w"> </span>initialize<span class="w">              </span><span class="c1"># set up IDA support in a repo (rarely needed manually)</span>
+git<span class="w"> </span>ida<span class="w"> </span>initialize<span class="w"> </span>--lfs<span class="w">        </span><span class="c1"># ... with Git LFS for large databases</span>
+git<span class="w"> </span>ida<span class="w"> </span>initialize<span class="w"> </span>--override<span class="w">   </span><span class="c1"># ... re-apply / repair configuration</span>
+
+<span class="c1"># after switching branches, force the filter to rebuild every database:</span>
+git<span class="w"> </span>switch<span class="w"> </span>&lt;branch&gt;<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>reset<span class="w"> </span>--hard<span class="w"> </span>origin/&lt;branch&gt;
+
+<span class="c1"># one-time setup so the terminal can find git-ida:</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PATH</span><span class="s2">:/path/to/ida/tools/teams&quot;</span><span class="w">            </span><span class="c1"># Option A (recommended)</span>
+git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>alias.ida<span class="w"> </span><span class="s1">&#39;!&quot;/path/to/ida/tools/teams/git-ida&quot;&#39;</span><span class="w">  </span><span class="c1"># Option B</span>
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../add-ons/teams/how-tos/working-with-git.html"><span>Previous</span>Working with Git</a><a class="pager-next" href="../../../add-ons/teams/how-tos/migrating-from-vault-to-git.html"><span>Next</span>Migrating from Vault to Git</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="add-ons/teams/how-tos/git_ida_cli.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

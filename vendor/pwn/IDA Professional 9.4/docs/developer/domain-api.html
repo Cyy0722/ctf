@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domain API · IDA Help</title>
+<link rel="stylesheet" href="../_assets/style.css">
+<link rel="stylesheet" href="../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="domain-api">Domain API</h1>
+<p><strong>A beginner-friendly, open-source Domain API that simplifies scripting and plugin development, making it approachable like never before — in a Pythonic way.</strong></p>
+<div class="hint hint-success"><h4 id="v050-released">v0.5.0 Released</h4>
+<h3 id="added">Added</h3>
+<ul>
+<li><strong>Microcode module</strong>.</li>
+<li><strong>Pseudocode module</strong>.</li>
+<li><strong>Object store/retrieve APIs</strong> for typed data serialization.</li>
+<li><strong>Migration guide</strong>.</li>
+<li>Microcode and pseudocode <strong>examples</strong>.</li>
+<li><strong>IDA 9.3 support</strong> and compatibility with older IDA versions.</li>
+</ul>
+<h3 id="changed">Changed</h3>
+<ul>
+<li><strong>Exception hierarchy</strong> reworked under <code>IdaDomainError</code>.</li>
+<li><code>__ida_version__</code> now reports the IDA kernel version via <code>packaging.Version</code>.</li>
+</ul>
+<h3 id="docs">Docs</h3>
+<ul>
+<li>Switched docstring style to Google so mkdocstrings renders correctly.</li>
+<li>Added IDA version badge.</li>
+</ul>
+<hr />
+<p><strong>Detailed Changes</strong>: <a href="https://github.com/HexRaysSA/ida-domain/compare/v0.4.0...v0.5.0">v0.4.0...v0.5.0</a></p></div>
+<h2 id="general-documentation-resources">General Documentation Resources</h2>
+<div class="cards"><a class="card" href="https://ida-domain.docs.hex-rays.com/getting_started/"><span class="card-title"><strong>Getting Started</strong></span></a><a class="card" href="https://ida-domain.docs.hex-rays.com/examples/"><span class="card-title"><strong>Examples</strong></span></a><a class="card" href="https://ida-domain.docs.hex-rays.com/usage/"><span class="card-title"><strong>Reference</strong></span></a></div>
+
+<h2 id="additional-resources">Additional Resources</h2>
+<div class="cards"><a class="card" href="https://pypi.org/project/ida-domain/"><span class="card-title"><strong>PyPI Package</strong></span></a><a class="card" href="https://github.com/HexRaysSA/ida-domain"><span class="card-title"><strong>Source Code on GitHub</strong></span></a></div>
+
+<h2 id="is-the-domain-api-right-for-you">Is the Domain API Right for You?</h2>
+<h3 id="just-getting-started-with-ida">Just getting started with IDA?</h3>
+<p>Great! The <strong>Domain API was specifically designed to flatten the learning curve</strong>. We made this high-level Domain API more Pythonic, easy to install and simpler to learn so you can start scripting and building IDA plugins without getting overwhelmed by complexity.</p>
+<p>As an open-source project designed to complement IDAPython SDK, it benefits from a faster release cycle driven by community feedback.</p>
+<h3 id="experienced-with-c-orand-idapython-sdk">Experienced with C++ or/and IDAPython SDK?</h3>
+<p>If you’re a seasoned reverser familiar with C++ and/or IDAPython SDK usage, there's no need to change your workflow or adopt "another" API. The Domain API is not intended to replace the existing C++ and IDAPython SDK. It offers a high-level alternative for those who prefer it.</p>
+<h3 id="need-low-level-control">Need low-level control?</h3>
+<p>If you need full control, stick with IDAPython or the C++ SDK. The high-level Domain API prioritizes ease of use and community-driven evolution over complete coverage from day one. It will continue to evolve rapidly and expand over time.</p>
+<h2 id="benefits-of-using-domain-api">Benefits of using Domain API</h2>
+<ul>
+<li><strong>Clean and Pythonic design</strong>. The Domain API is built on top of the existing IDAPython SDK, providing a higher-level Domain Model for interacting with IDA.</li>
+<li><strong>Domain-focused design</strong>. Developed by reverse engineers for reverse engineers, matching how they think about binary analysis.</li>
+<li><strong>Community-driven updates, versioned independently</strong>. Open-source from the start and developed outside of official IDA release cycles, enabling flexible evolution.</li>
+</ul>
+<h2 id="scripting-and-development-with-the-domain-api">Scripting and Development with the Domain API</h2>
+<h3 id="is-it-possible-to-develop-plugins-with-the-domain-api">Is it possible to develop plugins with the Domain API?</h3>
+<p>Yes. You can dive right away into plugin development with the Domain API, that has been built on top of the IDAPython SDK. For everything that needs more low-level control, you can use it alongside the IDAPython SDK. <strong>They are fully compatible with each other</strong>.</p>
+<h3 id="is-the-domain-api-equivalent-to-the-idapython-sdk">Is the Domain API Equivalent to the IDAPython SDK?</h3>
+<p>The Domain API currently provides coverage for common tasks such as function manipulation, type management, cross-references handling, and more. For a full overview of available capabilities, see the <a href="https://ida-domain.docs.hex-rays.com/usage/">Domain API Reference</a>. As an open-source project, built with an independent release cycle, the Domain API is designed to evolve quickly. You can expect frequent updates that expand its functionality and have a chance to shape the future of its evolution.</p>
+<p><strong>If you need access to features not yet available through the Domain API, you can combine the IDAPython alongside your Domain API snippets</strong>.</p>
+<h2 id="feedback-and-contributions">Feedback and contributions</h2>
+<p>The Domain API has been open source from the start. We welcome not only contributions, but also your honest feedback — from early impressions to insights that help shape its growth toward maturity.</p>
+<div class="hint hint-info"><p><strong>How to contribute? |</strong> <a href="https://github.com/HexRaysSA/ida-domain"><strong>Visit the Domain API GitHub Repository</strong></a></p>
+<p>Spotted a bug or want to propose a change to the Domain API? Here’s how to get involved:</p>
+<ul>
+<li>Read the <a href="https://github.com/HexRaysSA/ida-domain/blob/main/CONTRIBUTING.md">Contribution Guidelines</a> to understand the process</li>
+<li><strong>To report bugs or unexpected behavior</strong>, open an <a href="https://github.com/HexRaysSA/ida-domain/issues">Issue on GitHub</a></li>
+<li><strong>To propose changes, submit a Pull Request (PR)</strong> with your improvements</li>
+</ul></div>
+<div class="hint hint-info"><p><strong>How to share your feedback?</strong></p>
+<p>We welcome your early insights, feature requests, and ideas for possible use cases of the Domain API. Join the conversation in our <a href="https://community.hex-rays.com/">community forum</a>.</p></div>
+<h2 id="faq">FAQ</h2>
+<h3 id="do-i-need-to-update-my-existing-plugins-or-scripts">Do I need to update my existing plugins or scripts?</h3>
+<p><strong>No</strong>. You do not need to port your plugins nor update them. <strong>The Domain API doesn't affect existing plugins or scripts in any way</strong>. If you are familiar and feel completely confident in developing with IDAPython or C++, you can continue to do so without changing your habits or workflow.</p>
+<h3 id="is-the-domain-api-a-replacement-for-idapython-sdk">Is the Domain API a replacement for IDAPython SDK?</h3>
+<p><strong>No. The Domain API is not going to replace the IDAPython SDK, but complement it</strong>. The high-level Domain API serves as an entry point for developing scripts and plugins in IDA, particularly for newcomers looking for an accessible Pythonic interface.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../add-ons/floating-license/admin/license-server-on-wsl.html"><span>Previous</span>Configure Hex-Rays License Server on WSL</a><a class="pager-next" href="../developer/cpp-sdk.html"><span>Next</span>C++ SDK</a></nav>
+</main>
+<script>var DOCROOT="../";var PAGE="developer/domain-api.html";</script>
+<script src="../_assets/nav.js"></script>
+</body>
+</html>

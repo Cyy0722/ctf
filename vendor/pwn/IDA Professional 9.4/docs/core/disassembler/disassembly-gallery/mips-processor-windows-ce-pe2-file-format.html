@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIPS Processor: Windows CE PE2 File Format · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="mips-processor-windows-ce-pe2-file-format">MIPS Processor: Windows CE PE2 File Format</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:10001088
+.text:10001088 loc_10001088:                            # DATA XREF: .pdata:10004028↓o
+.text:10001088                 lw      $t6, 8($s0)
+.text:1000108C                 beqzl   $t6, loc_100010F4
+.text:10001090                 li      $v0, 1
+.text:10001094                 sw      $zero, 8($s0)
+.text:10001098                 jal     closesocket
+.text:1000109C                 lw      $a0, 4($s0)
+.text:100010A0                 lw      $a0, 0x14($s0)
+.text:100010A4                 li      $t7, 0xFFFFFFFF
+.text:100010A8                 sw      $t7, 4($s0)
+.text:100010AC                 beqz    $a0, loc_100010CC
+.text:100010B0                 sw      $zero, 8($s0)
+.text:100010B4                 lw      $t8, 0x10($s0)
+.text:100010B8                 move    $a1, $zero
+.text:100010BC                 beql    $t8, $a0, loc_100010D0
+.text:100010C0                 lw      $a0, 0x10($s0)
+.text:100010C4                 jal     VirtualFree
+.text:100010C8                 li      $a2, 0xC000
+.text:100010CC
+.text:100010CC loc_100010CC:                            # CODE XREF: sub_10001078+34↑j
+.text:100010CC                 lw      $a0, 0x10($s0)
+.text:100010D0
+.text:100010D0 loc_100010D0:                            # CODE XREF: sub_10001078+44↑j
+.text:100010D0                 move    $a1, $zero
+.text:100010D4                 jal     VirtualFree
+.text:100010D8                 li      $a2, 0xC000
+.text:100010DC                 lw      $v0, 0x1C($s0)
+.text:100010E0                 beqzl   $v0, loc_100010F4
+.text:100010E4                 li      $v0, 1
+.text:100010E8                 jal     ??3@YAXPAX@Z     # operator delete(void *)
+.text:100010EC                 move    $a0, $v0
+.text:100010F0                 li      $v0, 1
+.text:100010F4
+.text:100010F4 loc_100010F4:                            # CODE XREF: sub_10001078+14↑j
+.text:100010F4                                          # sub_10001078+68↑j
+.text:100010F4                 lw      $s0, 0x18+var_s0($sp)
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/mips-processor-windows-ce-pe-file-format.html"><span>Previous</span>MIPS Processor: Windows CE PE File Format</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/panasonic-mn102.html"><span>Next</span>Panasonic MN102</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/mips-processor-windows-ce-pe2-file-format.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

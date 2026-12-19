@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dalvik debugger · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h3 id="dalvik-debugger">Dalvik debugger</h3>
+<p>The Dalvik debugger is a plugin to debug Android applications written for the Dalvik Virtual Machine. It includes the source level debugging too.</p>
+<p>Dalvik debugger specific options:</p>
+<div class="codehilite"><pre><span></span><code>    ADB executable
+
+        IDA needs to know where the &#39;adb&#39; utility resides, and tries various
+        methods to locate it automatically. Usually IDA finds the path to adb,
+        but if it fails then we can define the ANDROID_SDK_HOME or the
+        ANDROID_HOME environment variable to point to the directory where the
+        Android SDK is installed to. Or set the path to &#39;adb&#39; here.
+
+    Emulator/device serial number
+
+        If multiple emulator/device instances are running, you must specify
+        the target instance to connect to.
+
+    Package name
+
+        Set the package name for the application as specified in
+        AndroidManifest.xml. It is a mandatory option to start an application.
+        If you plan to use &quot;Attach to process&quot; debugger action then you may
+        leave this field empty.
+
+    Activity
+
+        If your want to start an application using the &quot;Start process&quot;
+        debugger action then you have to set this option too. Copy it from
+        AndroidManifest.xml. If you plan to use the &quot;Attach to process&quot;
+        debugger action then you may leave this field empty.
+
+    Command line arguments
+
+        Every object inside Dalvik VM has an ID. It is the 64-bit number.
+        If you want to see it in &quot;Locals&quot;/&quot;Watches&quot; windows then set this
+        checkbox.
+</code></pre></div>
+
+<p>Source-level debugging</p>
+<div class="codehilite"><pre><span></span><code>    In order to use source-level debugging you have to set paths to the
+    application source code files. Do it using &quot;Options/Sources path&quot;
+    menu item.
+
+    Our dalvik debugger presumes that the application sources reside
+    in the current (&quot;.&quot;) directory.  If this is not the case, you can
+    map current directory (&quot;.&quot;) to the directory where the source files
+    are located.
+</code></pre></div>
+
+<p>List of special things about our Dalvik debugger:</p>
+<div class="codehilite"><pre><span></span><code>  - In Dalvik there is no stack and there is no SP register.
+    The only available register is IP.
+  - The method frame registers and slots (v0, v1, ...) are represented as
+    local variables in IDA.
+    We can see them in the Debugger/Debugger Windows/Locals window
+  - The stack trace is available from &quot;Debugger/Windows/Stack trace&quot;
+  - When the application is running, it may execute some system code.
+    If we break the execution by clicking on the &quot;Cancel&quot; button,
+    quite often we may find ourselves outside of the application,
+    in the system code. The value of the IP register is 0xFFFFFFFF in this
+    case, and stack trace shows only system calls and a lot of 0xFFFFFFFFs.
+    It means that IDA could not locate the current execution position inside
+    the application. We recommend to set more breakpoints inside the
+    application, resume the execution and interact with application by
+    clicking on its windows, selecting menu items, etc.
+    The same thing can occur when we step out the application or
+    step into the system code. In the last case we can use &quot;Run until
+    return&quot; debugger command to return to the application code.
+</code></pre></div>
+
+<p>Locals window</p>
+<div class="codehilite"><pre><span></span><code>    IDA considers the method frame registers, slots, and
+    variables (v0, v1, ...) as local variables.
+    To see their values we have to open the &quot;Locals&quot; window
+    from the &quot;Debugger/Debugger windows/Locals&quot; menu item.
+
+    If the information about the frame is available (the symbol table is
+    intact) then IDA shows the method arguments, the method local variables
+    with names and other non-named variables.
+    Otherwise some variable values will not be displayed because IDA
+    does not know their types. Variables without type information are
+    marked with &quot;Bad type&quot; in the &quot;Locals&quot; window.
+    To see the variable value in this case please use the &quot;Watches&quot; window.
+</code></pre></div>
+
+<p>Watches window</p>
+<div class="codehilite"><pre><span></span><code>    To open the &quot;Watches&quot; window please select the &quot;Debugger/Windows/Watches&quot;
+    menu item. In this window we can add any variable to watch its value.
+
+    Please note that we have to specify type of variable if it is not known.
+    Use C-style casts:
+        (Object*)v0
+        (String)v6
+        (char*)v17
+        (int)v7
+
+    We do not need to specify the real type of an object variable,
+    the &quot;(Object*)&quot; cast is enough.  IDA can derive the real object type
+    itself.
+
+    ATTENTION! An incorrect type may cause the Dalvik VM to crash.
+
+    There is not much we can do about it. Our recommendation is to never
+    cast an integer variable to an object type, the Dalvik VM usually
+    crashes if we do that. But the integer cast &quot;(int)&quot; is safe in practice.
+
+    Keeping the above in the mind, do not leave the cast entries
+    in the &quot;Watches&quot; window for a long time. Delete them before any
+    executing instruction that may change the type of the watched variable
+</code></pre></div>
+
+<p>See also <a href="../../../user-interface/reference/menu-bar/debugger/common-actions.html">Debugger submenu</a>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/concepts/remote-debugging/android-debugger.html"><span>Previous</span>Android debugger</a><a class="pager-next" href="../../../../core/debugger/concepts/remote-debugging/remote-gdb-debugger/index.html"><span>Next</span>Remote GDB Debugger</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/concepts/remote-debugging/dalvik-debugger.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

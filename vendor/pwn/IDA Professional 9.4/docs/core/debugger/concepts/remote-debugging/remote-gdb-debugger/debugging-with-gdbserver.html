@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugging with gdbserver · IDA Help</title>
+<link rel="stylesheet" href="../../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="debugging-with-gdbserver">Debugging with gdbserver</h1>
+<p>gdbserver is a GDB stub implemented as a separate program. It runs a program to be debugged or attaches to a process and then waits for commands. The remote GDB debugger module has been tested with gdbserver available with Cygwin and Linux.</p>
+<p>To debug a specific program from the start, run the following command:</p>
+<div class="codehilite"><pre><span></span><code>    gdbserver localhost:23946 &lt;program&gt;
+</code></pre></div>
+
+<p>and then choose Debugger → Attach → \<process running on target> in IDA.</p>
+<p>To debug a running process:</p>
+<div class="codehilite"><pre><span></span><code>    gdbserver --multi localhost:23947
+</code></pre></div>
+
+<p>then choose Debugger → Attach → \<enter PID to attach> in IDA and enter the PID of the process to attach to.</p>
+<p>Another method of debugging a running process is:</p>
+<div class="codehilite"><pre><span></span><code>    gdbserver localhost:23947 --attach &lt;PID&gt;
+</code></pre></div>
+
+<p>then choose Debugger → Attach → \<process running on target> in IDA.</p>
+<p>To start a program from inside IDA, first launch the debugger server:</p>
+<div class="codehilite"><pre><span></span><code>    gdbserver --multi localhost:23947
+</code></pre></div>
+
+<p>Then use Debugger → Start process or Debugger → Run in IDA.</p>
+<div class="hint hint-info"><p>The <code>--multi</code> option is only available in GDB 6.8 or higher.</p></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../../core/debugger/concepts/remote-debugging/remote-gdb-debugger/remote-gdb-debugger-options.html"><span>Previous</span>Remote GDB Debugger options</a><a class="pager-next" href="../../../../../core/debugger/concepts/remote-debugging/remote-gdb-debugger/debugging-with-vmware.html"><span>Next</span>Debugging with VMWare</a></nav>
+</main>
+<script>var DOCROOT="../../../../../";var PAGE="core/debugger/concepts/remote-debugging/remote-gdb-debugger/debugging-with-gdbserver.html";</script>
+<script src="../../../../../_assets/nav.js"></script>
+</body>
+</html>

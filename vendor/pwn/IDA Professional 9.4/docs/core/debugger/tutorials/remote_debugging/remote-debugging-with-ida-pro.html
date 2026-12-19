@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote debugging with IDA Pro · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="remote-debugging-with-ida-pro">Remote debugging with IDA Pro</h1>
+<p>Remote debugging is the process of debugging code running on one networked computer from another networked computer:</p>
+<ul>
+<li>The computer running the IDA Pro interface will be called the "debugger client".</li>
+<li>The computer running the application to debug will be called the "debugger server".</li>
+</ul>
+<p>Remote debugging will be particularly useful in the following cases:</p>
+<ul>
+<li>To debug virus/trojans/malwares : in this way, the debugger client will be as isolated as possible from the compromised computer.</li>
+<li>To debug applications encountering a problem on one computer which is not duplicated on other computers.</li>
+<li>To debug distributed applications.</li>
+<li>To always debug from your main workstation, so you won't have to duplicate IDA configuration, documentation and various debugging related resources everywhere.</li>
+<li>In the future, to debug applications on more operating systems and architectures.</li>
+</ul>
+<p>This small tutorial will present how to setup and use remote debugging in practice.</p>
+<h2 id="the-remote-ida-debugger-server"><strong>The remote IDA debugger server</strong></h2>
+<p>In order to allow the IDA client to communicate with the debugger server over the network, we must first start a small server which will handle all low-level execution and debugger operations.</p>
+<h3 id="debugger-servers"><strong>Debugger servers</strong></h3>
+<p>The IDA distribution ships with the following debugger servers:</p>
+<ul>
+<li>For Windows: <strong>win32_remote32</strong> (x86), <strong>win64_remote.exe</strong> (x64)</li>
+<li>For Linux: <strong>linux_server32</strong> (x86), <strong>linux_server</strong> (x64), <strong>armlinux_server32</strong> (ARM), <strong>armlinux_server</strong> (ARM64)</li>
+<li>For Android: <strong>android_x86_server</strong>, <strong>android_x64_server</strong>, <strong>android_server32</strong> (ARM), <strong>android_server</strong> (ARM64)</li>
+<li>For Mac: <strong>mac_server</strong> (x64), <strong>mac_server_arm</strong> (ARM64), <strong>mac_server_arme</strong> (ARM64e)</li>
+</ul>
+<p>With these, we can:</p>
+<ul>
+<li>Locally debug applications and shared libraries from the IDA graphical and text versions.</li>
+<li>Remotely debug applications and shared libraries from the IDA graphical and text versions.</li>
+</ul>
+<p>So let's first copy the small x64 Windows debugger server file to our debugger server.</p>
+<p>This server accepts various command line arguments:</p>
+<div class="codehilite"><pre><span></span><code>C:\&gt; win64_remote -?
+IDA Windows 64-bit remote debug server(MT) v9.0.30. Hex-Rays (c) 2004-2024
+Usage: win64_remote [options]
+  -p ...  (--port-number ...) Port number
+  -i ...  (--ip-address ...) IP address to bind to (default to any)
+  -c ...  (--certchain-file ...) TLS certificate chain file
+  -k ...  (--privkey-file ...) TLS private key file
+  -v      (--verbose) Verbose mode
+  -t      (--no-tls) Use plain, unencrypted TCP connections
+  -P ...  (--password ...) Password
+  -k      (--on-broken-connection-keep-session) Keep debugger session alive when connection breaks
+  -K      (--on-stop-kill-process) Kill debuggee when closing session
+</code></pre></div>
+
+<p>Let's start it by specifying a password, to avoid unauthorized connections:</p>
+<div class="codehilite"><pre><span></span><code>C:\&gt;win64_remote -Pmypassword
+IDA Windows 64-bit remote debug server(MT) v9.0.30. Hex-Rays (c) 2004-2024
+2024-11-04 03:20:51 Listening on 0.0.0.0:23946 (my ip 172.20.156.1)...
+</code></pre></div>
+
+<p>Note that the remote debugger server can only handle one debugger session at a time. If you need to debug several applications simultaneously on the same host, launch several servers on different network ports by using the <em>-p</em> switch.</p>
+<h2 id="setting-up-the-debugger-client"><strong>Setting up the debugger client.</strong></h2>
+<p>First, we copy the executable we want to debug from the debugger server (Windows or Linux) to the debugger client (Windows or Linux). We can then load this file into IDA, as usual. To setup remote debugging, we select the '<em>Process options...</em>' menu item in the <em>Debugger</em> menu:</p>
+<p><img alt="" src="../../../../gitbook/assets/0.png" /></p>
+<p>Specify the <em>Application</em> and <em>Directory</em> paths. Note that these file paths should be valid on the remote debugger server. Also do not forget to enter the host name or IP address of the debugger server: remote debugging will only be enabled if these settings are specified ! You also might have to open the TCP port in the remote machine firewall. Finally, we enter the password we chose for the remote IDA debugger server.</p>
+<h2 id="starting-remote-debugging"><strong>Starting remote debugging.</strong></h2>
+<p>Both debugger server and debugger client are now ready to start a remote debugging session. In fact, you can now use all debugger related commands as you would with the local Windows PE debugger or local Linux debugger! For example,we can run the process until RIP reaches the application entry point, by jumping to this entry point then pressing the F4 key:</p>
+<p><img alt="" src="../../../../gitbook/assets/1.png" /></p>
+<p>If we now directly terminate the process (by pressing CTRL-F2) and look at <em>win64_remote</em>'s output (on the debugger server), we indeed properly observe it accepted then closed our network connection:</p>
+<div class="codehilite"><pre><span></span><code>C:\\&gt; .\win64_remote.exe -Pmypassword
+IDA Windows 64-bit remote debug server(MT) v9.0.30. Hex-Rays (c) 2004-2024
+2024-11-04 03:20:51 Listening on 0.0.0.0:23946 (my ip 172.20.156.1)...
+2024-11-04 03:29:26 [1] Accepting connection from 172.20.144.1...
+2024-11-04 03:37:56 [1] Closing connection from 172.20.144.1...
+</code></pre></div>
+
+<h2 id="attaching-to-a-running-process"><strong>Attaching to a running process.</strong></h2>
+<p>Another interesting possibility is to attach to an already running process on the remote computer. If you click on the '<em>Attach to process...</em>' command from the Debugger menu, IDA will display a listing of all remote running processes, you can then filter to choose the one you want to attach to (notepad.exe in this case):</p>
+<p><img alt="" src="../../../../gitbook/assets/2.png" /></p>
+<p>Double clicking on a process from the list will automatically suspend the process and attach to it, allowing you to debug it without starting it manually.</p>
+<h2 id="detaching-from-the-debugged-process"><strong>Detaching from the debugged process.</strong></h2>
+<p>Finally, if the debugger server is running Windows XP, Windows Server 2003 or Linux, you can also detach from a process you were currently debugging, simply by using the '<em>Detach from process</em>' command in the <em>Debugger</em> menu:</p>
+<p><img alt="" src="../../../../gitbook/assets/3.png" /></p>
+<p>On Windows, please note that IDA can also attach to Windows services running either locally or remotely. In particular, the '<em>Detach from process</em>' command will be especially useful if you previously attached to a Windows service: it will allow you to stop the debugger without terminating a critical Windows service on the debugger server!</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/tutorials/debugger_xnu/xnu_debugger_primer.html"><span>Previous</span>Debugging the XNU Kernel with IDA Pro</a><a class="pager-next" href="../../../../core/debugger/tutorials/qemu_debugger_primer/primer.html"><span>Next</span>Debugging code snippets with QEMU debugger (a la IDA Bochs debugger)</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/tutorials/remote_debugging/remote-debugging-with-ida-pro.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CTree view · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="ctree-view">CTree view</h1>
+<p>The CTree view is a subview that renders the decompiler's C-level AST (the <strong>ctree</strong>) for the current function.</p>
+<div class="hint hint-info"><p>The CTree view is new and still settling. Its layout, the shown information, and the available actions may change in future versions.</p></div>
+<h2 id="opening-the-ctree-view">Opening the CTree view</h2>
+<p>You can open the CTree view in two ways:</p>
+<ul>
+<li>Press <kbd>Ctrl</kbd> + <kbd>F6</kbd> while viewing a function</li>
+<li>Navigate to <strong>View → Open subviews → Generate ctree</strong></li>
+</ul>
+<h2 id="what-it-shows">What it shows</h2>
+<p>Each line in the view represents one ctree node, indented to reflect its depth in the tree. Statement and expression node types are printed along with the most important attributes for that kind of node (operand types, referenced variables, immediate values, and so on).</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/decompiler/concepts/number-representation.html"><span>Previous</span>Number Representation</a><a class="pager-next" href="../../../core/decompiler/how-tos/index.html"><span>Next</span>How-tos</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/decompiler/concepts/ctree-view.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

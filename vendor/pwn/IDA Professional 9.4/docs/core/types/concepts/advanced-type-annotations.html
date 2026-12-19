@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type Annotations · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="advanced-type-annotations">Advanced Type Annotations</h1>
+<p>IDA extends standard C/C++ type declarations with specialized annotations that provide control over data interpretation and display in disassembly and decompiled code. </p>
+<p>For a complete list of all type system keywords, see the <a href="type-system-keywords.html">Type System Keywords</a></p>
+<h2 id="shifted-pointers">Shifted Pointers</h2>
+<p>Sometimes in binary code we can encounter a pointer to the middle of a structure. Such pointers usually do not exist in the source code but an optimizing compiler may introduce them to make the code shorter or faster.</p>
+<p>Such pointers can be described using shifted pointers. A shifted pointer is a regular pointer with additional information about the name of the parent structure and the offset from its beginning. For example:</p>
+<div class="codehilite"><pre><span></span><code>        struct mystruct
+        {
+          char buf[16];
+          int dummy;
+          int value;            // &lt;- myptr points here
+          double fval;
+        };
+        int *__shifted(mystruct,20) myptr;
+</code></pre></div>
+
+<p>The above declaration means that myptr is a pointer to 'int' and if we decrement it by 20 bytes, we will end up at the beginning of 'mystruct'.</p>
+<p>Please note that IDA does not limit parents of shifted pointers to structures. A shifted pointer after the adjustment may point to any type except 'void'.</p>
+<p>Also, negative offsets are supported too. They mean that the pointer points to the memory before the structure.</p>
+<p>When a shifted pointer is used with an adjustment, it will be displayed with the 'ADJ' helper function. For example, if we refer to the memory 4 bytes further, it can be represented like this:</p>
+<div class="codehilite"><pre><span></span><code>        ADJ(myptr)-&gt;fval
+</code></pre></div>
+
+<p>Shifted pointers are an improvement compared to the CONTAINING_RECORD macro because expressions with them are shorter and easier to read.</p>
+<h2 id="scattered-argument-locations">Scattered Argument Locations</h2>
+<p>Modern compilers may pass structure arguments across multiple registers or mixed register/stack locations. Scattered argument locations describe these complex calling conventions.</p>
+<div class="codehilite"><pre><span></span><code>  00000000 struc_1         struc ; (sizeof=0xC)
+  00000000 c1              db ?
+  00000001                 db ? ; undefined
+  00000002 s2              dw ?
+  00000004 c3              db ?
+  00000005                 db ? ; undefined
+  00000006                 db ? ; undefined
+  00000007                 db ? ; undefined
+  00000008 i4              dd ?
+  0000000C struc_1         ends
+</code></pre></div>
+
+<p>If we have this function prototype:</p>
+<div class="codehilite"><pre><span></span><code>  void myfunc(struc_1 s);
+</code></pre></div>
+
+<p>the 64bit GNU compiler will pass the structure like this:</p>
+<div class="codehilite"><pre><span></span><code>  RDI: c1, s2, and c3
+  RSI: i4
+</code></pre></div>
+
+<p>Since compilers can use such complex calling conventions, IDA needs some mechanism to describe them. Scattered argument locations are used for that. The above calling convention can be described like this:</p>
+<div class="codehilite"><pre><span></span><code>  void __usercall myfunc(struc_1 s@&lt;0:rdi.1, 2:rdi^2.2, 4:rdi^4.1, 8:rsi.4&gt;);
+</code></pre></div>
+
+<p>It reads:
+- <strong>1 byte</strong> at offset <strong>0</strong> of the argument is passed in <strong>byte 0 of RDI</strong><br />
+- <strong>2 bytes</strong> at offset <strong>2</strong> of the argument are passed in <strong>bytes 1–2 of RDI</strong><br />
+- <strong>1 byte</strong> at offset <strong>4</strong> of the argument is passed in <strong>byte 3 of RDI</strong><br />
+- <strong>4 bytes</strong> at offset <strong>8</strong> of the argument are passed starting from <strong>byte 0 of RSI</strong></p>
+<p>In other words, the following syntax is used:</p>
+<div class="codehilite"><pre><span></span><code>  argoff:register^regoff.size
+</code></pre></div>
+
+<p>where:
+- <strong>argoff</strong> — offset within the argument<br />
+- <strong>register</strong> — register name used to pass part of the argument<br />
+- <strong>regoff</strong> — offset within the register<br />
+- <strong>size</strong> — number of bytes</p>
+<p>The regoff and size fields can be omitted if there is no ambiguity.</p>
+<p>If the register is not specified, the expression describes a stack location:</p>
+<div class="codehilite"><pre><span></span><code>  argoff:^stkoff.size
+</code></pre></div>
+
+<p>where:
+- <strong>argoff</strong> - offset within the argument
+- <strong>stkoff</strong> - offset in the stack frame (the first stack argument is at offset 0)
+- <strong>size</strong> - number of bytes</p>
+<p>Please note that while IDA checks the argument location specifiers for soundness, it cannot perform all checks and some wrong locations may be accepted. In particular, IDA in general does not know the register sizes and accepts any offsets within them and any sizes.</p>
+<p>See also the Set type... (action <code>SetType</code>) command.</p>
+<h2 id="data-representation-annotations">Data Representation Annotations</h2>
+<h3 id="data-representation-enum-member">Data representation: enum member</h3>
+<p><strong>Syntax</strong>:</p>
+<div class="codehilite"><pre><span></span><code>  __enum(enum_name)
+</code></pre></div>
+
+<p>Instead of a plain number, a symbolic constant from the specified enum will be used. The enum can be a regular enum or a bitmask enum. For bitmask enums, a bitwise combination of symbolic constants will be printed. If the value to print cannot be represented using the specified enum, it will be displayed in red.</p>
+<p><strong>Example</strong>:</p>
+<div class="codehilite"><pre><span></span><code>   enum myenum { A=0, B=1, C=3 };
+   short var __enum(myenum);
+</code></pre></div>
+
+<p>If <code>var</code> is equal to 1, it will be represented as "B"</p>
+<p>Another example:</p>
+<div class="codehilite"><pre><span></span><code>   enum mybits __bitmask { INITED=1, STARTED=2, DONE=4 };
+   short var __enum(mybits);
+</code></pre></div>
+
+<p>If <code>var</code> is equal to 3, it will be represented as "INITED|STARTED"</p>
+<p>This annotation is useful if the enum size is not equal to the variable size. Otherwise using the enum type for the declaration is better:</p>
+<div class="codehilite"><pre><span></span><code>   myenum var;  // is 4 bytes, not 2 as above
+</code></pre></div>
+
+<h3 id="data-representation-offset-expression">Data representation: offset expression</h3>
+<p><strong>Syntax</strong>:</p>
+<div class="codehilite"><pre><span></span><code>  __offset(type, base, tdelta, target)
+  __offset(type, base, tdelta)
+  __offset(type, base)
+  __offset(type|AUTO, tdelta)
+  __offset(type)
+  __off
+</code></pre></div>
+
+<p>where <code>type</code> is one of:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OFF8</code></td>
+<td>8-bit full offset</td>
+</tr>
+<tr>
+<td><code>OFF16</code></td>
+<td>16-bit full offset</td>
+</tr>
+<tr>
+<td><code>OFF32</code></td>
+<td>32-bit full offset</td>
+</tr>
+<tr>
+<td><code>OFF64</code></td>
+<td>64-bit full offset</td>
+</tr>
+<tr>
+<td><code>LOW8</code></td>
+<td>low 8 bits of 16-bit offset</td>
+</tr>
+<tr>
+<td><code>LOW16</code></td>
+<td>low 16 bits of 32-bit offset</td>
+</tr>
+<tr>
+<td><code>HIGH8</code></td>
+<td>high 8 bits of 16-bit offset</td>
+</tr>
+<tr>
+<td><code>HIGH16</code></td>
+<td>high 16 bits of 32-bit offset</td>
+</tr>
+</tbody>
+</table>
+<p>The type can also be the name of a custom refinfo.</p>
+<p>It can be combined with the following keywords:</p>
+<table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RVAOFF</code></td>
+<td>based reference (rva)</td>
+</tr>
+<tr>
+<td><code>PASTEND</code></td>
+<td>reference past an item; it may point to an nonexistent address</td>
+</tr>
+<tr>
+<td><code>NOBASE</code></td>
+<td>forbid the base xref creation; implies that the base can be any value<br><strong>Note:</strong> base xrefs are created only if the offset base points to the middle of a segment</td>
+</tr>
+<tr>
+<td><code>SUBTRACT</code></td>
+<td>the reference value is subtracted from the base value instead of (as usual) being added to it</td>
+</tr>
+<tr>
+<td><code>SIGNEDOP</code></td>
+<td>the operand value is sign-extended (only supported for <code>REF_OFF8/16/32/64</code>)</td>
+</tr>
+<tr>
+<td><code>NO_ZEROS</code></td>
+<td>an opval of 0 will be considered invalid</td>
+</tr>
+<tr>
+<td><code>NO_ONES</code></td>
+<td>an opval of ~0 will be considered invalid</td>
+</tr>
+<tr>
+<td><code>SELFREF</code></td>
+<td>the self-based reference</td>
+</tr>
+</tbody>
+</table>
+<p>The base, target delta, and the target can be omitted. If the base is BADADDR, it can be omitted by combining the type with AUTO:</p>
+<div class="codehilite"><pre><span></span><code>  __offset(type|AUTO, tdelta)
+</code></pre></div>
+
+<p>Zero based offsets without any additional attributes and having the size that corresponds to the current application target (e.g. REF_OFF32 for a 32-bit application), the short __off form can be used.</p>
+<p><strong>Examples</strong>:</p>
+<ul>
+<li>A 64-bit offset based on the image base:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>  int var __offset(OFF64|RVAOFF);
+</code></pre></div>
+
+<ul>
+<li>A 32-bit offset based on 0 that may point to an non-existing address:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>  int var __offset(OFF32|PASTEND|AUTO);
+</code></pre></div>
+
+<ul>
+<li>A 32-bit offset based on 0x400000:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>  int var __offset(OFF32, 0x400000);
+</code></pre></div>
+
+<ul>
+<li>A simple zero based offset that matches the current application bitness:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>  int var __off;
+</code></pre></div>
+
+<p>This annotation is useful when the type of the pointed object is unknown, or the variable size is different from the usual pointer size. Otherwise, it is better to use a pointer:</p>
+<div class="codehilite"><pre><span></span><code>  type *var;
+</code></pre></div>
+
+<h3 id="data-representation-string">Data representation: string</h3>
+<p><strong>Syntax</strong>:</p>
+<div class="codehilite"><pre><span></span><code>  __strlit(strtype, &quot;encoding&quot;)
+  __strlit(strtype, char1, char2, &quot;encoding&quot;)
+  __strlit(strtype)
+</code></pre></div>
+
+<p>where strtype is one of:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>C</code></td>
+<td>Zero-terminated string, 8 bits per symbol</td>
+</tr>
+<tr>
+<td><code>C_16</code></td>
+<td>Zero-terminated string, 16 bits per symbol</td>
+</tr>
+<tr>
+<td><code>C_32</code></td>
+<td>Zero-terminated string, 32 bits per symbol</td>
+</tr>
+<tr>
+<td><code>PASCAL</code></td>
+<td>Pascal string: 1-byte length prefix, 8 bits per symbol</td>
+</tr>
+<tr>
+<td><code>PASCAL_16</code></td>
+<td>Pascal string: 1-byte length prefix, 16 bits per symbol</td>
+</tr>
+<tr>
+<td><code>LEN2</code></td>
+<td>Wide Pascal string: 2-byte length prefix, 8 bits per symbol</td>
+</tr>
+<tr>
+<td><code>LEN2_16</code></td>
+<td>Wide Pascal string: 2-byte length prefix, 16 bits per symbol</td>
+</tr>
+<tr>
+<td><code>LEN4</code></td>
+<td>Delphi string: 4-byte length prefix, 8 bits per symbol</td>
+</tr>
+<tr>
+<td><code>LEN4_16</code></td>
+<td>Delphi string: 4-byte length prefix, 16 bits per symbol</td>
+</tr>
+</tbody>
+</table>
+<p>It may be followed by two optional string termination characters (only for C). Finally, the string encoding may be specified, as the encoding name or "no_conversion" if the string encoding was not explicitly specified.</p>
+<p><strong>Example</strong>:
+- A zero-terminated string in windows-1252 encoding:</p>
+<div class="codehilite"><pre><span></span><code>  char array[10] __strlit(C,&quot;windows-1252&quot;);
+</code></pre></div>
+
+<ul>
+<li>A zero-terminated string in utf-8 encoding:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>  char array[10] __strlit(C,&quot;UTF-8&quot;);
+</code></pre></div>
+
+<h3 id="data-representation-structure-offset">Data representation: structure offset</h3>
+<p>Syntax:</p>
+<div class="codehilite"><pre><span></span><code>  __stroff(structname)
+  __stroff(structname, delta)
+</code></pre></div>
+
+<p>Instead of a plain number, the name of a struct or union member will be used. If delta is present, it will be subtracted from the value before converting it into a struct/union member name.</p>
+<p><strong>Example</strong>:
+An integer variable named <code>var</code> that hold an offset from the beginning of the <code>mystruct</code> structure:</p>
+<div class="codehilite"><pre><span></span><code>  int var __stroff(mystruct);
+</code></pre></div>
+
+<p>If mystruct is defined like this:</p>
+<div class="codehilite"><pre><span></span><code>  struct mystruct
+  {
+    char a;
+    char b;
+    char c;
+    char d;
+  }
+</code></pre></div>
+
+<p>The value 2 will be represented as <code>mystruct.c</code></p>
+<p><strong>Another example</strong>:
+A structure offset with a delta:</p>
+<div class="codehilite"><pre><span></span><code>  int var __stroff(mystruct, 1);
+</code></pre></div>
+
+<p>The value 2 will be represented as <code>mystruct.d-1</code></p>
+<h3 id="data-representation-custom-data-type-and-format">Data representation: custom data type and format</h3>
+<p><strong>Syntax</strong>:</p>
+<div class="codehilite"><pre><span></span><code> __custom(dtid, fid)
+</code></pre></div>
+
+<p>where dtid is the name of a custom data type and fid is the name of a custom data format. The custom type and format must be registered by a plugin beforehand, at the database opening time. Otherwise, custom data type and format ids will be displayed instead of names.</p>
+<h3 id="data-representation-tabular-form">Data representation: tabular form</h3>
+<p><strong>Syntax</strong>:</p>
+<div class="codehilite"><pre><span></span><code>  __tabform(flags)
+  __tabform(flags,lineitems)
+  __tabform(flags,lineitems,alignment)
+  __tabform(,lineitems,alignment)
+  __tabform(,,alignment)
+</code></pre></div>
+
+<p>This keyword is used to format arrays. The following flags are accepted:</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NODUPS</code></td>
+<td>do not use the <code>dup</code> keyword</td>
+</tr>
+<tr>
+<td><code>HEX</code></td>
+<td>use hexadecimal numbers to show array indexes</td>
+</tr>
+<tr>
+<td><code>OCT</code></td>
+<td>use octal numbers to show array indexes</td>
+</tr>
+<tr>
+<td><code>BIN</code></td>
+<td>use binary numbers to show array indexes</td>
+</tr>
+<tr>
+<td><code>DEC</code></td>
+<td>use decimal numbers to show array indexes</td>
+</tr>
+</tbody>
+</table>
+<p>It is possible to combine NODUPS with the index radix: NODUPS|HEX</p>
+<p>The `lineitems` and `alignment` attributes have the meaning described for the Array... (action <code>MakeArray</code>) command.</p>
+<p><strong>Example</strong>:</p>
+<p>Display the array in tabular form, 4 decimal numbers on a line, each number taking 8 positions. Display indexes as comments in hexadecimal:</p>
+<div class="codehilite"><pre><span></span><code>  char array[16] __tabform(HEX,4,8) __dec;
+</code></pre></div>
+
+<p>A possible array may look like:</p>
+<div class="codehilite"><pre><span></span><code>  dd   50462976, 117835012, 185207048, 252579084; 0
+  dd  319951120, 387323156, 454695192, 522067228; 4
+  dd  589439264, 656811300, 724183336, 791555372; 8
+  dd  858927408, 926299444, 993671480,1061043516; 0Ch
+</code></pre></div>
+
+<p>Without this annotation, the `dup` keyword is permitted, number of items on a line and the alignment are not defined.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/types/concepts/index.html"><span>Previous</span>Concepts</a><a class="pager-next" href="../../../core/types/concepts/assembler-level-and-c-level-types.html"><span>Next</span>Assembler &amp; C Level Types Details</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/types/concepts/advanced-type-annotations.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

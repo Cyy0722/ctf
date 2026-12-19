@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scripts window · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="scripts-window">Scripts window</h1>
+<p>The Scripts window is IDA's home for running and managing scripts. It is a dockable window organized into four vertical tabs — <strong>Snippets</strong> (stored in the IDB), <strong>Recent scripts</strong> (external files), <strong>Examples</strong> and <strong>Search</strong> — each backed by its own tree of scripts and a shared editor pane.</p>
+<p><img alt="The Scripts window, showing the Snippets tab" src="assets/scripts-window-overview.png" /></p>
+<h2 id="overview">Overview</h2>
+<p>The window is split into three areas:</p>
+<ul>
+<li>the <strong>vertical tab strip</strong> on the left, selecting the active source (Snippets, Recent scripts, Examples, Search);</li>
+<li>the <strong>source tree</strong>, listing the scripts of the active tab — with a <strong>Last run</strong> column showing when each entry was last executed (hover for the absolute timestamp);</li>
+<li>the <strong>editor pane</strong>, showing the selected script, together with a language indicator and run controls.</li>
+</ul>
+<p>The dock title reflects the active tab (for example <code>Scripts - Snippets</code>), and the active tab is remembered across desktop save/restore.</p>
+<h2 id="invocation">Invocation</h2>
+<ul>
+<li>Open it from the <strong>View</strong> menu, or press <kbd>Alt</kbd>+<kbd>F9</kbd> (<a href="../../../ida-actions/RecentScripts.html">Recent scripts</a>) to open it directly on the <strong>Recent scripts</strong> tab.</li>
+<li>The window is dockable; it can be tabbed or floated like any other IDA widget.</li>
+</ul>
+<h2 id="tabs">Tabs</h2>
+<h3 id="snippets">Snippets</h3>
+<p>Snippets are short scripts stored inside the IDB, so they travel with the database. They are editable in place, and the tab remembers the last-selected snippet and a per-IDB tab size.</p>
+<p>When no database is loaded, the tab works in <strong>scratch</strong> mode, backed by an implicit default snippet, so snippets can still be edited and run.</p>
+<h4 id="managing-snippets">Managing snippets</h4>
+<p>The snippet toolbar / context menu provides:</p>
+<ul>
+<li><a href="../../../ida-actions/SnippetsCloneCurrent.html">Clone</a> — duplicate the selected snippet;</li>
+<li><a href="../../../ida-actions/SnippetsImportCurrent.html">Import from file...</a> / <a href="../../../ida-actions/SnippetsExportCurrent.html">Export to file...</a> — move snippets to and from disk;</li>
+<li><a href="../../../ida-actions/SnippetsRunCurrent.html">Run current...</a> — execute the selected snippet;</li>
+<li><a href="../../../ida-actions/SnippetsChangeTabSize.html">Change tab size...</a> — set the editor's tab width.</li>
+</ul>
+<p><img alt="The Snippets context menu" src="assets/snippets-context-menu.png" /></p>
+<h3 id="recent-scripts">Recent scripts</h3>
+<p>The external script files you have run, tracked by their path on disk. Each row carries a language icon (Python or IDC), and single-child folder chains are coalesced so the tree stays shallow. Entries are shown read-only in the editor; from here you can run them or <a href="#import-as-snippet">import them as snippets</a>.</p>
+<p><img alt="The Recent scripts tab" src="assets/recent-scripts-tab.png" /></p>
+<h3 id="examples">Examples</h3>
+<p>The IDAPython examples shipped with IDA, browsable directly inside the window. Like Recent scripts, entries are read-only and can be run or imported as snippets.</p>
+<p><img alt="The Examples tab" src="assets/examples-tab.png" /></p>
+<h3 id="search">Search</h3>
+<p>Searches across all three sources — Snippets, Recent scripts and Examples — at once. Selecting a hit previews it, with the matching line highlighted in the editor.</p>
+<p><img alt="The Search tab, with a hit selected and its matching line highlighted" src="assets/search-tab.png" /></p>
+<p>Double-clicking a hit (or pressing <kbd>Enter</kbd>) jumps to its native tab, scrolled to the matched line.</p>
+<p><img alt="Activating a hit jumps to its source tab" src="assets/search-jump-highlight.png" /></p>
+<h2 id="running-scripts">Running scripts</h2>
+<p>A selected entry can be run by pressing <kbd>Enter</kbd>, double-clicking it, or using the <strong>Run</strong> control. The <strong>Last run</strong> column records when each entry was last executed. Snippets run with or without a database (see scratch mode above).</p>
+<h2 id="the-editor">The editor</h2>
+<p>The editor shows the selected script. Snippets are editable; Recent scripts and Examples are shown read-only. A language indicator shows the script's interpreter (Python or IDC) — editable for snippets, fixed for the other sources. Press <kbd>Ctrl</kbd>+<kbd>Space</kbd> for auto-completion while editing; the completion list is dismissed with <kbd>Esc</kbd>, and pressing <kbd>Ctrl</kbd>+<kbd>Space</kbd> again brings it back.</p>
+<p><img alt="Auto-completion in the editor" src="assets/editor-autocompletion.png" /></p>
+<h2 id="import-as-snippet">Import as snippet</h2>
+<p>From the <strong>Recent scripts</strong> or <strong>Examples</strong> tab, <a href="../../../ida-actions/ScriptsImportAsSnippet.html">Import as snippet</a> copies the selected script into a new snippet and selects it on the <strong>Snippets</strong> tab, so it can be edited and kept with the database.</p>
+<p><img alt="Import as snippet in the Recent scripts context menu" src="assets/import-as-snippet-menu.png" /></p>
+<p><img alt="The imported script, now an editable snippet on the Snippets tab" src="assets/import-as-snippet-result.png" /></p>
+<h2 id="export-for-headless-use">Export for headless use</h2>
+<p>From the <strong>Snippets</strong> tab, <strong>Export Headless...</strong> saves the selected snippet to a file on disk, in a headless form. Then, the exported script can be run directly with <a href="../../idalib/getting-started.html">idalib</a>, no IDA GUI required. </p>
+<p>To do so, it prepends an auto-generated prologue that opens the current database via idalib.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Auto-generated &#39;headless&#39; prologue</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">idapro</span>
+<span class="n">idapro</span><span class="o">.</span><span class="n">open_database</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;/path/to/file.i64&quot;</span><span class="p">,</span> <span class="n">run_auto_analysis</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="configuration">Configuration</h2>
+<!-- TODO: confirm available knobs (tab size persistence, auto-completion settings, idagui.cfg entries) -->
+
+<h2 id="related-topics">Related topics</h2>
+<ul>
+<li><a href="../../../developer/idapython/idapython-examples.html">IDAPython examples</a></li>
+<li><a href="../../../developer/idc/idc-examples.html">IDC examples</a></li>
+<li><a href="../../../ida-actions/ExecuteLine.html">Script command...</a> — the command-line input line at the bottom of the IDA window.</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/user-interface/concepts/jump-anywhere.html"><span>Previous</span>Jump Anywhere</a><a class="pager-next" href="../../../core/user-interface/concepts/list-viewers.html"><span>Next</span>List Viewers</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/user-interface/concepts/scripts-window.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinDbg Debugger · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="windbg-debugger">WinDbg Debugger</h1>
+<p>The WinDbg debugger plugin uses Microsoft's Debugging Engine COM interfaces from the Debugging Tools package.</p>
+<p>In order to use the WinDbg debugger plugin, please download the latest debugging tools from <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/debugger-download-tools">https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/debugger-download-tools</a>.</p>
+<p>The WinDbg debugger can be used to debug local programs as well as remote programs. This is controlled via the connection string in the "Process Option" dialog. If it is left blank, it means that a local debugging is in effect. Otherwise, a debug engine compatible connection string is expected. IDA will display an error message if the connection string could not be accepted: in that case, try using the same connection string with "cdb", or "windbg" and see if it works.</p>
+<h2 id="configuration-options">Configuration options</h2>
+<p>Debugger-specific options can be changed from <code>Debugger -&gt; Debugger options -&gt; Set specific options</code>.</p>
+<p>Windbg debugger plugin has the following configuration options:</p>
+<ul>
+<li><strong>Debugging mode</strong></li>
+<li><strong>User mode</strong> - Check this option to debug MS Windows applications.</li>
+<li><strong>Kernel mode debugging</strong> - Check this option when debugging the kernel.</li>
+<li><strong>Non-Invasive user-mode process attach</strong> - Check this option to enable attaching to user-mode processes non-invasively.</li>
+<li><strong>Kernel mode debugging with reconnect and initial break</strong> - Select this option\
+    when debugging a kernel and when the connection string contains 'reconnect'. This option\
+    will assure that the debugger breaks as soon as possible after a reconnect.</li>
+<li><strong>Output flags</strong> - These flags tell the debugging engine which kind of output\
+  messages to display and which to omit.</li>
+</ul>
+<h2 id="idacfg-options">ida.cfg options</h2>
+<p>WinDbg debugger plugin has the following options that can be configured in <code>cfg/ida.cfg</code> (in the installation folder):</p>
+<ul>
+<li><strong>DBGTOOLS</strong> - This should be configured to point to the same\
+  folder where Microsoft Debugging Tools are installed. The plugin will try to\
+  guess where the tools are, but if it fails, a manual intervention will be required.\
+  If this option is not set, then the plugin will try to use dbgeng.dll from\
+  MS Windows system folder, while normal debug operations will work, extensions will not.</li>
+</ul>
+<h2 id="features">Features</h2>
+<h3 id="send-commands-to-the-debugger-engine">Send commands to the debugger engine</h3>
+<p>After the debugging session is started, you can send commands to the debugger engine.</p>
+<p>Use the "." key to switch to the command line and start typing commands.</p>
+<p>Please note that while it is possible to send any command to the engine, commands that change the execution status should not be used: go ("g"), step ("t"), step into ("p"), etc...</p>
+<p>The WinDbg debugger module adds a new menu item: Debugger -&gt; WinDbg command. It can be used to send arbitrary commands to the debugger engine. The command output is displayed in the output window.</p>
+<h3 id="symbol-information">Symbol information</h3>
+<p>If the symbol path is configured properly, then the debugger engine will fetch debug symbols from the appropriate location (symbol server, cache, etc.)</p>
+<p>Example: if the following environment variable is set windbg will download the symbols from the specified paths:</p>
+<div class="codehilite"><pre><span></span><code>_NT_SYMBOL_PATH=srv*c:\pdb\_cache*http://msdl.microsoft.com/download/symbols
+</code></pre></div>
+
+<h3 id="multi-processor-support">Multi-processor support</h3>
+<p>Debugger Engine will create a virtual thread for each processor that it finds. Similarly, IDA will present these processors as threads.</p>
+<h3 id="remote-debugging-support">Remote debugging support</h3>
+<p>It is possible to use the process server "dbgsrv.exe" to enable remote debugging. For example:</p>
+<ol>
+<li>Run <code>dbgsrv -t tcp:port=PORT_NUM,server=HOST_NAME</code></li>
+<li>
+<p>Verify that the server is correctly running by listing all process\
+    servers on the given HOST_NAME:</p>
+<p><code>cdb -QR \\HOST_NAME</code>
+3.  Finally, run IDA and specify the following connection string:</p>
+<p><code>tcp:port=PORT_NUM,server=HOST_NAME</code></p>
+</li>
+</ol>
+<h3 id="use-windbg-extensions">Use WinDbg extensions</h3>
+<p>It is possible to use the extension commands that usually work with WinDbg. Make sure that the "Debugging Tools folder" setting is properly set so that this feature works.</p>
+<h3 id="kernel-debugging">Kernel debugging</h3>
+<p>It is possible to debug the kernel the same way as it is\
+done with WinDbg. Simply setup the target kernel and configure the WinDbg plugin by checking the "kernel mode debugging" option and by typing a correct connection string.</p>
+<p>If the user detaches from a kernel session (using Debugger -&gt; Detach from process), the debugged kernel will resume. However, if the user selects Debugger -&gt; Terminate process,\
+the kernel will be suspended (it will wait until another client attaches to it).</p>
+<h3 id="dump-files-support">Dump files support</h3>
+<p>It is possible to load into IDA dump files generated either manually (using the ".dump" command) or crash dumps generated from a crashed process or kernel. For reference, check the <a href="../../../disassembler/concepts/windmp-file-loader.html">windmp file loader</a>.</p>
+<p>After the dump has been loaded, it is possible to run the debugger and investigate the crash by typing WinDbg commands into the command line window.\
+For example, one could check the call-stack or use any other WinDbg extension.</p>
+<h3 id="external-breakpoints">External breakpoints</h3>
+<p>It is possible to use the command line to create breakpoints that are not supported by IDA but are supported by the debugging engine. In such cases, any unknown (external) breakpoints will cause IDA to suspend execution when triggered.</p>
+<h3 id="api">API</h3>
+<p><a href="https://idc.docs.hex-rays.com/WinDbgDebuggerFunctions.html">Additional IDC functions provided by the WinDbg debugger</a></p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/concepts/local-debugging/index.html"><span>Previous</span>Local debugging</a><a class="pager-next" href="../../../../core/debugger/concepts/local-debugging/windbg-ttd.html"><span>Next</span>WinDbg: Time Travel Debugging</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/concepts/local-debugging/windbg-debugger.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

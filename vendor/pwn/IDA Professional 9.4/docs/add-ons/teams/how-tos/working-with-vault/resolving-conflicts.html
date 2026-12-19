@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resolving conflicts · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="resolving-conflicts">Resolving Conflicts</h1>
+<p>When you need to commit changes to a file that other users have also modified in the meantime, you must first merge the two sets of modifications together.</p>
+<p>When the two sets of modifications do not overlap, merging is trivial — at least conceptually. But when they do overlap, they produce conflicts.</p>
+<p>Teams comes with multiple strategies to help resolve conflicts in IDA database files:</p>
+<ul>
+<li><a href="#auto-resolve-if-no-conflicts">Auto-resolve (if no conflicts)</a></li>
+<li><a href="#auto-resolve-prefer-local">Auto-resolve, prefer local</a></li>
+<li><a href="#auto-resolve-prefer-remote">Auto-resolve, prefer remote</a></li>
+<li><a href="#interactive-merge-mode">Interactive merge mode</a></li>
+<li><a href="#use-local-discard-remote">Use local, discard remote</a></li>
+<li><a href="#use-remote-discard-local">Use remote, discard local</a></li>
+</ul>
+<h2 id="auto-resolve-if-no-conflicts">Auto-resolve (if no conflicts)</h2>
+<ol>
+<li>
+<p>Launch IDA in a non-interactive batch mode, attempting to perform all merging automatically.</p>
+</li>
+<li>
+<p>If any conflict is discovered, bail out of the merge process, and don’t modify the local database.</p>
+</li>
+</ol>
+<h2 id="auto-resolve-prefer-local">Auto-resolve, prefer local</h2>
+<ol>
+<li>
+<p>Launch IDA in a non-interactive batch mode, attempting to perform all merging automatically.</p>
+</li>
+<li>
+<p>If a conflict is discovered, assume that the "local" change (i.e., the current user’s change) is the correct one, and apply that.</p>
+</li>
+<li>
+<p>Once all merging is done and conflicts are resolved, write those to the local database and exit IDA.</p>
+</li>
+</ol>
+<h2 id="auto-resolve-prefer-remote">Auto-resolve, prefer remote</h2>
+<ol>
+<li>
+<p>Launch IDA in a non-interactive batch mode, attempting to perform all merging automatically.</p>
+</li>
+<li>
+<p>If a conflict is discovered, assume that the "remote" change (i.e., the change made by another user) is the correct one, and apply that.</p>
+</li>
+<li>
+<p>Once all merging is done and conflicts are resolved, write those to the local database and exit IDA.</p>
+</li>
+</ol>
+<h2 id="interactive-merge-mode">Interactive merge mode</h2>
+<p>This is a manual merge mode.</p>
+<ol>
+<li>
+<p>Launch IDA in an interactive, 3-pane mode, allowing the user to decide how to resolve each conflict.</p>
+</li>
+<li>
+<p>Once all merging is done and conflicts are resolved, exit IDA and write the changes to the local database.</p>
+</li>
+</ol>
+<h2 id="use-local-discard-remote">Use local, discard remote</h2>
+<ol>
+<li>Select the local database, ignoring all changes in the remote database.</li>
+</ol>
+<p>No IDA process is run.</p>
+<h2 id="use-remote-discard-local">Use remote, discard local</h2>
+<ol>
+<li>Select the remote database, ignoring all changes in the local database.</li>
+</ol>
+<p>No IDA process is run.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/teams/how-tos/working-with-vault/index.html"><span>Previous</span>Working with Vault</a><a class="pager-next" href="../../../../add-ons/teams/admin/index.html"><span>Next</span>Admin</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/teams/how-tos/working-with-vault/resolving-conflicts.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

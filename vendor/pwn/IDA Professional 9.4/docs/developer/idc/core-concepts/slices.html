@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slices · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="slices">Slices</h1>
+<p>The slice operator can be applied IDC objects are strings.</p>
+<p>For strings, the slice operator denotes a substring:</p>
+<div class="codehilite"><pre><span></span><code>  str[i1:i2] - substring from i1 to i2. i2 is excluded
+  str[idx]   - one character substring at &#39;idx&#39;.
+               this is equivalent to str[idx:idx+1]
+  str[:idx]  - substring from the beginning of the string to idx
+               this is equivalent to str[0:idx]
+  str[idx:]  - substring from idx to the end of the string
+               this is equivalent to str[idx:0x7fffffff]
+</code></pre></div>
+
+<p>Any indexes that are out of bounds are silently adjusted to correct values. If i1 &gt;= i2, empty string is returned. Negative indexes are used to denote positions counting from the end of the string.</p>
+<p>String slices can be used on the right side of an assignment. For example:</p>
+<div class="codehilite"><pre><span></span><code>  str[0:2] = &quot;abc&quot;;
+</code></pre></div>
+
+<p>will replace 2 characters at the beginning of the string by "abc".</p>
+<p>For objects, the slice operator denotes a subset of attributes. It can be used to emulate arrays:</p>
+<div class="codehilite"><pre><span></span><code>  auto x = object();
+  x[0] = value1;
+  x[1] = &quot;value2&quot;;
+</code></pre></div>
+
+<p>x[i1:i2] denotes all attributes with numeric values between i1 and i2 (i2 is excluded).</p>
+<p>Any non-numeric attributes are ignored by the slice operator.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../developer/idc/core-concepts/loader_input_t-class.html"><span>Previous</span>loader\_input\_t class</a><a class="pager-next" href="../../../developer/idc/idc-examples.html"><span>Next</span>Examples</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="developer/idc/core-concepts/slices.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

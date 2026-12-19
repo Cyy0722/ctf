@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Z380 COFF File Format · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="z380-coff-file-format">Z380 COFF File Format</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>seg000:001E                 inc     d
+seg000:001F                 dec     d
+seg000:0020
+seg000:0020 loc_20:                                 ; CODE XREF: seg000:062A↓p
+seg000:0020                 ld      d, 12h
+seg000:0022
+seg000:0022 loc_22:                                 ; CODE XREF: sub_0+23↓j
+seg000:0022                 rla
+seg000:0023                 jr      loc_22
+seg000:0023 ; End of function sub_0
+seg000:0023
+seg000:0025 ; ---------------------------------------------------------------------------
+seg000:0025                 add     hl, de
+seg000:0026                 ld      a, (de)
+seg000:0027                 dec     de
+seg000:0028
+seg000:0028 ; =============== S U B R O U T I N E =======================================
+seg000:0028
+seg000:0028
+seg000:0028 sub_28:                                 ; CODE XREF: seg000:096A↓p
+seg000:0028                 dec     de
+seg000:0029                 inc     e
+seg000:002A                 dec     e
+seg000:002B                 ld      e, 12h
+seg000:002D
+seg000:002D loc_2D:                                 ; CODE XREF: sub_28+6↓j
+seg000:002D                 rra
+seg000:002E                 jr      nz, loc_2D
+seg000:002E ; End of function sub_28
+seg000:002E
+seg000:0030
+seg000:0030 ; =============== S U B R O U T I N E =======================================
+seg000:0030
+seg000:0030
+seg000:0030 sub_30:                                 ; CODE XREF: seg000:097D↓p
+seg000:0030                 ld      hl, 1234h
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/z180-coff-file-format.html"><span>Previous</span>Z180 COFF File Format</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/z8.html"><span>Next</span>Z8</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/z380-coff-file-format.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

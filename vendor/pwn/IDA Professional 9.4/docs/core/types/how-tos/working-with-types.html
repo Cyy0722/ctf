@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working with Types · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="working-with-types">Working with Types</h1>
+<p>This how-to guide provides step-by-step instructions for working with types in IDA, focusing on the Local Types view.</p>
+<p><img alt="Local Types window" src="../../../gitbook/assets/local-types-window.png" /></p>
+<h2 id="type-management-essentials-local-types-view">Type management essentials: Local Types view</h2>
+<p>In the <strong>Local Types</strong> window, you can:</p>
+<ul>
+<li><a href="working-with-types.html#add-new-types">Add a single type</a> (structure, union, and enumeration), including <a href="working-with-types.html#import-types-from-loaded-type-libraries">importing types from loaded type libraries</a></li>
+<li><a href="working-with-types.html#create-multiple-types-definitions-at-once">Create multiple types at once by parsing declarations</a></li>
+<li><a href="working-with-types.html#modify-existing-types">Modify existing types</a></li>
+<li><a href="working-with-types.html#delete-existing-types">Delete existing types</a></li>
+<li><a href="working-with-types.html#copy-full-types-definition-to-clipboard">Copy full type(s) definition to clipboard</a></li>
+</ul>
+<h3 id="add-new-types">Add new types</h3>
+<p>In the <strong>Add type</strong> dialog, you can create a custom <a href="working-with-types.html#create-a-structure-struct">structure</a>, <a href="working-with-types.html#create-a-union">union</a>, and <a href="working-with-types.html#create-an-enumeration-enum">enumeration</a>, or <a href="working-with-types.html#import-types-from-loaded-type-libraries">import them from loaded libraries</a>. To add a new type:</p>
+<ul>
+<li>press the <kbd>Ins</kbd> key</li>
+<li>right-click on the types list and select <strong>Add type...</strong> from the context menu</li>
+<li>go to <strong>Edit → Add type...</strong>.</li>
+</ul>
+<h4 id="create-a-structure-struct">Create a structure (struct)</h4>
+<ol>
+<li>Open the <strong>Add type</strong> dialog and in the <strong>Struct</strong> tab configure the structure settings: <img alt="Add struct" src="../../../gitbook/assets/add-struct.png" /></li>
+</ol>
+<p>Understanding structure options:</p>
+<ul>
+<li><strong>Name</strong>: the unique name of your struct.</li>
+<li><strong>Fixed layout</strong> (default: enabled) When checked:</li>
+<li>It locks the struct size and members. It prevents accidentally changing the struct size, for example, if the user moves members around while modifying another type. <strong>Fixed layout</strong> ensures the structure layout remains stable unless explicitly modified. <strong>Note</strong>: You can still add a field to a fixed structure.</li>
+<li>You need to specify the <strong>Structure size</strong> in bytes.</li>
+<li><strong>Make type choosable</strong> (default: enabled) When checked:</li>
+<li>It includes this struct in the type listing.</li>
+<li><strong>Pack fields</strong> (default: disabled) When checked:</li>
+<li>It packs the fields of the struct (removes padding) and saves memory.</li>
+<li><strong>Tuple</strong> (default: disabled) When checked:</li>
+<li>Creates tuple, a special kind of struct.</li>
+<li><strong>Create union</strong> (Leave unchecked for structures)</li>
+<li>Only check it when creating a union instead of a struct.</li>
+</ul>
+<ol start="2">
+<li>Click <strong>OK</strong>.</li>
+</ol>
+<p>As an alternative, you can create or edit structures via <a href="./#adding-and-editing-types-via-free-text-editor">free-text editor</a>.</p>
+<h4 id="create-a-tuple">Create a tuple</h4>
+<div class="hint hint-info"><p>Tuples are dedicated for Golang functions that <strong>return multiple values</strong>. Unlike a function with single return value (e.g., a struct), which is returned entirely in registers or entirely on the stack, <strong>tuple fields are handled separately: some may be returned in registers, others on the stack</strong>.</p></div>
+<ol>
+<li>Open the <strong>Add type</strong> dialog and in the <strong>Struct</strong> tab configure the tuple settings:
+   * specify the unique name of your tuple, and
+   * check the <strong>Tuple</strong> checkbox.</li>
+</ol>
+<p><img alt="Add tuple" src="../../../gitbook/assets/add-tuple.png" /></p>
+<ol start="2">
+<li>Click <strong>OK</strong>.</li>
+</ol>
+<div class="hint hint-info"><p>Two tuples with the same field types are considered equal, regardless of the field names.</p></div>
+<h4 id="create-a-union">Create a union</h4>
+<div class="hint hint-info"><p>A union is de facto a type of a struct. Creating and editing unions follow the same principles as working with structs.</p></div>
+<ol>
+<li>Open the <strong>Add type</strong> dialog and in the <strong>Struct</strong> tab configure the union settings:
+   * specify the unique name of your union, and
+   * check the <strong>Create union</strong> checkbox.</li>
+</ol>
+<p><img alt="Add union" src="../../../gitbook/assets/add-union.png" /></p>
+<div class="hint hint-info"><p>When you choose to create a union, the fixed layout option will no longer be available. If you would like to turn a union into a fixed layout structure, first change "union" to "struct" in the <strong>C syntax</strong> tab, and then edit the struct.</p></div>
+<ol start="2">
+<li>Click <strong>OK</strong>.</li>
+</ol>
+<h4 id="create-an-enumeration-enum">Create an enumeration (enum)</h4>
+<ol>
+<li>Open the <strong>Add type</strong> dialog and in the <strong>Enum</strong> tab configure the enum settings: <img alt="Add enum" src="../../../gitbook/assets/add-enum.png" /></li>
+</ol>
+<p>Understanding enum options:</p>
+<ul>
+<li><strong>Name</strong>: specify the unique name of your enum</li>
+<li><strong>Size</strong>: (default: auto)</li>
+<li>It determines how much memory the enum values will occupy</li>
+<li>You can select from dropdown the number of bytes (1, 2, 4, or 8 bytes)</li>
+<li>The auto option lets the compiler decide based on values</li>
+<li><strong>Number representation</strong>: defines how enum values are displayed in IDA</li>
+<li>Select the format for enum members from the available options: <strong>Hexadecimal</strong>, <strong>Decimal</strong>, <strong>Octal</strong>, <strong>Binary</strong> or <strong>Character</strong> (ASCII/Unicode)</li>
+<li><strong>Signed</strong>: (default: disabled)</li>
+<li>It determines if enum values can be negative</li>
+<li><strong>Bitmask</strong>: (default: disabled) When checked:</li>
+<li>It makes the enum a <strong>bitfield</strong>, and allows the representation of multiple flags in a single value using bitwise operations (e.g., OR, AND)</li>
+</ul>
+<ol start="2">
+<li>Click <strong>OK</strong>.</li>
+</ol>
+<p>As an alternative, you can create or edit enums via <a href="./#adding-and-editing-types-via-free-text-editor">free-text editor</a>.</p>
+<h3 id="modify-existing-types">Modify existing types</h3>
+<p>To modify an existing type:</p>
+<ul>
+<li>press <kbd>Ctrl</kbd>+<kbd>E</kbd> or</li>
+<li>right-click on the list of existing types and select <strong>Edit type...</strong> from the context menu.</li>
+</ul>
+<h3 id="managing-structure-fields">Managing structure fields</h3>
+<p>Basic operations for managing struct fields are available in the context menu (from Local Types view) or via <strong>Edit</strong> menu:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Hotkey</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rename</strong></td>
+<td>N</td>
+<td>Rename field</td>
+</tr>
+<tr>
+<td><strong>Insert gap...</strong></td>
+<td>-</td>
+<td>Expand the current structure by inserting undefined bytes at the cursor location. Note: the cursor must not be at the end. To define a member at the end of the structure, just use data definition commands.</td>
+</tr>
+<tr>
+<td><strong>Remove gap...</strong></td>
+<td>-</td>
+<td>Shrink the current structure by deleting undefined bytes at the cursor location. The cursor must be positioned on an undefined byte. IDA will prompt the dialog to specify the number of bytes to delete.</td>
+</tr>
+<tr>
+<td><strong>Duplicate a structure type</strong></td>
+<td>-</td>
+<td>Create a copy of the structure</td>
+</tr>
+</tbody>
+</table>
+<p>Commands for converting structure fields to different data types:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Hotkey</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../ida-actions/MakeData.html">Data</a></td>
+<td>D</td>
+<td>Convert to basic data type</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/MakeStrlit.html">String</a></td>
+<td>A</td>
+<td>Convert to string literal</td>
+</tr>
+<tr>
+<td><a href="../../../ida-actions/MakeArray.html">Array</a></td>
+<td>*</td>
+<td>Convert to array</td>
+</tr>
+</tbody>
+</table>
+<h4 id="managing-enum-members">Managing enum members</h4>
+<p>Basic operations for managing enum members are available in the context menu (from Local Types view) or via <strong>Edit</strong> menu:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Hotkey</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Add enum member...</strong></td>
+<td>D</td>
+<td>Create a new symbolic constant in the enum. You have to specify its <strong>name</strong> and <strong>value</strong> in the new dialog. You cannot define more than 256 constants with the same value in an enum. If the current enum is a bitfield, you need to specify the bitmask. To learn about bitmasks, read about <a href="../../disassembler/concepts/bitfields.html">bitfields</a>.</td>
+</tr>
+<tr>
+<td><strong>Edit enum member...</strong></td>
+<td><kbd>Ctrl</kbd> + <kbd>N</kbd></td>
+<td>Modify existing enum member name or value. To rename an enum type name, you can also use the <strong>Rename</strong> option from the context menu.</td>
+</tr>
+<tr>
+<td><strong>Delete member "member_name"</strong></td>
+<td>U</td>
+<td>Remove enum member and all associated data, including comments.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="modifying-field-types">Modifying field types</h4>
+<ul>
+<li>In the <strong>Local Types</strong> view: right-click on a field and use the <strong>Field type</strong> submenu to modify member types</li>
+<li>In the <strong>Disassembly/IDA View</strong>: use commands from the Edit|Operand types... submenu</li>
+</ul>
+<h3 id="delete-existing-types">Delete existing types</h3>
+<p>To delete an existing type:</p>
+<ul>
+<li>press <kbd>Del</kbd> or</li>
+<li>right-click on the list of existing types and select <strong>Delete type...</strong> from the context menu.</li>
+</ul>
+<div class="hint hint-info"><p>Deleting a type will remove all references to it from the database. If you recreate the type later, references will not be restored automatically and must be manually reassigned.</p></div>
+<h3 id="copy-full-types-definition-to-clipboard">Copy full type(s) definition to clipboard</h3>
+<p>To copy the entire C-style definition of the type:</p>
+<ol>
+<li>In the <strong>Local Types</strong> view, right-click on the type you want to copy and select <strong>Copy full type(s)</strong> from the context menu</li>
+<li>The complete definition, including all nested types and dependencies, will be copied to your clipboard.</li>
+</ol>
+<h3 id="adding-and-editing-types-via-free-text-editor">Adding and editing types via free-text editor</h3>
+<p>The Struct/Enum tabs are perfect for learning IDA type system and creating simple, single types. However, for more complex tasks—such as copying types from existing source code or defining multiple related types simultaneously—the text editor offers greater efficiency and flexibility.</p>
+<h4 id="add-a-type-using-c-syntax-tab">Add a type using C syntax tab</h4>
+<ol>
+<li>In the <strong>Local Types</strong> view, open the <strong>Add type</strong> dialog.</li>
+<li>Go to the <strong>C syntax</strong> tab and enter a new type declaration.</li>
+</ol>
+<p><img alt="C syntax tab" src="../../../gitbook/assets/c-syntax.png" /></p>
+<h4 id="edit-a-type-using-c-syntax-tab">Edit a type using C syntax tab</h4>
+<ol>
+<li>In the <strong>Local Types</strong> view, right-click on the existing type and select <strong>Edit type...</strong> from the context menu.</li>
+<li>Go to the <strong>C syntax</strong> tab and modify the type.</li>
+</ol>
+<p><img alt="C syntax tab" src="../../../gitbook/assets/c-syntax-edit.png" /></p>
+<h4 id="create-multiple-type-definitions-at-once">Create multiple type definitions at once</h4>
+<p>The <strong>Parse declarations...</strong> option allows you to input and process many type definitions at once, enabling batch creation of multiple types.</p>
+<ol>
+<li>Right-click on the types list in the <strong>Local Types</strong> view and select <strong>Parse declarations...</strong> from the context menu.</li>
+<li>In the <strong>Parse declarations...</strong> dialog, enter the type definitions using C syntax and click <strong>OK</strong> to add them to the Local Types.</li>
+</ol>
+<h2 id="importing-types">Importing types</h2>
+<h3 id="import-types-from-loaded-type-libraries">Import types from loaded type libraries</h3>
+<p>Before you start importing types from type libraries, ensure that your desired library is already loaded in the <strong>Type Libraries</strong> window.</p>
+<h4 id="import-standard-structures">Import standard structures</h4>
+<p>If you want to import an existing standard structure:</p>
+<ol>
+<li>Open the <strong>Add type</strong> dialog and in the <strong>Struct</strong> tab, click <em>Import standard structure</em>.</li>
+</ol>
+<p><img alt="Import struct" src="../../../gitbook/assets/import-struct.png" /></p>
+<ol start="2">
+<li>In the new dialog, browse and select the structure from the list of all corresponding types in the loaded libraries, then click <strong>OK</strong> to import it.</li>
+</ol>
+<h4 id="import-standard-enums">Import standard enums</h4>
+<p>If you want to import an existing standard enum from the type library:</p>
+<ol>
+<li>Open the <strong>Add type</strong> dialog and in the <strong>Enum</strong> tab, click:</li>
+</ol>
+<ul>
+<li><em>Import standard enum by enum name</em> (1), or</li>
+<li><em>Import standard enum by symbol name</em> (2) (useful when you know the member names but not the enum name).</li>
+</ul>
+<p><img alt="Import enum" src="../../../gitbook/assets/import-enum.png" /></p>
+<ol start="2">
+<li>In the new dialog, browse and select the enum from the list of all corresponding types in the loaded libraries, then click <strong>OK</strong> to import it.</li>
+</ol>
+<h3 id="import-type-definitions-from-cc-header-files">Import type definitions from C/C++ header files</h3>
+<p>Header files can be parsed by three different parsers:</p>
+<ul>
+<li><strong>legacy</strong> parser, that supports basic C,</li>
+<li><strong>old_clang</strong>, which deals with complex C/C++/Objective-C source code (previous parser based on clang),</li>
+<li><strong>clang</strong> - new parser introduced in IDA 9.2 (based on LLVM), supporting C/C++</li>
+</ul>
+<p>You can select source parser in <strong>Options → Compiler...</strong>:</p>
+<p><img alt="Parser settings in the Compiler options" src="../../../gitbook/assets/compiler-options.png" /></p>
+<p><strong>To import type definitions from header files</strong>:</p>
+<ol>
+<li>Navigate to <strong>Files → Load file → Parse C header file...</strong></li>
+<li>Select your header file and click <strong>OK</strong> to import it. You should see a notification about a successful compilation. When you import a header file, all the type definitions from that file are added to your <strong>Local Types</strong>.</li>
+</ol>
+<p><strong>How can I download IDAClang?</strong> IDAClang is a standalone command line tool to produce type libraries, that you can get from <a href="https://my.hex-rays.com/dashboard/download-center/downloads">My Hex-Rays download center</a>.\
+Note that we plan to drop support for IDAClang in future versions.</p>
+<p><strong>See also</strong>:</p>
+<ul>
+<li><a href="creating-type-libraries/idaclang/idaclang_tutorial.html">IDAClang tutorial</a></li>
+</ul>
+<h3 id="import-debug-information">Import debug information</h3>
+<p>IDA supports debugging information formats such as PDB and DWARF. If your input file includes debugging information with types data, IDA will automatically import the types while loading the file.</p>
+<p><img alt="DWARF info" src="../../../gitbook/assets/dwarf-info.png" /></p>
+<p>The imported types will be displayed in the <strong>Local Types</strong> window, organized under the corresponding folder (either dwarf or pdb).</p>
+<p><img alt="Types imported with debug info" src="../../../gitbook/assets/local-types-debug-info.png" /></p>
+<h2 id="load-additional-type-libraries">Load additional type libraries</h2>
+<ol>
+<li>Go to the <strong>Type Libraries</strong> window. Right-click on the libraries list and select <strong>Load type library...</strong>, or press the <kbd>Ins</kbd> key.</li>
+</ol>
+<p><img alt="Load type library" src="../../../gitbook/assets/load-type-library.png" /></p>
+<ol start="2">
+<li>Select the type library from the list and click <strong>OK</strong>.</li>
+</ol>
+<p>Once loaded, type library definitions are accessible throughout IDA, including the <strong>Local Types</strong> window.</p>
+<h2 id="working-with-types-programmatically">Working with types programmatically</h2>
+<p>In addition to the manual approach through IDA's graphical interface, types can be created, modified, and managed programmatically using our APIs. This, among others, allows for the automation of type-related tasks or the creation of complex data structures, making it particularly useful for handling large sets of types or performing repetitive operations.</p>
+<p><strong>See also</strong>:</p>
+<ul>
+<li>Check <a href="../../../developer/idapython/idapython-examples.html#types">IDAPython examples</a> dedicated to working with types</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/types/how-tos/index.html"><span>Previous</span>How-tos</a><a class="pager-next" href="../../../core/types/how-tos/creating-type-libraries/index.html"><span>Next</span>Creating Type Libraries</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/types/how-tos/working-with-types.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

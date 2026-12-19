@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analysis Rules · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="analysis-rules">Analysis Rules</h1>
+<p>First of all, read the <a href="../failures.html">troubleshooting</a> page. It explains how to deal with most decompilation problems. Below is a mix of other useful information that did not fit into any other page:</p>
+<ul>
+<li><a href="tricks.html#volatile-memory">Volatile memory</a></li>
+<li><a href="tricks.html#constant-memory">Constant memory</a></li>
+<li><a href="fpu.html">FPU considerations</a></li>
+<li><a href="intrinsics.html">Intrinsic functions</a></li>
+<li><a href="overvars.html">Overlapped variables</a></li>
+<li><a href="tricks.html#containing_record-macro">CONTAINING_RECORD macro</a></li>
+<li><a href="tricks.html#indirect-calls">Indirect calls</a></li>
+<li>more to come...</li>
+</ul>
+<h2 id="volatile-memory">Volatile memory</h2>
+<p>Sometimes the decompiler can be overly aggressive and optimize references to volatile memory completely away. A typical situation like the following:</p>
+<div class="codehilite"><pre><span></span><code>                 device_ready    DCD ? ; VOLATILE!
+
+                                 MOV     R0, =device_ready
+                                 LDR     R1, [R0]
+                 LOOP:
+                                 LDR     R2, [R0]
+                                 SUB     R2, R1
+                                 BEQ     LOOP
+</code></pre></div>
+
+<p>can be decompiled into</p>
+<div class="codehilite"><pre><span></span><code>                 while ( 1 )
+                   ;
+</code></pre></div>
+
+<p>because the decompiler assumes that a variable cannot change its value by itself and it can prove that r0 continues to point to the same location during the loop.</p>
+<p>To prevent such optimization, we need to mark the variable as volatile. Currently the decompiler considers memory to be volatile if it belongs to a segment with one of the following names: <strong>IO, IOPORTS, PORTS, VOLATILE</strong>. The character case is not important.</p>
+<h2 id="constant-memory">Constant memory</h2>
+<p>Sometimes the decompiler does not optimize the code enough because it assumes that variables may change their values. For example, the following code:</p>
+<div class="codehilite"><pre><span></span><code>                   LDR     R1, =off_45934
+                   MOV     R2, #0
+                   ADD     R3, SP, #0x14+var_C
+                   LDR     R1, [R1]
+                   LDR     R1, [R1]        ; int
+                   BL      _IOServiceOpen
+</code></pre></div>
+
+<p>can be decompiled into</p>
+<div class="codehilite"><pre><span></span><code>                 IOServiceOpen(r0_1, *off_45934, 0)
+</code></pre></div>
+
+<p>but this code is much better:</p>
+<div class="codehilite"><pre><span></span><code>                 IOServiceOpen(r0_1, mach_task_self, 0)
+</code></pre></div>
+
+<p>because</p>
+<div class="codehilite"><pre><span></span><code>                 off_45934 DCD _mach_task_self
+</code></pre></div>
+
+<p>is a pointer that resides in constant memory and will never change its value.</p>
+<p>The decompiler considers memory to be constant if one of the following conditions hold:</p>
+<ol>
+<li>the segment has access permissions defined but the write permission is not in the list (to change the segment permissions use the "Edit, Segments, Edit Segment" menu item or the <a href="https://idc.docs.hex-rays.com/set_segm_attr.html">set_segm_attr</a> built-in function)</li>
+<li>the segment type is CODE</li>
+<li>
+<p>the segment name is one of the following (the list may change in the future): .text, .rdata, .got, .got.plt, .rodata, __text, __const, __const_coal, __cstring, __cfstring, __literal4, __literal8, __pointers, __nl_symbol_ptr, __la_symbol_ptr, __objc_catlist, __objc_classlist, __objc_classname, __objc_classrefs, __objc_const, __objc_data, __objc_imageinfo, __objc_ivar, __objc_methname, __objc_methtype, __objc_protolist, __objc_protorefs, __objc_selrefs, __objc_superrefs, __message_refs, __cls_refs, __inst_meth, __cat_inst_meth, __cat_cls_meth, __OBJC_RO</p>
+<p>The decompiler tries to completely get rid of references to the following segments and replace them by constants: .got, .got.plt, __pointers, __nl_symbol_ptr, __la_symbol_ptr, __objc_ivar, __message_refs, __cls_refs</p>
+</li>
+</ol>
+<p>It is possible to override the constness of an individual item by specifying its type with the <strong>volatile</strong> or <strong>const</strong> modifiers.</p>
+<h2 id="containing_record-macro">CONTAINING_RECORD macro</h2>
+<p>The decompiler knows about the <a href="http://msdn.microsoft.com/en-us/library/ff542043(v=vs.85).aspx">CONTAINING_RECORD</a> macro and tries to use it in the output. However, in most cases it is impossible to create this macro automatically, because the information about the containing record is not available. The decompiler uses three sources of information to determine if CONTAINING_RECORD should be used:</p>
+<ol>
+<li>
+<p>If there is an assignment like this:</p>
+<p>```
+            v1 = (structype <em>)((char </em>)v2 - num);</p>
+<p>```</p>
+<p>it can be converted into</p>
+<p>```
+            v1 = CONTAINING_RECORD(v2, structype, fieldname);</p>
+<p>```</p>
+<p>by simply confirming the types of v1 and v2.\
+<strong>NOTE:</strong> the variables types must be specified explicitly. Even if the types are displayed as correct, the user should press <strong>Y</strong> followed by <strong>Enter</strong> to confirm the variable type.
+2.  <a href="../../../ida-actions/OpStructOffset.html">Struct offsets</a> applied to numbers in the disassembly listing are used as a hint to create CONTAINING_RECORD. For example, applying <strong>structure offset</strong> to <strong>0x41C</strong> in</p>
+<p>```
+            sub     eax, 41Ch</p>
+<p>```</p>
+<p>will have the same effect as in the previous point. Please note that it makes sense to confirm the variable types as explained earlier.
+3.  <a href="../../../ida-actions/OpStructOffset.html">Struct offsets</a> applied to numbers in the decompiler output. For example, applying <strong>_DEVICE_INFO</strong> structure offset to <strong>-131</strong> in the following code:</p>
+<p>```
+            deviceInfo = (_DEVICE_INFO <em>)((char </em>)&amp;thisEntry[-131] - 4);</p>
+<p>```</p>
+<p>will convert it to:</p>
+<p>```
+            deviceInfo = CONTAINING_RECORD(thisEntry, _DEVICE_INFO, ListEntry);</p>
+<p>```</p>
+<p>Please note that it makes sense to confirm the variable types as explained earlier.</p>
+</li>
+</ol>
+<p>In most cases the CONTAING_RECORD macro can be replaced by a shorter and nicer expression if a <a href="../../types/concepts/advanced-type-annotations.html#shifted-pointers">shifted pointer</a> used. In this case it is enough to declare the pointer as a shifted pointer and the decompiler will transform all expressions where it is used.</p>
+<h2 id="indirect-calls">Indirect calls</h2>
+<p>Since the arguments of indirect calls are collected before defining variables, specifying the type of the variable that holds the function pointer may not be enough. The user have to specify the function type using other methods in this case. The following methods exist (in the order of preference):</p>
+<ol>
+<li>
+<p>For indirect calls of this form:</p>
+<p>```
+            call ds:funcptr</p>
+<p>```</p>
+<p>If funcptr is initialized statically and points to a valid function, just ensure a correct function prototype. The decompiler will use it.
+2.  For indirect calls of this form:</p>
+<p>```
+            call [reg+offset]</p>
+<p>```</p>
+<p>If reg points to a structure with a member that is a function pointer, just convert the operand into a structure offset (hotkey <strong>T</strong>):</p>
+<p>```
+            call [reg+mystruct.funcptr]</p>
+<p>```</p>
+<p>and ensure that the type of mystruct::funcptr is a pointer to a function of the desired type.
+3. Specify the type of the called function using <strong>Edit, Operand type, Set operand type</strong>. If the first two methods cannot be applied, this is the recommended method. The operand type has the highest priority, it is always used if present.
+4. If the address of the called function is known, use <strong>Edit, Plugins, Change the callee address</strong> (hotkey <strong>Alt-F11</strong>). The decompiler will use the type of the specified callee. This method is available only for x86. For other processors adding a code cross reference from the call instruction to the callee will help.</p>
+</li>
+</ol>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/decompiler/concepts/index.html"><span>Previous</span>Concepts</a><a class="pager-next" href="../../../core/decompiler/concepts/exception-handler.html"><span>Next</span>Exception handler</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/decompiler/concepts/tricks.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

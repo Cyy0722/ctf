@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugging iOS Applications with IDA Pro · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="debugging-ios-applications-with-ida-pro">Debugging iOS Applications with IDA Pro</h1>
+<h2 id="overview">Overview <a href="#overview" id="overview"></a></h2>
+<p>This tutorial discusses optimal strategies for debugging native iOS applications with IDA Pro.</p>
+<p>IDA Pro supports remote debugging on any iOS version since iOS 9 (including iPadOS). Debugging is generally device agnostic so it shouldn't matter which hardware you're using as long as it's running iOS. The debugger itself can be used on any desktop platform that IDA supports (Mac/Windows/Linux), although using the debugger on Mac makes more features available.</p>
+<p>Note that IDA supports debugging on both jailbroken and non-jailbroken devices. Each environment provides its own unique challenges and advantages, and we will discuss both in detail in this writeup.</p>
+<h2 id="getting-started">Getting Started</h2>
+<p>The quickest way to get started with iOS debugging is to use Xcode to install a sample app on your device, then switch to IDA to debug it.</p>
+<p>In this example we'll be using an iPhone SE 2 with iOS 13.4 (non-jailbroken) while using IDA 7.5 SP1 on OSX 10.15 Catalina. Start by launching Xcode and use menu <strong>File&gt;New&gt;Project...</strong> to create a new project from one of the iOS templates, any of them will work:</p>
+<p><img alt="" src="../../../../gitbook/assets/xcode1.png" /></p>
+<p>After selecting a template, set the following project options:</p>
+<p><img alt="" src="../../../../gitbook/assets/xcode2.png" /></p>
+<p>Note the bundle identifier <strong>primer.idatest</strong>, it will be important later. For the <strong>Team</strong> option choose the team associated with your iOS Developer account, and click OK. Before building be sure to set the target device in the top left of the Xcode window:</p>
+<p><img alt="" src="../../../../gitbook/assets/xcode3.png" /></p>
+<p>Now launch the build in Xcode. If it succeeds then Xcode will install the app on your device automatically.</p>
+<h3 id="preparing-a-debugging-environment">Preparing a Debugging Environment</h3>
+<p>Now that we have a test app installed on our device, let's prepare to debug it. First we must ensure that the iOS debugserver is installed on the device. Since our device is not jailbroken, this is not such a trivial task. By default iOS restricts all remote access to the device, and such operations are managed by special MacOS Frameworks.</p>
+<p>Fortunately Hex-Rays provides a solution. Download the <a href="https://my.hex-rays.com/dashboard/download-center/downloads">ios_deploy</a> utility from our download center. This is a command-line support utility that can perform critical tasks on iOS devices without requiring a jailbreak. Try running it with the <strong>listen</strong> phase. If ios_deploy can detect your device it will print a message:</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>ios_deploy<span class="w"> </span>listen
+Device<span class="w"> </span>connected:
+-<span class="w"> </span>name:<span class="w">    </span>iPhone<span class="w"> </span>SE<span class="w"> </span><span class="m">2</span>
+-<span class="w"> </span>model:<span class="w">   </span>iPhone<span class="w"> </span>SE<span class="w"> </span><span class="m">2</span>
+-<span class="w"> </span>ios<span class="w"> </span>ver:<span class="w"> </span><span class="m">13</span>.4
+-<span class="w"> </span>build:<span class="w">   </span>17E8255
+-<span class="w"> </span>arch:<span class="w">    </span>arm64e
+-<span class="w"> </span>id:<span class="w">      </span>XXXXXXXX-XXXXXXXXXXXXXXXX
+</code></pre></div>
+
+<p>Use the <strong>mount</strong> phase to install DeveloperDiskImage.dmg, which contains the debugserver:</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">DEVELOPER</span><span class="o">=</span>/Applications/Xcode.app/Contents/Developer
+$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">DEVTOOLS</span><span class="o">=</span><span class="nv">$DEVELOPER</span>/Platforms/iPhoneOS.platform/DeviceSupport
+$<span class="w"> </span>ios_deploy<span class="w"> </span>mount<span class="w"> </span>-d<span class="w"> </span><span class="nv">$DEVTOOLS</span>/13.4/DeveloperDiskImage.dmg
+</code></pre></div>
+
+<p>The device itself is now ready for debugging. Now let's switch to IDA and start configuring the debugger. Load the <strong>idatest</strong> binary in IDA, Xcode likely put it somewhere in its <strong>DerivedData</strong> directory:</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span><span class="nb">alias</span><span class="w"> </span><span class="nv">ida64</span><span class="o">=</span><span class="s2">&quot;/Applications/IDA\ Pro\ 7.5\ sp1/ida64.app/Contents/MacOS/ida64&quot;</span>
+$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">XCDATA</span><span class="o">=</span>~/Library/Developer/Xcode/DerivedData
+$<span class="w"> </span>ida64<span class="w"> </span><span class="nv">$XCDATA</span>/idatest/Build/Products/Debug-iphoneos/idatest.app/idatest
+</code></pre></div>
+
+<p>Then go to menu <strong>Debugger&gt;Select debugger...</strong> and select <strong>Remote iOS Debugger</strong>:</p>
+<p><img alt="" src="../../../../gitbook/assets/select_debugger.png" /></p>
+<p>When debugging a binary remotely, IDA must know the full path to the executable on the target device. This is another task that iOS makes surprisingly difficult. Details of the filesystem are not advertised, so we must use ios_deploy to retrieve the executable path. Use the <strong>path</strong> phase with the app's bundle ID:</p>
+<div class="codehilite"><pre><span></span><code>$ ios_deploy path -b primer.idatest
+/private/var/containers/Bundle/Application/&lt;UUID&gt;/idatest.app/idatest
+</code></pre></div>
+
+<p>Use this path for the fields in <strong>Debugger&gt;Process options...</strong> <img alt="" src="../../../../gitbook/assets/process_options1%20(1).png" /></p>
+<p><strong>NOTE:</strong> the path contains a hex string representing the application's 16-byte UUID. This id is regenerated every time you reinstall the app, so you must update the path in IDA whenever the app is updated on the device.</p>
+<p>Now go to <strong>Debugger&gt;Debugger options&gt;Set specific options...</strong> and ensure the following fields are set:</p>
+<p><img alt="" src="../../../../gitbook/assets/ios_options1.png" /></p>
+<p>Make special note of the <strong>Symbol path</strong> option. This directory contains symbol files extracted from your device. Both IDA and Xcode use these files to load symbol tables for system libraries during debugging (instead of reading the tables in process memory), which will dramatically speed up debugging.</p>
+<p>Xcode likely already created this directory when it first connected to your device, but if not you can always use ios_deploy to create it yourself:</p>
+<div class="codehilite"><pre><span></span><code>$ ios_deploy symbols
+Downloading /usr/lib/dyld
+Downloading 0.69 MB of 0.69 MB
+Downloading /System/Library/Caches/com.apple.dyld/dyld_shared_cache_arm64e
+Downloading 1648.38 MB of 1648.38 MB
+Extracting symbol file: 1866/1866
+/Users/troy/Library/Developer/Xcode/iOS DeviceSupport/13.4 (17E8255)/Symbols: done
+</code></pre></div>
+
+<p>Also ensure that the <strong>Launch debugserver automatically</strong> option is checked. This is required for non-jailbroken devices since we have no way to launch the server manually. This option instructs IDA to establish a connection to the debugserver itself via the MacOS Frameworks, which will happen automatically at debugging start.</p>
+<p>Lastly, Xcode might have launched the test application after installing it. Use the <strong>proclist</strong> phase to retrieve the app's pid and terminate it with the <strong>kill</strong> phase:</p>
+<div class="codehilite"><pre><span></span><code>$ ios_deploy proclist -n idatest
+32250
+$ ios_deploy kill -p 32250
+</code></pre></div>
+
+<p>Finally we are ready to launch the debugger. Go to <strong>main</strong> in IDA's disassembly view, use <strong>F2</strong> to set a breakpoint, then <strong>F9</strong> to launch the process, and wait for the process to hit our breakpoint:</p>
+<p><img alt="" src="../../../../gitbook/assets/main1.png" /></p>
+<p>You are free to single step, inspect registers, and read/write memory just like any other IDA debugger.</p>
+<h2 id="source-level-debugging">Source Level Debugging</h2>
+<p>You can also use IDA to debug the source code of your iOS application. Let's rebuild the <strong>idatest</strong> application with the <strong>DWARF with dSYM File</strong> build setting:</p>
+<p><img alt="" src="../../../../gitbook/assets/srcdbg1.png" /></p>
+<p>Since the app is reinstalled, the executable path will change. We'll need to update the remote path in IDA:</p>
+<div class="codehilite"><pre><span></span><code>$ ios_deploy path -b primer.idatest
+</code></pre></div>
+
+<p><img alt="" src="../../../../gitbook/assets/srcdbg3.png" /></p>
+<p>Be sure to enable <strong>Debugger&gt;Use source-level debugging</strong>, then launch the process. At runtime IDA will be able to load the DWARF source information:</p>
+<p><img alt="" src="../../../../gitbook/assets/srcdbg2.png" /></p>
+<p>Note that the debugserver does not provide DWARF information to IDA - instead IDA looks for dSYM bundles in the vicinity of the idb on your local filesystem. Thus if you want IDA to load DWARF info for a given module, both the module binary and its matching dSYM must be in the same directory as the idb, or in the idb's parent directory.</p>
+<p>For example, in the case of the <strong>idatest</strong> build:</p>
+<div class="codehilite"><pre><span></span><code>$ tree
+.
+├── idatest.app
+│   ├── idatest
+│   └── idatest.i64
+└── idatest.app.dSYM
+    └── Contents
+        └── Resources
+            └── DWARF
+                └── idatest
+</code></pre></div>
+
+<p>IDA was able to find the <strong>idatest</strong> binary next to <strong>idatest.i64</strong>, as well as the dSYM bundle next to the parent app directory.</p>
+<p>If IDA can't find DWARF info on your filesystem for whatever reason, try launching IDA with the command-line option <strong>-z440010</strong>, which will enable much more verbose logging related to source-level debugging:</p>
+<div class="codehilite"><pre><span></span><code>Looking for Mach-O file &quot;idatest.app/idatest.dSYM/Contents/Resources/DWARF/idatest&quot;
+File &quot;idatest.app/idatest.dSYM/Contents/Resources/DWARF/idatest&quot; exists? -&gt; No.
+Looking for Mach-O file &quot;idatest.app.dSYM/Contents/Resources/DWARF/idatest&quot;
+File &quot;idatest.app.dSYM/Contents/Resources/DWARF/idatest&quot; exists? -&gt; Yes.
+Looking for cpu=16777228:0, uuid=7a09f307-7503-3c0d-a182-ab552c1bf182.
+Candidate: cpu=16777228:0, uuid=7a09f307-7503-3c0d-a182-ab552c1bf182.
+Found, with architecture #0
+DWARF: Found DWARF file &quot;idatest.app.dSYM/Contents/Resources/DWARF/idatest&quot;
+</code></pre></div>
+
+<h2 id="debugging-dyld">Debugging DYLD</h2>
+<p>IDA can also be used to debug binaries that are not user applications. For example, <strong>dyld</strong>.</p>
+<p>The ability to debug dyld is a nice advantage because it allows us to observe critical changes in the latest versions of iOS (especially regarding the shared cache) before a jailbreak is even available. We document this functionality here in the hopes it will be useful to others as well.</p>
+<p>In this example we'll be using IDA to discover how dyld uses <a href="https://events.static.linuxfound.org/sites/events/files/slides/slides_23.pdf">ARMv8.3 Pointer Authentication</a> to perform secure symbol bindings. Start by loading the dyld binary in IDA. It is usually found here:</p>
+<div class="codehilite"><pre><span></span><code>~/Library/Developer/Xcode/iOS DeviceSupport/13.4 (17E8255)/Symbols/usr/lib/dyld
+</code></pre></div>
+
+<p>The target application will be a trivial helloworld program:</p>
+<div class="codehilite"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">puts</span><span class="p">(</span><span class="s">&quot;hello, world!</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Compile and install this app on your device, then set the following fields in <strong>Debugger&gt;Process options...</strong></p>
+<p><img alt="" src="../../../../gitbook/assets/dyld1%20(1).png" /></p>
+<p>Under <strong>Debugger&gt;Debugger options</strong>, enable <strong>Suspend on debugging start</strong>. This will instruct IDA to suspend the process at dyld's entry point, before it has begun binding symbols. Now launch the process with <strong>F9</strong> - immediately the process will be suspended at <strong>__dyld_start</strong>:</p>
+<p><img alt="" src="../../../../gitbook/assets/dyld3%20(1).png" /></p>
+<p>Double-click on the <strong>helloworld</strong> module to bring up its symbol list and go to the <strong>_main</strong> function:</p>
+<p><img alt="" src="../../../../gitbook/assets/dyld4%20(1).png" /></p>
+<p>Note that function <strong>sub_1009CBF98</strong> is the stub for <strong>puts</strong>:</p>
+<p><img alt="" src="../../../../gitbook/assets/dyld5.png" /></p>
+<p>The stub reads a value from <strong>off_109CC000</strong>, then performs a <a href="http://infocenter.arm.com/help/index.jsp?topic=/com.arm.doc.dui0801g/hgj1476202687129.html">branch with pointer authentication</a>. We can assume that at some point, dyld will fill <strong>off_109CC000</strong> with an authenticated pointer to <strong>puts</strong>. Let's use IDA to quickly track down this logic in dyld.</p>
+<p>The iOS debugger supports watchpoints. Now would be a good time to use one:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">ida_dbg</span><span class="o">.</span><span class="n">add_bpt</span><span class="p">(</span><span class="mh">0x1009CC000</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">BPT_WRITE</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Resume the process and wait for dyld to trigger our watchpoint:</p>
+<p><img alt="" src="../../../../gitbook/assets/dyld6.png" /></p>
+<p>The instruction <strong>STR X21 [X19]</strong> triggered the watchpoint, and note the value in X21 (BB457A81BA95ADD8) which is the authenticated pointer to <strong>puts</strong>. Where did this value come from? We can see that X21 was previously set with <strong>MOV X21, X0</strong> after a call to this function:</p>
+<div class="codehilite"><pre><span></span><code>dyld3::MachOLoaded::ChainedFixupPointerOnDisk::Arm64e::signPointer
+</code></pre></div>
+
+<p>It seems like we're on the right track. Also note that IDA was able to extract a nice stack trace despite dyld's heavy use of PAC instructions to authenticate return addresses on the stack:</p>
+<div class="codehilite"><pre><span></span><code>Address    Module  Function
+100CA5E14  dyld    ____ZNK5dyld311MachOLoaded21fixupAllChainedFixups_block_invoke
+100CA5EEC  dyld    dyld3::MachOLoaded::walkChain
+100CA5BF0  dyld    dyld3::MachOLoaded::forEachFixupInAllChains
+100CA5B50  dyld    dyld3::MachOLoaded::fixupAllChainedFixups
+100CA2210  dyld    ____ZN5dyld36Loader18applyFixupsToImage_block_invoke.68
+100CB0218  dyld    dyld3::MachOAnalyzer::withChainStarts
+100CA2004  dyld    ____ZN5dyld36Loader18applyFixupsToImage_block_invoke_3
+100CB3314  dyld    dyld3::closure::Image::forEachFixup
+100CA15EC  dyld    dyld3::Loader::applyFixupsToImage
+100CA0A00  dyld    dyld3::Loader::mapAndFixupAllImages
+100C88784  dyld    dyld::launchWithClosure
+100C86BE0  dyld    dyld::_main
+100C81228  dyld    dyldbootstrap::start
+100C81034  dyld    __dyld_start
+</code></pre></div>
+
+<p>This leads us to the following logic in the dyld-733.6 source:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// authenticated bind</span>
+<span class="n">newValue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">void</span><span class="o">*</span><span class="p">)(</span><span class="n">bindTargets</span><span class="p">[</span><span class="n">fixupLoc</span><span class="o">-&gt;</span><span class="n">arm64e</span><span class="p">.</span><span class="n">bind</span><span class="p">.</span><span class="n">ordinal</span><span class="p">]);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">newValue</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">    </span><span class="n">newValue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">void</span><span class="o">*</span><span class="p">)</span><span class="n">fixupLoc</span><span class="o">-&gt;</span><span class="n">arm64e</span><span class="p">.</span><span class="n">signPointer</span><span class="p">(</span><span class="n">fixupLoc</span><span class="p">,</span><span class="w"> </span><span class="n">newValue</span><span class="p">);</span>
+</code></pre></div>
+
+<p>Here, <strong>fixupLoc</strong> (off_109CC00) and <strong>newValue</strong> (address of puts) are passed as the <strong>loc</strong> and <strong>target</strong> arguments for <strong>Arm64e::signPointer</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">uint64_t</span><span class="w"> </span><span class="n">discriminator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">authBind</span><span class="p">.</span><span class="n">diversity</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">authBind</span><span class="p">.</span><span class="n">addrDiv</span><span class="w"> </span><span class="p">)</span>
+<span class="w">    </span><span class="n">discriminator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">__builtin_ptrauth_blend_discriminator</span><span class="p">(</span><span class="n">loc</span><span class="p">,</span><span class="w"> </span><span class="n">discriminator</span><span class="p">);</span>
+<span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">authBind</span><span class="p">.</span><span class="n">key</span><span class="w"> </span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">case</span><span class="w"> </span><span class="mi">0</span><span class="p">:</span><span class="w"> </span><span class="c1">// IA</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">__builtin_ptrauth_sign_unauthenticated</span><span class="p">(</span><span class="n">target</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">discriminator</span><span class="p">);</span>
+<span class="w">  </span><span class="k">case</span><span class="w"> </span><span class="mi">1</span><span class="p">:</span><span class="w"> </span><span class="c1">// IB</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">__builtin_ptrauth_sign_unauthenticated</span><span class="p">(</span><span class="n">target</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">discriminator</span><span class="p">);</span>
+<span class="w">  </span><span class="k">case</span><span class="w"> </span><span class="mi">2</span><span class="p">:</span><span class="w"> </span><span class="c1">// DA</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">__builtin_ptrauth_sign_unauthenticated</span><span class="p">(</span><span class="n">target</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">discriminator</span><span class="p">);</span>
+<span class="w">  </span><span class="k">case</span><span class="w"> </span><span class="mi">3</span><span class="p">:</span><span class="w"> </span><span class="c1">// DB</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">__builtin_ptrauth_sign_unauthenticated</span><span class="p">(</span><span class="n">target</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">discriminator</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Thus, the pointer to <strong>puts</strong> is signed using its destination address in helloworld:__auth_got as salt for the signing operation. This is quite clever because the salt value is subject to ASLR and therefore cannot be guessed, but at this point the executable has already been loaded into memory – so it won’t change by the time the pointer is verified in the stub.</p>
+<p>To see this in action, use <strong>F4</strong> to run to the BRAA instruction in the stub and note the values of the operands:</p>
+<p><img alt="" src="../../../../gitbook/assets/dyld7.png" /> <img alt="" src="../../../../gitbook/assets/dyld8.png" /></p>
+<p>The branch will use the operands to verify that the target address has not been modified after it was originally calculated by dyld. Since we haven't done anything malicious, one more single step should take us right to <strong>puts</strong>:</p>
+<p><img alt="" src="../../../../gitbook/assets/dyld9.png" /></p>
+<p>Just for fun, let's rewind the process back to the start of the stub:</p>
+<div class="codehilite"><pre><span></span><code>IDC&gt;PC = 0x1009CBF98
+</code></pre></div>
+
+<p>Then overwrite the authenticated pointer to <strong>puts</strong> with a raw pointer to <strong>printf</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">ida_bytes</span><span class="o">.</span><span class="n">put_qword</span><span class="p">(</span><span class="mh">0x1009CC000</span><span class="p">,</span> <span class="n">ida_name</span><span class="o">.</span><span class="n">get_name_ea</span><span class="p">(</span><span class="n">BADADDR</span><span class="p">,</span> <span class="s2">&quot;_printf&quot;</span><span class="p">))</span>
+</code></pre></div>
+
+<p>Now when we step through the stub, the BRAA instruction should detect that the authenticated pointer has been modified, and it will purposefully crash the application by setting PC to an invalid address:</p>
+<p><img alt="" src="../../../../gitbook/assets/dyld10.png" /></p>
+<p>Any attempt to resume execution will inevitably fail:</p>
+<p><img alt="" src="../../../../gitbook/assets/dyld11.png" /></p>
+<p>It seems we now have an understanding of secure symbol bindings in dyld. Fascinating!</p>
+<h2 id="debugging-the-dyld-shared-cache">Debugging the DYLD Shared Cache</h2>
+<p>This section discusses how to optimally debug system libraries in a dyld_shared_cache.</p>
+<p><code>NOTE: full support for dyld_shared_cache debugging requires IDA 7.5 SP1</code></p>
+<p>Debugging iOS system libraries is a challenge because the code is only available in the dyld cache. IDA allows you to load a library directly from the cache, but this has its own complications. A single module typically requires loading several other modules before the analysis becomes useful. Fortunately IDA is aware of these annoyances and allows you to debug such code with minimal effort.</p>
+<p>To start, consider the following sample application that uses the CryptoTokenKit framework:</p>
+<div class="codehilite"><pre><span></span><code><span class="cp">#import &lt;CryptoTokenKit/CryptoTokenKit.h&gt;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">TKTokenWatcher</span><span class="w"> </span><span class="o">*</span><span class="n">watcher</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[[</span><span class="n">TKTokenWatcher</span><span class="w"> </span><span class="n">alloc</span><span class="p">]</span><span class="w"> </span><span class="n">init</span><span class="p">];</span>
+<span class="w">  </span><span class="n">NSArray</span><span class="w"> </span><span class="o">*</span><span class="n">tokens</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">watcher</span><span class="w"> </span><span class="n">tokenIDs</span><span class="p">];</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="p">[</span><span class="n">tokens</span><span class="w"> </span><span class="n">count</span><span class="p">];</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="w"> </span><span class="p">)</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;%s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">[[</span><span class="n">tokens</span><span class="w"> </span><span class="n">objectAtIndex</span><span class="o">:</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="n">UTF8String</span><span class="p">]);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Assume this program has been compiled and installed on the device as <strong>ctk.app</strong>.</p>
+<p>Instead of debugging the test application, let's try debugging the CryptoTokenKit framework itself - focusing specifically on the <strong>-[TKTokenWatcher init]</strong> method.</p>
+<h3 id="initial-analysis">Initial Analysis</h3>
+<p>First we'll need access to the dyldcache that contains the CryptoTokenKit framework. The best way to obtain the cache is to extract it from the <a href="https://ipsw.me/">ipsw</a> package for your device/iOS version. This ensures that you are working with the original untouched cache that was installed on your device.</p>
+<p>When opening the cache in IDA, choose the load option <strong>Apple DYLD cache for arm64e (single module)</strong> and select the CryptoTokenKit module:</p>
+<p><img alt="" src="../../../../gitbook/assets/cache1.png" /></p>
+<p>Wait for IDA to finish the initial analysis of CryptoTokenKit. Immediately we might notice that the analysis suffers because of references to unloaded code. Most notably many Objective-C methods are missing a prototype, which is unusual:</p>
+<p><img alt="" src="../../../../gitbook/assets/cache2.png" /></p>
+<p>However this is expected. Modern dyld caches store all Objective-C class names and method selectors inside the libobjc module. Objective-C analysis is practically useless without these strings, so we must load the libobjc module to access them. Since a vast majority of modules depend on libobjc in such a way, it is a good idea to automate this in a script.</p>
+<p>For a quick fix, save the following idapython code as <strong>init.py</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># improve functions with branches to unloaded code</span>
+<span class="n">idaapi</span><span class="o">.</span><span class="n">cvar</span><span class="o">.</span><span class="n">inf</span><span class="o">.</span><span class="n">af</span> <span class="o">&amp;=</span> <span class="o">~</span><span class="n">AF_ANORET</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">dscu_load_module</span><span class="p">(</span><span class="n">module</span><span class="p">):</span>
+    <span class="n">node</span> <span class="o">=</span> <span class="n">idaapi</span><span class="o">.</span><span class="n">netnode</span><span class="p">()</span>
+    <span class="n">node</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">&quot;$ dscu&quot;</span><span class="p">)</span>
+    <span class="n">node</span><span class="o">.</span><span class="n">supset</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">module</span><span class="p">)</span>
+    <span class="n">load_and_run_plugin</span><span class="p">(</span><span class="s2">&quot;dscu&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># load libobjc, then analyze objc types</span>
+<span class="n">dscu_load_module</span><span class="p">(</span><span class="s2">&quot;/usr/lib/libobjc.A.dylib&quot;</span><span class="p">)</span>
+<span class="n">load_and_run_plugin</span><span class="p">(</span><span class="s2">&quot;objc&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> 
+</code></pre></div>
+
+<p>Then reopen the cache with:</p>
+<div class="codehilite"><pre><span></span><code>$ ida64 -Sinit.py -Oobjc:+l dyld_shared_cache_arm64e
+</code></pre></div>
+
+<p>This will tell IDA to load libobjc immediately after the database is created, then perform the Objective-C analysis once all critical info is in the database. This should make the initial analysis acceptable in most cases. In the case of CryptoTokenKit, we see that the Objective-C prototypes are now correct:</p>
+<p><img alt="" src="../../../../gitbook/assets/cache3.png" /></p>
+<p>Now let's go to the <strong>-[TKTokenWatcher init]</strong> method invoked by the <strong>ctk</strong> application:</p>
+<p><img alt="" src="../../../../gitbook/assets/cache4.png" /></p>
+<p>If we right-click on the unmapped address <strong>0x1B271C01C</strong>, IDA provides two options in the context menu:</p>
+<p><img alt="" src="../../../../gitbook/assets/cache5.png" /></p>
+<p>In this case the better option is <strong>Load ProVideo:__auth_stubs</strong>, which loads only the stubs from the module and properly resolves the names:</p>
+<p><img alt="" src="../../../../gitbook/assets/cache6.png" /></p>
+<p>This is a common pattern in the latest arm64e dyldcaches, and it is quite convenient for us. Loading a handful of __auth_stubs sections is enough to resolve most of the calls in CryptoTokenKit, which gives us some nice analysis for <strong>-[TKTokenWatcher init]</strong> and its helper method:</p>
+<p><img alt="" src="../../../../gitbook/assets/cache7.png" /> <img alt="" src="../../../../gitbook/assets/cache8.png" /></p>
+<h3 id="debugger-configuration">Debugger Configuration</h3>
+<p>Now that the static analysis is on par with a typical iOS binary, let's combine it with dynamic analysis. We can debug this database by setting the following options in <strong>Debugger&gt;Process options</strong>:</p>
+<p><img alt="" src="../../../../gitbook/assets/cache9.png" /></p>
+<p>Here we set the <strong>Input file</strong> field to the full path of the CryptoTokenKit module. This allows IDA to easily detect the dyldcache slide at runtime. When CryptoTokenKit is loaded into the process, IDA will compare its runtime load address to the imagebase in the current idb, then rebase the database accordingly.</p>
+<p>By default the imagebase in the idb corresponds to the first module that was loaded:</p>
+<div class="codehilite"><pre><span></span><code>IDC&gt;msg(&quot;%a&quot;, get_imagebase())
+CryptoTokenKit:HEADER:00000001B8181000
+</code></pre></div>
+
+<p>Thus, it is easiest to set <strong>Input file</strong> to the module corresponding to the default imagebase.</p>
+<p>Note however that we could also use this configuration:</p>
+<p><img alt="" src="../../../../gitbook/assets/cache13.png" /></p>
+<p>Provided that we update the imagebase in the idb to the base of the libobjc module:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">ida_nalt</span><span class="o">.</span><span class="n">set_imagebase</span><span class="p">(</span><span class="n">ida_segment</span><span class="o">.</span><span class="n">get_segm_by_name</span><span class="p">(</span><span class="s2">&quot;libobjc.A:HEADER&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">start_ea</span><span class="p">)</span>
+</code></pre></div>
+
+<p>This will result in the same dyld slide and should work just as well, because the imagebase and the <strong>Input file</strong> field both correspond to the same module. This is something to keep in mind when debugging dyldcache idbs that contain multiple libraries.</p>
+<p>Now let's try launching the debugger. Set a breakpoint at <strong>-[TKTokenWatcher initWithClient:]</strong>, use <strong>F9</strong> to launch the process, then wait for our breakpoint to be hit:</p>
+<p><img alt="" src="../../../../gitbook/assets/cache10.png" /></p>
+<p>IDA was able to map our database (including CryptoTokenKit, libobjc, and the satellite __auth_stubs sections) into process memory. We can single step, resume, inspect registers, and perform any other operation that is typical of an IDA debugging session.</p>
+<h3 id="further-analysis">Further Analysis</h3>
+<p>Note that after terminating the debugging session you can continue to load new modules from the cache. If a dyld slide has been applied to the database, new modules will be correctly loaded into the rebased address space. This did not work in previous versions of IDA.</p>
+<p>For example, after a debugging session we might notice some more unresolved calls:</p>
+<p><img alt="" src="../../../../gitbook/assets/cache11.png" /></p>
+<p>IDA is aware that the address space has shifted, and it will load the new code at the correct address:</p>
+<p><img alt="" src="../../../../gitbook/assets/cache12.png" /></p>
+<p>You are free to load new modules and relaunch debugging sessions indefinitely.</p>
+<h2 id="debugging-system-applications">Debugging System Applications</h2>
+<p>The previous examples used custom applications to demonstrate IDA's debugging capabilities. In this case IDA can utilize the debugserver included in Apple's iOS developer tools, but there are situations in which this server is not sufficient for our needs.</p>
+<p>The debugserver will refuse to debug any application that we didn't build ourselves. To demonstrate this, try launching IDA with an empty database and use <strong>Debugger&gt;Attach&gt;Remote iOS Debugger</strong> to attach to one of the system daemons:</p>
+<p><img alt="" src="../../../../gitbook/assets/jailbreak1.png" /></p>
+<p>You will likely get this error message:</p>
+<p><img alt="" src="../../../../gitbook/assets/jailbreak2.png" /></p>
+<p>It is possible to install a custom version of the debugserver that can debug system processes, but this requires a jailbroken device. We document the necessary steps and IDA configuration here. The device used in this example is an iPhone 8 with iOS 13.2.2, jailbroken with checkra1n 0.10.1.</p>
+<h3 id="patching-the-debugserver">Patching the debugserver</h3>
+<p>First we must obtain a copy of the debugserver binary from the DeveloperDiskImage.dmg:</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">DEVELOPER</span><span class="o">=</span>/Applications/Xcode.app/Contents/Developer
+$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">DEVTOOLS</span><span class="o">=</span><span class="nv">$DEVELOPER</span>/Platforms/iPhoneOS.platform/DeviceSupport
+$<span class="w"> </span>hdiutil<span class="w"> </span>mount<span class="w"> </span><span class="nv">$DEVTOOLS</span>/13.2/DeveloperDiskImage.dmg
+$<span class="w"> </span>cp<span class="w"> </span>/Volumes/DeveloperDiskImage/usr/bin/debugserver<span class="w"> </span>.
+</code></pre></div>
+
+<p>Now save the following xml as <strong>entitlements.plist</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="cp">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;</span>
+<span class="cp">&lt;!DOCTYPE plist PUBLIC &quot;-//Apple//DTD PLIST 1.0//EN&quot; &quot;http://www.apple.com/DTDs/ PropertyList-1.0.dtd&quot;&gt;</span>
+<span class="nt">&lt;plist</span><span class="w"> </span><span class="na">version=</span><span class="s">&quot;1.0&quot;</span><span class="nt">&gt;</span>
+<span class="nt">&lt;dict&gt;</span>
+<span class="w">    </span><span class="nt">&lt;key&gt;</span>task_for_pid-allow<span class="nt">&lt;/key&gt;</span><span class="w"> </span><span class="nt">&lt;true/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;key&gt;</span>get-task-allow<span class="nt">&lt;/key&gt;</span><span class="w"> </span><span class="nt">&lt;true/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;key&gt;</span>platform-application<span class="nt">&lt;/key&gt;</span><span class="w"> </span><span class="nt">&lt;true/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;key&gt;</span>com.apple.springboard.debugapplications<span class="nt">&lt;/key&gt;</span><span class="w"> </span><span class="nt">&lt;true/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;key&gt;</span>run-unsigned-code<span class="nt">&lt;/key&gt;</span><span class="w"> </span><span class="nt">&lt;true/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;key&gt;</span>com.apple.system-task-ports<span class="nt">&lt;/key&gt;</span><span class="w"> </span><span class="nt">&lt;true/&gt;</span>
+<span class="nt">&lt;/dict&gt;</span><span class="w"> </span>
+<span class="nt">&lt;/plist&gt;</span>
+</code></pre></div>
+
+<p>Then use <a href="https://theapplewiki.com/wiki/Dev:Ldid">ldid</a> to codesign the server:</p>
+<div class="codehilite"><pre><span></span><code>$ ldid -Sentitlements.plist debugserver
+</code></pre></div>
+
+<p>This will grant the debugserver permission to debug any application, including system apps. Now we can copy the server to the device and run it:</p>
+<div class="codehilite"><pre><span></span><code>$ scp debugserver root@iphone-8:/usr/bin/
+$ ssh root@iphone-8
+iPhone-8:~ root# /usr/bin/debugserver 192.168.1.7:1234
+debugserver-@(#)PROGRAM:LLDB  PROJECT:lldb-900.3.98 for arm64.
+Listening to port 1234 for a connection from 192.168.1.7...
+</code></pre></div>
+
+<p>Note that we specified <strong>192.168.1.7</strong> which is the IP of the host machine used in this example. Be sure to replace this with the IP of your host so that the server will accept incoming connections from IDA.</p>
+<h3 id="ida-configuration">IDA Configuration</h3>
+<p>To enable debugging with the patched debugserver, set the following options in dbg_ios.cfg:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// don&#39;t launch the debugserver. we did it manually</span>
+<span class="n">AUTOLAUNCH</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">NO</span>
+<span class="c1">// your device&#39;s UUID. this is used when fetching the remote process list</span>
+<span class="n">DEVICE_ID</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="p">;</span>
+<span class="c1">// debugging symbols extracted by Xcode</span>
+<span class="n">SYMBOL_PATH</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;~/Library/Developer/Xcode/iOS DeviceSupport/13.2.2 (17B102)/Symbols&quot;</span><span class="p">;</span>
+</code></pre></div>
+
+<p>We're now ready to open a binary in IDA and debug it. Copy the <strong>itunesstored</strong> binary from your device, it is typically found here:</p>
+<div class="codehilite"><pre><span></span><code>/System/Library/PrivateFrameworks/iTunesStore.framework/Support/itunesstored
+</code></pre></div>
+
+<p>After loading the binary use <strong>Debugger&gt;Select debugger</strong> and choose <strong>Remote iOS Debugger</strong>, then under <strong>Debugger&gt;Process options</strong> set the following fields:</p>
+<p><img alt="" src="../../../../gitbook/assets/jailbreak3.png" /></p>
+<p>Since we set <strong>AUTOLAUNCH = NO</strong>, IDA now provides the <strong>Hostname</strong> and <strong>Port</strong> fields so we can specify how to connect to our patched debugserver instance.</p>
+<p>Now use <strong>Debugger&gt;Attach to process</strong> and choose <strong>itunesstored</strong> from the process list. Since we have modified the debugserver it should agree to debug the target process, allowing IDA to create a typically robust debugging environment:</p>
+<p><img alt="" src="../../../../gitbook/assets/jailbreak4.png" />\</p>
+<p>Note that although we're not using the debugserver from DeveloperDiskImage.dmg, IDA still depends on other developer tools to query the process list. We discuss how to install the DeveloperDiskImage in the <strong>Getting Started</strong> section above, but for a quick workaround you can always just specify the PID manually:</p>
+<p><img alt="" src="../../../../gitbook/assets/jailbreak5.png" /></p>
+<p>Now that we've successfully attached to a system process, let's do something interesting with it. Consider the method <strong>-[PurchaseOperation initWithPurchase:]</strong>. This logic seems to be invoked when a transaction is performed in the AppStore. Set a breakpoint at this method, then open the AppStore on your device and try downloading an app (it can be any app, even a free one).</p>
+<p>Immediately our breakpoint is hit, and we can start unwinding the logic that brought us here:</p>
+<p><img alt="" src="../../../../gitbook/assets/jailbreak6.png" /></p>
+<p>Stepping through this function, we see many Objective-C method call sites:</p>
+<p><img alt="" src="../../../../gitbook/assets/jailbreak7.png" /></p>
+<p>Instead of using <strong>F7</strong> to step into the _objc_msgSend function, we can use shortcut <strong>Shift-O</strong> to take us directly to the Objective-C method that is being invoked:</p>
+<p><img alt="" src="../../../../gitbook/assets/jailbreak8.png" /></p>
+<p>We discuss the <strong>Shift-O</strong> action in detail in our <a href="https://www.hex-rays.com/wp-content/uploads/2020/05/mac_debugger_primer2.pdf">mac debugger primer</a>, but it is worth demonstrating that this action works just as well in arm64/iOS environments.</p>
+<p>It seems that we're well on our way to reverse-engineering transactions in the AppStore. The remaining work is left as an exercise for the reader :)</p>
+<h3 id="conclusion">Conclusion</h3>
+<p>Hopefully by now we've shown that IDA's iOS Debugger is quite versatile. It can play by Apple's rules when debugging on a non-jailbroken device, and it can also be configured to use an enhanced debugserver when a jailbreak is available.</p>
+<p>Also keep in mind that all previous examples in this writeup should work equally well with the patched debugserver. We encourage you to go back and try them.</p>
+<p>\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p>IDA uses the <a href="https://sourceware.org/gdb/current/onlinedocs/gdb/Remote-Protocol.html">Remote GDB Protocol</a> to communicate with the iOS debugserver. Thus, the best way to diagnose possible issues is to log the packets transmitted between IDA and the server. You can do this by running IDA with the <strong>-z10000</strong> command-line option:</p>
+<div class="codehilite"><pre><span></span><code>$ ida64 -z10000 -L/tmp/ida.log
+</code></pre></div>
+
+<p>Often times these packets contain messages or error codes that provide clues to the issue.</p>
+<p>For more enhanced troubleshooting, you can also enable logging on the server side. Go to <strong>Debugger&gt;Debugger options&gt;Set specific options</strong> and set the <strong>Syslog flags</strong> field:</p>
+<p><img alt="" src="../../../../gitbook/assets/troubleshoot.png" /></p>
+<p>This will instruct the debugserver to log details about the debugging session to the iOS system log (all valid flags are documented under the <strong>SYSLOG_FLAGS</strong> option in dbg_ios.cfg).</p>
+<p>Start collecting the iOS system log with:</p>
+<div class="codehilite"><pre><span></span><code>$ ios_deploy syslog -f /tmp/sys.log
+</code></pre></div>
+
+<p>Then launch the debugger. Now both the client (/tmp/ida.log) and the server (/tmp/sys.log) will log important events in the debugger session, which will often times reveal the issue.`</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/tutorials/ios_debugging_coredevice/ios_debugging_coredevice.html"><span>Previous</span>Debugging iOS Applications using CoreDevice (iOS 17 and up)</a><a class="pager-next" href="../../../../core/debugger/tutorials/linuxlocal/linuxlocal.html"><span>Next</span>Debugging Linux Applications locally</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/tutorials/debugger_ios/ios_debugger_primer2.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

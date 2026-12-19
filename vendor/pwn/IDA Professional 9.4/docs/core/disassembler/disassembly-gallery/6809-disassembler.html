@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6809 Disassembler · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="6809-disassembler">6809 Disassembler</h1>
+<p>FLEX is the name of the Operating System for the Motorola 6800 and 6809. IDA can disassemble OS9 object and FLEX STX files</p>
+<p>Assembler code\</p>
+<div class="codehilite"><pre><span></span><code>TEXT:102F                 bcs     loc_1065
+TEXT:1031                 leax    ,u
+TEXT:1033
+TEXT:1033 loc_1033                                * CODE XREF: start+25↓j
+TEXT:1033                 clr     ,x+
+TEXT:1035                 subd    #1
+TEXT:1038                 bhi     loc_1033
+TEXT:103A                 stu     $80
+TEXT:103C                 ldd     ,s++
+TEXT:103E                 std     $B0
+TEXT:1040                 ldd     ,s++
+TEXT:1042                 leax    d,u
+TEXT:1044                 stx     $82
+TEXT:1046                 ldd     $B0
+TEXT:1048                 leax    d,x
+TEXT:104A                 stx     $B0
+TEXT:104C                 ldx     $88
+TEXT:104E                 OS9     F$All64 * &#39;0&#39;   * Allocate Process/Path Descriptor
+TEXT:1051                 bcs     loc_1065
+TEXT:1053                 stx     $88
+TEXT:1055                 OS9     F$Ret64 * &#39;1&#39;   * Return Process/Path Descriptor
+TEXT:1058                 leax    word_16A2,pc
+TEXT:105C                 stx     $26
+TEXT:105E                 leay    word_1067,pc
+TEXT:1061                 OS9     F$SSvc * &#39;2&#39;    * Service Request Table Initialization
+TEXT:1064                 rts
+TEXT:1065 * ---------------------------------------------------------------------------
+TEXT:1065
+TEXT:1065 loc_1065                                * CODE XREF: start+1C↑j
+TEXT:1065                                         * start+3E↑j
+TEXT:1065                 jmp     $6B
+TEXT:1065 * End of function start
+TEXT:1065
+TEXT:1065 * ---------------------------------------------------------------------------
+TEXT:1067 word_1067       fdb $7F00               * DATA XREF: start+4B↑r
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/6809-os9-flex-disassembler.html"><span>Previous</span>6809 OS9 Flex Disassembler</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/6811-disassembler.html"><span>Next</span>6811 Disassembler</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/6809-disassembler.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variables · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="variables">Variables</h1>
+<p>There are two kinds of variables in IDC:</p>
+<div class="codehilite"><pre><span></span><code>  - local variables: they are created at the function entry
+    and destroyed at the exit
+
+  - global variables: they are created at the compilation time
+    and destroyed when the database is closed
+</code></pre></div>
+
+<p>A variable can contain:</p>
+<ul>
+<li>LONG: a 32-bit signed long integer (64-bit in 64-bit version of IDA)</li>
+<li>INT64: a 64-bit signed long integer</li>
+<li>STR: a character string</li>
+<li>FLOAT: a floating point number (extra precision, up to 25 decimal digits)</li>
+<li>OBJECT: an object with attributes and methods (a concept very close to C++ class) <a href="classes.html">more</a></li>
+<li>REF: a reference to another variable</li>
+<li>FUNC: a function reference</li>
+</ul>
+<p>A local variable is declared this way:</p>
+<div class="codehilite"><pre><span></span><code>  auto var1;
+  auto var2 = &lt;expr&gt;;
+</code></pre></div>
+
+<p>Global variables are declared like this:</p>
+<div class="codehilite"><pre><span></span><code>  extern var;
+</code></pre></div>
+
+<p>Global variables can be redefined many times. IDA will silently ignore subsequent declarations. Please note that global variables cannot be initialized at the declaration time.</p>
+<p>All C and C++ keywords are reserved and cannot be used as a variable name.</p>
+<p>While it is possible to declare a variable anywhere in the function body, all variables are initialized at the function entry and all of them are destroyed only at the exit. So, a variable declared in a loop body will not be reinitialized at each loop iteration, unless explicitly specified with an assignment operator.</p>
+<p>If a variable or function name cannot be recognized, IDA tries to resolve them using the names from the disassembled application. In it succeeds, the name is replaced by its value in the disassembly listing.\
+For example:</p>
+<div class="codehilite"><pre><span></span><code>  .data:00413060 errtable        dd 1   ; oscode
+  .data:00413060                 dd 16h ; errnocode
+
+        msg(&quot;address is: %x\n&quot;, _errtable);
+</code></pre></div>
+
+<p>will print 413060. If the label denotes a structure, it is possible to refer to its fields:</p>
+<div class="codehilite"><pre><span></span><code>        msg(&quot;address is: %x\n&quot;, _errtable.errnocode);
+</code></pre></div>
+
+<p>will print 413064. Please note that IDA does not try to read the data but just returns the address of the structure field. The field address can also be calculated using the <a href="https://idc.docs.hex-rays.com/get_field_ea.html">get_field_ea</a> function.</p>
+<p><strong>NOTE:</strong> The processor register names can be used in the IDC scripts when the debugger is active. Reading from such a variable return the corresponding register value. Writing to such a variable modifies the register value in the debugged process. Such variables are accessible only when the application is in the suspended mode.</p>
+<p><strong>NOTE:</strong> another way to emulate global scope variables is to use <a href="https://idc.docs.hex-rays.com/create_array.html">array</a> functions and create global persistent arrays.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../developer/idc/core-concepts/functions.html"><span>Previous</span>Functions</a><a class="pager-next" href="../../../developer/idc/core-concepts/constants.html"><span>Next</span>Constants</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="developer/idc/core-concepts/variables.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

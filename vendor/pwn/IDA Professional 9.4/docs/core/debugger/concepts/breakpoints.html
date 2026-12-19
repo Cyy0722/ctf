@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breakpoints · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="breakpoints">Breakpoints</h1>
+<p>IDA's debugger supports various types of breakpoints to control program execution. This guide covers page breakpoints (memory access breakpoints) and how to use conditions to control breakpoint behavior.</p>
+<h2 id="page-breakpoints">Page breakpoints</h2>
+<p>Page breakpoints are memory access breakpoints that can be set to detect when the application reads, writes, or executes code/data in a specific memory range. Page breakpoints are very similar to hardware breakpoints but there is no limitation on the number of page breakpoints that can be set or their size, in contrast with normal hardware breakpoints.</p>
+<p>Memory access breakpoints are implemented by removing page permissions according to the specified type of the page breakpoint to be added (for example, for a write page breakpoint, the write permission will be removed from the page). When the access violation exception occurs because the application tries to access the specific memory region, IDA reports a breakpoint hit.</p>
+<p>As page breakpoints can be set for a small part of a memory page but the permissions of the whole page must be changed, page breakpoints can slow down the debugger because many access violation exceptions may be generated. If the application accesses memory outside of the desired range but on the same page, the generated exception must be silently handled and the application resumed. Specifically, page breakpoints in the code segment can slow down the debugger very much.</p>
+<p>Memory access breakpoints are supported since IDA version 6.3 for the following debuggers:</p>
+<ul>
+<li>
+<p><strong>Win32</strong>: 
+Page breakpoints are supported for both local and remote debugging of 32 and 64bit applications.</p>
+</li>
+<li>
+<p><strong>WinDbg</strong>:
+Page breakpoints are supported only for local debugging of 32-bit applications.</p>
+</li>
+<li>
+<p><strong>Bochs</strong>:
+Page breakpoints are supported for both of 32 and 64bit applications. Page breakpoints in the bochs debugger are just like normal hardware breakpoints but with no limit on the number of breakpoints or their size. Please note that hardware breakpoints in the bochs debugger occur AFTER the instruction is executed while regular page breakpoints occur BEFORE the instruction is actually executed.</p>
+</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/debugger/concepts/instant-debugger.html"><span>Previous</span>Instant debugger</a><a class="pager-next" href="../../../core/debugger/tutorials/index.html"><span>Next</span>How-tos</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/debugger/concepts/breakpoints.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

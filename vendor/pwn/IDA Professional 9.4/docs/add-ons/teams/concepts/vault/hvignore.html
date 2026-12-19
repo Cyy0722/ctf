@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hvignore · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="hvignore-and-hvignore-files"><code>hvignore</code> (and <code>.hvignore</code>) files</h1>
+<p>IDA with Teams comes with a mechanism that lets users specify what files should be ignored when adding files from their local machines to the vault_server.</p>
+<h2 id="the-main-hvignore-file-pathtoinstall-dirhvignore">The main <code>hvignore</code> file (<code>path/to/install-dir/hvignore</code>)</h2>
+<p>In IDA install directory, you will find the "main" <code>hvignore</code> file, that is pre-populated with a list of files that you would typically not want to add to the vault_server, such as <code>.bak</code> backup
+files and unpacked IDA database files: <code>.id0</code>, <code>.nam</code>, etc...</p>
+<p>The syntax for <code>hvignore</code> is very close to that of <code>.gitignore</code> files.</p>
+<h2 id="additional-hvignore-files">Additional <code>.hvignore</code> files</h2>
+<p>In addition to that file, you can have <code>.hvignore</code> file (notice the <code>.</code> - dot) placed in your <a href="site.html">site</a>'s directory structure.</p>
+<p>When found, those files' contents will be appended to the main file's contents.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/teams/concepts/vault/site.html"><span>Previous</span>Site</a><a class="pager-next" href="../../../../add-ons/teams/concepts/vault/teams-ui.html"><span>Next</span>Teams UI</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/teams/concepts/vault/hvignore.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

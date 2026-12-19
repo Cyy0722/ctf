@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · IDA Help</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+<link rel="stylesheet" href="../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="overview">Overview</h1>
+<h2 id="ida-type-system-fundamentals">IDA type system fundamentals</h2>
+<p>The IDA type system is based on familiar C-like constructs such as:</p>
+<ul>
+<li><strong>Structures</strong>: Aggregate data types that group multiple members.</li>
+<li><strong>Unions</strong>: Allow overlapping the same memory with different data types.</li>
+<li><strong>Enums</strong>: Provide named integer constants.</li>
+</ul>
+<p>IDA ships with <a href="./#type-libraries">type libraries</a> out-of-the-box, but you can define custom types in the <a href="./#type-management-essentials-local-types-view">Local Types window</a>.</p>
+<h2 id="type-definitions-sources">Type definitions sources</h2>
+<ul>
+<li>Built-in or custom <a href="./#type-libraries">type libraries</a>(.til files)</li>
+<li>Custom types</li>
+<li>Debug information (e.g., PDB or DWARF)</li>
+</ul>
+<h2 id="type-libraries">Type libraries</h2>
+<p>IDA ships with type libraries for popular platforms and operating systems. They provide high-level, predefined data types that can be used in your analysis. You can view a list of currently loaded type libraries in the <strong>Type Libraries</strong> window (<strong>View → Open subviews → Type Libraries</strong>, or <kbd>Shift</kbd>+<kbd>F11</kbd>)</p>
+<div class="hint hint-info"><p><strong>Relation between Local Types and Type Libraries</strong>:&#x20;</p>
+<p>In IDA, <strong>Local Types</strong> are custom or imported type definitions specific to your current project, while <strong>Type Libraries</strong> provide pre-defined types for common platforms and architectures. Types in the <strong>Type Libraries</strong>, once referenced, are copied into the IDB and appear under the <strong>Local Types</strong> window.</p></div>
+<p>Type library may contain:</p>
+<ul>
+<li>function prototypes</li>
+<li>typedefs</li>
+<li>structure and enum definitions</li>
+</ul>
+<p><strong>See also</strong></p>
+<ul>
+<li>&#x20;<a href="how-tos/creating-type-libraries/tilib.html">TILIB</a> and <a href="how-tos/creating-type-libraries/idaclang/idaclang_tutorial.html">IDAClang</a> tutorials on creating custom type libraries</li>
+<li>Type libraries in<a href="https://hex-rays.com/blog/igors-tip-of-the-week-60-type-libraries/"> Igor's tip of the week</a> blog post</li>
+</ul>
+<h2 id="local-types-view">Local Types view</h2>
+<p>The Local Types view provides a centralized hub for managing and customizing type definitions directly within the IDA UI. To access this view, navigate to <strong>View → Open subviews → Local Types</strong> or press <kbd>Shift</kbd>+<kbd>F1</kbd> keys.</p>
+<p><img alt="Local Types window" src="../../gitbook/assets/local-types-window.png" /></p>
+<p>The Local Types view allows you to:</p>
+<ul>
+<li>Create custom structures, unions, and enums</li>
+<li>Modify and delete existing types</li>
+</ul>
+<p>See also:</p>
+<ul>
+<li>Refer to the <a href="how-tos/working-with-types.html">Working with Types</a> for a practical step-by-step tutorial covering the essentials of type management</li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../core/types/index.html"><span>Previous</span>Types &amp; Data Structure</a><a class="pager-next" href="../../core/types/concepts/index.html"><span>Next</span>Concepts</a></nav>
+</main>
+<script>var DOCROOT="../../";var PAGE="core/types/overview.html";</script>
+<script src="../../_assets/nav.js"></script>
+</body>
+</html>

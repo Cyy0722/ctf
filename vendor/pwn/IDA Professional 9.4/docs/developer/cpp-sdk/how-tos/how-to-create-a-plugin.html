@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to create a plugin? · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="how-to-create-a-plugin">How to create a plugin?</h1>
+<h2 id="how-to-create-a-plugin-with-c-sdk">How to create a plugin with C++ SDK?</h2>
+<h2 id="intro">Intro</h2>
+<p>The C++ SDK allows developers to create powerful plugins that can extend the IDA Pro capabilities, that enable deeper integration and more control over IDA's core functionality.</p>
+<p>This guide will walk you through creating a basic plugin using the C++ SDK, demonstrating the structure and best practices for developing C++ plugins for IDA.</p>
+<h2 id="prerequistes">Prerequistes</h2>
+<ul>
+<li>Installed the latest C++ SDK. You can get it from our <a href="https://github.com/HexRaysSA/ida-sdk/">GitHub repository</a>.</li>
+<li>A working C++ development environment (compiler, debugger, etc.). For the Windows Visual Studio users, a <a href="https://github.com/HexRaysSA/ida-sdk/tree/main/src/plugins/vcsample/VSTemplates">plugin template</a> has been created that can be used to create plugin solutions.</li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<ol>
+<li>Check the <a href="https://cpp.docs.hex-rays.com/">C++ SDK Reference Documentation</a> for a comprehensive list of classes, functions, and available APIs.</li>
+<li>Familiarize yourself with the <a href="https://cpp.docs.hex-rays.com/classplugin__t.html"><code>plugin_t</code> class</a> and <a href="https://cpp.docs.hex-rays.com/structplugmod__t.html"><code>plugmod_t</code></a>, that are fundamental for creating plugins using the C++ SDK.</li>
+<li>Ensure compatibility with the latest version of IDA Pro and refer to the <a href="cpp-sdk-porting-guide-ida-9.html">C++ SDK Porting Guide</a> for any recent changes that might affect your plugin.</li>
+</ol>
+<h3 id="overview-of-the-plugin-structure">Overview of the Plugin Structure</h3>
+<p>An IDA Pro plugin written in C++ typically involves:</p>
+<ul>
+<li>A class that inherits from <code>plugmod_t</code>, this class will implement the actual plugin functionality.</li>
+<li>An init() function that will return a pointer to the above mentioned class.</li>
+<li>Flags that specify when and how the plugin should be loaded and unloaded.</li>
+</ul>
+<h2 id="writing-a-plugin-in-cbasic-steps">Writing a plugin in C++—basic steps</h2>
+<h3 id="create-a-basic-plugin-structure">Create a basic plugin structure</h3>
+<p>Start by creating a new C++ source file for your plugin. This file will contain the main logic and define the necessary classes and methods for your plugin.</p>
+<h3 id="define-base-classes">Define base classes</h3>
+<p>When creating a plugin, it's recommended to create an instace of the class <code>plugin_t</code> with specific flags and a class inheriting from <code>plugmod_t</code> that performs the core functionality.</p>
+<p><strong>Example of `implementation</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;ida.hpp&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;idp.hpp&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;loader.hpp&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;funcs.hpp&gt;</span>
+
+<span class="c1">// Define the class that inherits from plugmod_t</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MyPlugmod</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">plugmod_t</span><span class="w"> </span>
+<span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="c1">// Constructor</span>
+<span class="w">    </span><span class="n">MyPlugmod</span><span class="p">()</span><span class="w"> </span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">msg</span><span class="p">(</span><span class="s">&quot;MyPlugmod: Constructor called.</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Destructor</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="o">~</span><span class="n">MyPlugmod</span><span class="p">()</span><span class="w"> </span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">msg</span><span class="p">(</span><span class="s">&quot;MyPlugmod: Destructor called.</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Method that gets called when the plugin is activated</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">idaapi</span><span class="w"> </span><span class="n">run</span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">arg</span><span class="p">)</span><span class="w"> </span><span class="k">override</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">msg</span><span class="p">(</span><span class="s">&quot;MyPlugmod.run() called with arg: %d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">arg</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Iterate through all functions and print their names and addresses</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_func_qty</span><span class="p">();</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">func_t</span><span class="o">*</span><span class="w"> </span><span class="n">pfn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getn_func</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">pfn</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span>
+<span class="w">                </span><span class="k">continue</span><span class="p">;</span>
+
+<span class="w">            </span><span class="n">qstring</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">            </span><span class="n">get_func_name</span><span class="p">(</span><span class="o">&amp;</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">pfn</span><span class="o">-&gt;</span><span class="n">start_ea</span><span class="p">);</span>
+<span class="w">            </span><span class="n">msg</span><span class="p">(</span><span class="s">&quot;Function %s at address 0x%llX</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="n">length</span><span class="p">()</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="n">c_str</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;-UNK-&quot;</span><span class="w"> </span><span class="p">,</span><span class="w"> </span><span class="n">pfn</span><span class="o">-&gt;</span><span class="n">start_ea</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">};</span>
+
+<span class="k">static</span><span class="w"> </span><span class="n">plugmod_t</span><span class="o">*</span><span class="w"> </span><span class="n">idaapi</span><span class="w"> </span><span class="n">init</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">MyPlugmod</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="n">plugin_t</span><span class="w"> </span><span class="n">PLUGIN</span><span class="w"> </span><span class="o">=</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">IDP_INTERFACE_VERSION</span><span class="p">,</span>
+<span class="w">  </span><span class="n">PLUGIN_MULTI</span><span class="p">,</span><span class="w">         </span><span class="c1">// plugin flags</span>
+<span class="w">  </span><span class="n">init</span><span class="p">,</span><span class="w">                 </span><span class="c1">// initialize</span>
+<span class="w">  </span><span class="nb">nullptr</span><span class="p">,</span><span class="w">              </span><span class="c1">// terminate. this pointer can be nullptr</span>
+<span class="w">  </span><span class="nb">nullptr</span><span class="p">,</span><span class="w">              </span><span class="c1">// invoke the plugin</span>
+<span class="w">  </span><span class="nb">nullptr</span><span class="p">,</span><span class="w">              </span><span class="c1">// long comment about the plugin</span>
+<span class="w">  </span><span class="nb">nullptr</span><span class="p">,</span><span class="w">              </span><span class="c1">// multiline help about the plugin</span>
+<span class="w">  </span><span class="s">&quot;List functions&quot;</span><span class="p">,</span><span class="w">     </span><span class="c1">// the preferred short name of the plugin</span>
+<span class="w">  </span><span class="s">&quot;&quot;</span><span class="w">                    </span><span class="c1">// the preferred hotkey to run the plugin</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<p><strong>In our example:</strong></p>
+<ul>
+<li><code>MyPlugmod</code> class: This class inherits from plugmod_t and overrides the run() method to perform the plugin's main functionality. The constructor and destructor provide initialization and cleanup messages.</li>
+<li><code>PLUGIN</code> exported plugin_t instance: This object sets the PLUGIN_MULTI flag to allow the plugin to be loaded multiple times if needed.</li>
+<li><code>init</code> function: This function is called by the by the kernel in order to initialize the plugin. It returns an instance of <code>MyPlugmod</code>.</li>
+</ul>
+<h3 id="include-an-ida-pluginjson-file">Include an <code>ida-plugin.json</code> file</h3>
+<p>To ensure your plugin is well-organized and can be easily included in the <a href="https://plugins.hex-rays.com/">Hex-Rays plugins repository</a>, add the <code>ida-plugin.json</code> file with <a href="../../publishing-plugins/concepts/plugin-packaging-and-format.html#ida-pluginjson">essential metadata</a> to your plugin directory.</p>
+<h3 id="build-and-install-your-plugin">Build and install your plugin</h3>
+<ol>
+<li><strong>Compile your plugin</strong>. Once your plugin code is ready, Use your C++ development environment to compile the plugin source code into a shared library (.dll on Windows, .so on Linux, or .dylib on macOS).</li>
+<li><strong>Install your plugin</strong>. Copy the compiled plugin binary to the <code>plugins</code> directory in your IDA installation folder.</li>
+<li><strong>Run your plugin</strong>. Execute the plugin via the specified hotkey or by selecting it from the <strong>Edit -&gt; Plugins</strong> submenu.</li>
+</ol>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../developer/cpp-sdk/how-tos/index.html"><span>Previous</span>How-Tos</a><a class="pager-next" href="../../../developer/cpp-sdk/how-tos/cpp-sdk-porting-guide-ida-94.html"><span>Next</span>Porting Guide from IDA 9.x to 9.4</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="developer/cpp-sdk/how-tos/how-to-create-a-plugin.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

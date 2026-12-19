@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hiding and collapsing output · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="hiding-and-collapsing-output">Hiding and collapsing output</h1>
+<p>The menu items <strong>View → Hide</strong> and <strong>View → Unhide</strong> allow the user to hide/collapse and unhide/uncollapse part of IDA's output.</p>
+<h2 id="hiding-instructions-or-data-items">Hiding instructions or data items</h2>
+<p>It is possible to hide or replace some parts of the listing by a short text.</p>
+<p>To do so:</p>
+<ol>
+<li>Select some instructions or data items</li>
+<li>Invoke <strong>View → Hide</strong> (or <kbd>Ctrl</kbd>+<kbd>Numpad-</kbd>)</li>
+<li>Enter the replacement text and optionally pick a color.</li>
+</ol>
+<p><img alt="" src="../../../gitbook/assets/hiding-code.png" /></p>
+<p>The selected instructions, or data, are replaced by the entered text. They are not removed from the database. They can be made visible again by using <strong>View → Unhide</strong> (or <kbd>Ctrl</kbd>+<kbd>Numpad+</kbd>)</p>
+<p><img alt="" src="../../../gitbook/assets/unhiding-code.png" /></p>
+<h2 id="hiding-a-whole-function">Hiding a whole function</h2>
+<p>To hide a whole function, place the cursor on the function name, then <strong>View → Hide</strong> (or <kbd>Ctrl</kbd>+<kbd>Numpad-</kbd>). You can also right-click on the function as shown below:</p>
+<p><img alt="" src="../../../gitbook/assets/collapsing-a-function.png" /></p>
+<p><img alt="" src="../../../gitbook/assets/collapsed-function.png" /></p>
+<h2 id="terse-struct-representation">Terse struct representation</h2>
+<p>When defining structure instances in data, IDA will, by default, try to display them in terse form, with everything on one line. By using <strong>Unhide</strong>, you can have it in full, or verbose form, with each field on a separate line and a comment with the field name. Conversely, you can use <strong>Hide</strong> to collapse a structure instance into a terse form. Note that it may not work due to the specific structure's layout.</p>
+<p><img alt="" src="../../../gitbook/assets/struct-tersed-form.png" /></p>
+<p><img alt="" src="../../../gitbook/assets/struct-full-form.png" /></p>
+<h2 id="collapsing-blocks-in-the-decompiler">Collapsing blocks in the decompiler</h2>
+<p>The decompiler also has a similar pair of actions. They are available via the context menu or the <strong>Numpad-</strong> and <strong>Numpad+</strong> hotkeys.</p>
+<p><img alt="" src="../../../gitbook/assets/expanded-decompilation.png" /></p>
+<p><img alt="" src="../../../gitbook/assets/collapsed-decompilation.png" /></p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/how-tos/varstr-tutorial.html"><span>Previous</span>Variable length structures tutorial</a><a class="pager-next" href="../../../core/disassembler/how-tos/loading-qualcomm-mbn.html"><span>Next</span>Loading Qualcomm MBN containers</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/how-tos/hiding-and-collapsing.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

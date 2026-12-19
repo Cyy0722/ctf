@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intel i960 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="intel-i960">Intel i960</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:00000020
+.text:00000020 # =============== S U B R O U T I N E =======================================
+.text:00000020
+.text:00000020 # Attributes: library function
+.text:00000020
+.text:00000020                 .global __Ldoprnt
+.text:00000020 __Ldoprnt:
+.text:00000020                 lda     0xB0(sp), sp
+.text:00000024                 st      g8, 0xE0(fp)
+.text:00000028                 st      g9, 0xE4(fp)
+.text:0000002C                 st      g10, 0xE8(fp)
+.text:00000030                 st      g11, 0xEC(fp)
+.text:00000034                 mov     g0, r12
+.text:00000038                 mov     g1, r7
+.text:0000003C                 mov     g2, r6
+.text:00000040                 mov     0, g1
+.text:00000044
+.text:00000044 loc_44:                                 # DATA XREF: __Ldoprnt+3C↓o
+.text:00000044                 mov     5, g2
+.text:00000048                 lda     0x40(fp), g0
+.text:0000004C
+.text:0000004C loc_4C:                                 # DATA XREF: __Ldoprnt:loc_3AC↓o
+.text:0000004C                 mov     g3, r3
+.text:00000050                 st      g14, 0xA0(fp)
+.text:00000054                 call    _memset
+.text:00000058                 mov     0, g1
+.text:0000005C                 lda     loc_44, g2
+.text:00000060                 lda     0x50(fp), g0
+.text:00000064                 call    _memset
+.text:00000068
+.text:00000068 loc_68:                                 # DATA XREF: __Ldoprnt:loc_3D0↓o
+.text:00000068                 ldib    (r12), g4
+.text:0000006C
+.text:0000006C loc_6C:                                 # DATA XREF: __Ldoprnt+348↓o
+.text:0000006C                 mov     g14, g5
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/i860.html"><span>Previous</span>i860</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/intel-ia-64-itanium.html"><span>Next</span>Intel IA-64 (Itanium)</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/intel-i960.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote debugging · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="remote-debugging">Remote debugging</h1>
+<p>1. Launch a remote IDA debugger server on the remote host. The remote server is started from the command line and accepts command line parameters. You can specify a password if you want to protect your debugger server from strangers. For example, to launch the server under MS Windows, you could enter:</p>
+<div class="codehilite"><pre><span></span><code>        win32_remote -Pmy_secret_password
+</code></pre></div>
+
+<p>2. Specify the remote debugger parameters in the Debugger → <a href="../../../user-interface/reference/menu-bar/debugger/common-actions.html#process-options">Process options</a>. The file paths must be valid on the remote host. Do not forget to specify the same password that you have specified when launching the server. For example, to debug notepad.exe on the remote computer remote.host.com:</p>
+<div class="codehilite"><pre><span></span><code>        Application: c:\windows\notepad.exe
+        Input file:  c:\windows\notepad.exe
+        Directory:   c:\windows
+        Hostname:    remote.host.com
+        Port:        23946
+        Password:    my_secret_password
+</code></pre></div>
+
+<p>3. The rest of debugging is the same as with local debugging.</p>
+<div class="hint hint-info"><p>The Linux debugger server can handle one debugger session at once. If you need to debug several applications simultaneously, launch several servers at different network ports.</p></div>
+<p>The following debugger servers are shipped with IDA</p>
+<div class="codehilite"><pre><span></span><code> File name             Target system         Debugged programs
+ ------------------    ------------------    ----------------------------
+ android_server32      ARM Android           32-bit ELF files
+ android_server        AArch64 Android       64-bit ELF files
+ android_x64_server    x86 Android 32-bit    32-bit ELF files
+ android_x86_server    x86 Android 64-bit    64-bit ELF files
+ armlinux_server32     ARM Linux             32-bit ELF files
+ armlinux_server       AArch64 Linux         64-bit ELF files
+ linux_server          Linux 64-bit          64-bit ELF files
+ mac_server            Mac OS X/macOS 11     64-bit Mach-O files (x64)
+ mac_server_arm        ARM macOS 11          64-bit Mach-O files (arm64)
+ mac_server_arme       ARM macOS 11          64-bit Mach-O files (arm64e)
+ win32_remote32.exe    MS Windows 32-bit     32-bit PE files
+ win64_remote.exe      MS Windows 64-bit     64-bit PE files
+</code></pre></div>
+
+<p>An appropriate server must be started on the remote computer before starting a debug session.</p>
+<p>See also</p>
+<ul>
+<li><a href="../../../user-interface/reference/menu-bar/debugger/common-actions.html">Debugger menu</a></li>
+<li><a href="../local-debugging/linux-debugger.html">Debugger for Linux</a></li>
+<li><a href="../local-debugging/intel-arm-macos-debugger.html">Debugger for macOS</a></li>
+<li><a href="android-debugger.html">Debugger for Android native code</a></li>
+<li><a href="remote-ios-debugger.html">Remote iOS debugger</a></li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/concepts/local-debugging/intel-arm-macos-debugger.html"><span>Previous</span>Intel/ARM macOS debugger</a><a class="pager-next" href="../../../../core/debugger/concepts/remote-debugging/remote-ios-debugger.html"><span>Next</span>Remote iOS Debugger</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/concepts/remote-debugging/index.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

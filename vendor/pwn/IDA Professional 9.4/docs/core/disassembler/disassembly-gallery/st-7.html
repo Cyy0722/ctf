@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ST 7 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="st-7">ST 7</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>seg000:1235 ; ---------------------------------------------------------------------------
+seg000:1235                 sub     a, ($77,x)
+seg000:1237                 cp      a, ($77,y)
+seg000:123A                 sbc     a, ($77,y)
+seg000:123D                 cp      y, ($77,y)
+seg000:1240                 and     a, ($77,y)
+seg000:1243                 bcp     a, ($77,y)
+seg000:1246                 ld      a, ($77,y)
+seg000:1249                 ld      ($77,y), a
+seg000:124C                 xor     a, ($77,y)
+seg000:124F                 adc     a, ($77,y)
+seg000:1252                 or      a, ($77,y)
+seg000:1255                 add     a, ($77,y)
+seg000:1258                 jp      ($77,y)
+seg000:125B ; ---------------------------------------------------------------------------
+seg000:125B                 call    ($77,y)
+seg000:125E                 ld      y, ($77,y)
+seg000:1261                 ld      ($77,y), y
+seg000:1264                 sub     a, (y)
+seg000:1266                 cp      a, (y)
+seg000:1268                 sbc     a, (y)
+seg000:126A                 cp      y, (y)
+seg000:126C                 and     a, (y)
+seg000:126E                 bcp     a, (y)
+seg000:1270                 ld      a, (y)
+seg000:1272                 ld      (y), a
+seg000:1274                 xor     a, (y)
+seg000:1276                 adc     a, (y)
+seg000:1278                 or      a, (y)
+seg000:127A                 add     a, (y)
+seg000:127C                 jp      (y)
+seg000:127E ; ---------------------------------------------------------------------------
+seg000:127E                 call    (y)
+seg000:1280                 ld      y, (y)
+seg000:1282                 ld      (y), y
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/st-20c4.html"><span>Previous</span>ST 20C4</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/st-9.html"><span>Next</span>ST 9</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/st-7.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

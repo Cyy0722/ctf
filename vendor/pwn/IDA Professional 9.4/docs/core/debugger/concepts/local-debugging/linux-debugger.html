@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux debugger · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="linux-debugger">Linux debugger</h1>
+<p>The Linux debugger has the following particularities and limitations:</p>
+<ul>
+<li>The debugger server can handle only one IDA client at a time</li>
+<li>By default, the 64-bit debugger will try to load "libunwind-x86_64.so.8" and "libunwind-ptrace.so.0" in order to help with stack recovery.</li>
+<li>ARMLinux: hardware breakpoints are not supported</li>
+<li>ARMLinux: The THUMB mode is not supported</li>
+</ul>
+<h2 id="configuration-options">Configuration options</h2>
+<p>Debugger-specific options can be changed from <code>Debugger -&gt; Debugger options -&gt; Set specific options</code>.</p>
+<p>The linux debugger has the following configuration options:</p>
+<ul>
+<li>
+<p><strong>Path to libunwind</strong></p>
+<ul>
+<li><strong>"libunwind-x64_64.so.8"</strong> (the default) - the debugger will try to load libunwind "libunwind-x86_64.so.8" + "libunwind-ptrace.so.0" pair using the regular 'ld' search path.</li>
+<li><strong>"libunwind-x64_64.so"</strong> (note the lack of ".8" at the end) - like the default, except the debugger will look for "libunwind-x86_64.so" and "libunwind-ptrace.so" (this is particularly useful for working with libunwind "dev" packages)</li>
+<li><strong>absolute path to "libunwind-x64_64.so.8" or "libunwind-x64_64.so"</strong> - the debugger will try to load libunwind only from the provided path.</li>
+<li><strong>absolute path to "libunwind-x64_64.so[.8]"</strong> - the debugger will try to load the two libraries from there (the absolute path to "libunwind-ptrace.so[.0]" will be derived from that of "libunwind-x64_64.so[.8]")</li>
+<li><strong>left blank</strong> - don't use libunwind to collect stack traces</li>
+</ul>
+<p>By default this is set to libunwind-x86_64.so meaning the default path will be used to load libunwind-x86_64.so(.8) and libunwind-ptrace.so(.0). If an absolute path is provided, both libraries will be loaded from this path. If left empty, the call stack will be analyzed by IDA and not libunwind.</p>
+</li>
+</ul>
+<h2 id="related-pages">Related pages</h2>
+<p>See also:</p>
+<ul>
+<li><a href="../../../user-interface/reference/menu-bar/debugger/common-actions.html">Debugger menu</a></li>
+<li><a href="../remote-debugging/">How to launch remote debugging</a></li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/concepts/local-debugging/windbg-ttd.html"><span>Previous</span>WinDbg: Time Travel Debugging</a><a class="pager-next" href="../../../../core/debugger/concepts/local-debugging/intel-arm-macos-debugger.html"><span>Next</span>Intel/ARM macOS debugger</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/concepts/local-debugging/linux-debugger.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

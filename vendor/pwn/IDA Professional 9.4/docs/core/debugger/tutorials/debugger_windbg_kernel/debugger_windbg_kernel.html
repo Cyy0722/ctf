@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugging Windows Kernel with VMWare and IDA WinDbg Plugin · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="debugging-windows-kernel-with-vmware-and-ida-windbg-plugin">Debugging Windows Kernel with VMWare and IDA WinDbg Plugin</h1>
+<p>We will now demonstrate how to debug the kernel through a virtual machine.</p>
+<p>In this example we will be using VMware Workstation 15 Player and Windows 7.</p>
+<p>It is highly recommended to read the article <a href="https://briolidz.wordpress.com/2012/03/28/windows-driver-debugging-with-windbg-and-vmware/">Windows driver debugging with WinDbg and VMWare</a></p>
+<h2 id="configuring-the-virtual-machine">Configuring the virtual machine</h2>
+<p>Run the VM and use the <code>bcedit</code> command[^1] to configure the boot menu as stated in the article.</p>
+<p><img alt="vm bcdedit" src="../../../../gitbook/assets/vm-bcdedit.png" /></p>
+<p>Edit the VM hardware settings and add a new serial port with option <code>use named pipe</code>:</p>
+<p><img alt="vm settings" src="../../../../gitbook/assets/vm-settings.png" /></p>
+<p>Restart the VM to debug. At the boot prompt, select the menu item containing <code>[debugger enabled]</code> from the boot menu.</p>
+<h2 id="configuring-windbg-debugger-plugin">Configuring Windbg debugger plugin</h2>
+<p>The connection string <code>com:port=\\.\pipe\com_2,baud=115200,pipe,reconnect</code> for Windbg plugin should refer to the named pipe we set up in the previous steps.</p>
+<h3 id="starting-the-debugger-step-by-step">Starting the debugger step by step</h3>
+<p>Start IDA Pro with an empty database:</p>
+<div class="codehilite"><pre><span></span><code>&gt; ida -t sample.i64
+</code></pre></div>
+
+<p>Select the Windbg debugger using "Debugger &gt; Select debugger":</p>
+<p><img alt="windbg select" src="../../../../gitbook/assets/windbg-select.png" /></p>
+<p>Then configure it to use “Kernel mode debugging” debugging in the “Debugger specific options” dialog:</p>
+<p><img alt="windbg specific options" src="../../../../gitbook/assets/windbg-specific-options.png" /></p>
+<p>After the debugger is properly configured, edit the process options and set the connection string:</p>
+<p><img alt="windbg app setup" src="../../../../gitbook/assets/windbg-app-setup.png" /></p>
+<p>Finally, start debugging using "Debugger &gt; Attach to process":</p>
+<p><img alt="windbg attach" src="../../../../gitbook/assets/windbg-attach.png" /></p>
+<p>IDA Pro may display a wait box "Refreshing module list" for some time. Then it will display something like this:</p>
+<p><img alt="windbg start" src="../../../../gitbook/assets/windbg-start.png" /></p>
+<h3 id="starting-the-debugger-using-a-command-line-option">Starting the debugger using a command line option</h3>
+<p>The simplest way to start WinDbg Plugin is to run IDA Pro with the following option:</p>
+<div class="codehilite"><pre><span></span><code>&gt; ida -rwindbg{MODE=1}@com:port=\\.\pipe\com_2,baud=115200,pipe,reconnect+0 sample.i64
+</code></pre></div>
+
+<ul>
+<li><code>{MODE=1}</code> means "Kernel mode"</li>
+<li><code>+0</code> means the "\<Kernel>" process</li>
+</ul>
+<h2 id="debugging">Debugging</h2>
+<p>In kernel mode IDA Pro will display one entry in the threads window for each processor.</p>
+<p>For example a two processor configuration[^2] yields:</p>
+<p><img alt="windbg threads" src="../../../../gitbook/assets/windbg-threads.png" /></p>
+<p>This screenshot shows how we are debugging the kernel and changing the disassembly listing (renaming stack variables, or using structure offsets):</p>
+<p><img alt="disasm listing" src="../../../../gitbook/assets/disasm-listing.png" /></p>
+<p>At the end you can detach from the kernel and resume it or detach from the kernel and keep it suspended.</p>
+<p>To detach and resume, simply select the “Debugger &gt; Detach from process”, however to detach and keep the kernel suspended select “Debugger &gt; Terminate Process”.</p>
+<h2 id="debugging-the-kernel-through-kdsrvexe">Debugging the kernel through kdsrv.exe</h2>
+<p>In some cases, when debugging a 64bit kernel using a 1394 cable then 64bit drivers are needed, thus dbgeng (32bits) will not work. To workaround this problem we need to run the kernel debugger server from the x64 debugging tools folder and connect to it:</p>
+<ul>
+<li>Go to “Debugging Tools (x64)” installation</li>
+<li>Run kdsrv.exe (change the port number/transport appropriately):</li>
+<li><code>kdsrv -t tcp:port=6000</code></li>
+<li>Now run ida and specify the following connection string (change the transport value appropriately):</li>
+<li><code>kdsrv:server=@{tcp:port=6000,server=127.0.0.1},trans=@{com:port=\\.\pipe\com_3,baud=115200,pipe}</code></li>
+</ul>
+<p>[^1]: or edit the <code>c:\boot.ini</code> file for Windows XP</p>
+<p>[^2]: as was specified in the VM hardware settings</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/tutorials/bochs_linux_primer/bochs_linux_primer.html"><span>Previous</span>Using the Bochs debugger plugin in Linux</a><a class="pager-next" href="../../../../core/debugger/tutorials/debugger_windows_local/debugger_windows_local.html"><span>Next</span>Debugging a Windows executable locally and remotely</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/tutorials/debugger_windbg_kernel/debugger_windbg_kernel.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

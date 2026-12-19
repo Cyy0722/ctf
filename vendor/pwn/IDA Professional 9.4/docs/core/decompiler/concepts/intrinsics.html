@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intrinsic functions support · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="intrinsic-functions-support">Intrinsic functions support</h1>
+<p>The current release of the decompiler supports instrinsic functions. The instructions that cannot be directly mapped to high level languages very often can be represented by special <a href="http://en.wikipedia.org/wiki/Intrinsic_function">intrinsic</a> functions. All Microsoft and Intel simple instrinsic functions up to <strong>SSE4a</strong> are supported, with some exceptions. While everything works automatically, the following points are worth noting:</p>
+<ul>
+<li>SSE intrinsic functions require IDA v5.6 or higher. Older versions of IDA do not have the necessary functionality and register definitions.</li>
+<li>Some intrinsic functions work with <strong>XMM</strong> constant values (16 bytes long). Modern compiler do not accept 16-byte constants yet but the decompiler may generate them when needed.</li>
+<li>Sometimes it is better to represent SSE code using inline assembly rather than with intrinsic functions. If the decompiler detects SSE instructions in the current function, it adds a one more item to the popup menu. This item allows the user to enable or disable SSE intrinsic functions for the whole database. This setting is remembered in the database. It can also be modified in the <a href="../reference/config.html#ho_sse_intrinsics">configuration file</a> for new databases.</li>
+<li>The decompiler knows about all <strong>MMX/XMM</strong> built-in <a href="http://msdn.microsoft.com/en-us/library/25537780.aspx">types</a>. If the current database does not define these types, they are automatically added to the local types as soon as a SSE instruction is decompiled.</li>
+<li>Scalar SSE instructions are never converted to intrinsic functions. Instead, they are directly mapped to floating point operations. This usually produces much better output, especially for Mac OS X binaries.</li>
+<li>The scalar SSE instructions that cannot be mapped into simple floating point operations (like <strong>sqrtss</strong>) are mapped into simple functions from <a href="http://en.wikipedia.org/wiki/Math.h">math.h</a>.</li>
+<li>The decompiler uses intrinsic function names as defined by Microsoft and Intel.</li>
+<li>The decompiler does not track the state of the x87 and mmx registers. It is assumed that the compiler generated code correctly handles transitions between x87 and mmx registers.</li>
+<li>Some intrinsic functions are not supported because of their prototype. For example, the <a href="https://msdn.microsoft.com/en-us/library/hskdteyh(v=vs.140).aspx">__cpuid(int a[4], int b)</a> function is not handled because it requires an array of 4 integers. We assume that most <strong>cpuid</strong> instructions will be used without any arrays, so adding such an intrinsic function will obscure things rather than to make the code more readable.</li>
+<li>Feel free to report all anomalies and problems with intrinsic functions using the <a href="#" class="unavailable" title="Not included in this offline build">Send database</a> command. This will help us to improve the decompiler and make it more robust. Thank you!</li>
+</ul>
+<p>See also: <a href="../failures.html">Failures and troubleshooting</a></p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/decompiler/concepts/fpu.html"><span>Previous</span>Floating point support</a><a class="pager-next" href="../../../core/decompiler/concepts/overvars.html"><span>Next</span>Overlapped variables</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/decompiler/concepts/intrinsics.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

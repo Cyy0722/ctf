@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H8 300: COFF FILE Format · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="h8-300-coff-file-format">H8 300: COFF FILE Format</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:00000164                 beq     _L6:8
+.text:00000166                 mov.w   @(var_6:16,r6), r0
+.text:0000016A                 mov.w   @(var_4:16,r6), r1
+.text:0000016E                 mov.w   r3, @(var_2:16,r6)
+.text:00000172                 jsr     ___negsf2:16
+.text:00000176                 mov.w   r0, @(var_6:16,r6)
+.text:0000017A                 mov.w   r1, @(var_4:16,r6)
+.text:0000017E                 mov.w   @(var_2:16,r6), r3
+.text:00000182
+.text:00000182 _L6:                                    ; CODE XREF: ___adjust+64↑j
+.text:00000182                 mov.w   r3, r3
+.text:00000184                 bne     _L7:8
+.text:00000186                 mov.w   @(var_6:16,r6), r0
+.text:0000018A                 mov.w   @(var_4:16,r6), r1
+.text:0000018E                 bra     _L11:8
+.text:00000190 ; ---------------------------------------------------------------------------
+.text:00000190
+.text:00000190 _L7:                                    ; CODE XREF: ___adjust+84↑j
+.text:00000190                 mov.w   r3, r3
+.text:00000192                 bge     _L8:8
+.text:00000194                 mov.w   r3, r0
+.text:00000196                 not.b   r0l
+.text:00000198                 not.b   r0h
+.text:0000019A                 adds    #1, r0
+.text:0000019C                 jsr     ___exp10:16
+.text:000001A0                 push.w  r1
+.text:000001A2                 push.w  r0
+.text:000001A4                 mov.w   @(var_6:16,r6), r0
+.text:000001A8                 mov.w   @(var_4:16,r6), r1
+.text:000001AC                 jsr     ___divsf3:16
+.text:000001B0                 bra     _L12:8
+.text:000001B2 ; ---------------------------------------------------------------------------
+.text:000001B2
+.text:000001B2 _L8:                                    ; CODE XREF: ___adjust+92↑j
+.text:000001B2                 mov.w   r3, r0
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/gameboy.html"><span>Previous</span>Gameboy</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/h8-300s-coff-file-format.html"><span>Next</span>H8 300s: COFF FILE Format</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/h8-300-coff-file-format.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installer command-line options · IDA Help</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+<link rel="stylesheet" href="../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="ida-installer-command-line-options">IDA Installer command line options</h1>
+<p>The IDA installer can be used in a standard, interactive mode. It can also be run in an unattended mode (e.g., for automatic, non-interactive installation).</p>
+<h2 id="available-options">Available options</h2>
+<p>To get the list of available options, launch the installer with the <code>--help</code> argument. For example, here's the output on linux:</p>
+<div class="codehilite"><pre><span></span><code>root@jfndilt2# ./ida-pro_93_x64linux.run --help
+IDA Professional 9.3
+Usage:
+
+ --help                                      Display the list of valid options
+
+ --version                                   Display product information
+
+ --unattendedmodeui &lt;unattendedmodeui&gt;       Unattended Mode UI
+                                             Default: none
+                                             Allowed: none minimal minimalWithDialogs
+
+ --optionfile &lt;optionfile&gt;                   Installation option file
+                                             Default:
+
+ --debuglevel &lt;debuglevel&gt;                   Debug information level of verbosity
+                                             Default: 2
+                                             Allowed: 0 1 2 3 4
+
+ --mode &lt;mode&gt;                               Installation mode
+                                             Default: gtk
+                                             Allowed: gtk xwindow text unattended
+
+ --debugtrace &lt;debugtrace&gt;                   Debug filename
+                                             Default:
+
+ --installer-language &lt;installer-language&gt;   Language selection
+                                             Default: en
+                                             Allowed: sq ar es_AR az eu pt_BR bg ca hr cs da nl en et fi fr de el he hu id it ja kk ko lv lt no fa pl pt ro ru sr zh_CN sk sl es sv th zh_TW tr tk uk va vi cy
+
+ --prefix &lt;prefix&gt;                           Installation Directory
+                                             Default: /opt/ida-pro-9.3
+
+ --errortrace &lt;errortrace&gt;                   Error trace filename
+                                             Default:
+</code></pre></div>
+
+<p>To run the installer in text (console) instead of GUI mode specify <code>--mode text</code>.</p>
+<p>On Windows, the set of options is slightly different (and is shown in a GUI dialog instead of console):</p>
+<div class="codehilite"><pre><span></span><code>IDA Professional 9.3
+Usage:
+
+ --help                                      Display the list of valid options
+
+ --version                                   Display product information
+
+ --unattendedmodeui &lt;unattendedmodeui&gt;       Unattended Mode UI
+                                             Default: none
+                                             Allowed: none minimal minimalWithDialogs
+
+ --optionfile &lt;optionfile&gt;                   Installation option file
+                                             Default: 
+
+ --debuglevel &lt;debuglevel&gt;                   Debug information level of verbosity
+                                             Default: 2
+                                             Allowed: 0 1 2 3 4
+
+ --mode &lt;mode&gt;                               Installation mode
+                                             Default: win32
+                                             Allowed: win32 unattended
+
+ --debugtrace &lt;debugtrace&gt;                   Debug filename
+                                             Default: 
+
+ --installer-language &lt;installer-language&gt;   Language selection
+                                             Default: en
+                                             Allowed: sq ar es_AR az eu pt_BR bg ca hr cs da nl en et fi fr de el he hu id it ja kk ko lv lt no fa pl pt ro ru sr zh_CN sk sl es sv th zh_TW tr tk uk va vi cy
+
+ --prefix &lt;prefix&gt;                           Installation Directory
+                                             Default: C:\Program Files/ida-pro-9.3
+
+ --install_python &lt;install_python&gt;           Install Python 3
+                                             Default: 
+
+ --errortrace &lt;errortrace&gt;                   Error trace filename
+                                             Default: 
+</code></pre></div>
+
+<p>In particular, <code>--install_python</code> option allows to enable the installation of the bundled Python3 (useful for machines without Python preinstalled). On Linux and Mac, the system-wide Python is presumed to be available.</p>
+<h2 id="using-the-option-file">Using the option file</h2>
+<p>Especially for unattended mode, you may need to specify multiple options (install path, Python version, installation password, etc.). Instead of passing them all on the command line, you can use the option file:
+1. Create a simple text file with a list of <code>option=value</code> lines. The option names are those from the usage screen without the leading --.
+2. Pass the filename to the installer using the <code>--optionfile &lt;filename&gt;</code> switch.
+For example, here’s a file for unattended install for Python 3:</p>
+<div class="codehilite"><pre><span></span><code>prefix=/home/jfndi/ida-93
+mode=unattended
+</code></pre></div>
+
+<h2 id="running-mac-installer-from-the-command-line">Running Mac installer from the command line</h2>
+<p>Because the Mac installer is not a single binary but an app bundle, you need to pass arguments to the executable inside the bundle, for example:</p>
+<div class="codehilite"><pre><span></span><code>ida[...].app/Contents/MacOS/installbuilder.sh --mode text
+</code></pre></div>
+
+<h2 id="uninstaller-options">Uninstaller options</h2>
+<p>The uninstaller options can be displayed with <code>uninstall --help</code>.</p>
+<p>Linux uninstaller options are:</p>
+<div class="codehilite"><pre><span></span><code>IDA Professional 9.3
+Usage:
+
+ --help                                      Display the list of valid options
+
+ --version                                   Display product information
+
+ --debuglevel &lt;debuglevel&gt;                   Debug information level of verbosity
+                                             Default: 2
+                                             Allowed: 0 1 2 3 4
+
+ --mode &lt;mode&gt;                               Installation mode
+                                             Default: gtk
+                                             Allowed: gtk xwindow text unattended
+
+ --debugtrace &lt;debugtrace&gt;                   Debug filename
+                                             Default: 
+
+ --installer-language &lt;installer-language&gt;   Language selection
+                                             Default: en
+                                             Allowed: sq ar es_AR az eu pt_BR bg ca hr cs da nl en et fi fr de el he hu id it ja kk ko lv lt no fa pl pt ro ru sr zh_CN sk sl es sv th zh_TW tr tk uk va vi cy
+
+ --errortrace &lt;errortrace&gt;                   Error trace filename
+                                             Default: 
+</code></pre></div>
+
+<p>And for Windows:</p>
+<div class="codehilite"><pre><span></span><code>IDA Professional 9.3
+Usage:
+
+ --help                                      Display the list of valid options
+
+ --version                                   Display product information
+
+ --debuglevel &lt;debuglevel&gt;                   Debug information level of verbosity
+                                             Default: 2
+                                             Allowed: 0 1 2 3 4
+
+ --mode &lt;mode&gt;                               Installation mode
+                                             Default: win32
+                                             Allowed: win32 unattended
+
+ --debugtrace &lt;debugtrace&gt;                   Debug filename
+                                             Default: 
+
+ --installer-language &lt;installer-language&gt;   Language selection
+                                             Default: en
+                                             Allowed: sq ar es_AR az eu pt_BR bg ca hr cs da nl en et fi fr de el he hu id it ja kk ko lv lt no fa pl pt ro ru sr zh_CN sk sl es sv th zh_TW tr tk uk va vi cy
+
+ --errortrace &lt;errortrace&gt;                   Error trace filename
+                                             Default: 
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../getting-started/install-ida.html"><span>Previous</span>IDA Installation</a><a class="pager-next" href="../../getting-started/licensing.html"><span>Next</span>License Activation</a></nav>
+</main>
+<script>var DOCROOT="../../";var PAGE="getting-started/install-ida/ida-installer-commandline-options.html";</script>
+<script src="../../_assets/nav.js"></script>
+</body>
+</html>

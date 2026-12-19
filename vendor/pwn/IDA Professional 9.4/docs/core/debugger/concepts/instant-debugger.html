@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instant debugger · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="instant-debugger">Instant debugger</h1>
+<p>The -r command line switch is used to run the built-in debugger without creating a database in advance. The format of this switch is:</p>
+<div class="codehilite"><pre><span></span><code>  -rdebname{params}:pass@hostname:port+pid
+</code></pre></div>
+
+<p>The explanation of the fields:</p>
+<div class="codehilite"><pre><span></span><code>  debname       Debugger name. Should contain the debugger
+                module name. Examples: win32, linux. This prefix
+                can be shortened or even completely
+                omitted if there is no ambiguity
+  params        Optional parameter for the debugger module
+                The parameters from the appropriate configuration file
+                can be specified here, separated by semicolons.
+  pass          Password for the remote debugger server
+  hostname      Host name or address of the remote debugger server.
+                IPv6 addresses need to be enclosed in [].
+  port          Port number to use to connect to the debugger server
+  pid           PID of the process to attach
+</code></pre></div>
+
+<p>All fields except the first one are optional. Also, the pid field can be specified as '+'. IDA will display the process list to attach. See examples below for typical command lines:</p>
+<div class="codehilite"><pre><span></span><code>  ida -rwin32 file args
+        Run &#39;file&#39; with command line &#39;args&#39; in the local debugger
+        We have to specify the debugger name to avoid ambiguities.
+  ida -rwindbg+450
+        Attach to process 450 on the local machine using the windbg backend
+  ida -rl:hippy@mycom:4567+
+        Connect to the remote linux computer &#39;mycom&#39; at port 4567 using the
+        password &#39;hippy&#39; and display the list of processes running on it.
+        Allow the user to select a process and attach to it.
+  ida -rl@mycom /bin/ls e*
+        Run &#39;/bin/ls&#39; command on the &#39;mycom&#39; computer using the remote
+        debugger server on Linux. Use an empty password and the
+        default port number. Pass &quot;e*&quot; as the parameter to /bin/ls.
+  ida -rl@mycom whobase.idb
+        Run &#39;/usr/bin/who&#39; command on the &#39;mycom&#39; computer using the
+        remote linux debugger server. Use an empty password and the
+        default port number. IDA will extract the name of the
+        executable from the whobase.idb file in the local current
+        directory. If the database does not exist, then this command
+        will fail.
+  ida &quot;-rwindbg{MODE=1}@com:port=\\.\pipe\com_1,baud=115200,pipe,reconnect+&quot;
+        Attach using windbg in kernel mode. The connection string is
+        &quot;com:port=\\.\pipe\com_1,baud=115200,pipe,reconnect&quot;. A mini database
+        will be created on the fly.
+</code></pre></div>
+
+<p>When the -r switch is used, IDA works with the databases in the following way:</p>
+<div class="codehilite"><pre><span></span><code>        - if a database corresponding to the input file exists and
+        the -c switch has not been specified, then IDA will use the
+        database during the debugging session
+
+        - otherwise, a temporary database will be created
+</code></pre></div>
+
+<p>Temporary databases contain only meta-information about the debugged process and not the memory contents. The user can make a <a href="../../../ida-actions/TakeSnapshot.html">memory snapshot</a> any time before the process stops. If IDA detects that a command will cause the process to exit or detach IDA, it will propose to make a snapshot.</p>
+<p>The rest of the command line is passed to the launched process.</p>
+<p>In the case there is no input file (when attaching to an existing process, for example), then the temporary database is created in the standard temporary directory. For Windows, this directory is usually "Local Setting\Temp" in the user profile directory.</p>
+<p>See also <a href="remote-debugging/">How to launch remote debugging</a></p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/debugger/concepts/remote-debugging/bochs-debugger/bochs-debugger-faq.html"><span>Previous</span>Bochs debugger FAQ</a><a class="pager-next" href="../../../core/debugger/concepts/breakpoints.html"><span>Next</span>Breakpoints</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/debugger/concepts/instant-debugger.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

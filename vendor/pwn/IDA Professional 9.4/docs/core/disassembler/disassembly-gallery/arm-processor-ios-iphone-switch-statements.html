@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARM Processor iOS (iPhone): Switch statements · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="arm-processor-ios-iphone-switch-statements">ARM Processor iOS (iPhone): Switch statements</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>__text:00003B48                 STR     R3, [R4,#0xE8]
+__text:00003B4C                 LDR     R3, [R4,#0x38]
+__text:00003B50                 CMP     R3, #0x27       ; switch 40 cases
+__text:00003B54                 LDRLS   PC, [PC,R3,LSL#2] ; switch jump
+__text:00003B58                 B       def_3B54        ; jumptable 00003B54 default case, cases 2-6,8,11,12,15,16,20-22,27,32-38
+__text:00003B58 ; ---------------------------------------------------------------------------
+__text:00003B5C jpt_3B54        DCD loc_3C0C            ; jump table for switch statement
+__text:00003B5C                 DCD loc_3C0C
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD loc_3C1C
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD loc_3C1C
+__text:00003B5C                 DCD loc_3BFC
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD loc_3C24
+__text:00003B5C                 DCD loc_3C2C
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD loc_3C14
+__text:00003B5C                 DCD loc_3C2C
+__text:00003B5C                 DCD loc_3C34
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD loc_3C14
+__text:00003B5C                 DCD loc_3C2C
+__text:00003B5C                 DCD loc_3C2C
+__text:00003B5C                 DCD loc_3C2C
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD loc_3C3C
+__text:00003B5C                 DCD loc_3C34
+__text:00003B5C                 DCD loc_3C34
+__text:00003B5C                 DCD loc_3C34
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD def_3B54
+__text:00003B5C                 DCD loc_3BFC
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/arm-processor-ios-iphone-start.html"><span>Previous</span>ARM Processor iOS (iPhone): Start</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/arm-processor-ios-iphone-cpp-signatures.html"><span>Next</span>ARM Processor iOS (iPhone): C++ signatures</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/arm-processor-ios-iphone-switch-statements.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

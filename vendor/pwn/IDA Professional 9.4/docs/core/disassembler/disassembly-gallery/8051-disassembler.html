@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8051 Disassembler · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="8051-disassembler">8051 Disassembler</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>code:0000019C                 .byte    0
+code:0000019D                 .byte 0xFF ; ÿ
+code:0000019E                 .byte 0xF5 ; õ
+code:0000019F                 .byte 0xFF ; ÿ
+code:000001A0 ; ---------------------------------------------------------------------------
+code:000001A0                 mov     RESERVED00FF, R0 ; RESERVED
+code:000001A2                 mov     RESERVED00FF, R1 ; RESERVED
+code:000001A4                 mov     RESERVED00FF, R2 ; RESERVED
+code:000001A6                 mov     RESERVED00FF, R3 ; RESERVED
+code:000001A8                 mov     RESERVED00FF, R4 ; RESERVED
+code:000001AA                 mov     RESERVED00FF, R5 ; RESERVED
+code:000001AC                 mov     RESERVED00FF, R6 ; RESERVED
+code:000001AE                 mov     RESERVED00FF, R7 ; RESERVED
+code:000001B0                 mov     RESERVED00FF, RAM_0 ; RESERVED
+code:000001B3                 mov     RESERVED00FF, RESERVED00FF ; RESERVED
+code:000001B6                 mov     RESERVED00FF, @R0 ; RESERVED
+code:000001B8                 mov     RESERVED00FF, @R1 ; RESERVED
+code:000001BA                 mov     RESERVED00FF, #0 ; RESERVED
+code:000001BD                 mov     RESERVED00FF, #0xFF ; RESERVED
+code:000001C0                 mov     @R0, #0
+code:000001C2                 mov     @R0, #0xFF
+code:000001C4                 mov     @R0, RAM_0
+code:000001C6                 mov     @R0, RESERVED00FF ; RESERVED
+code:000001C8                 mov     @R0, A
+code:000001C9                 mov     @R1, #0
+code:000001CB                 mov     @R1, #0xFF
+code:000001CD                 mov     @R1, RAM_0
+code:000001CF                 mov     @R1, RESERVED00FF ; RESERVED
+code:000001D1                 mov     @R1, A
+code:000001D2                 mov     C, RAM_20.0
+code:000001D4                 mov     C, P5.7         ; Port 5
+code:000001D6                 mov     RAM_20.0, C
+code:000001D8                 mov     P5.7, C         ; Port 5
+code:000001DA                 mov     DPTR, #0xFF
+code:000001DD                 mov     DPTR, #0xFF00
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/80196-processor.html"><span>Previous</span>80196 Processor</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/analog-devices-218x..html"><span>Next</span>Analog Devices 218x.</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/8051-disassembler.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

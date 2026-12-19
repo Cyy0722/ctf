@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEC V850 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="nec-v850">NEC V850</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:000007A6
+.text:000007A6 -- =============== S U B R O U T I N E =======================================
+.text:000007A6
+.text:000007A6
+.text:000007A6                 .globl _systeminit
+.text:000007A6 _systeminit:                            -- CODE XREF: __start+7C↑p
+.text:000007A6                 prepare {lp}, 0
+.text:000007AA                 mov     0x9F4, r6
+.text:000007B0                 mov     -1, r7
+.text:000007B2                 jarl    __rcopy, lp
+.text:000007B6                 di
+.text:000007BA                 jarl    _CG_ReadResetSource, lp
+.text:000007BE                 jarl    __startend, lp
+.text:000007C2                 jarl    _TMP0_Init, lp
+.text:000007C6                 ei
+.text:000007CA                 dispose 0, {lp}, [lp]
+.text:000007CA -- End of function _systeminit
+.text:000007CA
+.text:000007CE
+.text:000007CE -- =============== S U B R O U T I N E =======================================
+.text:000007CE
+.text:000007CE
+.text:000007CE                 .globl _f1
+.text:000007CE _f1:                                    -- CODE XREF: _complex1+B6↓p
+.text:000007CE                 ld.w    -0x8000[gp], r10
+.text:000007D2                 add     r6, r10
+.text:000007D4                 add     1, r10
+.text:000007D6                 jmp     [lp]
+.text:000007D6 -- End of function _f1
+.text:000007D6
+.text:000007D8
+.text:000007D8 -- =============== S U B R O U T I N E =======================================
+.text:000007D8
+.text:000007D8
+.text:000007D8                 .globl _f2
+.text:000007D8 _f2:                                    -- CODE XREF: _complex1+B0↓p
+.text:000007D8                 ld.w    -0x8000[gp], r10
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/sunplus-unsp.html"><span>Previous</span>SunPlus unSP</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/z180-coff-file-format.html"><span>Next</span>Z180 COFF File Format</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/nec-v850.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

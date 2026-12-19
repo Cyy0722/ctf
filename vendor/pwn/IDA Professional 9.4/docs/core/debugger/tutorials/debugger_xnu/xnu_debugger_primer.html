@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugging the XNU Kernel with IDA Pro · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="debugging-the-xnu-kernel-with-ida-pro">Debugging the XNU Kernel with IDA Pro</h1>
+<p><em>Copyright 2019 Hex-Rays SA</em></p>
+<h2 id="purpose">Purpose <a href="#purpose" id="purpose"></a></h2>
+<p>IDA 7.3 introduces the Remote XNU Debugger. It is designed to communicate with the GDB stub included with popular virtualization tools, namely VMWare Fusion (for OSX) and Corellium (for iOS). The debugger allows you to observe the Darwin kernel as it is running, while at the same time utilising the full power of IDA's analysis capabilities. It works equally well on Mac, Windows, and Linux.</p>
+<p>This writeup is intended to quickly get you familiar with debugger, as well as offer some hints to make the experience as smooth as possible.</p>
+<h2 id="debugging-osx-with-vmware">Debugging OSX with VMWare <a href="#debugging-osx-with-vmware" id="debugging-osx-with-vmware"></a></h2>
+<p>To get started with debugging OSX, we will perform a simple experiment. This is the same experiment outlined in <a href="https://geosn0w.github.io/Debugging-macOS-Kernel-For-Fun">this great writeup by GeoSn0w</a>, but we will be performing the equivalent in IDA - which we hope you'll find is much simpler.</p>
+<p>Begin with the following setup:</p>
+<ol>
+<li>create an OSX virtual machine with <a href="https://www.vmware.com/products/fusion.html">VMWare Fusion</a>. in this example the virtual machine is OSX 10.13.6, but the experiment should work with any recent OSX version.</li>
+<li>
+<p>open Terminal in the VM and enable some basic XNU debugging options:</p>
+<p><code>bash
+$ sudo nvram boot-args="slide=0 debug=0x100 keepsyms=1"</code>
+3.  shut down the VM and add the following line to the <a href="https://vmguru.com/2017/02/how-to-correctly-modify-the-vmx-file-in-vmware-fusion-8-x/">.vmx file</a>:</p>
+<p><code>c
+debugStub.listen.guest64 = "TRUE"</code>
+4.  power on the virtual machine, open Terminal, and run this command:</p>
+<p><code>$ uname -v
+ Darwin Kernel Version 17.7.0 ... root:xnu-4570.71.17~1/RELEASE_X86_64</code></p>
+<p>Let's use IDA to modify this version string.</p>
+</li>
+</ol>
+<p>Launch IDA, and when prompted with the window <strong>IDA: Quick start</strong>, choose <strong>Go</strong> to start with an empty database. Then go to menu <strong>Debugger&gt;Attach&gt;Remote XNU Debugger</strong> and set the following options:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_setup.png" /></p>
+<p>Click OK, then select <strong>\<attach to the process started on target></strong>, and wait for IDA to attach. This step might take a few seconds (later we'll discuss how to speed things up). Once attached, the target is usually suspended in machine_idle:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_idle.png" /></p>
+<p>IDA should have printed the message <strong>FFFFFF8000200000: process kernel has started</strong>, meaning it successfully detected the kernel image in memory. Now let's find the version string. Conveniently, the string appears in the kernel's symbol table, so we can simply use shortcut <strong>G</strong> and enter the name <strong>_version</strong> to jump right to it:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_version.png" /></p>
+<p>Use IDAPython to overwrite the bytes at this address:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">idaapi</span><span class="o">.</span><span class="n">dbg_write_memory</span><span class="p">(</span><span class="mh">0xFFFFFF8000AF6A00</span><span class="p">,</span> <span class="s2">&quot;IDAPRO&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Resume the process and allow the VM to run freely. Go back to Terminal in the VM and run the same command as before:</p>
+<div class="codehilite"><pre><span></span><code>$ uname -v
+IDAPRO Kernel Version 17.7.0 ... root:xnu-4570.71.17~1/RELEASE_X86_64
+</code></pre></div>
+
+<p>The output should look almost the same, except <strong>Darwin</strong> has been replaced with <strong>IDAPRO</strong>. So, we have modified kernel memory without breaking anything! You can continue to explore memory, set breakpoints, pause and resume the OS as you desire.</p>
+<h2 id="using-the-kdk">Using the KDK <a href="#using-the-kdk" id="using-the-kdk"></a></h2>
+<p>If you have installed a <a href="https://developer.apple.com/download/more/?q=Kernel%20Debug%20Kit">Kernel Development Kit</a> from Apple, you can set <strong>KDK_PATH</strong> in dbg_xnu.cfg to enable DWARF debugging:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">KDK_PATH</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;/Library/Developer/KDKs/KDK_10.13.6_17G4015.kdk&quot;</span><span class="p">;</span>
+</code></pre></div>
+
+<p>Even if there is no KDK available for your OSX version, you can still utilise the KDK_PATH option in IDA to speed up debugging. For example, in the experiment above we could have done the following:</p>
+<ol>
+<li>
+<p>make your own KDK directory:</p>
+<p><code>bash
+$ mkdir ~/MyKDK</code>
+2.  copy the kernelcache from your VM:</p>
+<p><code>bash
+$ scp user@vm:/System/Library/PrelinkedKernels/prelinkedkernel ~/MyKDK</code>
+3.  decompress the kernelcache:</p>
+<p><code>bash
+$ kextcache -c ~/MyKDK/prelinkedkernel -uncompressed</code>
+4.  set KDK_PATH in dbg_xnu.cfg:</p>
+<p><code>c
+KDK_PATH = "~/MyKDK";</code></p>
+</li>
+</ol>
+<p>Now whenever IDA needs to extract information from the kernel or kexts, it will parse the kernelcache file on disk instead of parsing the images in memory. This should be noticeably faster.</p>
+<h2 id="debugging-a-development-kernel">Debugging a Development Kernel <a href="#debugging-a-development-kernel" id="debugging-a-development-kernel"></a></h2>
+<p>Our next goal is to use the KDK to create a rich database that can be used to debug XNU in greater detail. In this example we will debug the development kernel included in the Apple KDK. Let's open this file in IDA:</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">KDK</span><span class="o">=</span>/Library/Developer/KDKs/KDK_10.13.6_17G4015.kdk
+$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">KERNELS</span><span class="o">=</span><span class="nv">$KDK</span>/System/Library/Kernels
+$<span class="w"> </span>ida<span class="w"> </span>-okernel.i64<span class="w"> </span><span class="nv">$KERNELS</span>/kernel.development
+</code></pre></div>
+
+<p>Wait for IDA to load the DWARF info and complete the autoanalysis. This may take a few minutes, but we only need to do it once.</p>
+<p>While we wait, we can prepare the virtual machine to use the development kernel instead of the release kernel that is shipped with OSX (Note: System Integrity Protection must now be disabled in the VM). Open Terminal in the VM and run the following commands:</p>
+<ol>
+<li>
+<p>copy the development kernel from the KDK:</p>
+<p><code>bash
+$ sudo scp user@host:"\$KERNELS/kernel.development" /System/Library/Kernels/</code>
+2.  reconstruct the kernelcache:</p>
+<p><code>bash
+$ sudo kextcache -i /</code>
+3.  reboot:</p>
+<p><code>bash
+$ sudo shutdown -r now</code>
+4.  after rebooting, check that the development kernel was properly installed:</p>
+<p><code>$ uname -v
+ ... root:xnu-4570.71.17~1/DEVELOPMENT_X86_64</code></p>
+</li>
+</ol>
+<p>The VM is now ready for debugging.</p>
+<h3 id="ida-configuration">IDA Configuration</h3>
+<p>Return to IDA and use <strong>Debugger&gt;Select debugger</strong> to select <strong>Remote XNU Debugger</strong>. Then open <strong>Debugger&gt;Process options</strong> and set the following fields:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_options2.png" /></p>
+<p>Now go to <strong>Debugger&gt;Debugger options&gt;Set specific options</strong> and make sure the <strong>KDK path</strong> field is set:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_specific.png" /></p>
+<p>You can ignore the other options for now, and press OK.</p>
+<h3 id="assembly-level-debugging-dwarf">Assembly-Level Debugging + DWARF</h3>
+<p>IDA supports source-level debugging for the XNU Kernel. However for demonstration purposes we will focus on assembly-level debugging, while taking advantage of source-level DWARF information like local variables. This is a bit more stable, and is still quite useful.</p>
+<p>Before attaching the debugger, open <strong>Options&gt;Source paths...</strong> and un-check the checkbox:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_srcpaths.png" /></p>
+<p>Then click <strong>Apply</strong>. This will prevent IDA from complaining when it can't find a source file.</p>
+<p>Finally, select <strong>Debugger&gt;Attach to process&gt;attach to the process started on target</strong>. After attaching, jump to function <strong>dofileread</strong>, and use <strong>F2</strong> to set a breakpoint. Resume the debugger and wait for the breakpoint to be hit (typically it will be hit right away, if not try simply running a terminal command in the guest). Once XNU hits our breakpoint, open <strong>Debugger&gt;Debugger windows&gt;Locals:</strong></p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_dofileread.png" /></p>
+<p>We can now perform detailed instruction-level debugging with the assistance of DWARF. You can continue to single step, set breakpoints, and inspect or modify local variables just like any other IDA debugger.</p>
+<h2 id="kext-debugging">KEXT Debugging <a href="#kext-debugging" id="kext-debugging"></a></h2>
+<p>IDA also supports debugging kext binaries. To demonstrate this, we will debug <strong>IONetworkingFamily</strong>, a submodule of IOKit that is typically shipped with the KDK. Begin by opening the binary in IDA:</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">KEXTS</span><span class="o">=</span><span class="nv">$KDK</span>/System/Library/Extensions
+$<span class="w"> </span>ida<span class="w"> </span>-onet.i64<span class="w"> </span><span class="nv">$KEXTS</span>/IONetworkingFamily.kext/Contents/MacOS/IONetworkingFamily
+</code></pre></div>
+
+<p>Select <strong>Remote XNU Debugger</strong> from the debugger menu. Then in <strong>Debugger&gt;Process options</strong>, set:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_options3.png" /></p>
+<p>Note that we provide the bundle ID of the kext (com.apple.iokit.IONetworkingFamily) as the <strong>Input file</strong> field. This allows the debugger to easily identify the target kext at runtime.</p>
+<p>Also note that loading all kexts in kernel memory can be a slow operation, which is why it is disabled by default. Open <strong>Debugger&gt;Debugger options&gt;Set specific options</strong> and ensure the <strong>KDK path</strong> field is set, then set the <strong>KEXT Debugging</strong> option to <strong>KDK only</strong>:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_kexts.png" /></p>
+<p>This tells the debugger to only load kexts that are present in the KDK. Since the KDK binaries are on the local filesystem, IDA can parse the kexts in a negligible amount of time - which is ideal since we're really only interested in IONetworkingFamily.</p>
+<p>Now power on your VM and allow it to boot up. Once it is running idle, attach the debugger. Immediately IDA should detect the kernel and all relevant kexts in memory, including IONetworkingFamily:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_idle3.png" /></p>
+<p>Double-click to bring up the debug names for this module, and search for <strong>IONetworkInterface::if_ioctl</strong>:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_ionames.png" /></p>
+<p>Now set a breakpoint at this function and resume the OS. Typically the breakpoint will be hit right away, but if it isn't try performing an action that requires a network interface (for instance, performing a google search). Once execution breaks in the kext we can use the database to debug it in detail:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_ioctl.png" /></p>
+<h2 id="debugging-a-prelinked-kernelcache">Debugging a Prelinked Kernelcache <a href="#debugging-a-prelinked-kernelcache" id="debugging-a-prelinked-kernelcache"></a></h2>
+<p>For simplicity, all of the examples up until now have dealt with a subset of the kernel, but it is also possible to load a complete prelinked kernelcache in IDA and debug it. Naturally, we have some suggestions for this.</p>
+<h3 id="extending-the-kdk">Extending the KDK</h3>
+<p>If you're interested in debugging the entire prelinked kernel, the biggest concern is speed. IDA must create a detailed and accurate depiction of kernel memory, which could contain hundreds of kext modules. If we're not careful, this can be slow.</p>
+<p>Fortunately there is an easy solution. Try the following:</p>
+<ol>
+<li>
+<p>create a writable copy of Apple's KDK:</p>
+<p><code>bash
+$ cp -r /Library/Developer/KDKs/KDK_10.13.6_17G4015.kdk ~/MyKDK</code>
+2.  copy the kernelcache from your VM to the new KDK:</p>
+<p><code>bash
+$ scp user@vm:/System/Library/PrelinkedKernels/prelinkedkernel ~/MyKDK</code>
+3.  decompress the kernelcache:</p>
+<p><code>bash
+$ kextcache -c ~/MyKDK/prelinkedkernel -uncompressed</code></p>
+</li>
+</ol>
+<p>Now IDA can use both the KDK and the kernelcache to extract debugging information for almost any kext at runtime. This should be fast.</p>
+<h3 id="loading-the-kernelcache">Loading the Kernelcache</h3>
+<p>When loading a kernelcache, IDA now offers more load options:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_kcache.png" /></p>
+<p>In this example we want to load everything, so choose the <strong>kernel + all kexts</strong> option and wait for IDA to load all the subfiles and finish the autoanalysis. This will take a while but there's no way around it, it's a lot of code.</p>
+<p><strong>IMPORTANT NOTE:</strong> Try to avoid saving the IDA database file in the KDK directory. It is important to keep irrelevant files out of the KDK since they might slow down IDA's KDK parsing algorithm.</p>
+<p>Now we might want to improve the static analysis by loading DWARF info from the KDK. In IDA 7.3 the dwarf plugin supports batch-loading all DWARF info from a KDK into a kernelcache database. Currently this feature must be invoked manually, so we have provided <a href="https://www.hex-rays.com/products/ida/support/tutorials/kdk_utils.py">this script</a> to make it easier.</p>
+<p>Copy kdk_utils.py to the plugins directory of your IDA installation. This plugin will create a new menu <strong>Edit&gt;Other&gt;KDK utils</strong>, with two new menu actions:</p>
+<ul>
+<li><strong>Load KDK:</strong> This action will automatically detect all matching DWARF files in a given KDK, then apply the DWARF info to the subfiles in the database (including the kernel itself).</li>
+<li><strong>Load DWARF for a prelinked KEXT:</strong> This action is useful if you have DWARF info for a prelinked kext that is not included in Apple's KDK. For a given DWARF file, the action will find a matching kext in the database and apply the DWARF info to this subfile.</li>
+</ul>
+<p>Try opening <strong>Edit&gt;Other&gt;KDK utils&gt;Load KDK</strong> and provide the KDK path:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_kdk_utils.png" /></p>
+<p>Wait for IDA to scan the KDK for matching DWARF files and load them. This operation can also take a while, but it's worth it for all the extra structures, prototypes, and names that are added to the database. In the end we have a very detailed database that we are ready to use for debugging.</p>
+<p>Now open <strong>Debugger&gt;Process options</strong> and set the following options:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_options2.png" /></p>
+<p>Then open <strong>Debugger&gt;Debugger options&gt;Set specific options</strong> and set the following fields:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_specific2.png" /></p>
+<p>Note that we set the <strong>KEXT Debugging</strong> option to <strong>all</strong>. This tells the debugger to detect every kext that has been loaded into memory and add it to the Modules list, including any non-prelinked kexts (there are likely only a handful of them, so it doesn't hurt).</p>
+<p>Finally, power on the VM and attach to it with <strong>Debugger&gt;Attach to process&gt;attach to the process started on target</strong>. IDA should be able to quickly generate modules for the kernel and all loaded kexts:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_all.png" /></p>
+<p>You are now free to explore the entire running kernel! Try performing any of the previous demos in this writeup. They should work about the same, but now they are all possible with one single database.</p>
+<h3 id="kernel-aslr-rebasing">Kernel ASLR + Rebasing</h3>
+<p>It is worth noting that rebasing has been heavily improved in IDA 7.3. Even large databases like the one we just created can now be rebased in just a few seconds. Previous IDA versions would take quite a bit longer. Thus, IDA should be able to quickly handle kernel ASLR, even when working with prelinked kernelcaches.</p>
+<h2 id="debugging-the-osx-kernel-entry-point">Debugging the OSX Kernel Entry Point <a href="#debugging-the-osx-kernel-entry-point" id="debugging-the-osx-kernel-entry-point"></a></h2>
+<p>In this example we demonstrate how to gain control of the OS as early as possible. This task requires very specific steps, and we document them here. Before we begin, we must make an important note about a limitation in VMWare's GDB stub.</p>
+<h3 id="physical-memory">Physical Memory</h3>
+<p>Currently VMWare's 64-bit GDB stub does not allow us to debug the kernel entry point in physical memory. According to VMWare's support team, the correct approach is to use the 32-bit stub to debug the first few instructions of the kernel, then switch to a separate debugger connected to the 64-bit stub once the kernel switches to 64-bit addressing.</p>
+<p>Since IDA's XNU debugger does not support 32-bit debugging, this approach is not really feasible (and it's not very practical anyway).</p>
+<h3 id="workaround">Workaround</h3>
+<p>Rather than add support for the 32-bit stub just to handle a few instructions, the official approach in IDA is to break at the first function executed in virtual memory (<strong>i386_init</strong>). This allows us to gain control of the OS while it is still in the early stages of initialization, which should be enough for most use cases.</p>
+<p>Here's how you can do it:</p>
+<ol>
+<li>
+<p>Disable ALSR for the kernel. Open Terminal in the VM and run the following command:</p>
+<p><code>bash
+sudo nvram boot-args="slide=0"</code></p>
+<p>Then power off the VM.
+2.  Add this line to the .vmx file:</p>
+<p><code>c
+debugStub.hideBreakpoints = "TRUE"</code></p>
+<p>This ensures that hardware breakpoints are enabled in the GDB stub. For most versions of VMWare, TRUE is the default value, but it's better to be safe.
+3.  Also add this line to the .vmx file:</p>
+<p><code>c
+monitor.debugOnStartGuest64 = "TRUE"</code></p>
+<p>This will tell VMWare to suspend the OS before it boots.
+4. Power on the VM. It will remain suspended until we attach the debugger.
+5.  Load a kernel binary in IDA, and set the following XNU debugger options:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_entry_options.png" /></p>
+<p>Note that we un-checked the <strong>Debug UEFI</strong> option. This option is explained in detail in the <a href="xnu_debugger_primer.html#uefi-debugging">UEFI Debugging</a> section, but for now just ensure it is disabled. This will prevent IDA from doing any unnecessary work.
+6.  Attach the debugger. The VM will be suspended in the firmware before the boot sequence has begun:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_entry_attach.png" />
+7.  Now jump to the function <strong>_i386_init</strong> and set a hardware breakpoint at this location:</p>
+<p><code>python
+idaapi.add_bpt(here(), 1, BPT_EXEC)</code></p>
+<p>We must use a hardware breakpoint because the kernel has not been loaded and the address is not yet valid. This is why steps 1 and 2 were important. It ensures the stub can set a breakpoint at a deterministic address, without trying to write to memory.
+8.  Resume the OS, and wait for our breakpoint to be hit:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_i386_init.png" /></p>
+<p>IDA should detect that execution has reached the kernel and load the kernel module on-the-fly. You can now continue to debug the kernel normally.</p>
+</li>
+</ol>
+<h2 id="uefi-debugging">UEFI Debugging <a href="#uefi-debugging" id="uefi-debugging"></a></h2>
+<p>It is possible to debug the EFI firmware of a VMWare Fusion guest. This gives us the unique opportunity to debug the OSX bootloader. Here's how it can be easily done in IDA:</p>
+<p>First copy the bootloader executable from your VM:</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>scp<span class="w"> </span>user@vm:/System/Library/CoreServices/boot.efi<span class="w"> </span>.
+</code></pre></div>
+
+<p>Now shut down the VM and add this line to the .vmx file:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">monitor</span><span class="p">.</span><span class="n">debugOnStartGuest64</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;TRUE&quot;</span>
+</code></pre></div>
+
+<p>Load the boot.efi binary in IDA, open <strong>Debugger&gt;Debugger options</strong>, check <strong>Suspend on library load/unload</strong>, and set <strong>Event condition</strong> to:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">get_event_id</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">LIB_LOADED</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">get_event_module_name</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">&quot;boot&quot;</span>
+</code></pre></div>
+
+<p>This will suspend the OS just before the bootloader entry point is invoked. <strong>Note:</strong> For some older versions of OSX, the bootloader will be named "boot.sys". You can check the name under the <strong>.debug</strong> section of the executable.</p>
+<p>Now select <strong>Remote XNU Debugger</strong> from the Debugger menu, and set the following fields in <strong>Debugger&gt;Process options</strong>:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_options.png" /></p>
+<p>We're now ready to start debugging the bootloader. Power on the VM (note that the VM is unresponsive since it is suspended), and attach to it with <strong>Debugger&gt;Attach to process</strong>. After attaching IDA will try to detect the <strong>EFI_BOOT_SERVICES</strong> table. You should see the debugger print something like this to the console:</p>
+<div class="codehilite"><pre><span></span><code>7FFD7430: EFI_BOOT_SERVICES
+</code></pre></div>
+
+<p>Now resume the process. You should see many UEFI drivers being loaded, until eventually boot.efi is loaded and IDA suspends the process:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_boot.png" /></p>
+<p>At this point, the bootloader entry point function is about to be invoked. Jump to <strong>_ModuleEntryPoint</strong> in boot.efi and press F4. We can now step through boot.efi:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_boot_entry.png" /></p>
+<h3 id="getmemorymap">GetMemoryMap</h3>
+<p>To facilitate UEFI debugging, IDA provides an IDC helper function: <strong>xnu_get_efi_memory_map</strong>. This function will invoke <strong>EFI_BOOT_SERVICES.GetMemoryMap</strong> in the guest OS and return an array of <strong>EFI_MEMORY_DESCRIPTOR</strong> objects:</p>
+<div class="codehilite"><pre><span></span><code>IDC&gt;extern map;
+IDC&gt;map = xnu_get_efi_memory_map();
+IDC&gt;map.size
+     35.       23h          43o
+IDC&gt;map[4]
+object
+    Attribute: 0xFi64
+    NumberOfPages: 0x30B6i64
+    PhysicalStart: 0x200000i64
+    Type: &quot;EfiLoaderData&quot;
+    VirtualStart: 0x0i64
+IDC&gt;map[27]
+object
+    Attribute: 0x800000000000000Fi64
+    NumberOfPages: 0x20i64
+    PhysicalStart: 0x7FF09000i64
+    Type: &quot;EfiRuntimeServicesCode&quot;
+    VirtualStart: 0x0i64
+</code></pre></div>
+
+<p>This function can be invoked at any point during firmware debugging.</p>
+<h2 id="uefi-debugging-dwarf">UEFI Debugging + DWARF <a href="#uefi-debugging-dwarf" id="uefi-debugging-dwarf"></a></h2>
+<p>If you build your own EFI apps or drivers on OSX, you can use IDA to debug the source code.</p>
+<p>In this example we will debug a sample EFI application. On OSX the convention is to build EFI apps in the Mach-O format, then convert the file to PE .efi with the <strong>mtoc</strong> utility. In this example, assume we have an EFI build on our OSX virtual machine that contains the following files in the \~/TestApp directory:</p>
+<ul>
+<li><strong>TestApp.efi</strong> - the EFI application that will be run</li>
+<li><strong>TestApp.dll</strong> - the original Mach-O binary</li>
+<li><strong>TestApp.dll.dSYM</strong> - DWARF info for the app</li>
+<li><strong>TestApp.c</strong> - source code for the app</li>
+</ul>
+<p>Here's how we can debug this application in IDA:</p>
+<ol>
+<li>
+<p>On your host machine, create a directory that will mirror the directory on the VM:</p>
+<p><code>bash
+mkdir ~/TestApp</code>
+2.  Copy the efi, macho, dSYM, and c files from your VM:</p>
+<p><code>scp -r vmuser@vm:TestApp/TestApp.* ~/TestApp</code>
+3.  Open the TestApp.efi binary in IDA, and wait for IDA to analyze it.</p>
+<p>Note that you can improve the disassembly by loading the DWARF file from TestApp.dll.dSYM. You can do this with <strong>Edit&gt;Plugins&gt;Load DWARF file</strong>, or you can load it programatically from IDAPython:</p>
+<p><code>python
+path = "~/TestApp/TestApp.dll.dSYM/Contents/Resources/DWARF/TestApp.dll"
+node = idaapi.netnode()
+node.create("$ dwarf_params")
+node.supset(1, os.path.expanduser(path))
+idaapi.load_and_run_plugin("dwarf", 3)</code>
+4.  Select <strong>Remote XNU Debugger</strong> from the debugger menu, and set the following fields in <strong>Debugger&gt;Process options</strong>:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_testapp_options.png" />
+5.  In <strong>Debugger&gt;Debugger options</strong>, enable <strong>Suspend on library load/unload</strong> and set the <strong>Event condition</strong> field to:</p>
+<p><code>c
+get_event_id() == LIB_LOADED &amp;&amp; get_event_module_name() == "TestApp"</code>
+6.  In <strong>Debugger&gt;Debugger options&gt;Set specific options</strong>, set the following fields:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_testapp_specific.png" /></p>
+<p>Note that we must enable the <strong>Debug UEFI</strong> option, and set the <strong>UEFI symbols</strong> option so the debugger can find DWARF info for the EFI app at runtime.
+7.  If the usernames on the host and VM are different, we will need a source path mapping:</p>
+<p><code>python
+idaapi.add_path_mapping("/Users/vmuser/TestApp", "/Users/hostuser/TestApp")</code>
+8. Reboot the VM and enter the EFI Shell
+9.  Attach the debugger. After attaching IDA will detect the firmware images that have already been loaded:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_testapp_attach.png" />
+10. Resume the OS and launch TestApp from the EFI Shell prompt:</p>
+<p><code>Shell&gt;fs1:\Users\vmuser\TestApp\TestApp.efi</code></p>
+<p>At this point IDA will detect that the target app has been loaded, and suspend the process just before the entry point of TestApp.efi (because of step 5).
+11. Now we can set a breakpoint somewhere in TestApp.efi and resume the OS. The debugger will be able to load source file and local variable information from TestApp.dll.dSYM:</p>
+<p><img alt="" src="../../../../gitbook/assets/vmware_testapp_debug.png" /></p>
+<p><strong>IMPORTANT NOTE</strong>: You must wait until TestApp has been loaded into memory before setting any breakpoints. If you add a breakpoint in the database before attaching the debugger, IDA might not set the breakpoint at the correct address. This is a limitation in IDA that we must work around for now.</p>
+</li>
+</ol>
+<h2 id="debugging-ios-with-corellium">Debugging iOS with Corellium <a href="#debugging-ios-with-corellium" id="debugging-ios-with-corellium"></a></h2>
+<p>IDA can also debug the iOS kernel, provided you have access to a virtual iOS device from <a href="https://corellium.com/">Corellium</a>.</p>
+<p>To get started with debugging iOS, we will perform a simple experiment to patch kernel memory. The device used in this example is a virtual iPhone XS with iOS 12.1.4, but it should work with any model or iOS version that Corellium supports. Begin by powering on your device and allow it to boot up. In the Corellium UI, look for the line labeled <strong>SSH</strong> under <strong>Advanced options</strong>:</p>
+<p><img alt="" src="../../../../gitbook/assets/corellium_ssh.png" /></p>
+<p>Ensure you can connect to the device by running this command over ssh:</p>
+<div class="codehilite"><pre><span></span><code>$ ssh root@10.11.1.3 uname -v
+Darwin Kernel Version 18.2.0 ... root:xnu-4903.242.2~1/RELEASE_ARM64_T8020
+</code></pre></div>
+
+<p>We will use IDA to patch this version string.</p>
+<p>Now launch IDA, and when prompted with the window <strong>IDA: Quick start</strong>, choose <strong>Go</strong> to start with an empty database and open <strong>Debugger&gt;Attach&gt;Remote XNU Debugger</strong>. In the Corellium UI, find the hostname:port used by the kernel GDB stub. It should be specified in the line labeled <strong>kernel gdb</strong>:</p>
+<p><img alt="" src="../../../../gitbook/assets/corellium_oneline.png" /></p>
+<p>And set the <strong>Hostname</strong> and <strong>Port</strong> fields in IDA's application setup window:</p>
+<p><img alt="" src="../../../../gitbook/assets/corellium_options.png" /></p>
+<p>Now click on <strong>Debug options&gt;Set specific options</strong>, and for the <strong>Configuration</strong> dropdown menu, be sure to select <strong>Corellium-ARM64</strong>:</p>
+<p><img alt="" src="../../../../gitbook/assets/corellium_cfg.png" /></p>
+<p>You can ignore the other config options for now, and click OK.</p>
+<p>Click OK again, and wait for IDA to establish a connection to Corellium's GDB stub (this may take a few seconds). Then select <strong>\<attach to the process started on target></strong> and wait for IDA to attach. This might take several seconds (we will address this later), but for now simply wait for IDA to perform the initial setup.</p>
+<p>If IDA could detect the kernel, it should appear in the Modules list:</p>
+<p><img alt="" src="../../../../gitbook/assets/corellium_attach.png" /></p>
+<p>and the kernel version will be printed to the console:</p>
+<div class="codehilite"><pre><span></span><code>FFFFFFF007029FD7: detected Darwin Kernel Version 18.2.0 ...
+</code></pre></div>
+
+<p>Navigate to this address and use IDAPython to overwrite the string:</p>
+<p><img alt="" src="../../../../gitbook/assets/corellium_version.png" /></p>
+<div class="codehilite"><pre><span></span><code><span class="n">idaapi</span><span class="o">.</span><span class="n">dbg_write_memory</span><span class="p">(</span><span class="mh">0xFFFFFFF007029FD7</span><span class="p">,</span> <span class="s2">&quot;IDAPRO&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Resume the OS, and try running the same command as before:</p>
+<div class="codehilite"><pre><span></span><code>$ ssh root@10.11.1.3 uname -v
+IDAPRO Kernel Version 18.2.0 ... root:xnu-4903.242.2~1/RELEASE_ARM64_T8020
+</code></pre></div>
+
+<p>If we could successfully write to kernel memory, <strong>IDAPRO</strong> should appear in the output.</p>
+<h2 id="creating-a-kdk-for-ios">Creating a KDK for iOS <a href="#creating-a-kdk-for-ios" id="creating-a-kdk-for-ios"></a></h2>
+<p>Typically a Kernel Development Kit is not available for iOS devices, but we can still utilise the KDK_PATH option in IDA to achieve faster debugging. In the example above, the initial attach can be slow because IDA must parse the kernel image in memory (which can be especially slow if the kernel has a symbol table).</p>
+<p>Here's how you can speed things up:</p>
+<ol>
+<li>
+<p>create the KDK directory:</p>
+<p><code>bash
+$ mkdir ~/iPhoneKDK</code>
+2.  copy the kernelcache from the virtual device:</p>
+<p><code>bash
+$ scp root@ip:/System/Library/Caches/com.apple.kernelcaches/kernelcache /tmp</code>
+3.  uncompress the kernelcache with <a href="https://github.com/malus-security/iExtractor/tree/master/tools/lzssdec">lzssdec</a>:</p>
+<p><code>bash
+$ lzssdec -o OFF &lt; /tmp/kernelcache &gt; ~/iPhoneKDK/kernelcache</code>
+4.  set KDK_PATH in dbg_xnu.cfg:</p>
+<p><code>c
+KDK_PATH = "~/iPhoneKDK";</code></p>
+</li>
+</ol>
+<p>Now whenever the debugger must extract information from the kernel, it will parse the local file on disk. This should be noticeably faster, especially if the device is hosted by Corellium's web service.</p>
+<h2 id="debugging-the-ios-kernel-entry-point">Debugging the iOS Kernel Entry Point <a href="#debugging-the-ios-kernel-entry-point" id="debugging-the-ios-kernel-entry-point"></a></h2>
+<p>Corellium allows us to debug the first few instructions of kernel initialization. This can be very useful if we want to gain control of the OS as early as possible. In the Corellium UI, power on your device with the <strong>Start device paused</strong> option:</p>
+<p><img alt="" src="../../../../gitbook/assets/corellium_power.png" /></p>
+<p>Now start IDA with an empty database and attach to the suspended VM:</p>
+<p><img alt="" src="../../../../gitbook/assets/corellium_entry.png" /></p>
+<p>From the XNU source, this is likely the <strong>_start</strong> symbol in osfmk/arm64/start.s, which simply branches to <strong>start_first_cpu</strong>. After stepping over this branch:</p>
+<p><img alt="" src="../../../../gitbook/assets/corellium_first_cpu.png" /></p>
+<p>Press shortcut <strong>P</strong> to analyze <strong>start_first_cpu</strong>. This is where the kernel performs its initial setup (note that the value in X0 is a pointer to the boot_args structure). This function is interesting because it is responsible for switching the kernel to 64-bit virtual addressing. Typically the switch happens when this function sets X30 to a virtual address, then performs a <strong>RET</strong>:</p>
+<p><img alt="" src="../../../../gitbook/assets/corellium_ret.png" /></p>
+<p>Use F4 to run to this RET instruction. In this example X30 will now point to virtual address <strong>0xFFFFFFF007B84474</strong>. After single stepping once more, we end up in <strong>arm_init</strong> in virtual memory:</p>
+<p><img alt="" src="../../../../gitbook/assets/corellium_arm_init.png" /></p>
+<p>After this single step, IDA detected that execution reached the kernel's virtual address space and automatically initialized the debugging environment. In this case a message will be printed to the console:</p>
+<div class="codehilite"><pre><span></span><code>FFFFFFF007004000: process kernel has started
+</code></pre></div>
+
+<p>This signifies that IDA successfully detected the kernel base and created a new module in the Modules list. If the kernel has a symbol table, debug names will be available. Also note that PC now points inside the segment <strong>__TEXT_EXEC:__text</strong> instead of <strong>MEMORY</strong>, because the debugger parsed the kernel's load commands to generate proper debug segments.</p>
+<p>Now that we know the address of <strong>arm_init</strong>, we can streamline this task:</p>
+<ol>
+<li>power on the device with <strong>Start device paused</strong></li>
+<li>attach to the paused VM</li>
+<li>
+<p>set a hardware breakpoint at <strong>arm_init</strong>:</p>
+<p><code>python
+idaapi.add_bpt(0xFFFFFFF007B84474, 1, BPT_EXEC)</code>
+4. resume, and wait for the breakpoint to be hit</p>
+</li>
+</ol>
+<p>This gives us a quick way to break at the first instruction executed in virtual memory. You can continue debugging iOS as normal.</p>
+<h2 id="known-issues-and-limitations">Known Issues and Limitations <a href="#known-issues-and-limitations" id="known-issues-and-limitations"></a></h2>
+<p>Here is a list of known shortcomings in the XNU Debugger. Eventually we will address all of them, but it is unlikely we will resolve all of them by the next release. If any of the following topics are important to you, please let us know by sending an email to support@hex-rays.com. Issues with vocal support from our users are automatically prioritised.</p>
+<h3 id="iboot-debugging">iBoot debugging</h3>
+<p>Debugging the iOS firmware/bootloader is not yet supported. An On-Premise Corellium box is required for this functionality, so we will only implement it if there is significant demand.</p>
+<h3 id="32-bit-xnu">32-bit XNU</h3>
+<p>The XNU Debugger does not support debugging 32-bit XNU. Since pure 32-bit OSes are quite outdated it is unlikely we will support them unless there is exceptional demand.</p>
+<h3 id="kdp">KDP</h3>
+<p>The XNU Debugger relies on the Remote GDB Protocol, and currently Apple's Kernel Debugging Protocol (KDP) is not supported. It is possible to add KDP support to IDA in the future.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/tutorials/debugger_windows_local/debugger_windows_local.html"><span>Previous</span>Debugging a Windows executable locally and remotely</a><a class="pager-next" href="../../../../core/debugger/tutorials/remote_debugging/remote-debugging-with-ida-pro.html"><span>Next</span>Remote debugging with IDA Pro</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/tutorials/debugger_xnu/xnu_debugger_primer.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

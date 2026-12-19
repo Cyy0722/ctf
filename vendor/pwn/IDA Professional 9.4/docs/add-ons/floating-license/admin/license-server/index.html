@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>License Server Administration · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="license-server-administration">License Server Administration</h1>
+<h2 id="introduction">Introduction</h2>
+<div class="hint hint-success"><p>With the <strong>IDA 9.3</strong> release, we introduced several enhancements to the license server, including:</p>
+<ul>
+<li><a href="./#json-configuration"><strong>JSON Configuration</strong></a>: A single configuration file for all server settings</li>
+<li><a href="./#access-control-lists-acl"><strong>Access Control Lists</strong></a>: Fine-grained control over who can borrow licenses</li>
+<li><a href="./#access-logging"><strong>Access Logging</strong></a>: HTTP-style logging of all license operations</li>
+<li><a href="./#lsadm-command-line-tool"><strong>Enhanced lsadm</strong></a>: Improved output formatting and JSON export</li>
+</ul>
+<p>Check how to <a href="./#upgrading-the-server">upgrade the server</a> to benefit from the improvements.</p></div>
+<p>This manual describes the installation, management, and interaction with a Hex-Rays License Server deployment. It is primarily intended for administrators, and will focus on the setup and management of the Hex-Rays License Server.</p>
+<div class="hint hint-info"><p>Refer to the <a href="license-server-checklist.html">License Server Installation Checklist</a> for a concise set of steps to follow.</p></div>
+<p>While we will (at least superficially) make use of the command-line client used to access/manage the server, this manual will not offer a detailed explanation of its usage, although there is a dedicated section for <a href="./#lsadm-command-line-tool">essential lsadm commands</a></p>
+<h2 id="installing-the-hex-rays-license-server">Installing the Hex-Rays License Server</h2>
+<p>The first step is to install the Hex-Rays License Server, which is the central component of the deployment.</p>
+<h3 id="prerequisites">Prerequisites</h3>
+<p>After your purchase of a Hex-Rays product with floating licenses, go to the <a href="https://my.hex-rays.com/dashboard/download-center/downloads">customer portal</a>, where you will find:</p>
+<ul>
+<li>an installer for the Hex-Rays License Server</li>
+<li>the installer for the product you have purchased</li>
+<li>a <code>license_server_&lt;LID&gt;.hexlic</code> (where \<LID> is your license ID) and the certificate bundle will be available after License Server activation, under <a href="https://my.hex-rays.com/dashboard/licenses">Licenses</a> tab</li>
+</ul>
+<div class="hint hint-info"><p>The certificate bundle contains two files <code>hexlicsrv.crt</code> and <code>hexlicsrv.key</code> that will be used for the TLS encryption between the clients and the license server. You should not try to create them yourself.</p></div>
+<p>All those will be necessary, so please go ahead and download them.</p>
+<p>You will also need <code>root</code> access on the host where you will be installing the server.</p>
+<h3 id="installation">Installation</h3>
+<p>This chapter explains how to install the Hex-Rays License Server.</p>
+<div class="hint hint-info"><p>To ensure proper functionality, we recommend that the <strong>License Server version match the IDA Pro version</strong> and that both are updated to the latest version. The 9.3 License Server has backward compatibility with the 9.2 IDA Pro version (client). However, the reverse is not supported. Ensure that the License Server version is equal to or higher than the client version to maintain compatibility. For the latest installers, visit the <a href="https://my.hex-rays.com/dashboard/download-center">Download Center</a> in My Hex-Rays portal.</p></div>
+<h4 id="installing-clients">Installing clients</h4>
+<p>The command-line client <code>lsadm</code> is bundled with the Hex-Rays License Server installer. To install both Hex-Rays License Server and <code>lsadm</code>, simply run the installer and follow the instructions.</p>
+<p>Every Hex-Rays product using floating licenses, such as IDA, is also a client of Hex-Rays License Server. For installation instructions for these products, please refer to their documentation.</p>
+<h4 id="installing-the-server">Installing the server</h4>
+<p>The Hex-Rays License Server can be installed on x64 Linux servers. We have tested it on Debian and Ubuntu, but other major flavors of Linux should be fine too.</p>
+<p>The installer is provided as an executable file. If needed, use <code>chmod</code> to ensure it has execute permissions.</p>
+<p>To install the server, run the Hex-Rays License Server installer as <code>root</code> and follow the instructions (the server will not require <code>root</code> permissions; only the installer does.)</p>
+<div class="hint hint-info"><p>If your Linux system is based on <code>systemd</code> (e.g., Debian/Ubuntu, Red-Hat, CentOS, ...​), it is recommended to let the installer create systemd units so that the server will start automatically at the next reboot.</p></div>
+<div class="hint hint-info"><p>During server installation, you’ll be prompted to create the <code>hexlicsrv.conf</code> configuration file. <strong>We recommend accepting the default option to create it automatically</strong>, as this file is required to run the server.</p></div>
+<h4 id="activating-the-server-license">Activating the server license</h4>
+<p>In order for the Hex-Rays License Server license to be activated, it must be bound to a Host ID (an Ethernet MAC address.) From a command prompt, run <code>/sbin/ifconfig</code>, and lookup the "ether" address for the network interface through which the server will be accessible.</p>
+<div class="codehilite"><pre><span></span><code>    &gt;/sbin/ifconfig
+    enp4s0: flags=4163&lt;UP,BROADCAST,RUNNING,MULTICAST&gt;  mtu 1500
+            [...snipped...]
+            ether bf:e2:91:10:58:d2  txqueuelen 1000  (Ethernet)
+            [...snipped...]
+</code></pre></div>
+
+<p>In this case, our MAC address is: <code>bf:e2:91:10:58:d2</code></p>
+<p>Go to <a href="https://my.hex-rays.com">Hex-Rays customer portal</a> and <a href="../../../../getting-started/licensing.html#add-servers">activate your license for the license server</a>. During that process, you will need to provide the MAC address of the device where the license server will be running. Once the activation is complete, you'll be able to download the following files:</p>
+<ul>
+<li>license server certificate bundle</li>
+<li><code>license_server_&lt;LID&gt;.hexlic</code> (license key)</li>
+</ul>
+<p>Those need to be copied in the Hex-Rays License Server installation directory. As <code>root</code>:</p>
+<div class="codehilite"><pre><span></span><code>    &gt;cd /opt/hexlicsrv
+    &gt;cp .../path/to/hexlicsrv.crt .
+    &gt;cp .../path/to/hexlicsrv.key .
+    &gt;cp .../path/to/license_server*.hexlic .
+    &gt;chown hexlicsrv:hexlicsrv hexlicsrv.crt hexlicsrv.key license_server*.hexlic
+    &gt;chmod 640 hexlicsrv.crt hexlicsrv.key license_server*.hexlic
+</code></pre></div>
+
+<h4 id="creating-the-initial-database">Creating the initial database</h4>
+<p>At this point, the server should be ready to run.</p>
+<div class="hint hint-info"><p>If your system is already in production, skip this section. Using the <code>--recreate-schema</code> option as in the example below, will re-create an empty database.</p></div>
+<p>On the first install, you will need to initialize the database the server will use:</p>
+<div class="codehilite"><pre><span></span><code>    &gt;sudo -u hexlicsrv ./license_server --config-file hexlicsrv.conf \
+                                        --recreate-schema
+    &gt;2024-04-14 14:30:28 License Server v1.0 Hex-Rays (c) 2024
+    &gt;2024-04-14 14:30:28 Database initialized; exiting.
+</code></pre></div>
+
+<h4 id="testing-the-server">Testing the server</h4>
+<p>Now that the server is installed and has a database to work with, we can test that it works:</p>
+<div class="codehilite"><pre><span></span><code>    &gt;sudo -u hexlicsrv ./license_server --config-file hexlicsrv.conf \
+                                        --certchain-file hexlicsrv.crt \
+                                        --privkey-file hexlicsrv.key \
+                                        --license-file license_server_&lt;LID&gt;.hexlic
+    &gt;2024-04-14 14:35:47 License Server v1.0 Hex-Rays (c) 2024
+    &gt;2024-04-14 14:35:47 Using a license with 1 seats
+    &gt;2024-04-14 14:35:47 Listening on 0.0.0.0:65434...
+</code></pre></div>
+
+<p>Good, the server appears to run! If you are observing more worrying messages than this one, please refer to the <a href="./#troubleshooting">troubleshooting</a> section.</p>
+<p>At this point, you may want to either let the server run, or stop it (<code>Ctrl+C</code> will do) and restart it using systemd:</p>
+<div class="codehilite"><pre><span></span><code>    &gt;systemctl restart hexlicsrv.service
+</code></pre></div>
+
+<p>...​and make sure it runs:</p>
+<div class="codehilite"><pre><span></span><code>    &gt;ps aux | grep license_server
+    hexlicsrv  58246  0.0  0.0 ...
+</code></pre></div>
+
+<p>If you don't see a running <code>license_server</code> process, please refer to the <code>systemd</code> diagnostic tools (e.g., <code>journalctl</code>) for more info.</p>
+<h2 id="management">Management</h2>
+<p>This chapter explains in detail how to perform regular administrator tasks.</p>
+<h3 id="backup-and-restore">Backup and restore</h3>
+<p>Currently, there is no dedicated procedure to back up the Hex-Rays License Server database. It can be done by temporarily stopping the Hex-Rays License Server and making a copy of the sqlite3 database. The server must be stopped only during the backup of the sqlite3 database and then can be immediately restarted.</p>
+<p>Alternatively, it is possible to use sqlite3 backup functionality to make a backup of the database.</p>
+<h3 id="upgrading-the-server">Upgrading the server</h3>
+<p>Switching to the newest versions of the Hex-Rays License Server is recommended in order for the team to benefit from its improvements and new features.</p>
+<p>The upgrade procedure consists of the following steps:</p>
+<ol>
+<li>Stop the server. For example, if you are using <code>systemd</code> to manage the server: <code>sudo systemctl stop hexlicsrv</code></li>
+<li>Perform a <a href="./#backup-and-restore">backup</a> of the database</li>
+<li>Launch the installer</li>
+<li>Follow the on-screen instructions</li>
+<li>Upgrade the database with <code>./license_server --config-file hexlicsrv.conf --upgrade-schema</code></li>
+<li>Restart the server. E.g., <code>sudo systemctl start hexlicsrv</code></li>
+</ol>
+<h3 id="license-borrowing-limits">License Borrowing Limits</h3>
+<p>The server supports limiting the maximum duration for which licenses can be borrowed using the <code>MAX_BORROW_HOURS</code> environment variable.</p>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MAX_BORROW_HOURS=0</code> or unset</td>
+<td>No limit (default)</td>
+</tr>
+<tr>
+<td><code>MAX_BORROW_HOURS=-1</code></td>
+<td>Borrowing is completely disabled</td>
+</tr>
+<tr>
+<td><code>MAX_BORROW_HOURS=&lt;hours&gt;</code></td>
+<td>Limits borrowing to the specified number of hours</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Note:</strong> Changes to this environment variable require a server restart to take effect.</p>
+<h2 id="migrating-to-the-latest-version">Migrating to the latest version</h2>
+<h3 id="migrating-from-conf-to-json">Migrating from .conf to JSON</h3>
+<p>The server automatically migrates <code>.conf</code> files to <code>.json</code> format on first run:</p>
+<ol>
+<li>Server detects <code>hexlicsrv.conf</code> exists but <code>hexlicsrv.json</code> doesn't</li>
+<li>Server reads the <code>.conf</code> file and creates equivalent <code>.json</code></li>
+<li>Server uses the new <code>.json</code> file</li>
+<li>Original <code>.conf</code> file is preserved (not deleted)</li>
+</ol>
+<p><strong>Manual migration:</strong></p>
+<p>If automatic migration doesn't work, you can create a JSON file manually (check <a href="./#automatic-migration-from-conf-to-json-failed">troubleshooting</a> for details).</p>
+<h3 id="adding-acl-to-existing-installation">Adding ACL to Existing Installation</h3>
+<ol>
+<li>
+<p>Create <code>acl.json</code> in the server directory:</p>
+<p><code>json
+{
+    "aliases": {},
+    "acls": {
+        "default_policy": "allow",
+        "rules": []
+    }
+}</code>
+2.  Add the ACL file to your JSON config:</p>
+<p><code>json
+{
+    "acl_file": "acl.json"
+}</code>
+3. Restart the license server
+4. Gradually add aliases and rules as needed</p>
+</li>
+</ol>
+<h2 id="json-configuration">JSON Configuration</h2>
+<p>The license server now supports comprehensive JSON configuration files, replacing the legacy <code>.conf</code> format.</p>
+<h3 id="configuration-file-location">Configuration File Location</h3>
+<p>The server looks for configuration in the following order:</p>
+<ol>
+<li>Path specified with <code>-f &lt;config_file&gt;</code> command-line option</li>
+<li><code>hexlicsrv.json</code> in the current working directory</li>
+</ol>
+<h3 id="complete-configuration-reference">Complete Configuration Reference</h3>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;connection_string&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sqlite3;Data Source=./hexlicsrv.sqlite3;&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;license_file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/absolute/path/to/license_server.hexlic&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;log_file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/path/to/server.log&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;cert_file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;hexlicsrv.crt&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;key_file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;hexlicsrv.key&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;port&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">65434</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;ip_address&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.0.0.0&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;verbose&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;no_tls&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;badreq_dir&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/path/to/badreq&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;access_log_file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;access.log&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;acl_file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;acl.json&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;recreate_schema&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;upgrade_schema&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="configuration-options">Configuration Options</h3>
+<h4 id="database-settings">Database Settings</h4>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>connection_string</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Database connection string. Format: <code>sqlite3;Data Source=&lt;path&gt;;</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;connection_string&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sqlite3;Data Source=/var/lib/licsrv/hexlicsrv.sqlite3;&quot;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h4 id="license-file">License File</h4>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>license_file</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Path to the <code>.hexlic</code> license file. <strong>Use absolute paths for reliability.</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;license_file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/etc/hexrays/license_server.hexlic&quot;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="hint hint-info"><p>Relative paths are resolved relative to the server binary location, not the current working directory. Always use absolute paths to avoid confusion.</p></div>
+<h4 id="tlssecurity-settings">TLS/Security Settings</h4>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cert_file</code></td>
+<td>string</td>
+<td>-</td>
+<td>Path to TLS certificate file (PEM format)</td>
+</tr>
+<tr>
+<td><code>key_file</code></td>
+<td>string</td>
+<td>-</td>
+<td>Path to TLS private key file (PEM format)</td>
+</tr>
+<tr>
+<td><code>no_tls</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>Disable TLS encryption (not recommended for production)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;cert_file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/etc/hexrays/ssl/hexlicsrv.crt&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;key_file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/etc/hexrays/ssl/hexlicsrv.key&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;no_tls&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h4 id="network-settings">Network Settings</h4>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>port</code></td>
+<td>integer</td>
+<td><code>65434</code></td>
+<td>TCP port to listen on</td>
+</tr>
+<tr>
+<td><code>ip_address</code></td>
+<td>string</td>
+<td><code>0.0.0.0</code></td>
+<td>IP address to bind to. Use <code>0.0.0.0</code> for all interfaces.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;port&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">65434</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;ip_address&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;192.168.1.100&quot;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h4 id="logging-settings">Logging Settings</h4>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>log_file</code></td>
+<td>string</td>
+<td>-</td>
+<td>Path to server log file</td>
+</tr>
+<tr>
+<td><code>access_log_file</code></td>
+<td>string</td>
+<td>-</td>
+<td>Path to HTTP-style access log file</td>
+</tr>
+<tr>
+<td><code>verbose</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>Enable verbose logging</td>
+</tr>
+<tr>
+<td><code>badreq_dir</code></td>
+<td>string</td>
+<td>-</td>
+<td>Directory to dump malformed requests for debugging</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;log_file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/var/log/hexrays/server.log&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;access_log_file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/var/log/hexrays/access.log&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;verbose&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h4 id="acl-settings">ACL Settings</h4>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>acl_file</code></td>
+<td>string</td>
+<td><code>acl.json</code></td>
+<td>Path to ACL configuration file</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;acl_file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/etc/hexrays/acl.json&quot;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h4 id="database-schema-options">Database Schema Options</h4>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>recreate_schema</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>Drop and recreate database schema on startup</td>
+</tr>
+<tr>
+<td><code>upgrade_schema</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>Upgrade database schema to latest version</td>
+</tr>
+</tbody>
+</table>
+<div class="hint hint-warning"><p><code>recreate_schema</code> will delete all existing data. Use with caution.</p></div>
+<h3 id="configuration-precedence">Configuration Precedence</h3>
+<p>Command-line arguments always override JSON configuration values:</p>
+<div class="codehilite"><pre><span></span><code>Command-line &gt; JSON configuration &gt; Default values
+</code></pre></div>
+
+<p><strong>Example:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># JSON has port: 65434, but command-line overrides to 65000</span>
+./license_server<span class="w"> </span>-f<span class="w"> </span>hexlicsrv.json<span class="w"> </span>-p<span class="w"> </span><span class="m">65000</span>
+</code></pre></div>
+
+<h3 id="minimal-configuration-example">Minimal Configuration Example</h3>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;connection_string&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sqlite3;Data Source=./hexlicsrv.sqlite3;&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;license_file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/path/to/license_server.hexlic&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;cert_file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;hexlicsrv.crt&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;key_file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;hexlicsrv.key&quot;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<h2 id="access-control-lists-acl">Access Control Lists (ACL)</h2>
+<p>The ACL system provides fine-grained control over license borrowing operations.</p>
+<h3 id="overview">Overview</h3>
+<p>The ACL system supports:</p>
+<ul>
+<li><strong>User aliases</strong>: Map machine identifiers to human-readable usernames</li>
+<li><strong>Permission rules</strong>: Allow or deny borrowing based on user or machine</li>
+<li><strong>Product restrictions</strong>: Limit access to specific products</li>
+<li><strong>Denial messages</strong>: Provide clear explanations when access is denied</li>
+</ul>
+<h3 id="acl-file-location">ACL File Location</h3>
+<p>The server looks for ACL configuration in:</p>
+<ol>
+<li>Path specified with <code>-a &lt;acl_file&gt;</code> or <code>--acl &lt;acl_file&gt;</code></li>
+<li>Path specified in JSON config: <code>"acl_file": "path/to/acl.json"</code></li>
+<li><code>acl.json</code> in the current working directory</li>
+</ol>
+<p>If no ACL file is found, the server operates without access restrictions.</p>
+<h3 id="acl-file-format">ACL File Format</h3>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;aliases&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;&lt;machine_id&gt;&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;username&gt;&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="err">...</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;acls&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;default_policy&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;allow|deny&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;rules&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="nt">&quot;user&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;username&gt;&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;permission&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;allow|deny&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;products&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;&lt;product1&gt;&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;&lt;product2&gt;&quot;</span><span class="p">],</span>
+<span class="w">                </span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;explanation&gt;&quot;</span>
+<span class="w">            </span><span class="p">},</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="nt">&quot;machine_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;machine_id&gt;&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;permission&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;allow|deny&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;explanation&gt;&quot;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="aliases-section">Aliases Section</h3>
+<p>The <code>aliases</code> section maps machine identifiers to human-readable usernames. This serves two purposes:</p>
+<ol>
+<li><strong>Identification</strong>: Makes logs and reports more readable</li>
+<li><strong>Rule matching</strong>: Allows rules to target users instead of machine IDs</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;aliases&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;DESKTOP-ABC123&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;john.doe&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;LAPTOP-XYZ789&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;jane.smith&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;192.168.1.100&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;build-server&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;dev-workstation-01&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;alice.williams&quot;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Alias resolution:</strong></p>
+<ul>
+<li>When a client connects, the server looks up its machine ID in aliases</li>
+<li>If found, the username from aliases is used for rule matching</li>
+<li>If not found, the machine ID is used directly</li>
+</ul>
+<h3 id="acls-section">ACLs Section</h3>
+<h4 id="default-policy">Default Policy</h4>
+<p>The <code>default_policy</code> determines what happens when no rule matches:</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>allow</code></td>
+<td>Permit borrowing unless explicitly denied</td>
+</tr>
+<tr>
+<td><code>deny</code></td>
+<td>Block borrowing unless explicitly allowed</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Recommended:</strong> Use <code>"default_policy": "allow"</code> for open environments, <code>"default_policy": "deny"</code> for restricted environments.</p>
+<h4 id="rules">Rules</h4>
+<p>Rules are evaluated in order. The first matching rule determines the outcome.</p>
+<p><strong>Rule fields:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>user</code></td>
+<td>string</td>
+<td>One of user/machine_id</td>
+<td>Username to match (from aliases or direct)</td>
+</tr>
+<tr>
+<td><code>machine_id</code></td>
+<td>string</td>
+<td>One of user/machine_id</td>
+<td>Machine identifier to match</td>
+</tr>
+<tr>
+<td><code>permission</code></td>
+<td>string</td>
+<td>Yes</td>
+<td><code>"allow"</code> or <code>"deny"</code></td>
+</tr>
+<tr>
+<td><code>products</code></td>
+<td>array</td>
+<td>No</td>
+<td>List of products this rule applies to</td>
+</tr>
+<tr>
+<td><code>reason</code></td>
+<td>string</td>
+<td>No</td>
+<td>Human-readable explanation</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rule-examples">Rule Examples</h3>
+<h4 id="deny-a-specific-user">Deny a Specific User</h4>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;user&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;contractor.bob&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;permission&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;deny&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Contractors are not permitted to borrow licenses&quot;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h4 id="allow-with-product-restriction">Allow with Product Restriction</h4>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;user&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;intern.alice&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;permission&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;allow&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;products&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;ida-home&quot;</span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Interns limited to IDA Home edition&quot;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h4 id="deny-unregistered-machines">Deny Unregistered Machines</h4>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;machine_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;UNKNOWN-*&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;permission&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;deny&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Unregistered machine - contact IT to register&quot;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h4 id="allow-test-infrastructure">Allow Test Infrastructure</h4>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;machine_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;CI-BUILD-*&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;permission&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;allow&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;CI/CD build infrastructure&quot;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="complete-acl-example">Complete ACL Example</h3>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;aliases&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;DESKTOP-DEV001&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;john.doe&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;DESKTOP-DEV002&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;jane.smith&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;LAPTOP-REMOTE01&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;bob.contractor&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;DESKTOP-INTERN01&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;alice.intern&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;CI-BUILD-001&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;jenkins&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;CI-BUILD-002&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;jenkins&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;acls&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;default_policy&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;allow&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;rules&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="nt">&quot;user&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;john.doe&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;permission&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;allow&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Senior developer - full access&quot;</span>
+<span class="w">            </span><span class="p">},</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="nt">&quot;user&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;jane.smith&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;permission&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;allow&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Developer - full access&quot;</span>
+<span class="w">            </span><span class="p">},</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="nt">&quot;user&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;bob.contractor&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;permission&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;deny&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;External contractor - borrowing not permitted per security policy&quot;</span>
+<span class="w">            </span><span class="p">},</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="nt">&quot;user&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;alice.intern&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;permission&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;allow&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;products&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;ida-home&quot;</span><span class="p">],</span>
+<span class="w">                </span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Intern - limited to IDA Home&quot;</span>
+<span class="w">            </span><span class="p">},</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="nt">&quot;user&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;jenkins&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;permission&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;allow&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;CI/CD automation account&quot;</span>
+<span class="w">            </span><span class="p">},</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="nt">&quot;machine_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;UNKNOWN_MACHINE&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;permission&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;deny&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Unregistered machine - please contact IT department&quot;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="acl-behavior">ACL Behavior</h3>
+<ol>
+<li>Client sends borrow request with machine ID and username</li>
+<li>Server resolves machine ID to alias (if configured)</li>
+<li>Server evaluates rules in order:
+   * First matching rule determines outcome
+   * If no rule matches, default policy applies</li>
+<li>If denied, the <code>reason</code> is returned to the client</li>
+</ol>
+<h3 id="product-names">Product Names</h3>
+<p>Use these product identifiers in the <code>products</code> array:</p>
+<table>
+<thead>
+<tr>
+<th>Product ID</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ida-pro</code></td>
+<td>IDA Pro</td>
+</tr>
+<tr>
+<td><code>ida-home</code></td>
+<td>IDA Home</td>
+</tr>
+<tr>
+<td><code>ida-teams</code></td>
+<td>IDA Teams</td>
+</tr>
+</tbody>
+</table>
+<h2 id="access-logging">Access Logging</h2>
+<p>The access logging feature provides HTTP-style logging of all license operations.</p>
+<h3 id="enabling-access-logging">Enabling Access Logging</h3>
+<p><strong>Via command line:</strong></p>
+<div class="codehilite"><pre><span></span><code>./license_server<span class="w"> </span>-o<span class="w"> </span>/var/log/hexrays/access.log
+</code></pre></div>
+
+<p><strong>Via JSON configuration:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;access_log_file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/var/log/hexrays/access.log&quot;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="log-format">Log Format</h3>
+<div class="codehilite"><pre><span></span><code>[timestamp] user machine_id (alias) &quot;OPERATION license_id&quot; status_code duration_ms
+</code></pre></div>
+
+<p><strong>Fields:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>timestamp</code></td>
+<td>ISO 8601 format: <code>YYYY-MM-DD HH:MM:SS</code></td>
+</tr>
+<tr>
+<td><code>user</code></td>
+<td>Username from request (or <code>-</code> if not provided)</td>
+</tr>
+<tr>
+<td><code>machine_id</code></td>
+<td>Machine identifier from request</td>
+</tr>
+<tr>
+<td><code>alias</code></td>
+<td>Resolved username from ACL aliases (only shown if different from machine_id)</td>
+</tr>
+<tr>
+<td><code>OPERATION</code></td>
+<td>The license operation performed</td>
+</tr>
+<tr>
+<td><code>license_id</code></td>
+<td>The license ID involved (or <code>-</code> for operations without a specific license)</td>
+</tr>
+<tr>
+<td><code>status_code</code></td>
+<td>HTTP-style status code</td>
+</tr>
+<tr>
+<td><code>duration_ms</code></td>
+<td>Operation duration in milliseconds</td>
+</tr>
+</tbody>
+</table>
+<h3 id="operations-logged">Operations Logged</h3>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HELO</code></td>
+<td>Client handshake</td>
+</tr>
+<tr>
+<td><code>LIST</code></td>
+<td>List available licenses</td>
+</tr>
+<tr>
+<td><code>CHECKOUT</code></td>
+<td>Checkout a license</td>
+</tr>
+<tr>
+<td><code>CHECKIN</code></td>
+<td>Return a checked-out license</td>
+</tr>
+<tr>
+<td><code>BORROW</code></td>
+<td>Borrow a license for offline use</td>
+</tr>
+<tr>
+<td><code>RETURN</code></td>
+<td>Return a borrowed license</td>
+</tr>
+<tr>
+<td><code>HEARTBEAT</code></td>
+<td>Keep-alive ping</td>
+</tr>
+</tbody>
+</table>
+<h3 id="status-codes">Status Codes</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>License Error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>Success</td>
+<td><code>LICERR_OK</code>, <code>LICERR_WARNING</code>, <code>LICERR_INFO</code></td>
+</tr>
+<tr>
+<td>400</td>
+<td>Bad Request</td>
+<td><code>LICERR_BAD_PACKET</code></td>
+</tr>
+<tr>
+<td>403</td>
+<td>Forbidden</td>
+<td><code>LICERR_LICENSE_NOT_ACQUIRED</code>, <code>LICERR_LICENSE_NOT_BORROWED</code>, <code>LICERR_LICENSE_BORROWED</code></td>
+</tr>
+<tr>
+<td>404</td>
+<td>Not Found</td>
+<td><code>LICERR_BAD_LICENSE</code></td>
+</tr>
+<tr>
+<td>410</td>
+<td>Gone</td>
+<td><code>LICERR_LICENSE_EXPIRED</code></td>
+</tr>
+<tr>
+<td>422</td>
+<td>Unprocessable</td>
+<td><code>LICERR_LICENSE_BAD_END_TIME</code>, <code>LICERR_LICENSE_BAD_BLOB</code></td>
+</tr>
+<tr>
+<td>502</td>
+<td>Bad Gateway</td>
+<td><code>LICERR_NETWORK_FAILURE</code></td>
+</tr>
+<tr>
+<td>503</td>
+<td>Unavailable</td>
+<td><code>LICERR_LICENSE_NO_AVAIL</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="example-log-output">Example Log Output</h3>
+<div class="codehilite"><pre><span></span><code>[2025-01-07 09:00:01] john.doe DESKTOP-DEV001 (john.doe) &quot;HELO -&quot; 200 5
+[2025-01-07 09:00:01] john.doe DESKTOP-DEV001 (john.doe) &quot;LIST -&quot; 200 12
+[2025-01-07 09:00:02] john.doe DESKTOP-DEV001 (john.doe) &quot;CHECKOUT 96-E7DA-50E5-82&quot; 200 45
+[2025-01-07 09:15:00] john.doe DESKTOP-DEV001 (john.doe) &quot;HEARTBEAT -&quot; 200 2
+[2025-01-07 10:30:00] bob.contractor LAPTOP-REMOTE01 &quot;BORROW 96-E7DA-50E5-82&quot; 403 8
+[2025-01-07 12:00:00] john.doe DESKTOP-DEV001 (john.doe) &quot;CHECKIN 96-E7DA-50E5-82&quot; 200 23
+</code></pre></div>
+
+<h3 id="log-rotation">Log Rotation</h3>
+<p>The access log file is opened in append mode. Use standard log rotation tools:</p>
+<p><strong>logrotate example (<code>/etc/logrotate.d/hexlicsrv</code>):</strong></p>
+<div class="codehilite"><pre><span></span><code>/var/log/hexrays/access.log {
+    daily
+    rotate 30
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}
+</code></pre></div>
+
+<h2 id="license-server-command-line">License Server Command Line</h2>
+<p><code>license_server [options]</code></p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-f &lt;file&gt;</code></td>
+<td>JSON configuration file</td>
+</tr>
+<tr>
+<td><code>-C &lt;string&gt;</code></td>
+<td>Database connection string</td>
+</tr>
+<tr>
+<td><code>-L &lt;file&gt;</code></td>
+<td>License file path</td>
+</tr>
+<tr>
+<td><code>-c &lt;file&gt;</code></td>
+<td>TLS certificate file</td>
+</tr>
+<tr>
+<td><code>-k &lt;file&gt;</code></td>
+<td>TLS private key file</td>
+</tr>
+<tr>
+<td><code>-p &lt;port&gt;</code></td>
+<td>Port number (default: 65434)</td>
+</tr>
+<tr>
+<td><code>-i &lt;ip&gt;</code></td>
+<td>IP address to bind</td>
+</tr>
+<tr>
+<td><code>-l &lt;file&gt;</code></td>
+<td>Log file path</td>
+</tr>
+<tr>
+<td><code>-o &lt;file&gt;</code></td>
+<td>Access log file (HTTP-style)</td>
+</tr>
+<tr>
+<td><code>-a, --acl</code></td>
+<td>ACL configuration file</td>
+</tr>
+<tr>
+<td><code>-v</code></td>
+<td>Verbose mode</td>
+</tr>
+<tr>
+<td><code>-t</code></td>
+<td>Disable TLS</td>
+</tr>
+<tr>
+<td><code>-V, --version</code></td>
+<td>Show version</td>
+</tr>
+<tr>
+<td><code>--recreate-schema</code></td>
+<td>Recreate database schema</td>
+</tr>
+<tr>
+<td><code>--upgrade-schema</code></td>
+<td>Upgrade database schema</td>
+</tr>
+</tbody>
+</table>
+<h2 id="lsadm-command-line-tool">lsadm Command-Line Tool</h2>
+<p>The <code>lsadm</code> tool is the command-line interface for managing the license server. This quick manual presents the basic common commands for lsadm tool.</p>
+<h3 id="command-line-options">Command-Line Options</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Long Form</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-u</code></td>
+<td><code>--user</code></td>
+<td>Specify custom <code>user@machine-id</code> for requests</td>
+</tr>
+<tr>
+<td><code>-j</code></td>
+<td><code>--json</code></td>
+<td>Output results in JSON format</td>
+</tr>
+<tr>
+<td><code>-V</code></td>
+<td><code>--version</code></td>
+<td>Show version information</td>
+</tr>
+<tr>
+<td><code>-h</code></td>
+<td><code>--host</code></td>
+<td>License server hostname (format: <code>host:port</code>)</td>
+</tr>
+<tr>
+<td><code>-v</code></td>
+<td><code>--verbose</code></td>
+<td>Enable verbose output</td>
+</tr>
+</tbody>
+</table>
+<h3 id="commands">Commands</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Description</th>
+<th>Arguments</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>info</code></td>
+<td>Show server information</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td>List all licenses</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>checkout</code></td>
+<td>Checkout a license</td>
+<td><code>&lt;license_id&gt;</code></td>
+</tr>
+<tr>
+<td><code>checkin</code></td>
+<td>Return a license</td>
+<td><code>&lt;license_id&gt;</code></td>
+</tr>
+<tr>
+<td><code>borrow</code></td>
+<td>Borrow for offline use</td>
+<td><code>&lt;license_id&gt; &lt;end_time&gt;</code></td>
+</tr>
+<tr>
+<td><code>return</code></td>
+<td>Return borrowed license</td>
+<td><code>&lt;license_id&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="usage-examples">Usage Examples</h3>
+<h4 id="list-licenses">List Licenses</h4>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Standard output</span>
+lsadm<span class="w"> </span>-h<span class="w"> </span>server.example.com:65434<span class="w"> </span>list
+
+<span class="c1"># JSON output</span>
+lsadm<span class="w"> </span>-h<span class="w"> </span>server.example.com:65434<span class="w"> </span>-j<span class="w"> </span>list
+
+<span class="c1"># With custom identity</span>
+lsadm<span class="w"> </span>-h<span class="w"> </span>server.example.com:65434<span class="w"> </span>-u<span class="w"> </span>john.doe@DESKTOP-DEV001<span class="w"> </span>list
+</code></pre></div>
+
+<h4 id="checkout-license">Checkout License</h4>
+<div class="codehilite"><pre><span></span><code>lsadm<span class="w"> </span>-h<span class="w"> </span>server:65434<span class="w"> </span>checkout<span class="w"> </span><span class="m">96</span>-E7DA-50E5-82
+</code></pre></div>
+
+<h4 id="borrow-license">Borrow License</h4>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Borrow until specific date</span>
+lsadm<span class="w"> </span>-h<span class="w"> </span>server:65434<span class="w"> </span>borrow<span class="w"> </span><span class="m">96</span>-E7DA-50E5-82<span class="w"> </span><span class="m">2025</span>-01-15
+
+<span class="c1"># Borrow for 7 days</span>
+lsadm<span class="w"> </span>-h<span class="w"> </span>server:65434<span class="w"> </span>borrow<span class="w"> </span><span class="m">96</span>-E7DA-50E5-82<span class="w"> </span>+7d
+
+<span class="c1"># Borrow for 2 weeks</span>
+lsadm<span class="w"> </span>-h<span class="w"> </span>server:65434<span class="w"> </span>borrow<span class="w"> </span><span class="m">96</span>-E7DA-50E5-82<span class="w"> </span>+2w
+</code></pre></div>
+
+<h4 id="show-version">Show Version</h4>
+<div class="codehilite"><pre><span></span><code>lsadm<span class="w"> </span>-V
+<span class="c1"># Output: lsadm version 2 (protocol version 2)</span>
+</code></pre></div>
+
+<h3 id="output-formats">Output Formats</h3>
+<h4 id="standard-table-output">Standard Table Output</h4>
+<div class="codehilite"><pre><span></span><code>Licenses (assigned to John Doe, &lt;john@example.com&gt;):
+
+License ID       Product  Add-ons                        Expires     Used/Total
+--------------- -------  -----------------------------  ----------  ----------
+96-E7DA-50E5-82 IDA-PRO  DECOMPILER,ARM64,+2 more       2025-12-31  1/5
+  └─ john.doe@DESKTOP-DEV001 (192.168.1.50) checked out
+97-ABCD-1234-56 IDA-HOME -                              2025-06-30  0/2
+</code></pre></div>
+
+<h4 id="json-output">JSON Output</h4>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;contact&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;John Doe&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;email&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;john@example.com&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;licenses&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">&quot;license_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;96-E7DA-50E5-82&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">&quot;product&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;IDA-PRO&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">&quot;add_ons&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;DECOMPILER&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;ARM64&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;ARM&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;PPC&quot;</span><span class="p">],</span>
+<span class="w">            </span><span class="nt">&quot;expires&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2025-12-31&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">&quot;seats&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="nt">&quot;used&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;total&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span>
+<span class="w">            </span><span class="p">},</span>
+<span class="w">            </span><span class="nt">&quot;clients&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">                </span><span class="p">{</span>
+<span class="w">                    </span><span class="nt">&quot;user&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;john.doe&quot;</span><span class="p">,</span>
+<span class="w">                    </span><span class="nt">&quot;machine_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;DESKTOP-DEV001&quot;</span><span class="p">,</span>
+<span class="w">                    </span><span class="nt">&quot;peer_address&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;192.168.1.50&quot;</span><span class="p">,</span>
+<span class="w">                    </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;checked_out&quot;</span>
+<span class="w">                </span><span class="p">}</span>
+<span class="w">            </span><span class="p">]</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p>This chapter explains how to solve typical problems with the Hex-Rays License Server.</p>
+<h3 id="connection-issues">Connection issues</h3>
+<p>By default, the Hex-Rays License Server listens on the TCP port 65434 on all interfaces. Please ensure that this port is enabled in your firewalls.</p>
+<p>The Hex-Rays License Server uses secure TLS connections with the clients. The TLS layer requires the certificate (.crt) and private key (.key) files. Usually, they are attached to the email message with the activation information.</p>
+<h3 id="the-server-complains-about-a-world-accessible-file-and-exits">The server complains about a "world-accessible" file, and exits</h3>
+<p>The following files shouldn't be readable by everyone on the system, but only by <code>root</code> and <code>hexlicsrv</code>:</p>
+<ul>
+<li><code>hexlicsrv.conf</code>: this file file holds the connection string to the database the server will use, and might contain credentials.</li>
+<li><code>hexlicsrv.crt</code>: the certificate chain</li>
+<li><code>hexlicsrv.key</code>: the private key file</li>
+<li><code>license_server_&lt;LID&gt;.hexlic</code>: the license file</li>
+</ul>
+<p>As a precaution, the Hex-Rays License Server will refuse to start if these files are readable by unauthorized users.</p>
+<p>Please make sure they:</p>
+<ul>
+<li>have <code>hexlicsrv:hexlicsrv</code> ownership: <code>chown hexlicsrv:hexlicsrv hexlicsrv.crt hexlicsrv.key licensesrv.hexlic hexlicsrv.conf</code></li>
+<li>are not world-accessible: <code>chmod 640 hexlicsrv.crt hexlicsrv.key license_server_&lt;LID&gt;.hexlic hexlicsrv.conf</code></li>
+</ul>
+<h3 id="licensing">Licensing</h3>
+<p>The licensesrv.hexlic file is tied to the MAC address of the first network interface. If they do not match, the server will not start. To change the MAC address, please contact <a href="mailto:support@hex-rays.com">support</a></p>
+<h3 id="error-failed-to-list-licenses">"Error: Failed to list licenses"</h3>
+<p>This error means that the currently installed license server license file (hexlic) content is incorrect. More precisly, the "licenses" list does not contain an entry with the following items:</p>
+<div class="codehilite"><pre><span></span><code>...
+        &quot;product_id&quot;: &quot;IDAPRO&quot;,
+        &quot;edition_id&quot;: &quot;ida-pro&quot;,
+...
+</code></pre></div>
+
+<p>or that the activation end date in the same section has expired.</p>
+<p>Make sure to activate all the floating license plans owned by the license server <strong>before</strong> downloading the license server hexlic file.</p>
+<h3 id="error-stat-failed-on-hexlicsrvconf-no-such-file-or-directory">"Error: stat() failed on "hexlicsrv.conf": No such file or directory"</h3>
+<p>This error occurs when the <code>hexlicsrv.conf</code> configuration file is missing.</p>
+<p>During the server installation, the user is asked whether to automatically create this configuration file for pre-configuring the server. Replying "no" will require creating the configuration file manually (which may be a bit tedious).</p>
+<p><strong>Solution:</strong>\
+The simplest approach is to reinstall the server:</p>
+<ol>
+<li>Uninstall the server by executing the uninstall program in the installation directory.</li>
+<li>Re-run the installer and accept the prompt to automatically create the configuration file.</li>
+</ol>
+<h3 id="error-failed-to-initialize-the-license-manager-no-valid-license-file-could-be-found">"Error: Failed to initialize the license manager: No valid license file could be found"</h3>
+<p>This error can occur if a recent hexlic file is loaded in the version 9.0 of the license server.</p>
+<p><strong>Solution</strong> Make sure to download and install the latest version of the license server.</p>
+<h3 id="missing-private-key-path-when-upgrading-the-schema">"Missing private key path" when upgrading the schema</h3>
+<p>This is a known regression in the version 9.2 of the license server.</p>
+<p><strong>Solution</strong> Use the following command line:</p>
+<div class="codehilite"><pre><span></span><code>&gt;sudo -u hexlicsrv ./license_server --config-file hexlicsrv.conf \
+                                        --certchain-file hexlicsrv.crt \
+                                        --privkey-file hexlicsrv.key \
+                                        --upgrade-schema
+</code></pre></div>
+
+<h3 id="restoring-from-backups">Restoring from backups</h3>
+<p>There are no special precautions to take: restoring the sqlite3 database from a backup should be enough.</p>
+<h3 id="common-issues">Common Issues</h3>
+<h4 id="acl-file-not-found">ACL File Not Found</h4>
+<p><strong>Symptom:</strong> Server starts but ACL restrictions don't work</p>
+<p><strong>Solution:</strong> Verify the ACL file path in your configuration:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Check if file exists</span>
+ls<span class="w"> </span>-la<span class="w"> </span>/path/to/acl.json
+
+<span class="c1"># Verify JSON syntax</span>
+python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span>/path/to/acl.json
+</code></pre></div>
+
+<h4 id="access-denied-unexpectedly">Access Denied Unexpectedly</h4>
+<p><strong>Symptom:</strong> User receives "access denied" but should be allowed</p>
+<p><strong>Troubleshooting steps:</strong></p>
+<ol>
+<li>
+<p>Check if user's machine ID has an alias:</p>
+<p><code>json
+"aliases": {
+    "ACTUAL-MACHINE-ID": "username"
+}</code>
+2. Verify rule order (first match wins)
+3. Check default policy
+4.  Review access log for the denial:</p>
+<p><code>bash
+grep "BORROW.*403" /var/log/hexrays/access.log</code></p>
+</li>
+</ol>
+<h4 id="json-configuration-not-loading">JSON Configuration Not Loading</h4>
+<p><strong>Symptom:</strong> Server ignores JSON configuration</p>
+<p><strong>Solution:</strong></p>
+<ol>
+<li>
+<p>Verify JSON syntax:</p>
+<p><code>bash
+python3 -m json.tool hexlicsrv.json</code>
+2.  Check file permissions:</p>
+<p><code>bash
+ls -la hexlicsrv.json</code>
+3.  Use absolute path with <code>-f</code>:</p>
+<p><code>bash
+./license_server -f /full/path/to/hexlicsrv.json</code></p>
+</li>
+</ol>
+<h4 id="access-log-not-writing">Access Log Not Writing</h4>
+<p><strong>Symptom:</strong> Access log file remains empty or doesn't exist</p>
+<p><strong>Solution:</strong></p>
+<ol>
+<li>Verify the directory exists and is writable</li>
+<li>Check the path in configuration</li>
+<li>Ensure the server has write permissions</li>
+</ol>
+<h4 id="automatic-migration-from-conf-to-json-failed">Automatic Migration from <code>.conf</code> to <code>.json</code> Failed</h4>
+<p><strong>Symptom:</strong> The server does not create <code>.json</code> automatically, or fails to migrate the existing <code>.conf</code> file.</p>
+<p><strong>Solution:</strong></p>
+<p>If automatic migration does not occur, create the JSON configuration file manually.</p>
+<p><strong>Old format (<code>hexlicsrv.conf</code>):</strong></p>
+<div class="codehilite"><pre><span></span><code>sqlite3;Data Source=./hexlicsrv.sqlite3;
+</code></pre></div>
+
+<p><strong>New format (<code>hexlicsrv.json</code>):</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;connection_string&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sqlite3;Data Source=./hexlicsrv.sqlite3;&quot;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="validating-configuration">Validating Configuration</h3>
+<h4 id="validate-json-config">Validate JSON Config</h4>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;import json; json.load(open(&#39;hexlicsrv.json&#39;))&quot;</span>
+</code></pre></div>
+
+<h4 id="validate-acl-file">Validate ACL File</h4>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;import json; json.load(open(&#39;acl.json&#39;))&quot;</span>
+</code></pre></div>
+
+<h4 id="test-acl-rules">Test ACL Rules</h4>
+<p>Start the server in verbose mode and attempt operations:</p>
+<div class="codehilite"><pre><span></span><code>./license_server<span class="w"> </span>-f<span class="w"> </span>hexlicsrv.json<span class="w"> </span>-v
+</code></pre></div>
+
+<p>Then in another terminal:</p>
+<div class="codehilite"><pre><span></span><code>lsadm<span class="w"> </span>-h<span class="w"> </span>localhost:65434<span class="w"> </span>-u<span class="w"> </span>testuser@testmachine<span class="w"> </span>borrow<span class="w"> </span><span class="m">96</span>-E7DA-50E5-82<span class="w"> </span>+1d
+</code></pre></div>
+
+<p>Check the server output and access log for details.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/floating-license/admin/index.html"><span>Previous</span>Admin</a><a class="pager-next" href="../../../../add-ons/floating-license/admin/license-server/license-server-checklist.html"><span>Next</span>Installation Checklist</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/floating-license/admin/license-server/index.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

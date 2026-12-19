@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>80×86 Architecture: Geos APP · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="8086-architecture-geos-app">80×86 Architecture: Geos APP</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>seg003:0244                     jmp     ObjMessage      ; Jump
+seg003:0249     ; ---------------------------------------------------------------------------
+seg003:0249
+seg003:0249     loc_49_249:                             ; DATA XREF: seg001:0084↑o
+seg003:0249                     push    ax
+seg003:024A                     push    cx
+seg003:024B                     push    dx
+seg003:024C                     push    bp
+seg003:024D                     call    ContactSIMNumber ; Call Procedure
+seg003:0252                     mov     ax, 6181h
+seg003:0255                     cmp     cx, dx          ; Compare Two Operands
+seg003:0257                     jz      short loc_49_25C ; Jump if Zero (ZF=1)
+seg003:0259                     mov     ax, 6180h
+seg003:025C
+seg003:025C     loc_49_25C:                             ; CODE XREF: seg003:0257↑j
+seg003:025C                     push    dx
+seg003:025D                     mov     bx, seg seg007
+seg003:0260                     mov     si, 24h ; &#39;$&#39;
+seg003:0263                     mov     di, 8000h
+seg003:0266                     mov     dl, 2
+seg003:0268                     call    ObjMessage      ; Call Procedure
+seg003:026D                     pop     dx
+seg003:026E                     mov     ax, 6181h
+seg003:0271                     or      dx, dx          ; Logical Inclusive OR
+seg003:0273                     jz      short loc_49_278 ; Jump if Zero (ZF=1)
+seg003:0275                     mov     ax, 6180h
+seg003:0278
+seg003:0278     loc_49_278:                             ; CODE XREF: seg003:0273↑j
+seg003:0278                     push    ax
+seg003:0279                     mov     bx, seg seg007
+seg003:027C                     mov     si, 48h ; &#39;H&#39;
+seg003:027F                     mov     di, 8000h
+seg003:0282                     mov     dl, 2
+seg003:0284                     call    ObjMessage      ; Call Procedure
+seg003:0289                     pop     ax
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/80-86-architecture-watcom-runtime.html"><span>Previous</span>80×86 Architecture: Watcom Runtime</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/80-86-architecture-geos-drv.html"><span>Next</span>80×86 Architecture: Geos DRV</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/80-86-architecture-geos-app.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

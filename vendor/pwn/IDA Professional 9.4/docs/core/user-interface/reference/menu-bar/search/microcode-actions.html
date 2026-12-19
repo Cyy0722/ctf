@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microcode · IDA Help</title>
+<link rel="stylesheet" href="../../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="search-menu-actions-for-microcode-view">Search menu actions for Microcode View</h1>
+<div class="hint hint-info"><p>The options below appear when the <strong>Search menu is opened from the <a href="../../../concepts/subviews.html#microcode-window">Microcode View</a></strong>. In other views, the menu adapts dynamically and may show a different set of options.</p></div>
+<p>Below is an overview of all actions that can be accessed from this menu.</p>
+<table>
+<thead>
+<tr>
+<th>UI Action Name</th>
+<th>Action Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../../../ida-actions/JumpCode.html">Next code</a></td>
+<td><code>JumpCode</code></td>
+<td>Search for the next instruction in the current direction</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpData.html">Next data</a></td>
+<td><code>JumpData</code></td>
+<td>Search for the next defined data item in the current direction</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpExplored.html">Next explored</a></td>
+<td><code>JumpExplored</code></td>
+<td>Search for the next instruction or data (first defined byte) in the current direction</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpUnknown.html">Next unexplored</a></td>
+<td><code>JumpUnknown</code></td>
+<td>Search for the next unexplored byte</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/AskNextImmediate.html">Immediate value...</a></td>
+<td><code>AskNextImmediate</code></td>
+<td>This command searches for the first instruction or data byte that contains the specified immediate value.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpImmediate.html">Next immediate value</a></td>
+<td><code>JumpImmediate</code></td>
+<td>Repeat search for immediate value</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/AskNextText.html">Text...</a></td>
+<td><code>AskNextText</code></td>
+<td>This command searches for the specified substring in the text representation of the disassembly.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpText.html">Next text</a></td>
+<td><code>JumpText</code></td>
+<td>Repeat search for text</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/AskBinaryText.html">Sequence of bytes...</a></td>
+<td><code>AskBinaryText</code></td>
+<td>This command searches for the specified substring in the file being disassembled.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpBinaryText.html">Next sequence of bytes</a></td>
+<td><code>JumpBinaryText</code></td>
+<td>Repeat search for sequence of bytes. This command repeats search for text in core command.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpNotFunction.html">Not function</a></td>
+<td><code>JumpNotFunction</code></td>
+<td>Search for instruction not belonging to any function</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpSuspicious.html">Next void</a></td>
+<td><code>JumpSuspicious</code></td>
+<td>Search for the next instruction with void operand.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/JumpError.html">Error operand</a></td>
+<td><code>JumpError</code></td>
+<td>This command searches for the 'error' operands. Usually, these operands are displayed with a red color.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/FindAllSuspicious.html">All void operands</a></td>
+<td><code>FindAllSuspicious</code></td>
+<td>All void operands. This command searches for all suspicious operands and presents a list of them. You may use this list to examine the operands and modify them as needed.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/FindAllErrors.html">All error operands</a></td>
+<td><code>FindAllErrors</code></td>
+<td>All error operands. This command searches for all strings containing any error and presents a list of them. You may use this list to examine errors and correct them as needed.</td>
+</tr>
+<tr>
+<td>Search for pictures</td>
+<td><code>picture_search:search_for_pictures</code></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SetDirection.html">Search direction</a></td>
+<td><code>SetDirection</code></td>
+<td>Change the search direction.</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SearchHighlightUp.html">Search highlight up</a></td>
+<td><code>SearchHighlightUp</code></td>
+<td>Search highlight up</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/SearchHighlightDown.html">Search highlight down</a></td>
+<td><code>SearchHighlightDown</code></td>
+<td>Search highlight down</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/LockHighlight_0.html">...     (unassigned)</a></td>
+<td><code>LockHighlight_0</code></td>
+<td>Lock/unlock highlight color 1</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/LockHighlight_1.html">...     (unassigned)</a></td>
+<td><code>LockHighlight_1</code></td>
+<td>Lock/unlock highlight color 2</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/LockHighlight_2.html">...     (unassigned)</a></td>
+<td><code>LockHighlight_2</code></td>
+<td>Lock/unlock highlight color 3</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/LockHighlight_3.html">...     (unassigned)</a></td>
+<td><code>LockHighlight_3</code></td>
+<td>Lock/unlock highlight color 4</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/LockHighlight_4.html">...     (unassigned)</a></td>
+<td><code>LockHighlight_4</code></td>
+<td>Lock/unlock highlight color 5</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/LockHighlight_5.html">...     (unassigned)</a></td>
+<td><code>LockHighlight_5</code></td>
+<td>Lock/unlock highlight color 6</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/LockHighlight_6.html">...     (unassigned)</a></td>
+<td><code>LockHighlight_6</code></td>
+<td>Lock/unlock highlight color 7</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/LockHighlight_7.html">...     (unassigned)</a></td>
+<td><code>LockHighlight_7</code></td>
+<td>Lock highlight color 8</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/FindRegisterDefinition.html">Find register definition</a></td>
+<td><code>FindRegisterDefinition</code></td>
+<td>Find register definition</td>
+</tr>
+<tr>
+<td><a href="../../../../../ida-actions/FindRegisterUse.html">Find register use</a></td>
+<td><code>FindRegisterUse</code></td>
+<td>Find register use</td>
+</tr>
+</tbody>
+</table>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../../core/user-interface/reference/menu-bar/search/pseudocode-actions.html"><span>Previous</span>Pseudocode</a><a class="pager-next" href="../../../../../core/user-interface/reference/menu-bar/search/hex-view-actions.html"><span>Next</span>Hex View</a></nav>
+</main>
+<script>var DOCROOT="../../../../../";var PAGE="core/user-interface/reference/menu-bar/search/microcode-actions.html";</script>
+<script src="../../../../../_assets/nav.js"></script>
+</body>
+</html>

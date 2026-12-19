@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HPPA Risc Processor: HP-UX SOM · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="hppa-risc-processor-hp-ux-som">HPPA Risc Processor : HP-UX SOM</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>$CODE$:00004768
+$CODE$:00004768 # =============== S U B R O U T I N E =======================================
+$CODE$:00004768
+$CODE$:00004768 # THUNK
+$CODE$:00004768
+$CODE$:00004768 # __int32 __fastcall sigblock(__int32 mask)
+$CODE$:00004768 sigblock:                               # CODE XREF: sub_47C8+118C↓p
+$CODE$:00004768                                         # DATA XREF: sigblock↓o ...
+$CODE$:00004768
+$CODE$:00004768 es_rp           =  0x18
+$CODE$:00004768
+$CODE$:00004768                 ldw             -0x2D0(%dp), %r21 # .sigblock
+$CODE$:0000476C                 ldw             -0x2CC(%dp), %r19 # dword_40001614
+$CODE$:00004770                 ldsid           (%r21), %r1
+$CODE$:00004774                 mtsp            %r1, %sr0
+$CODE$:00004778                 be              0(%sr0,%r21)
+$CODE$:0000477C                 stw             %rp, -es_rp(%sp)
+$CODE$:0000477C
+$CODE$:0000477C # End of function sigblock
+$CODE$:0000477C
+$CODE$:00004780
+$CODE$:00004780 # =============== S U B R O U T I N E =======================================
+$CODE$:00004780
+$CODE$:00004780 # THUNK
+$CODE$:00004780
+$CODE$:00004780 # __int32 __fastcall sigsetmask(__int32 mask)
+$CODE$:00004780 sigsetmask:                             # CODE XREF: sub_47C8+1218↓p
+$CODE$:00004780                                         # DATA XREF: sigsetmask↓o ...
+$CODE$:00004780
+$CODE$:00004780 es_rp           =  0x18
+$CODE$:00004780
+$CODE$:00004780                 ldw             -0x368(%dp), %r21 # .sigsetmask
+$CODE$:00004784                 ldw             -0x364(%dp), %r19 # dword_4000157C
+$CODE$:00004788                 ldsid           (%r21), %r1
+$CODE$:0000478C                 mtsp            %r1, %sr0
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/h8-500.html"><span>Previous</span>H8 500</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/i51.html"><span>Next</span>i51</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/hppa-risc-processor-hp-ux-som.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

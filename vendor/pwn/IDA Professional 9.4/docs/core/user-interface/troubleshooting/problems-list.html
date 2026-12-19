@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problems · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="problems">Problems</h1>
+<p>These problems appear in the Problems window (View → Open subviews → Problems). IDA automatically detects and lists potential issues during analysis, helping you identify areas that may need manual review or correction.</p>
+<p>The following problems may occur:</p>
+<ul>
+<li>NOOFFSET <a href="problems-list.html#problem-cannot-find-offset-base">Cannot find offset base</a></li>
+<li>NONAME <a href="problems-list.html#problem-cannot-find-name">Cannot find name</a></li>
+<li>NOFORCED <a href="problems-list.html#problem-cannot-find-alternative-string-for-an-operand">Cannot find alternative string for an operand</a></li>
+<li>NOCMT <a href="problems-list.html#problem-cannot-find-comment">Cannot find comment</a></li>
+<li>NOREF <a href="problems-list.html#problem-cannot-find-references">Cannot find references</a></li>
+<li>INDIRJMP <a href="problems-list.html#problem-indirect-execution-flow">Indirect execution flow</a></li>
+<li>NODISASM <a href="problems-list.html#problem-cannot-disassemble">Cannot disassemble</a></li>
+<li>ALREADY <a href="problems-list.html#problem-already-data-or-code">Already data or code</a></li>
+<li>BOUNDS <a href="problems-list.html#problem-execution-flows-beyond-limits">Execution flows beyond limits</a></li>
+<li>OVERFLOW <a href="problems-list.html#problem-too-many-lines">Too many lines</a></li>
+<li>BADSTACK <a href="problems-list.html#problem-failed-to-trace-the-value-of-the-stack-pointer">Failed to trace the value of the stack pointer</a></li>
+<li>LOOKHERE <a href="problems-list.html#problem-attention-probably-erroneous-situation">Attention! Probably erroneous situation</a></li>
+<li>DECISION <a href="problems-list.html#problem-decision-to-convert-to-instructiondata-is-made-by-ida">Decision to convert to instruction/data is made by IDA</a></li>
+<li>ROLLBACK <a href="problems-list.html#problem-the-decision-made-by-ida-was-wrong-and-rolled-back">The decision made by IDA was wrong and rolled back</a></li>
+<li>COLISION <a href="problems-list.html#flirt-collision-the-function-with-the-given-name-already-exists">FLIRT collision: the function with the given name already exists</a></li>
+<li>SIGFNREF <a href="problems-list.html#flirt-match-indecision-reference-to-function-expected">FLIRT match indecision: reference to function expected</a>\</li>
+</ul>
+<h2 id="problem-cannot-find-offset-base">Problem: Cannot find offset base</h2>
+<p><strong>Description</strong>: The current item has an operand marked as an offset, but IDA cannot find the offset base in the database.</p>
+<p><strong>Possible reason(s)</strong>: The database is probably corrupted. This may occur if the database was corrupted and repaired.</p>
+<p><strong>What to do</strong>: Mark the operand again as an offset. Use one of the following commands:</p>
+<ul>
+<li>Offset (data segment) (action <code>OpOffset</code>)</li>
+<li>Offset (current segment) (action <code>OpOffsetCs</code>)</li>
+<li>Offset by (any segment)... (action <code>OpAnyOffset</code>)</li>
+<li>Offset (user-defined)... (action <code>OpUserOffset</code>)</li>
+</ul>
+<h2 id="problem-cannot-find-name">Problem: Cannot find name</h2>
+<p><strong>Description</strong>: Two reasons can cause this problem:</p>
+<ol>
+<li>Reference to an illegal address is made in the program being disassembled;</li>
+<li>IDA couldn't find a name for the address but it must exist.</li>
+</ol>
+<p><strong>What to do</strong>:</p>
+<ol>
+<li>If this problem is caused by a reference to an illegal address:</li>
+</ol>
+<ul>
+<li>Try to enter the operand manually (The Manual... command; action <code>ManualOperand</code>), or</li>
+<li>Make the illegal address legal by creating a new segment (Create segment... command; action <code>CreateSegment</code>)</li>
+</ul>
+<ol start="2">
+<li>Otherwise, the database is corrupt.</li>
+</ol>
+<h2 id="problem-cannot-find-alternative-string-for-an-operand">Problem: Cannot find alternative string for an operand</h2>
+<p><strong>Description</strong>: The current item has an operand marked as entered manually, but IDA cannot find the manually entered string in the database.</p>
+<p><strong>Possible reason(s)</strong>: The database is corrupt.</p>
+<p><strong>What to do</strong>: Enter the operand manually again. Use the Manual... command (action <code>ManualOperand</code>).</p>
+<h2 id="problem-cannot-find-comment">Problem: Cannot find comment</h2>
+<p><strong>Description</strong>: Should not happen. Please inform the author if you encounter this problem.</p>
+<h2 id="problem-cannot-find-references">Problem: Cannot find references</h2>
+<p><strong>Description</strong>: The current item is marked as referenced from other place(s) in the program, but IDA cannot find any reference to it.</p>
+<p><strong>Possible reason(s)</strong>: The database is corrupt.</p>
+<p><strong>What to do</strong>: Database is corrupt, the best thing to do is to reload the database.</p>
+<h2 id="problem-indirect-execution-flow">Problem: Indirect execution flow</h2>
+<p><strong>Description</strong>: Actually, this is not a problem. IDA warns you that here it encountered an indirect jump and couldn't follow the execution.</p>
+<p><strong>What to do</strong>: Nothing, this entry is just for your information</p>
+<h2 id="problem-cannot-disassemble">Problem: Cannot disassemble</h2>
+<p><strong>Description</strong>: IDA cannot represent the specified bytes as an instruction.</p>
+<p><strong>Possible reason(s)</strong>:</p>
+<ol>
+<li>The specified bytes do not form an instruction.</li>
+<li>The current processor type (Options → General... → Analysis) is incorrect.</li>
+</ol>
+<p><strong>What to do</strong>: If you are sure that the specified bytes contain an instruction, you can try to change processor type (Options → General... → Analysis) and mark these bytes as an instruction using the following command: Code (action <code>MakeCode</code>)</p>
+<h2 id="problem-already-data-or-code">Problem: Already data or code</h2>
+<p><strong>Description</strong>: IDA cannot convert this byte(s) to an instruction or data because it would overlap another instruction.</p>
+<p><strong>What to do</strong>: Make the following overlapping instruction or data 'unexplored' using the Undefine command (action <code>MakeUnknown</code>).</p>
+<h2 id="problem-execution-flows-beyond-limits">Problem: Execution flows beyond limits</h2>
+<p><strong>Description</strong>: IDA encountered a jump or call instruction to an illegal address. Namely:</p>
+<ul>
+<li>jump/call beyond program segments</li>
+<li>near jump/call beyond the current segment</li>
+</ul>
+<p><strong>What to do</strong>:</p>
+<ol>
+<li>Enter the operand manually (The Manual... command; action <code>ManualOperand</code>), or</li>
+<li>Create a new segment making the illegal address legal (Create segment... command; action <code>CreateSegment</code>), or</li>
+<li>Change the current segment bounds using one of the following:</li>
+</ol>
+<ul>
+<li>change segment attributes (Edit → Segments → Edit segment…)</li>
+<li>move a segment (Edit → Segments → move current segment…)</li>
+</ul>
+<h2 id="problem-too-many-lines">Problem: Too many lines</h2>
+<p><strong>Description</strong>: The current item (instruction or data) occupies more lines on the screen than it is allowed by the current configuration.</p>
+<p><strong>What to do</strong>:</p>
+<ol>
+<li>If the current item is an array or string literal, try to divide it, or</li>
+<li>Delete additional comment lines (added via Edit → Comments → Enter anterior/posterior lines...), or</li>
+<li>Disable cross-references display (Options → General... → Cross-references), or</li>
+<li>Increase the limit in IDA.CFG; the parameter name is MAX_ITEM_LINES.</li>
+</ol>
+<h2 id="problem-failed-to-trace-the-value-of-the-stack-pointer">Problem: Failed to trace the value of the stack pointer</h2>
+<p><strong>Description</strong>: The value of the stack pointer at the end of the function is different from its value at the start of the function. IDA checks for the difference only if the function is ended by a "return" instruction. The most probable cause is that stack tracing has failed. This problem is displayed in the disassembly listing with the "sp-analysis failed" comment.</p>
+<p><strong>What to do</strong>:</p>
+<ol>
+<li>Examine the value of stack pointer (Edit → Functions → Change stack pointer…) at various locations of the function and try to find out why the stack tracing has failed. Usually, it fails because some called function changed the stack pointer (by purging the input parameters, for example)</li>
+<li>If you have found the offending function, change (Edit → Functions → Edit function…) its attributes (namely, number of bytes purged upon return).</li>
+<li>Another way is to specify manually how the stack pointer is modified. See the Edit → Functions → Change stack pointer… command.</li>
+</ol>
+<h2 id="problem-attention-probably-erroneous-situation">Problem: Attention! Probably erroneous situation</h2>
+<p><strong>Description</strong>: This is a generic problem message. IDA uses it when no more detailed information is available or the problem is processor-specific.</p>
+<h2 id="problem-decision-to-convert-to-instructiondata-is-made-by-ida">Problem: Decision to convert to instruction/data is made by IDA</h2>
+<p><strong>Description</strong>: In fact, this is not exactly a problem: IDA collects all the locations where it has decided to convert undefined bytes to instructions or data even if they don't have any references to them. We consider this decision as dangerous and therefore we provide you with a way to examine all such places.</p>
+<p><strong>What to do</strong>: Examine the result of conversion and modify the instructions or data if IDA has made a wrong conversion.</p>
+<h2 id="problem-the-decision-made-by-ida-was-wrong-and-rolled-back">Problem: The decision made by IDA was wrong and rolled back</h2>
+<p><strong>Description</strong>: This problem occurs when IDA has converted unexplored bytes to instruction(s) and later found that the decision was wrong. For example:</p>
+<div class="codehilite"><pre><span></span><code>            mov     ax, bx
+            db 0FFh, 0FFh
+</code></pre></div>
+
+<p><code>0FFh</code>, <code>0FFh</code> cannot be converted to an instruction, therefore the <code>mov</code> instruction cannot be here.</p>
+<p>In this case, IDA automatically destroys the instruction(s) and enlists the address as problematic.</p>
+<p><strong>What to do</strong>: Examine the end result and modify it accordingly.</p>
+<h2 id="flirt-collision-the-function-with-the-given-name-already-exists">FLIRT collision: the function with the given name already exists</h2>
+<p><strong>Description</strong>: It means that IDA recognized the function as coming from a standard library but there already was another function with the same name in the program.</p>
+<p><strong>What to do</strong>: Examine the function and rename it as you wish.</p>
+<h2 id="flirt-match-indecision-reference-to-function-expected">FLIRT match indecision: reference to function expected</h2>
+<p><strong>Description</strong>: IDA matched code bytes against at least one signature entry, but failed finding expected cross-references at certain offsets in the code.</p>
+<p>Consider the following .pat file contents:</p>
+<div class="codehilite"><pre><span></span><code>            5589E583EC18A1........890424E8........C9C3...................... 00 0000 0015 :0000 _test ^000F _my_fun0
+            5589E583EC18A1........890424E8........C9C3...................... 00 0000 0015 :0000 _smuk ^000F _my_fun1
+</code></pre></div>
+
+<p>Now, turn that .pat file into a signature (.sig) file, telling sigmake to include function references into signature (using the -r switch).Then, apply that .sig file to a binary that you are examining.</p>
+<p>If IDA recognizes the 0x15-bytes long pattern in the binary, it will check that, at offset 0xF from the start of the match, a call to either "_my_fun0" or "_my_fun1" is performed. If either one of the two is found, then that code will be named "test", or "smuk", respectively. Otherwise, a SIGFNREF problem will be signalled.</p>
+<p><strong>What to do</strong>: Examine the code pointed to by the address at the given offset (i.e., 0xF) and try and determine whether that function could be "_my_fun0", or "_my_fun1". If so, name it accordingly and re-apply the signature.</p>
+<p>An alternative is to generate the signature (.sig) file without the cross-references to functions (i.e., dropping the '-r' switch). But beware of collisions: a pattern like the one above will inevitably create a collision, since the pattern bytes are similar for the two entries.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/user-interface/troubleshooting/various-dialog-help-messages.html"><span>Previous</span>Help Messages</a><a class="pager-next" href="../../../core/disassembler/index.html"><span>Next</span>Disassembler</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/user-interface/troubleshooting/problems-list.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

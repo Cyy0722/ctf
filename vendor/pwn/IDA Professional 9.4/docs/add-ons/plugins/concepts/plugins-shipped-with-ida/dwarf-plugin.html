@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DWARF plugin · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="dwarf-plugin">DWARF plugin</h1>
+<h4 id="dwarf-plugin_1">DWARF plugin</h4>
+<p>The DWARF plugin will search for DWARF-encoded debug information either in the input file, or a "companion" file (using a strategy similar to that of GDB), when some is found, will extract the following:</p>
+<div class="codehilite"><pre><span></span><code>  - type information
+  - function names, prototypes, local variables
+  - global variables names &amp; types
+</code></pre></div>
+
+<p>In addition, the DWARF plugin provides source-level debugging.</p>
+<h4 id="dialog-box">Dialog box</h4>
+<div class="codehilite"><pre><span></span><code>  Global name               : create global names based on DWARF informations
+  Functions                 : Create functions based on DWARF informations
+  Use function bounds       : Uses DWARF to determine functions boundaries
+  Types (uncheck for speed) : Create types, needed for Apply calling
+                              convention or Function prototype are definitive
+  Apply calling convention  : DWARF will try and guess the calling convention
+                              instead of using platform default calling
+                              convention. Needed for Allow __usercall
+  Allow __usercall          : If DWARF detects __usercall, allow to use it. If
+                              not allowed, the default calling convention for
+                              the platform will be used
+  Function prototypes are definitive: Decompiler will not try to change the
+                                     prototype if set. Use this with caution
+  Import file names/line numbers: Import all information
+</code></pre></div>
+
+<p>'cfg/dwarf.cfg' file presents in details all the options</p>
+<h4 id="list-of--odwarf-options">List of '-Odwarf' options</h4>
+<div class="codehilite"><pre><span></span><code> - off : disable the plugin for the current session
+ - import_lnnums=1 : import file name and line number into idb
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/plugins/concepts/plugins-shipped-with-ida/borland-rtti-descriptors-plugin.html"><span>Previous</span>Borland RTTI descriptors plugin</a><a class="pager-next" href="../../../../add-ons/plugins/concepts/plugins-shipped-with-ida/patfind-plugin.html"><span>Next</span>Patfind plugin</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/plugins/concepts/plugins-shipped-with-ida/dwarf-plugin.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

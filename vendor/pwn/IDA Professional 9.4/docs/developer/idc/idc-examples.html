@@ -1,0 +1,3049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examples · IDA Help</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+<link rel="stylesheet" href="../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="idc-examples">IDC examples</h1>
+<p>The following examples demonstrate the usage of native IDA scripting language in more complex scripts. Our selection illustrates how IDC can help you automate everyday tasks and speed up your learning efforts while learning IDC scripting. </p>
+<h2 id="where-can-i-find-all-the-examples">Where can I find all the examples?</h2>
+<p>The full library of our examples is shipped with your IDA instance in the <code>idc</code> folder.</p>
+<h2 id="before-you-start">Before you start</h2>
+<p>Some of the examples shows below used an imports another scripts, like <code>idc.idc</code>: the file that contains IDA built-in function declarations and internal bit definitions. It is recommend to check the <code>idc</code> folder for all sample scripts.</p>
+<h2 id="how-to-run-the-examples">How to run the examples?</h2>
+<h3 id="load-the-script-via-file-loader">Load the script via File Loader</h3>
+<ol>
+<li>Navigate to <strong>File -&gt; Script file...</strong></li>
+<li>In the new dialog, select the <code>.idc</code> script you want to run and click <strong>Open</strong>.</li>
+</ol>
+<h3 id="load-the-script-via-script-command">Load the script via Script command</h3>
+<ol>
+<li>Navigate to <strong>File -&gt; Script command...</strong>.</li>
+<li>Change the scripting language to IDC.</li>
+<li>Paste the code into <em>Please enter script body</em> field and click <strong>Run</strong>.</li>
+</ol>
+<h1 id="sample-scripts">Sample scripts</h1>
+<p>You can also find the scripts below in the <code>idc</code> folder inside your IDA directory.</p>
+<h2 id="analysis">analysis</h2>
+<p>Sample IDC program to automate IDA.</p>
+<div class="codehilite"><pre><span></span><code>//
+// Sample IDC program to automate IDA.
+//
+// IDA can be run from the command line in the batch (non-interactive) mode.
+//
+// If IDA is started with
+//
+//         ida -A -Sanalysis.idc file
+//
+// then this IDC file will be executed. It performs the following:
+//
+//   - analyzes the input file
+//   - creates the output file
+//   - exits to the operating system
+//
+// Feel free to modify this file as you wish
+// (or write your own script/plugin to automate IDA)
+//
+// Since the script calls the qexit() function at the end,
+// it can be used in the batch files (use text mode idat)
+//
+// NB: &quot;ida -B file&quot; is a shortcut for the command line above
+//
+
+#include &lt;idc.idc&gt;
+
+static main()
+{
+  // turn on coagulation of data in the final pass of analysis
+  set_inf_attr(INF_AF, get_inf_attr(INF_AF) | AF_DODATA | AF_FINAL);
+  // .. and plan the entire address space for the final pass
+  auto_mark_range(0, BADADDR, AU_FINAL);
+
+  msg(&quot;Waiting for the end of the auto analysis...\n&quot;);
+  auto_wait();
+
+  msg(&quot;\n\n------ Creating the output file.... --------\n&quot;);
+  auto file = get_idb_path()[0:-4] + &quot;.asm&quot;;
+
+  auto fhandle = fopen(file, &quot;w&quot;);
+  gen_file(OFILE_ASM, fhandle, 0, BADADDR, 0); // create the assembler file
+  msg(&quot;All done, exiting...\n&quot;);
+
+  // the following line instructs IDA to quit without saving the database
+  // process_config_directive(&quot;ABANDON_DATABASE=YES&quot;);
+
+  qexit(0); // exit to OS, error code 0 - success
+}
+</code></pre></div>
+
+<h2 id="arraytst">arraytst</h2>
+<p>Sample demonstration on how to use array manipulation functions.</p>
+<div class="codehilite"><pre><span></span><code>//
+//      This example shows how to use array manipulation functions.
+//
+
+#include &lt;idc.idc&gt;
+
+#define MAXIDX  100
+
+static main() {
+  auto id,idx,code;
+
+  id = create_array(&quot;my array&quot;);
+  if ( id == -1 ) {
+    warning(&quot;Can&#39;t create array!&quot;);
+  } else {
+
+    msg(&quot;Filling array of longs...\n&quot;);
+    for ( idx=0; idx &lt; MAXIDX; idx=idx+10 )
+      set_array_long(id,idx,2*idx);
+
+    msg(&quot;Displaying array of longs...\n&quot;);
+    for ( idx=get_first_index(AR_LONG,id);
+          idx != -1;
+          idx=get_next_index(AR_LONG,id,idx) )
+      msg(&quot;%d: %d\n&quot;,idx,get_array_element(AR_LONG,id,idx));
+
+    msg(&quot;Filling array of strings...\n&quot;);
+    for ( idx=0; idx &lt; MAXIDX; idx=idx+10 )
+      set_array_string(id, idx, sprintf(&quot;This is %d-th element of array&quot;, idx));
+
+    msg(&quot;Displaying array of strings...\n&quot;);
+    for ( idx=0; idx &lt; MAXIDX; idx=idx+10 )
+      msg(&quot;%d: %s\n&quot;,idx,get_array_element(AR_STR,id,idx));
+
+  }
+
+}
+</code></pre></div>
+
+<h2 id="bds">bds</h2>
+<p>Sample executed when IDA detects Delphi 6-7 or BDS.</p>
+<div class="codehilite"><pre><span></span><code>//
+// This file is executed when IDA detects Delphi6-7 or BDS2005-BDS2006
+// invoked from pe_bds.pat
+//
+// Feel free to modify this file as you wish.
+//
+
+#include &lt;idc.idc&gt;
+
+static main()
+{
+  // Set Delphi-Style string
+  //set_inf_attr(INF_STRTYPE,STRTYPE_LEN4);
+
+  // Set demangled names to display
+  //set_inf_attr(INF_DEMNAMES,DEMNAM_NAME);
+
+  // Set compiler to Borland
+  set_inf_attr(INF_COMPILER, COMP_BC);
+}
+
+
+// Add old borland signatures
+static bor32(ea)
+{
+  AddPlannedSig(&quot;bh32rw32&quot;);
+  AddPlannedSig(&quot;b32vcl&quot;);
+  SetOptionalSigs(&quot;bdsext/bh32cls/bh32owl/bh32ocf/b5132mfc/bh32dbe/b532cgw&quot;);
+  return ea;
+}
+
+// Add latest version of Borland Cbuilder (Embarcadero)
+static emb(ea)
+{
+  AddPlannedSig(&quot;bds8rw32&quot;);
+  AddPlannedSig(&quot;bds8vcl&quot;);
+  SetOptionalSigs(&quot;bdsboost/bds8ext&quot;);
+  return ea;
+}
+
+static has_Emb(ea)
+{
+  ea = ea &amp; 0xFFFFFFFF;
+  return ea+2 &lt; 0xFFFFFFFF
+      &amp;&amp; get_wide_byte(ea    ) == &#39;E&#39;
+      &amp;&amp; get_wide_byte(ea + 1) == &#39;m&#39;
+      &amp;&amp; get_wide_byte(ea + 2) == &#39;b&#39;;
+}
+
+// Detect the latest version of Borland Cbuilder (Embarcadero)
+static detect(ea)
+{
+  // Use version string to detect which signatures to use. Both bds08
+  // and bds10 (up to xe10) have two null bytes after the string we are
+  // testing for, which comes immediately before the argument ea.
+  //
+  // bds06: Borland C++ - Copyright 2005 Borland Corporation
+  // bds08: CodeGear C++ - Copyright 2008 Embarcadero Technologies
+  // bds10: Embarcadero RAD Studio - Copyright 2009 Embarcadero Technologies, Inc.
+
+  if ( has_Emb(ea-0x1A) || has_Emb(ea-0x20) )
+  {
+    ResetPlannedSigs();
+    emb(ea);
+  }
+  return ea;
+}
+</code></pre></div>
+
+<h2 id="biosdata">biosdata</h2>
+<p>Sample that makes comments to BIOS data area.</p>
+<div class="codehilite"><pre><span></span><code>//
+//      This script creates a segment at paragraph 0x40 and
+//      makes comments to BIOS data area. To see mnemonical names of
+//      BIOS data area variables, please use this file:
+//
+//        - press F2 when running IDA
+//        - select this file
+//
+
+#include &lt;idc.idc&gt;
+
+//-------------------------------------------------------------------------
+static CW(off,name,cmt) {
+  auto x;
+  x = 0x400 + off;
+  create_word(x);
+  set_name(x,name);
+  set_cmt(x,cmt, 1);
+}
+
+//-------------------------------------------------------------------------
+static CD(off,name,cmt) {
+  auto x;
+  x = 0x400 + off;
+  create_dword(x);
+  set_name(x,name);
+  set_cmt(x,cmt, 1);
+}
+
+//-------------------------------------------------------------------------
+static CB(off,name,cmt) {
+  auto x;
+  x = 0x400 + off;
+  create_byte(x);
+  set_name(x,name);
+  set_cmt(x,cmt, 1);
+}
+
+//-------------------------------------------------------------------------
+static CmtBdata() {
+ CW(0x000,&quot;com_port_1&quot;,&quot;Base I/O address of 1st serial I/O port&quot;);
+ CW(0x002,&quot;com_port_2&quot;,&quot;Base I/O address of 2nd serial I/O port&quot;);
+ CW(0x004,&quot;com_port_3&quot;,&quot;Base I/O address of 3rd serial I/O port&quot;);
+ CW(0x006,&quot;com_port_4&quot;,&quot;Base I/O address of 4th serial I/O port&quot;);
+
+ CW(0x008,&quot;prn_port_1&quot;,&quot;Base I/O address of 1st parallel I/O port&quot;);
+ CW(0x00A,&quot;prn_port_2&quot;,&quot;Base I/O address of 2nd parallel I/O port&quot;);
+ CW(0x00C,&quot;prn_port_3&quot;,&quot;Base I/O address of 3rd parallel I/O port&quot;);
+ CW(0x00E,&quot;prn_port_4&quot;,&quot;Base I/O address of 4th parallel I/O port&quot;);
+
+ CW(0x010,&quot;equip_bits&quot;,         &quot;Equipment installed info bits\n&quot;
+                                &quot;15  14  13   12   11  10   9   8\n&quot;
+                                &quot;\\    /      game  \\       /\n&quot;
+                                &quot;# of print  port  # of RS-232\n&quot;
+                                &quot;ports 0-3   used   ports 0-4\n&quot;
+                                &quot;\n&quot;
+                                &quot;7   6    5    4    3   2   1   0\n&quot;
+                                &quot;\\   /    \\    /    \\   / Math  |\n&quot;
+                                &quot;# of   video mode  RAM    uP  no\n&quot;
+                                &quot;disk-  at boot up  00=16K    dsk\n&quot;
+                                &quot;ettes  00=EGA/VGA  01=32K   driv\n&quot;
+                                &quot; 1-4   01=CGA-40   10=48K   if 0\n&quot;
+                                &quot;if bit 10=CGA-80   11=64K\n&quot;
+                                &quot;0 = 1  11=MDA-80   (old PCs)\n&quot;
+                                &quot;\n&quot;
+                                &quot;Note: bit 13=modem on PC lap-tops\n&quot;
+                                &quot;      bit 2=mouse on MCA &amp; others&quot;);
+
+ CB(0x012,&quot;manufactr_test&quot;,     &quot;Manufacturing Test get_wide_byte\n&quot;
+                                &quot;bit 0 = 1 while in test mode\n&quot;
+                                &quot;MCA systems use other bits\n&quot;
+                                &quot;  during POST operations&quot;);
+ CW(0x013,&quot;base_ram_size&quot;,      &quot;Base memory size in KBytes (0-640)&quot;);
+
+ CB(0x015,&quot;mtest_scratchpad&quot;,   &quot;[AT] {Manufacturing test scratch pad}\n&quot;
+                                &quot;[Compaq Deskpro 386] previous scan code&quot;);
+ CB(0x016,&quot;error_codes&quot;,        &quot;[AT] {Manufacturing test scratch pad}\n&quot;
+                                &quot;[PS/2 Mod 30] {BIOS control flags}\n&quot;
+                                &quot;[Compaq Deskpro 386] keyclick loudness (00h-7Fh)&quot;);
+ CB(0x017,&quot;keybd_flags_1&quot;,      &quot;Keyboard flag bits\n&quot;
+                                &quot;  7   6   5   4    3   2   1   0\n&quot;
+                                &quot;ins- cap num scrl alt ctl lef rig\n&quot;
+                                &quot;sert --toggles--- --shifts down--&quot;);
+ CB(0x018,&quot;keybd_flags_2&quot;,      &quot;Keyboard flag bits\n&quot;
+                                &quot;   7     6     5     4   \n&quot;
+                                &quot;insert  caps  num  scroll\n&quot;
+                                &quot;------now depressed------\n&quot;
+                                &quot;\n&quot;
+                                &quot;   3     2     1     0\n&quot;
+                                &quot; pause  sys   left right\n&quot;
+                                &quot; lock request -alt-down-&quot;);
+ CB(0x019,&quot;keybd_alt_num&quot;,      &quot;Alt-nnn keypad workspace&quot;);
+ CW(0x01A,&quot;keybd_q_head&quot;,       &quot;pointer to next character in keyboard buffer&quot;);
+ CW(0x01C,&quot;keybd_q_tail&quot;,       &quot;pointer to first free slot in keyboard buffer&quot;);
+ CW(0x01E,&quot;keybd_queue&quot;,        &quot;Keyboard circular buffer&quot;);
+ make_array(0x41E, 16 );
+ CB(0x03E,&quot;dsk_recal_stat&quot;,     &quot;Recalibrate floppy drive bits\n&quot;
+                                &quot;   3       2       1       0\n&quot;
+                                &quot;drive-3 drive-2 drive-1 drive-0\n&quot;
+                                &quot;\n&quot;
+                                &quot;bit 7 = interrupt flag&quot;);
+ CB(0x03F,&quot;dsk_motor_stat&quot;,     &quot;Motor running status &amp; disk write\n&quot;
+                                &quot; bit 7=1 disk write in progress\n&quot;
+                                &quot; bits 6&amp;5 = drive selected 0 to 3\n&quot;
+                                &quot;    3       2       1       0\n&quot;
+                                &quot; drive-3 drive-2 drive-1 drive-0\n&quot;
+                                &quot; --------- 1=motor on-----------&quot;);
+ CB(0x040,&quot;dsk_motor_timer&quot;,    &quot;Motor timer, at 0, turn off motor&quot;);
+ CB(0x041,&quot;dsk_ret_code&quot;,       &quot;Controller return code\n&quot;
+                                &quot; 00h = ok\n&quot;
+                                &quot; 01h = bad command or parameter\n&quot;
+                                &quot; 02h = can&#39;t find address mark\n&quot;
+                                &quot; 03h = can&#39;t write, protected dsk\n&quot;
+                                &quot; 04h = sector not found\n&quot;
+                                &quot; 08h = DMA overrun\n&quot;
+                                &quot; 09h = DMA attempt over 64K bound\n&quot;
+                                &quot; 10h = bad CRC on disk read\n&quot;
+                                &quot; 20h = controller failure\n&quot;
+                                &quot; 40h = seek failure\n&quot;
+                                &quot; 80h = timeout, no response&quot;);
+
+ CB(0x042,&quot;dsk_status_1&quot;,       &quot;Status bytes-disk controller chip\n&quot;
+                                &quot; Note: 7 info bytes returned from\n&quot;
+                                &quot; controller are saved here. Refer\n&quot;
+                                &quot; to the NEC uPD 765 chip manual\n&quot;
+                                &quot; for the specific info, depending\n&quot;
+                                &quot; on the previous command issued.&quot;);
+ CB(0x043,&quot;dsk_status_2&quot;,       &quot;&quot;);
+ CB(0x044,&quot;dsk_status_3&quot;,       &quot;&quot;);
+ CB(0x045,&quot;dsk_status_4&quot;,       &quot;&quot;);
+ CB(0x046,&quot;dsk_status_5&quot;,       &quot;&quot;);
+ CB(0x047,&quot;dsk_status_6&quot;,       &quot;&quot;);
+ CB(0x048,&quot;dsk_status_7&quot;,       &quot;&quot;);
+
+ CB(0x049,&quot;video_mode&quot;,         &quot;Present display mode&quot;);
+ CW(0x04A,&quot;video_columns&quot;,      &quot;Number of columns&quot;);
+ CW(0x04C,&quot;video_buf_size&quot;,     &quot;Video buffer size in bytes\n&quot;
+                                &quot;  Note: size may be rounded up to\n&quot;
+                                &quot;  the nearest 2K boundary.  For\n&quot;
+                                &quot;  example, 80x25 mode=4000 bytes,\n&quot;
+                                &quot;  but value may be 4096.&quot;);
+ CW(0x04E,&quot;video_pageoff&quot;,      &quot;Video page offset of the active\n&quot;
+                                &quot;  page, from start of current \n&quot;
+                                &quot;  video segment.&quot;);
+ CW(0x050,&quot;vid_curs_pos0&quot;,      &quot;Cursor position page 0\n&quot;
+                                &quot;  bits 15-8=row, bits 7-0=column&quot;);
+ CW(0x052,&quot;vid_curs_pos1&quot;,      &quot;Cursor position page 1\n&quot;
+                                &quot;  bits 15-8=row, bits 7-0=column&quot;);
+ CW(0x054,&quot;vid_curs_pos2&quot;,      &quot;Cursor position page 2\n&quot;
+                                &quot;  bits 15-8=row, bits 7-0=column&quot;);
+ CW(0x056,&quot;vid_curs_pos3&quot;,      &quot;Cursor position page 3\n&quot;
+                                &quot;  bits 15-8=row, bits 7-0=column&quot;);
+ CW(0x058,&quot;vid_curs_pos4&quot;,      &quot;Cursor position page 4\n&quot;
+                                &quot;  bits 15-8=row, bits 7-0=column&quot;);
+ CW(0x05A,&quot;vid_curs_pos5&quot;,      &quot;Cursor position page 5\n&quot;
+                                &quot;  bits 15-8=row, bits 7-0=column&quot;);
+ CW(0x05C,&quot;vid_curs_pos6&quot;,      &quot;Cursor position page 6\n&quot;
+                                &quot;  bits 15-8=row, bits 7-0=column&quot;);
+ CW(0x05E,&quot;vid_curs_pos7&quot;,      &quot;Cursor position page 7\n&quot;
+                                &quot;  bits 15-8=row, bits 7-0=column&quot;);
+ CW(0x060,&quot;vid_curs_mode&quot;,      &quot;Active cursor, start &amp; end lines \n&quot;
+                                &quot;  bits 12 to 8 for starting line\n&quot;
+                                &quot;  bits 4  to 0 for ending line&quot;);
+ CB(0x062,&quot;video_page&quot;,         &quot;Present page&quot;);
+ CW(0x063,&quot;video_port&quot;,         &quot;Video controller base I/O address&quot;);
+ CB(0x065,&quot;video_mode_reg&quot;,     &quot;Hardware mode register bits&quot;);
+ CB(0x066,&quot;video_color&quot;,        &quot;Color set in CGA modes&quot;);
+ CW(0x067,&quot;gen_use_ptr&quot;,        &quot;General use offset pointer&quot;);
+ CW(0x069,&quot;gen_use_seg&quot;,        &quot;General use segment pointer&quot;);
+ CB(0x06B,&quot;gen_int_occurd&quot;,     &quot;Unused interrupt occurred\n&quot;
+                                &quot;  value holds the IRQ bit 7-0 of\n&quot;
+                                &quot;  the interrupt that occurred&quot;);
+ CW(0x06C,&quot;timer_low&quot;,          &quot;Timer, low word, cnts every 55 ms&quot;);
+ CW(0x06E,&quot;timer_high&quot;,         &quot;Timer, high word&quot;);
+ CB(0x070,&quot;timer_rolled&quot;,       &quot;Timer overflowed, set to 1 when\n&quot;
+                                &quot; more than 24 hours have elapsed&quot;);
+ CB(0x071,&quot;keybd_break&quot;,        &quot;Bit 7 set if break key depressed&quot;);
+ CW(0x072,&quot;warm_boot_flag&quot;,     &quot;Boot (reset) type\n&quot;
+                                &quot;  1234h=warm boot, no memory test       \n&quot;
+                                &quot;  4321h=boot &amp; save memory&quot;);
+ CB(0x074,&quot;hdsk_status_1&quot;,      &quot;Hard disk status\n&quot;
+                                &quot; 00h = ok\n&quot;
+                                &quot; 01h = bad command or parameter\n&quot;
+                                &quot; 02h = can&#39;t find address mark\n&quot;
+                                &quot; 03h = can&#39;t write, protected dsk\n&quot;
+                                &quot; 04h = sector not found\n&quot;
+                                &quot; 05h = reset failure\n&quot;
+                                &quot; 07h = activity failure\n&quot;
+                                &quot; 08h = DMA overrun\n&quot;
+                                &quot; 09h = DMA attempt over 64K bound\n&quot;
+                                &quot; 0Ah = bad sector flag\n&quot;
+                                &quot; 0Bh = removed bad track\n&quot;
+                                &quot; 0Dh = wrong # of sectors, format\n&quot;
+                                &quot; 0Eh = removed control data addr\n&quot;
+                                &quot;        mark\n&quot;
+                                &quot; 0Fh = out of limit DMA\n&quot;
+                                &quot;        arbitration level\n&quot;
+                                &quot; 10h = bad CRC or ECC, disk read\n&quot;
+                                &quot; 11h = bad ECC corrected data\n&quot;
+                                &quot; 20h = controller failure\n&quot;
+                                &quot; 40h = seek failure\n&quot;
+                                &quot; 80h = timeout, no response\n&quot;
+                                &quot; AAh = not ready\n&quot;
+                                &quot; BBh = error occurred, undefined\n&quot;
+                                &quot; CCh = write error, selected dsk\n&quot;
+                                &quot; E0h = error register = 0\n&quot;
+                                &quot; FFh = disk sense failure&quot;);
+ CB(0x075,&quot;hdsk_count&quot;,         &quot;Number of hard disk drives&quot;);
+ CB(0x076,&quot;hdsk_head_ctrl&quot;,     &quot;Head control (XT only)&quot;);
+ CB(0x077,&quot;hdsk_ctrl_port&quot;,     &quot;Hard disk control port (XT only)&quot;);
+ CB(0x078,&quot;prn_timeout_1&quot;,      &quot;Countdown timer waits for printer\n&quot;
+                                &quot;  to respond (printer 1)&quot;);
+ CB(0x079,&quot;prn_timeout_2&quot;,      &quot;Countdown timer waits for printer\n&quot;
+                                &quot;  to respond (printer 2)&quot;);
+ CB(0x07A,&quot;prn_timeout_3&quot;,      &quot;Countdown timer waits for printer\n&quot;
+                                &quot;  to respond (printer 3)&quot;);
+ CB(0x07B,&quot;prn_timeout_4&quot;,      &quot;Countdown timer waits for printer\n&quot;
+                                &quot;  to respond (printer 4)&quot;);
+ CB(0x07C,&quot;rs232_timeout_1&quot;,    &quot;Countdown timer waits for RS-232 (1)&quot;);
+ CB(0x07D,&quot;rs232_timeout_2&quot;,    &quot;Countdown timer waits for RS-232 (2)&quot;);
+ CB(0x07E,&quot;rs232_timeout_3&quot;,    &quot;Countdown timer waits for RS-232 (3)&quot;);
+ CB(0x07F,&quot;rs232_timeout_4&quot;,    &quot;Countdown timer waits for RS-232 (4)&quot;);
+ CW(0x080,&quot;keybd_begin&quot;,        &quot;Ptr to beginning of keybd queue&quot;);
+ CW(0x082,&quot;keybd_end&quot;,          &quot;Ptr to end of keyboard queue&quot;);
+ CB(0x084,&quot;video_rows&quot;,         &quot;Rows of characters on display - 1&quot;);
+ CW(0x085,&quot;video_pixels&quot;,       &quot;Number of pixels per charactr * 8&quot;);
+ CB(0x087,&quot;video_options&quot;,      &quot;Display adapter options\n&quot;
+                                &quot;  bit 7 = clear RAM\n&quot;
+                                &quot;  bits 6,5 = memory on adapter\n&quot;
+                                &quot;              00 - 64K\n&quot;
+                                &quot;              01 - 128K\n&quot;
+                                &quot;              10 - 192K\n&quot;
+                                &quot;              11 - 256K\n&quot;
+                                &quot;  bit 4 = unused\n&quot;
+                                &quot;  bit 3 = 0 if EGA/VGA active\n&quot;
+                                &quot;  bit 2 = wait for display enable\n&quot;
+                                &quot;  bit 1 = 1 - mono monitor\n&quot;
+                                &quot;        = 0 - color monitor\n&quot;
+                                &quot;  bit 0 = 0 - handle cursor, CGA&quot;);
+ CB(0x088,&quot;video_switches&quot;,     &quot;Switch setting bits from adapter\n&quot;
+                                &quot;  bits 7-4 = feature connector\n&quot;
+                                &quot;  bits 3-0 = option switches&quot;);
+ CB(0x089,&quot;video_1_save&quot;,       &quot;Video save area 1-EGA/VGA control\n&quot;
+                                &quot;  bit 7 = 200 line mode\n&quot;
+                                &quot;  bits 6,5 = unused\n&quot;
+                                &quot;  bit 4 = 400 line mode\n&quot;
+                                &quot;  bit 3 = no palette load\n&quot;
+                                &quot;  bit 2 = mono monitor\n&quot;
+                                &quot;  bit 1 = gray scale\n&quot;
+                                &quot;  bit 0 = unused&quot;);
+ CB(0x08A,&quot;video_2_save&quot;,       &quot;Video save area 2&quot;);
+
+ CB(0x08B,&quot;dsk_data_rate&quot;,      &quot;Last data rate for diskette\n&quot;
+                                &quot; bits 7 &amp; 6 = 00 for 500K bit/sec\n&quot;
+                                &quot;            = 01 for 300K bit/sec\n&quot;
+                                &quot;            = 10 for 250K bit/sec\n&quot;
+                                &quot;            = 11 for 1M bit/sec\n&quot;
+                                &quot; bits 5 &amp; 4 = step rate&quot;
+                                &quot;Rate at start of operation\n&quot;
+                                &quot; bits 3 &amp; 2 = 00 for 500K bit/sec\n&quot;
+                                &quot;            = 01 for 300K bit/sec\n&quot;
+                                &quot;            = 10 for 250K bit/sec\n&quot;
+                                &quot;            = 11 for 1M bit/sec&quot;);
+ CB(0x08C,&quot;hdsk_status_2&quot;,      &quot;Hard disk status&quot;);
+ CB(0x08D,&quot;hdsk_error&quot;,         &quot;Hard disk error&quot;);
+ CB(0x08E,&quot;hdsk_complete&quot;,      &quot;When the hard disk controller&#39;s\n&quot;
+                                &quot; task is complete, this byte is\n&quot;
+                                &quot; set to FFh (from interrupt 76h)&quot;);
+ CB(0x08F,&quot;dsk_options&quot;,        &quot;Diskette controller information\n&quot;
+                                &quot; bit 6 = 1 Drv 1 type determined\n&quot;
+                                &quot;     5 = 1 Drv 1 is multi-rate\n&quot;
+                                &quot;     4 = 1 Drv 1 change detect\n&quot;
+                                &quot;     2 = 1 Drv 0 type determined\n&quot;
+                                &quot;     1 = 1 Drv 0 is multi-rate\n&quot;
+                                &quot;     0 = 1 Drv 0 change detect&quot;);
+ CB(0x090,&quot;dsk0_media_st&quot;,      &quot;Media state for diskette drive 0\n&quot;
+                                &quot;    7      6      5      4\n&quot;
+                                &quot; data xfer rate  two   media\n&quot;
+                                &quot;  00=500K bit/s  step  known\n&quot;
+                                &quot;  01=300K bit/s\n&quot;
+                                &quot;  10=250K bit/s\n&quot;
+                                &quot;  11=1M bit/sec\n&quot;
+                                &quot;    3      2      1      0\n&quot;
+                                &quot; unused  -----state of drive-----\n&quot;
+                                &quot;         bits floppy  drive state\n&quot;
+                                &quot;         000=  360K in 360K, ?\n&quot;
+                                &quot;         001=  360K in 1.2M, ?\n&quot;
+                                &quot;         010=  1.2M in 1.2M, ?\n&quot;
+                                &quot;         011=  360K in 360K, ok\n&quot;
+                                &quot;         100=  360K in 1.2M, ok\n&quot;
+                                &quot;         101=  1.2M in 1.2M, ok\n&quot;
+                                &quot;         111=  720K in 720K, ok\n&quot;
+                                &quot;           or 1.44M in 1.44M\n&quot;
+                                &quot;        (state not used for 2.88)&quot;);
+ CB(0x091,&quot;dsk1_media_st&quot;,      &quot;Media state for diskette drive 1\n&quot;
+                                &quot; (see dsk0_media_st)&quot;);
+ CB(0x092,&quot;dsk0_start_st&quot;,      &quot;Starting state for drive 0&quot;);
+ CB(0x093,&quot;dsk1_start_st&quot;,      &quot;Starting state for drive 1&quot;);
+ CB(0x094,&quot;dsk0_cylinder&quot;,      &quot;Current track number for drive 0&quot;);
+ CB(0x095,&quot;dsk1_cylinder&quot;,      &quot;Current track number for drive 1&quot;);
+ CB(0x096,&quot;keybd_flags_3&quot;,      &quot;Special keyboard type and mode\n&quot;
+                                &quot; bit 7 Reading ID of keyboard\n&quot;
+                                &quot;     6 last char is 1st ID char\n&quot;
+                                &quot;     5 force num lock\n&quot;
+                                &quot;     4 101/102 key keyboard\n&quot;
+                                &quot;     3 right alt key down\n&quot;
+                                &quot;     2 right ctrl key down\n&quot;
+                                &quot;     1 E0h hidden code last\n&quot;
+                                &quot;     0 E1h hidden code last&quot;);
+ CB(0x097,&quot;keybd_flags_4&quot;,      &quot;Keyboard Flags (advanced keybd)\n&quot;
+                                &quot;  7      6       5     4  3 2 1 0\n&quot;
+                                &quot;xmit   char   Resend  Ack   \   /\n&quot;
+                                &quot;error was ID  Rec&#39;d  Rec&#39;d   LEDs&quot;);
+
+ CW(0x098,&quot;timer_waitoff&quot;,      &quot;Ptr offset to wait done flag&quot;);
+ CW(0x09A,&quot;timer_waitseg&quot;,      &quot;Ptr segment to wait done flag&quot;);
+ CW(0x09C,&quot;timer_clk_low&quot;,      &quot;Timer low word, 1 microsecond clk&quot;);
+ CW(0x09E,&quot;timer_clk_high&quot;,     &quot;Timer high word&quot;);
+ CB(0x0A0,&quot;timer_clk_flag&quot;,     &quot;Timer flag 00h = post acknowledgd\n&quot;
+                                &quot;           01h = busy\n&quot;
+                                &quot;           80h = posted&quot;);
+ CB(0x0A1,&quot;lan_bytes&quot;,          &quot;Local area network bytes (7)&quot;);
+ make_array(0x4A1, 7);
+
+ CD(0x0A8,&quot;video_sav_tbl&quot;,      &quot;Pointer to a save table of more\n&quot;
+                                &quot;pointers for the video system \n&quot;
+                                &quot;           SAVE TABLE\n&quot;
+                                &quot; offset type    pointer to\n&quot;
+                                &quot; ------ ---- --------------------\n&quot;
+                                &quot;   0     dd  Video parameters\n&quot;
+                                &quot;   4     dd  Parms save area\n&quot;
+                                &quot;   8     dd  Alpha char set\n&quot;
+                                &quot;  0Ch    dd  Graphics char set\n&quot;
+                                &quot;  10h    dd  2nd save ptr table\n&quot;
+                                &quot;  14h    dd  reserved (0:0)\n&quot;
+                                &quot;  18h    dd  reserved (0:0)\n&quot;
+                                &quot; \n&quot;
+                                &quot; 2ND SAVE TABLE (from ptr above)\n&quot;
+                                &quot; offset type functions &amp; pointers\n&quot;
+                                &quot; ------ ---- --------------------\n&quot;
+                                &quot;   0     dw  Bytes in this table\n&quot;
+                                &quot;   2     dd  Combination code tbl\n&quot;
+                                &quot;   6     dd  2nd alpha char set\n&quot;
+                                &quot;  0Ah    dd  user palette tbl\n&quot;
+                                &quot;  0Eh    dd  reserved (0:0)\n&quot;
+                                &quot;  12h    dd  reserved (0:0)\n&quot;
+                                &quot;  16h    dd  reserved (0:0)&quot;);
+ CW(0x0CE,&quot;days_since1_80&quot;,     &quot;Days since 1-Jan-1980 counter&quot;);
+ make_array(0x4AC,0xCE-0xAC);
+}
+
+//-------------------------------------------------------------------------
+static main() {
+  if ( !add_segm_ex(0x400, 0x4D0, 0x40, 0, 0, 2, ADDSEG_NOSREG) ) {
+    warning(&quot;Can&#39;t create BIOS data segment.&quot;);
+    return;
+  }
+  set_segm_name(0x400, &quot;bdata&quot;);
+  set_segm_class(0x400, &quot;BIOSDATA&quot;);
+  CmtBdata();
+}
+</code></pre></div>
+
+<h2 id="entrytst">entrytst</h2>
+<p>Sample that shows how to get list of entry points.</p>
+<div class="codehilite"><pre><span></span><code>//
+//      This example shows how to get list of entry points.
+//
+
+#include &lt;idc.idc&gt;
+
+static main() {
+  auto i;
+  auto ord,ea;
+
+  msg(&quot;Number of entry points: %ld\n&quot;,get_entry_qty());
+  for ( i=0; ; i++ ) {
+    ord = get_entry_ordinal(i);
+    if ( ord == 0 ) break;
+    ea = get_entry(ord);
+    msg(&quot;Entry point %08lX at %08lX (%s)\n&quot;,ord,ea,Name(ea));
+  }
+}
+</code></pre></div>
+
+<h2 id="find_insn">find_insn</h2>
+<p>Script to be used with the 'grep' plugins.</p>
+<div class="codehilite"><pre><span></span><code>#include &lt;idc.idc&gt;
+
+// This script is to be used with the &#39;grep&#39; ida plugin
+// It looks for the specified instruction mnemonics and saves all matches
+
+static find_insn(mnem)
+{
+  auto ea;
+  for ( ea=get_inf_attr(INF_MIN_EA); ea != BADADDR; ea=next_head(ea, BADADDR) )
+  {
+    if ( print_insn_mnem(ea) == mnem )
+      save_match(ea, &quot;&quot;);
+  }
+}
+</code></pre></div>
+
+<h2 id="fixuptst">fixuptst</h2>
+<p>Sample that gets fixup information about the file.</p>
+<div class="codehilite"><pre><span></span><code>//
+//      This example shows how to get fixup information about the file.
+//
+
+#include &lt;idc.idc&gt;
+
+static main() {
+  auto ea;
+  for ( ea = get_next_fixup_ea(get_inf_attr(INF_MIN_EA));
+        ea != BADADDR;
+        ea = get_next_fixup_ea(ea) ) {
+    auto type,sel,off,dis,x;
+    type = get_fixup_target_type(ea);
+    sel  = get_fixup_target_sel(ea);
+    off  = get_fixup_target_off(ea);
+    dis  = get_fixup_target_dis(ea);
+    msg(&quot;%08lX: &quot;,ea);
+    x = type &amp; FIXUP_MASK;
+         if ( x == FIXUP_BYTE  ) msg(&quot;BYTE &quot;);
+    else if ( x == FIXUP_OFF16 ) msg(&quot;OFF16&quot;);
+    else if ( x == FIXUP_SEG16 ) msg(&quot;SEG16&quot;);
+    else if ( x == FIXUP_PTR32 ) msg(&quot;PTR32&quot;);
+    else if ( x == FIXUP_OFF32 ) msg(&quot;OFF32&quot;);
+    else if ( x == FIXUP_PTR48 ) msg(&quot;PTR48&quot;);
+    else if ( x == FIXUP_HI8   ) msg(&quot;HI8  &quot;);
+    else                         msg(&quot;?????&quot;);
+    msg((type &amp; FIXUP_EXTDEF) ? &quot; EXTDEF&quot; : &quot; SEGDEF&quot;);
+    msg(&quot; [%s,%X]&quot;,get_segm_name(get_segm_by_sel(sel)),off);
+    if ( type &amp; FIXUP_EXTDEF  ) msg(&quot; (%s)&quot;,Name([sel2para(sel),off]));
+    if ( type &amp; FIXUP_SELFREL ) msg(&quot; SELF-REL&quot;);
+    if ( type &amp; FIXUP_UNUSED  ) msg(&quot; UNUSED&quot;);
+    msg(&quot;\n&quot;);
+  }
+}
+</code></pre></div>
+
+<h2 id="functest">functest</h2>
+<p>Sample that gets list of funcions.</p>
+<div class="codehilite"><pre><span></span><code>//
+//      This example shows how to get list of functions.
+//
+
+#include &lt;idc.idc&gt;
+
+static main() {
+  auto ea,x;
+
+  for ( ea=get_next_func(0); ea != BADADDR; ea=get_next_func(ea) ) {
+    msg(&quot;Function at %08lX: %s&quot;,ea,get_func_name(ea));
+    x = get_func_flags(ea);
+    if ( x &amp; FUNC_NORET ) msg(&quot; Noret&quot;);
+    if ( x &amp; FUNC_FAR   ) msg(&quot; Far&quot;);
+    msg(&quot;\n&quot;);
+  }
+  ea = choose_func(&quot;Please choose a function&quot;);
+  msg(&quot;The user chose function at %08lX\n&quot;,ea);
+}
+</code></pre></div>
+
+<h2 id="kernel">kernel</h2>
+<p>Sample that insert custom comments for the imported DLLs.</p>
+<div class="codehilite"><pre><span></span><code>//
+//      This file show how to insert you own comments for the imported DLLs.
+//      This file inserts a comment for the kernel function #23 &#39;LOCKSEGMENT&#39;.
+//      You may add your own comments for other functions and DLLs.
+//      To execute this file your should choose &#39;Execute IDC file&#39; command
+//      from the IDA menu. Usually the  hotkey is F2.
+//
+
+#include &lt;idc.idc&gt;
+
+static main(void)
+{
+  auto faddr;
+  auto fname;
+
+  msg(&quot;Loading comments...\n&quot;);
+  fname = sprintf(&quot;KERNEL_%ld&quot;, 23);        // build the function name
+  faddr = get_name_ea_simple(fname);             // get function address
+  if ( faddr != -1 ) {                  // if the function exists
+    update_extra_cmt(faddr,E_PREV + 0,&quot;;ƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒ&quot;);
+    update_extra_cmt(faddr,E_PREV + 1,&quot;; LockSegment (2.x)&quot;);
+    update_extra_cmt(faddr,E_PREV + 2,&quot;; &quot;);
+    update_extra_cmt(faddr,E_PREV + 3,&quot;; In: AX - segment to lock&quot;);
+    update_extra_cmt(faddr,E_PREV + 4,&quot;;     LockSegment function locks the specified discardable&quot;);
+    update_extra_cmt(faddr,E_PREV + 5,&quot;; segment. The segment is locked into memory at the given&quot;);
+    update_extra_cmt(faddr,E_PREV + 6,&quot;; address and its lock count is incremented (increased by one).&quot;);
+    update_extra_cmt(faddr,E_PREV + 7,&quot;; Returns&quot;);
+    update_extra_cmt(faddr,E_PREV + 8,&quot;; The return value specifies the data segment if the function is&quot;);
+    update_extra_cmt(faddr,E_PREV + 9,&quot;; successful. It is NULL if the segment has been discarded or an&quot;);
+    update_extra_cmt(faddr,E_PREV + 10,&quot;; error occurs.&quot;);
+  }
+  msg(&quot;Comment(s) are loaded.\n&quot;);
+}
+</code></pre></div>
+
+<h2 id="loaddef">loaddef</h2>
+<p>Sample that loads DEF file with dialog.</p>
+<div class="codehilite"><pre><span></span><code>// Load a DEF file with Dialog
+// Saved the last browsed path in the Database
+
+// This file is donated by Dietrich Teickner.
+
+#include &lt;idc.idc&gt;
+
+#define VERBOSE 1
+#define WITHSELFEDITED 1
+
+static main(void)
+{
+    auto    defFileName, defFile, w, p, modulImport;
+
+    defFileName = AskFileEx(0,&quot;*.def&quot;,&quot;Choose a definition-file&quot;);
+    modulImport = defFileName;
+    while (1) {
+        p = strstr(modulImport,&quot;\\&quot;);
+        if (-1 == p) break;
+        modulImport = substr(modulImport,p+1,-1);
+    };
+    p = strstr(modulImport,&quot;.&quot;);
+    if (-1 &lt; p)
+        modulImport = substr(modulImport,0,p);
+    modulImport = translate(modulImport);
+
+    if(VERBOSE) msg(&quot;Opening definition file %s\n&quot;, defFileName);
+
+    defFile = fopen(defFileName, &quot;rb&quot;);
+
+    if (0 != defFile)
+    {
+        auto defline, ea, bea, sea, eea, newName, oldName, badName, x, z, id;
+
+        //
+        // Process all of the DEF&#39;s in this file.
+        //
+        if(VERBOSE) msg(&quot;Processing %s\n&quot;, defFileName);
+
+        defline = &quot;&quot;;
+
+        do
+        {
+            defline = ReadDefLine(defFile);
+            if (strlen(defline) == 0) break;
+            w = wordn(defline,1);
+            w = translate(w);
+            if (&quot;LIBRARY&quot; == w) {
+                w = wordn(substr(defline,strlen(w)+1,-1),1);
+                if (strlen(w) &gt; 0) modulImport = w;
+                continue;
+            }
+            if (&quot;EXPORTS&quot; != w) continue;
+            if (strlen(modulImport) == 0) break;
+            sea = get_first_seg();
+            while ((-1 != sea) &amp; (get_segm_name(sea) != modulImport)) {
+                sea = get_next_seg(sea);
+            }
+            if (-1 == sea) break;
+            w = get_segm_name(sea);
+            eea = get_segm_end(sea);
+            do
+            {
+                defline = ReadDefLine(defFile);
+                if (strlen(defline) == 0) break;
+                p = strstr(defline,&quot; @&quot;);
+                if (0 &gt; p) continue;
+                w = substr(defline,p+2,-1);
+                defline = substr(defline,0,p);
+                w = wordn(w,1); /* import-number */
+                w = translate(modulImport)+&quot;_&quot;+w;
+                newName = w+&quot;_&quot;+wordn(defline,1);
+                if (WITHSELFEDITED) {
+                    z = wordn(defline,1);
+                    badName = z+&quot;_&quot;+w;
+                    p = strstr(z,&quot;@&quot;);
+                    if (p != -1) {
+                        x = substr(z,0,p);
+                        badName = badName+&quot; &quot;+x+&quot; &quot;+w+&quot;_&quot;+x+&quot; &quot;+x+&quot;_&quot;+w;
+                    }
+                    while (substr(z,0,1) == &quot;_&quot;) {
+                        z = substr(z,1,-1);
+                        badName = badName+&quot; &quot;+z+&quot; &quot;+w+&quot;_&quot;+z+&quot; &quot;+z+&quot;_&quot;+w;
+                        if (p != -1) {
+                            x = substr(x,1,-1);
+                            badName = badName+&quot; &quot;+x+&quot; &quot;+w+&quot;_&quot;+x+&quot; &quot;+x+&quot;_&quot;+w;
+                        }
+                    }
+                    z = &quot; &quot;+newName+&quot; &quot;+w+&quot; &quot;+defline+&quot; &quot;+badName+&quot; &quot;;
+                } else {
+                    z = &quot; &quot;+newName+&quot; &quot;+w+&quot; &quot;+defline+&quot; &quot;;
+                }
+                x = &quot;__imp_&quot;;
+                p = strlen(x);
+                for (ea = sea;ea &lt; eea;ea++) {
+                    oldName = Name(ea);
+                    if (strstr(z,&quot; &quot;+oldName+&quot; &quot;) != -1) break;
+                    if (strstr(oldName,x) != 0) continue;
+                    if (strstr(z,&quot; &quot;+substr(oldName,p,-1)+&quot; &quot;) != -1) break;
+                }
+                if (ea == eea) continue;
+                p = strstr(defline,&quot;@&quot;);
+                if (-1 != p) {
+                    z = substr(defline,p+1,-1);
+                    z = wordn(z,1);
+                    z = atol(z);
+                    p = get_frame_args_size(ea);
+                    if (p != z) {
+                        set_frame_size(ea,get_frame_lvar_size(ea),get_frame_regs_size(ea),z);
+                        auto_wait();
+                    }
+                }
+                if (oldName != newName) {
+                    set_name(ea ,newName);
+                    if(VERBOSE) msg(&quot;--&gt; %x,%s-&gt;%s\n&quot;, ea, oldName, newName);
+                }
+            }
+            while (strlen(defline) &gt; 0);
+        }
+        while (strlen(defline) &gt; 0);
+        fclose(defFile);
+    }
+}
+
+static wordn(c,i) {
+    auto t, l, p, s;
+    p = 0;
+    l = strlen(c);
+    t = &quot;&quot;;
+    while (0 &lt; i) {
+        i = i-1;
+        while ((p &lt; l) &amp; (&quot; &quot; == substr(c,p,p+1))) p++;
+        while (p &lt; l) {
+            s = substr(c,p,++p);
+            if (s == &quot; &quot;) break;
+            if (i == 0) t = t + s;
+        }
+    }
+    return (t);
+}
+
+static translate(c) {
+    auto s,t;
+    s = &quot;abcdefghijklmnopqrst&quot;;
+    t = &quot;ABCDEFGHIJKLMNOPQRST&quot;;
+    return translate2(c,s,t);
+}
+
+static translate2(c,s,t) {
+    auto i,j,k,l;
+    l = strlen(s) - strlen(t);
+    for (i = 0;i &lt; l;i++) {
+        t = t + &quot; &quot;;
+    }
+    l = strlen(c);
+    for (i = 0;i &lt; l;i++) {
+        k = substr(c,i,i+1);
+        j = strstr(s,k);
+        if (0 &lt;= j) {
+            c = substr(c,0,i) + substr(t,j,j+1) + substr(c,i+1,-1);
+        }
+    }
+    return c;
+}
+
+static ReadDefLine(defFile)
+{
+    auto line, wordstr, c, delim, i, first;
+
+    delim = &quot;&quot;+0x0d+&quot; &quot;+0x09+0x0a;
+
+    do {
+
+        line = &quot;&quot;;
+        i = 0;
+        first = 1;
+
+        do {
+            wordstr = &quot;&quot;;
+            c = &quot;&quot;;
+            do {
+                wordstr = wordstr + c;
+                c = fgetc(defFile);
+                if (-1 != c) {
+                    i = strstr(delim,c);
+                } else i = - 2;
+            } while (-1 == i);
+            if (strlen(wordstr) &gt; 0) {
+                if (!first) line = line + &quot; &quot;;
+                first = 0;
+                line = line + wordstr;
+            };
+        } while (0 &lt; i);
+        if ((strlen(line) &gt; 0) &amp; (substr(line,0,1) == &quot;;&quot;)) line = &quot;&quot;;
+    } while ((strlen(line) == 0) &amp; (0 == i));
+    return(line);
+}
+
+static getPath(fileName) {
+    auto    pos, path;
+    path = &quot;&quot;;
+    while (1) {
+        pos = strstr(fileName,&quot;\\&quot;);
+        if (-1 == pos) break;
+        path = path + substr(fileName,0,pos+1);
+        fileName = substr(fileName,pos+1,-1);
+    }
+    return path;
+}
+
+static AskFileEx(forSave, ext, dialogText) {
+    auto    fileName, w, p, extArrayId, lastPath, newPath, extKey;
+    w = ext;
+    if (substr(w,0,1) == &quot;*&quot;) w = substr(w,1,-1);
+    if (substr(w,0,1) == &quot;.&quot;) w = substr(w,1,-1);
+/* is case-sensitive */
+    extKey = &quot;DT#&quot;+w;
+    extArrayId = get_array_id(&quot;DT#EXT#Array&quot;);
+    if (-1 == extArrayId)
+        extArrayId = create_array(&quot;DT#EXT#Array&quot;);
+    lastPath = get_hash_string(extArrayId,extKey);
+/* without this, we have at first only &#39;*&#39; as Mask, but not &quot;*.ext&quot;. IDA 4.20 */
+    if (&quot;&quot; == lastPath)
+        lastPath = getPath(get_root_filename());
+    w = lastPath+&quot;*.&quot;+w;
+    if(VERBOSE) msg(&quot;--&gt; lastPath %s\n&quot;, w);
+    fileName = askfile(forSave,w,dialogText);
+    if ((&quot;&quot; == fileName) | (-1 == extArrayId))
+        return fileName;
+    newPath = getPath(fileName);
+    if ((&quot;&quot; != newPath) &amp; (lastPath != newPath))
+// Save the new path, associated with the extension in the Database
+        set_hash_string(extArrayId, extKey, newPath);
+    return fileName;
+}
+</code></pre></div>
+
+<h2 id="loadsym">loadsym</h2>
+<p>Sample that loads a SYM file with dialog.</p>
+<div class="codehilite"><pre><span></span><code>//
+// Load a SYM file with Dialog
+// Saved the last browsed path associated with the extension in the Database
+// (use with dbg2map and mapsym)
+//
+// History:
+//
+// v1.00 - This file is originally donated by David Cattley.
+// v1.07 - Bugfix, improved interface, handles larger SegDefs
+// v1.08 - extended for save tha last used path associaded with *.sym in the current database
+//         set VAC to 0 for aktivating v1.07
+//         set VAC to 1 for sym-files from IBM/Microsoft MAPSYM for OS/2 (Loadsym V1.00)
+//
+
+#include &lt;idc.idc&gt;
+
+#define VERBOSE 1
+
+// set to version before IDA 4.30, for mapsym.exe VAC, not found any informations about the last changes
+#define VAC 1
+
+static main(void)
+{
+        auto    symFileName, symFile;
+
+        symFileName = AskFileEx(0,&quot;*.sym&quot;,&quot;Choose the symbol-file&quot;);
+
+        if(symFileName==&quot;&quot;)
+          { if(VERBOSE) msg(&quot;Operation cancelled by user.\n&quot;);
+            return -1; }
+
+        if(VERBOSE)     msg(&quot;Opening symbol file %s\n&quot;, symFileName);
+        symFile = fopen(symFileName, &quot;rb&quot;);
+
+        if (0 != symFile)
+        {
+                auto nextMapDef;
+
+                //
+                // Process all of the MAPDEF&#39;s in this file.
+                //
+                // if(VERBOSE)     msg(&quot;%0.4x: &quot;, ftell(symFile));
+                if(VERBOSE)     msg(&quot;Processing %s\n&quot;, symFileName);
+
+                nextMapDef = 0;
+
+                do
+                {
+                        nextMapDef = DoMapDef(symFile, nextMapDef);
+                }
+                while (0 != nextMapDef);
+        }
+        else
+        { if(VERBOSE) msg(&quot;Can&#39;t open symbol file:\n%s\n&quot;, symFileName);
+          return -1;
+        }
+        if(VERBOSE) msg(&quot;Symbol file has been loaded successfully.\n&quot;);
+}
+
+
+static DoMapDef(File, Position)
+{
+        auto    ppNextMap;
+
+        //
+        // Process the specified MAPDEF structure.
+        //
+        fseek(File, Position, 0);
+
+        if(VERBOSE)     msg(&quot;%0.4x: &quot;, ftell(File));
+
+        ppNextMap = readshort(File, 0);
+
+        if (0 == ppNextMap)
+        {
+                //
+                // This is the last one!  It is special.
+                //
+                auto release, version;
+
+                release = fgetc(File);
+                version = fgetc(File);
+
+                if(VERBOSE)     msg(&quot;VERSION Next:%x Release:%x Version:%x\n&quot;,
+                                ppNextMap,
+                                release,
+                                version
+                                );
+        }
+        else
+        {
+                auto    bFlags, bReserved1, pSegEntry,
+                                cConsts, pConstDef, cSegs, ppSegDef,
+                                cbMaxSym, achModName;
+
+                auto i, nextSegDef;
+
+                bFlags = fgetc(File);
+                bReserved1 = fgetc(File);
+                pSegEntry = readshort(File, 0);
+                cConsts = readshort(File, 0);
+                pConstDef = readshort(File, 0);
+                cSegs = readshort(File, 0);
+                ppSegDef = readshort(File, 0);
+                cbMaxSym = fgetc(File);
+                achModName = ReadSymName(File);
+
+                if(VERBOSE)     msg(&quot;MAPDEF Next:%x Flags:%x Entry:%x Con:%d@%x Seg:%d@%x Max:%d Mod:%s\n&quot;,
+                                ppNextMap,
+                                bFlags,
+                                pSegEntry,
+                                cConsts, pConstDef,
+                                cSegs, ppSegDef,
+                                cbMaxSym,
+                                achModName
+                                );
+
+                //
+                // Process the SEGDEFs in this MAPDEF
+                //
+                nextSegDef = ppSegDef &lt;&lt; 4;
+
+                for (i=0; i&lt;cSegs; i=i+1)
+                {
+                        nextSegDef = DoSegDef(File, nextSegDef);
+                }
+        }
+
+        //
+        // Return the file position of the next MAPDEF
+        //
+        return (ppNextMap &lt;&lt; 4);
+}
+
+
+static DoSegDef(File, Position)
+{
+        auto    ppNextSeg, cSymbols, pSymDef,
+                        wSegNum, wReserved2, wReserved3, wReserved4,
+                        bFlags, bReserved1, ppLineDef, bReserved2,
+                        bReserved3, achSegName;
+
+        auto i, n, symPtr, segBase;
+
+        //
+        // Process the specified SEGDEF structure.
+        //
+        fseek(File, Position, 0);
+
+        if(VERBOSE)     msg(&quot;%0.4x: &quot;, ftell(File));
+
+        ppNextSeg = readshort(File, 0);
+        cSymbols = readshort(File, 0);
+        pSymDef = readshort(File, 0);
+        wSegNum = readshort(File, 0);
+        wReserved2 = readshort(File, 0);
+        wReserved3 = readshort(File, 0);
+        wReserved4 = readshort(File, 0);
+        bFlags = fgetc(File);
+        bReserved1 = fgetc(File);
+        ppLineDef = readshort(File, 0);
+        bReserved2 = fgetc(File);
+        bReserved3 = fgetc(File);
+        achSegName = ReadSymName(File);
+
+        if (VAC) {
+          segBase = get_segm_by_sel(wSegNum);
+       // the others will access the externals, sym-files from MAPSYM contains only internals
+        } else {
+       // segBase = get_segm_by_sel(wSegNum); //fixed
+          segBase = get_first_seg();
+          for (i=wSegNum; i &gt; 1; i=i-1) { segBase = get_next_seg(segBase); }
+        }
+        if(VERBOSE)     msg(&quot;SEGDEF Next:%x Sym:(%d)@%x Flags:%x Lines:%x Seg:%s [%04x %08x]\n&quot;,
+                        ppNextSeg,
+                        cSymbols, pSymDef,
+                        bFlags,
+                        ppLineDef,
+                        achSegName, wSegNum, segBase
+                        );
+
+        //
+        // Process the symbols in this SEGDEF
+        //
+        n = 2;
+        if (!VAC) {
+       // sym-files from MAPSYM (VAC) works with unshifted pSymDef
+           pSymDef = pSymDef &lt;&lt; (bFlags &amp; 0xFE);
+           if ((bFlags &amp; 0xFE) != 0) n++;
+        }
+        for (i=0; i&lt;cSymbols; i=i+1)
+        {
+             // fseek(File, Position+pSymDef+(i*2), 0); //fixed
+                fseek(File, Position+pSymDef+(i*n), 0);
+                if (n&gt;2) symPtr = Position+(readlong(File, 0)&amp;0xFFFFFF);
+                else symPtr = Position+readshort(File, 0);
+                DoSymDef(File, symPtr, (bFlags &amp; 1), wSegNum);
+        }
+
+        //
+        //  Return the position of the next SEGDEF
+        //
+        return (ppNextSeg &lt;&lt; 4);
+}
+
+
+static DoSymDef(File, Position, Size, Segment)
+{
+        auto dwSymVal, achSymName, ea, i;
+
+        fseek(File, Position, 0);
+
+        if(VERBOSE)     msg(&quot;%0.4x: &quot;, ftell(File));
+
+        if (0 == Size)
+                dwSymVal = readshort(File, 0);
+        else
+                dwSymVal = readlong(File, 0);
+
+        achSymName = ReadSymName(File);
+
+        //
+        // Calculate the EA of this symbols.
+        //
+        if (VAC) {
+          ea = get_segm_by_sel(Segment) + dwSymVal;
+     // sym-files from MAPSYM contains only internals
+        } else {
+       // ea = get_segm_by_sel(Segment) + dwSymVal; // fixed
+          ea = get_first_seg(); // This points to the externals ???
+          for (i=Segment; i &gt; 1; i=i-1) { ea = get_next_seg(ea); }
+          ea = ea + dwSymVal;
+        }
+
+        if(VERBOSE)     msg(&quot;SYM%d: %04x:%08x [%08x] %s\n&quot;,
+                        (16+Size*16),
+                        Segment, dwSymVal, ea,
+                        achSymName);
+
+        //
+        // Now go and name the location!
+        //
+        set_name(ea, &quot;&quot;);
+        set_name(ea, achSymName);
+}
+
+
+static ReadSymName(symFile)
+{
+        auto i, nameLen, name;
+
+        name = &quot;&quot;;
+        nameLen = fgetc(symFile);
+
+        for (i=0; i&lt;nameLen; i=i+1)
+        {
+                name = name + fgetc(symFile);
+        }
+
+        return(name);
+}
+
+static getPath(fileName) {
+    auto    pos, path;
+    path = &quot;&quot;;
+    while (1) {
+        pos = strstr(fileName,&quot;\\&quot;);
+        if (-1 == pos) break;
+        path = path + substr(fileName,0,pos+1);
+        fileName = substr(fileName,pos+1,-1);
+    }
+    return path;
+}
+
+static AskFileEx(forSave, ext, dialogText) {
+    auto    fileName, w, p, extArrayId, lastPath, newPath, extKey;
+    w = ext;
+    if (substr(w,0,1) == &quot;*&quot;) w = substr(w,1,-1);
+    if (substr(w,0,1) == &quot;.&quot;) w = substr(w,1,-1);
+/* is case-sensitive */
+    extKey = &quot;DT#&quot;+w;
+    extArrayId = get_array_id(&quot;DT#EXT#Array&quot;);
+    if (-1 == extArrayId)
+        extArrayId = create_array(&quot;DT#EXT#Array&quot;);
+    lastPath = get_hash_string(extArrayId,extKey);
+/* without this, we have at first only &#39;*&#39; as Mask, but not &quot;*.ext&quot;. IDA 4.20 */
+    if (&quot;&quot; == lastPath)
+        lastPath = getPath(get_input_file_path());
+    w = lastPath+&quot;*.&quot;+w;
+    if(VERBOSE) msg(&quot;--&gt; lastPath %s\n&quot;, w);
+    fileName = askfile(forSave,w,dialogText);
+    if ((&quot;&quot; == fileName) | (-1 == extArrayId))
+        return fileName;
+    newPath = getPath(fileName);
+    if ((&quot;&quot; != newPath) &amp; (lastPath != newPath))
+// Save the new path, associated with the extension in the Database
+        set_hash_string(extArrayId, extKey, newPath);
+    return fileName;
+}
+</code></pre></div>
+
+<h2 id="marktest">marktest</h2>
+<p>Sample that shows how to get list of marked positions.</p>
+<div class="codehilite"><pre><span></span><code>//
+//      This example shows how to get list of marked positions.
+//
+
+#include &lt;idc.idc&gt;
+
+static main() {
+  auto x;
+
+  put_bookmark(get_screen_ea(),10,5,5,6,&quot;Test of Mark Functions&quot;);
+  for ( x=0; x&lt;10; x++ )
+    msg(&quot;%d: %a %s\n&quot;,x,get_bookmark(x),get_bookmark_desc(x));
+}
+</code></pre></div>
+
+<h2 id="memcpy">memcpy</h2>
+<p>Sample that demonstrates how to copy memory blocks.</p>
+<div class="codehilite"><pre><span></span><code>//
+//      This file demonstrates how to copy blocks of memory
+//      using IDC. To use it, press F2 and select this file.
+//      Once loaded and compiled all IDC functions stay in memory
+//      so afterwards you can copy blocks simply pressing Shift-F2
+//      and entering something like:
+//
+//              memcpy(0x30000, 0x20000, 0x100);
+//
+//      This construction copies 0x100 bytes from 0x20000 to 0x30000.
+//
+//      Also, you can delete main() function below.
+//      When you try to execute this file, you&#39;ll get an error:
+//      can find function &#39;main&#39;, don&#39;t pay attention.
+//      You will get memcpy() function in the memory.
+//      In this case you should create a segment youself (if nesessary).
+//
+
+#include &lt;idc.idc&gt;
+
+//------------------------------------------------------------------------
+static memcpy(to, from, size)
+{
+  auto i;
+  for ( i=0; i &lt; size; i=i+1 )
+  {
+    auto b = get_wide_byte(from);
+    patch_byte(to, b);
+    from = from + 1;
+    to = to + 1;
+  }
+}
+
+//------------------------------------------------------------------------
+static main(void)
+{
+  auto from = ask_addr(here, &quot;Please enter the source address&quot;);
+  if ( from == BADADDR )
+    return;
+  auto to = ask_addr(BADADDR, &quot;Please enter the target address&quot;);
+  if ( to == BADADDR )
+    return;
+  auto size = ask_long(0, &quot;Please enter the number of bytes to copy&quot;);
+  if ( size == 0 )
+    return;
+
+  memcpy(to, from, size);
+}
+</code></pre></div>
+
+<h2 id="ndk">ndk</h2>
+<p>Android bionic lib.</p>
+<div class="codehilite"><pre><span></span><code>#include &lt;idc.idc&gt;
+
+static main()
+{
+}
+
+// Android Bionic libc
+//
+// These functions are called while loading startup signatures from
+// elf.sig to obtain the address of main.
+
+static get_main_ea(ea, got_ldr, got_off, main_off)
+{
+  auto got_ea = 0;
+
+  if ( got_off != 0 )
+  {
+    auto _ea = TRUNC(ea + got_ldr);
+    create_insn(_ea);
+    got_ea = get_first_dref_from(_ea);
+    if ( got_ea == BADADDR )
+      return BADADDR;
+    got_ea = get_wide_dword(got_ea);
+    if ( got_ea == BADADDR )
+      return BADADDR;
+    got_ea = TRUNC(got_ea + ea + got_off + 8);
+
+    ea = TRUNC(ea + main_off);
+    create_insn(ea);
+    ea = get_first_dref_from(ea);
+    if ( ea == BADADDR )
+      return BADADDR;
+
+    ea = get_wide_dword(ea);
+    if ( ea == BADADDR )
+      return BADADDR;
+  }
+
+  ea = TRUNC(got_ea + ea);
+
+  ea = get_wide_dword(ea);
+  if ( ea == BADADDR )
+    return BADADDR;
+
+  // Check that segment is executable
+  if ( (get_segm_attr(ea, SEGATTR_PERM) &amp; SEGPERM_EXEC) == 0 )
+    return BADADDR;
+
+  return ea;
+}
+
+static get_main_ea_pic(ea, got_ldr, got_off, main_off)
+{
+  return get_main_ea(ea, long(got_ldr), long(got_off), long(main_off));
+}
+
+static get_main_ea_abs(ea)
+{
+  return get_main_ea(ea, 0, 0, 0);
+}
+</code></pre></div>
+
+<h2 id="onload">onload</h2>
+<p>File called after a new file is loaded into IDA.</p>
+<div class="codehilite"><pre><span></span><code>//
+//      This IDC file is called after a new file is loaded into IDA
+//      database.
+//      IDA calls &quot;OnLoad&quot; function from this file.
+//
+//      You may use this function to read extra information (such as
+//      debug information) from the input file, or for anything else.
+//
+
+#include &lt;idc.idc&gt;
+
+//      If you want to add your own processing of newly created databases,
+//      you may create a file named &quot;userload.idc&quot;:
+//
+//      #define USERLOAD_IDC
+//      static userload(input_file,real_file,filetype) {
+//              ... your processing here ...
+//      }
+//
+
+#softinclude &lt;userload.idc&gt;
+
+// Input parameteres:
+//      input_file - name of loaded file
+//      real_file  - name of actual file that contains the input file.
+//                   usually this parameter is equal to input_file,
+//                   but is different if the input file is extracted from
+//                   an archive.
+//      filetype   - type of loaded file. See FT_.. definitions in idc.idc
+
+static OnLoad(input_file, real_file, filetype)
+{
+#ifdef USERLOAD_IDC             // if user-defined IDC file userload.idc
+                                // exists...
+  if ( userload(input_file, real_file, filetype) )
+    return;
+#endif
+  if ( filetype == FT_DRV )
+    DriverLoaded();
+//  msg(&quot;File %s is loaded into the database.\n&quot;,input_file);
+}
+
+
+//--------------------------------------------------------------------------
+//      This function is executed when a new device driver is loaded.
+//              Device drivers have extensions DRV or SYS.
+//
+// History:
+//
+// 08/12/95 20:16 by Alexey Kulentsov:
+// + Check for Device Request Block
+// + Kludge with Drv/Com supported
+// 04/01/96 04:21 by ig:
+// + 0000:0000 means end of devices chain too.
+// 16/05/96 16:01 by ig:
+// + modified to work with the new version of IDA (separate operand types)
+
+static DriverLoaded(void)
+{
+  auto x,i,base;
+  auto intr,strt;
+  auto attr,cmt;
+  auto nextbase;
+  auto DevReq;
+
+  i = 0;
+  x = get_inf_attr(INF_MIN_EA);
+  base = (x &gt;&gt; 4);   // The segment base
+
+  while ( 1 )
+  {
+    msg(&quot;Device driver block at %04X\n&quot;,x);
+
+    set_name(x, sprintf(&quot;NextDevice_%ld&quot;,i));
+    create_word(x);
+    op_num(x,0);
+    if ( get_wide_word(x) == 0xFFFF ) {
+      set_cmt(x, &quot;The last device&quot;, 0);
+    } else {
+      nextbase = base + get_wide_word(x+2);
+      op_plain_offset(x,0,nextbase&lt;&lt;4);
+      set_cmt(x, &quot;Offset to the next device&quot;, 0);
+    }
+
+    create_word(x+2);
+    op_num(x+2,0);
+
+    set_name(x+4, sprintf(&quot;DevAttr_%ld&quot;,i));
+    create_word(x+4);
+    op_num(x+4,0);
+    attr = get_wide_word(x+4);
+    cmt = &quot;&quot;;
+    if ( attr &amp; (1&lt;&lt; 0) ) cmt = cmt + &quot;stdin device\n&quot;;
+    if ( attr &amp; (1&lt;&lt; 1) ) cmt = cmt + ((attr &amp; (1&lt;&lt;15)) ? &quot;stdout device\n&quot; : &quot;&gt;32M\n&quot;);
+    if ( attr &amp; (1&lt;&lt; 2) ) cmt = cmt + &quot;stdnull device\n&quot;;
+    if ( attr &amp; (1&lt;&lt; 3) ) cmt = cmt + &quot;clock device\n&quot;;
+    if ( attr &amp; (1&lt;&lt; 6) ) cmt = cmt + &quot;supports logical devices\n&quot;;
+    if ( attr &amp; (1&lt;&lt;11) ) cmt = cmt + &quot;supports open/close/RM\n&quot;;
+    if ( attr &amp; (1&lt;&lt;13) ) cmt = cmt + &quot;non-IBM block device\n&quot;;
+    if ( attr &amp; (1&lt;&lt;14) ) cmt = cmt + &quot;supports IOCTL\n&quot;;
+    cmt = cmt + ((attr &amp; (1&lt;&lt;15)) ? &quot;character device&quot; : &quot;block device&quot;);
+    set_cmt(x+4, cmt, 0);
+
+    set_name(x+6, sprintf(&quot;Strategy_%ld&quot;,i));
+    create_word(x+6);
+    op_plain_offset(x+6,0,get_inf_attr(INF_MIN_EA));
+
+    set_name(x+8, sprintf(&quot;Interrupt_%ld&quot;,i));
+    create_word(x+8);
+    op_plain_offset(x+8, -1, get_inf_attr(INF_MIN_EA));
+
+    set_name(x+0xA, sprintf(&quot;DeviceName_%ld&quot;,i));
+    create_strlit (x+0xA,8);
+    set_cmt(x+0xA, &quot;May be device number&quot;, 0);
+
+    strt = (base &lt;&lt; 4) + get_wide_word(x+6);
+    intr = (base &lt;&lt; 4) + get_wide_word(x+8);
+    create_insn( strt );
+    create_insn( intr );
+    auto_mark_range(strt, strt+1, AU_PROC);
+    auto_mark_range(intr, intr+1, AU_PROC );
+    set_name( strt, sprintf(&quot;Strategy_Routine_%ld&quot;,i));
+    set_name( intr, sprintf(&quot;Interrupt_Routine_%ld&quot;,i));
+    set_cmt( strt, &quot;ES:BX -&gt; Device Request Block&quot;, 0);
+    set_cmt( intr, &quot;Device Request Block:\n&quot;
+             &quot;0 db length\n&quot;
+             &quot;1 db unit number\n&quot;
+             &quot;2 db command code\n&quot;
+             &quot;5 d? reserved\n&quot;
+             &quot;0D d? command specific data&quot;, 0);
+
+    if( get_wide_byte( strt )==0x2E &amp;&amp; get_wide_word(strt+1)==0x1E89
+     &amp;&amp; get_wide_byte(strt+5)==0x2E &amp;&amp; get_wide_word(strt+6)==0x068C
+     &amp;&amp; get_wide_word(strt+3)==get_wide_word(strt+8)-2)
+    {
+     DevReq=get_wide_word(strt+3);
+     msg(&quot;DevReq at %x\n&quot;,DevReq);
+     del_items(x+DevReq);
+     del_items(x+DevReq+2);
+     create_dword(x+DevReq);
+     set_name(x+DevReq, sprintf(&quot;DevRequest_%ld&quot;,i));
+    }
+
+    if ( get_wide_word(x) == 0xFFFF ||
+       ((get_wide_byte(x)==0xE9 || get_wide_byte(x)==0xEB) &amp;&amp; i==0) ) break;
+    if ( get_wide_dword(x) == 0 ) break; // 04.01.96
+    x = (nextbase &lt;&lt; 4) + get_wide_word(x);
+    i = i + 1;
+  }
+}
+</code></pre></div>
+
+<h2 id="opertest">opertest</h2>
+<p>Sample demonstrates how to use get_operand_value() function.</p>
+<div class="codehilite"><pre><span></span><code>//
+//      This example shows how to use get_operand_value() function.
+//
+
+#include &lt;idc.idc&gt;
+
+static main() {
+  auto ea;
+
+  for ( ea = get_inf_attr(INF_MIN_EA); ea != BADADDR; ea=find_code(ea,1) ) {
+    auto x;
+    x = get_operand_value(ea,0);
+    if ( x != -1 ) msg(&quot;%08lX: operand 1 = %08lX\n&quot;,ea,x);
+    x = get_operand_value(ea,1);
+    if ( x != -1 ) msg(&quot;%08lX: operand 2 = %08lX\n&quot;,ea,x);
+    x = get_operand_value(ea,2);
+    if ( x != -1 ) msg(&quot;%08lX: operand 3 = %08lX\n&quot;,ea,x);
+  }
+}
+</code></pre></div>
+
+<h2 id="pilot">pilot</h2>
+<p>File executed when a PalmPilot program is loaded.</p>
+<div class="codehilite"><pre><span></span><code>//
+//  This file is executed when a PalmPilot program is loaded.
+//  You may customize it as you wish.
+//
+//  TODO:
+//      - decompilation of various resource types
+//        (we don&#39;t have any information on the formats)
+//
+
+#include &lt;idc.idc&gt;
+
+//-----------------------------------------------------------------------
+//
+// Process each resource and make some routine tasks
+//
+static process_segments()
+{
+  auto ea,segname,prefix;
+
+  for ( ea=get_first_seg(); ea != BADADDR; ea=get_next_seg(ea) )
+  {
+    segname = get_segm_name(ea);
+    prefix = substr(segname,0,4);
+    if ( segname == &quot;data0000&quot; )
+    {
+      if ( get_wide_dword(ea) == 0xFFFFFFFF )
+      {
+        create_dword(ea);
+        set_cmt(ea,&quot;Loader stores SysAppInfoPtr here&quot;, 0);
+      }
+      continue;
+    }
+    if ( prefix == &quot;TRAP&quot; )
+    {
+      create_word(ea);
+      op_hex(ea,0);
+      set_cmt(ea,&quot;System trap function code&quot;, 0);
+      continue;
+    }
+    if ( prefix == &quot;tSTR&quot; )
+    {
+      create_strlit(ea,get_segm_end(ea));
+      set_cmt(ea,&quot;String resource&quot;, 0);
+      continue;
+    }
+    if ( prefix == &quot;tver&quot; )
+    {
+      create_strlit(ea,get_segm_end(ea));
+      set_cmt(ea,&quot;Version number string&quot;, 0);
+      continue;
+    }
+    if ( prefix == &quot;tAIN&quot; )
+    {
+      create_strlit(ea,get_segm_end(ea));
+      set_cmt(ea,&quot;Application icon name&quot;, 0);
+      continue;
+    }
+    if ( prefix == &quot;pref&quot; )
+    {
+      auto flags,cmt;
+      flags = get_wide_word(ea);
+      create_word(ea); op_hex(ea,0); set_name(ea,&quot;flags&quot;);
+#define sysAppLaunchFlagNewThread  0x0001
+#define sysAppLaunchFlagNewStack   0x0002
+#define sysAppLaunchFlagNewGlobals 0x0004
+#define sysAppLaunchFlagUIApp      0x0008
+#define sysAppLaunchFlagSubCall    0x0010
+      cmt = &quot;&quot;;
+      if ( flags &amp; sysAppLaunchFlagNewThread ) cmt = cmt + &quot;sysAppLaunchFlagNewThread\n&quot;;
+      if ( flags &amp; sysAppLaunchFlagNewStack  ) cmt = cmt + &quot;sysAppLaunchFlagNewStack\n&quot;;
+      if ( flags &amp; sysAppLaunchFlagNewGlobals) cmt = cmt + &quot;sysAppLaunchFlagNewGlobals\n&quot;;
+      if ( flags &amp; sysAppLaunchFlagUIApp     ) cmt = cmt + &quot;sysAppLaunchFlagUIApp\n&quot;;
+      if ( flags &amp; sysAppLaunchFlagSubCall   ) cmt = cmt + &quot;sysAppLaunchFlagSubCall&quot;;
+      set_cmt(ea,cmt, 0);
+      ea = ea + 2;
+      create_dword(ea); op_hex(ea,0); set_name(ea,&quot;stack_size&quot;);
+      ea = ea + 4;
+      create_dword(ea); op_hex(ea,0); set_name(ea,&quot;heap_size&quot;);
+    }
+  }
+}
+
+//-----------------------------------------------------------------------
+//
+//  Create a enumeration with system action codes
+//
+static make_actions()
+{
+  auto ename = &quot;SysAppLaunchCmd&quot;;
+  auto id = get_named_type_tid(ename);
+  if ( id == BADADDR )
+  {
+    auto ei = enum_type_data_t();
+    ei.bte = ei.bte | BTE_UDEC;
+    ei.add_constant(&quot;sysAppLaunchCmdNormalLaunch&quot;,         0, &quot;Normal Launch&quot;);
+    ei.add_constant(&quot;sysAppLaunchCmdFind&quot;,                 1, &quot;Find string&quot;);
+    ei.add_constant(&quot;sysAppLaunchCmdGoTo&quot;,                 2, &quot;Launch and go to a particular record&quot;);
+    ei.add_constant(&quot;sysAppLaunchCmdSyncNotify&quot;,           3, &quot;Sent to apps whose databases changed\n&quot;
+                                                              &quot;during HotSync after the sync has\n&quot;
+                                                              &quot;been completed&quot;);
+    ei.add_constant(&quot;sysAppLaunchCmdTimeChange&quot;,           4, &quot;The system time has changed&quot;);
+    ei.add_constant(&quot;sysAppLaunchCmdSystemReset&quot;,          5, &quot;Sent after System hard resets&quot;);
+    ei.add_constant(&quot;sysAppLaunchCmdAlarmTriggered&quot;,       6, &quot;Schedule next alarm&quot;);
+    ei.add_constant(&quot;sysAppLaunchCmdDisplayAlarm&quot;,         7, &quot;Display given alarm dialog&quot;);
+    ei.add_constant(&quot;sysAppLaunchCmdCountryChange&quot;,        8, &quot;The country has changed&quot;);
+    ei.add_constant(&quot;sysAppLaunchCmdSyncRequest&quot;,          9, &quot;The \&quot;HotSync\&quot; button was pressed&quot;);
+    ei.add_constant(&quot;sysAppLaunchCmdSaveData&quot;,            10, &quot;Sent to running app before\n&quot;
+                                                              &quot;sysAppLaunchCmdFind or other\n&quot;
+                                                              &quot;action codes that will cause data\n&quot;
+                                                              &quot;searches or manipulation&quot;);
+    ei.add_constant(&quot;sysAppLaunchCmdInitDatabase&quot;,        11, &quot;Initialize a database; sent by\n&quot;
+                                                              &quot;DesktopLink server to the app whose\n&quot;
+                                                              &quot;creator ID matches that of the database\n&quot;
+                                                              &quot;created in response to the \&quot;create db\&quot; request&quot;);
+    ei.add_constant(&quot;sysAppLaunchCmdSyncCallApplication&quot;, 12, &quot;Used by DesktopLink Server command\n&quot;
+                                                              &quot;\&quot;call application\&quot;&quot;);
+
+    id = create_enum_type(ename, ei, 0, TYPE_SIGN_NO_SIGN, 0, &quot;Action codes&quot;);
+  }
+}
+
+//-----------------------------------------------------------------------
+//
+//  Create a enumeration with event codes
+//
+static make_events()
+{
+  auto ename = &quot;events&quot;;
+  auto id = get_named_type_tid(ename);
+  if ( id == BADADDR )
+  {
+    auto ei = enum_type_data_t();
+    ei.bte = ei.bte | BTE_UDEC;
+    ei.add_constant( &quot;nilEvent&quot;,              0);
+    ei.add_constant(&quot;penDownEvent&quot;,           1);
+    ei.add_constant(&quot;penUpEvent&quot;,             2);
+    ei.add_constant(&quot;penMoveEvent&quot;,           3);
+    ei.add_constant(&quot;keyDownEvent&quot;,           4);
+    ei.add_constant(&quot;winEnterEvent&quot;,          5);
+    ei.add_constant(&quot;winExitEvent&quot;,           6);
+    ei.add_constant(&quot;ctlEnterEvent&quot;,          7);
+    ei.add_constant(&quot;ctlExitEvent&quot;,           8);
+    ei.add_constant(&quot;ctlSelectEvent&quot;,         9);
+    ei.add_constant(&quot;ctlRepeatEvent&quot;,        10);
+    ei.add_constant(&quot;lstEnterEvent&quot;,         11);
+    ei.add_constant(&quot;lstSelectEvent&quot;,        12);
+    ei.add_constant(&quot;lstExitEvent&quot;,          13);
+    ei.add_constant(&quot;popSelectEvent&quot;,        14);
+    ei.add_constant(&quot;fldEnterEvent&quot;,         15);
+    ei.add_constant(&quot;fldHeightChangedEvent&quot;, 16);
+    ei.add_constant(&quot;fldChangedEvent&quot;,       17);
+    ei.add_constant(&quot;tblEnterEvent&quot;,         18);
+    ei.add_constant(&quot;tblSelectEvent&quot;,        19);
+    ei.add_constant(&quot;daySelectEvent&quot;,        20);
+    ei.add_constant(&quot;menuEvent&quot;,             21);
+    ei.add_constant(&quot;appStopEvent&quot;,          22);
+    ei.add_constant(&quot;frmLoadEvent&quot;,          23);
+    ei.add_constant(&quot;frmOpenEvent&quot;,          24);
+    ei.add_constant(&quot;frmGotoEvent&quot;,          25);
+    ei.add_constant(&quot;frmUpdateEvent&quot;,        26);
+    ei.add_constant(&quot;frmSaveEvent&quot;,          27);
+    ei.add_constant(&quot;frmCloseEvent&quot;,         28);
+    ei.add_constant(&quot;tblExitEvent&quot;,          29);
+    id = create_enum_type(ename, ei, 0, TYPE_SIGN_NO_SIGN, 0, &quot;Event codes&quot;);
+  }
+}
+
+//-----------------------------------------------------------------------
+static main()
+{
+  process_segments();
+  make_actions();
+  make_events();
+}
+
+//-----------------------------------------------------------------------
+#ifdef __undefined_symbol__
+    // WE DO NOT USE IDC HOTKEYS, JUST SIMPLE KEYBOARD MACROS
+    // (see IDA.CFG, macro Alt-5 for mc68k)
+//-----------------------------------------------------------------------
+//
+//  Register Ctrl-R as a hotkey for &quot;make offset from A5&quot; command
+//  (not used, simple keyboard macro is used instead, see IDA.CFG)
+//
+//  There is another (manual) way to convert an operand to an offset:
+//    - press Ctrl-R
+//    - enter &quot;A5BASE&quot;
+//    - press Enter
+//
+static setup_pilot()
+{
+  auto h0,h1;
+  h0 = &quot;Alt-1&quot;;
+  h1 = &quot;Alt-2&quot;;
+  add_idc_hotkey(h0,&quot;a5offset0&quot;);
+  add_idc_hotkey(h1,&quot;a5offset1&quot;);
+  msg(&quot;Use %s to convert the first operand to an offset from A5\n&quot;,h0);
+  msg(&quot;Use %s to convert the second operand to an offset from A5\n&quot;,h1);
+}
+
+static a5offset0(void) { op_plain_offset(get_screen_ea(),0,get_name_ea_simple(&quot;A5BASE&quot;)); }
+static a5offset1(void) { op_plain_offset(get_screen_ea(),1,get_name_ea_simple(&quot;A5BASE&quot;)); }
+
+#endif // 0
+</code></pre></div>
+
+<h2 id="renimp">renimp</h2>
+<p>Script that renames imports.</p>
+<div class="codehilite"><pre><span></span><code>/*
+   Rename imports.
+
+   This script renames entries of a dynamically built import table.
+   For example, from a table like this:
+
+      dd offset ntdll_NtPowerInformation
+      dd offset ntdll_NtInitiatePowerAction
+      dd offset ntdll_NtSetThreadExecutionState
+      dd offset ntdll_NtRequestWakeupLatency
+      dd offset ntdll_NtGetDevicePowerState
+      dd offset ntdll_NtIsSystemResumeAutomatic
+      dd offset ntdll_NtRequestDeviceWakeup
+      dd offset ntdll_NtCancelDeviceWakeupRequest
+      dd offset ntdll_RtlQueryRegistryValues
+
+
+   it will create a table like this:
+
+      NtPowerInformation dd offset ntdll_NtPowerInformation
+      NtInitiatePowerAction dd offset ntdll_NtInitiatePowerAction
+      NtSetThreadExecutionState dd offset ntdll_NtSetThreadExecutionState
+      NtRequestWakeupLatency dd offset ntdll_NtRequestWakeupLatency
+      NtGetDevicePowerState dd offset ntdll_NtGetDevicePowerState
+      NtIsSystemResumeAutomatic dd offset ntdll_NtIsSystemResumeAutomatic
+      NtRequestDeviceWakeup dd offset ntdll_NtRequestDeviceWakeup
+      NtCancelDeviceWakeupRequest dd offset ntdll_NtCancelDeviceWakeupRequest
+      RtlQueryRegistryValues dd offset ntdll_RtlQueryRegistryValues
+
+   Usage: select the import table and run the script.
+
+   Known problems: if the dll name contains an underscore, the function
+   names might be incorrect. Special care is taken for the ws2_32.dll but
+   other dlls will have wrong function names.
+
+*/
+
+#include &lt;idc.idc&gt;
+
+static main()
+{
+  auto ea1, ea2, idx, dllname, name;
+
+  ea1 = read_selection_start();
+  ea2 = read_selection_end();
+  if ( ea1 == BADADDR )
+  {
+    warning(&quot;Please select the import table before running the renimp script&quot;);
+    return;
+  }
+
+  auto ptrsz, DeRef;
+  auto bitness = get_segm_attr(ea1, SEGATTR_BITNESS);
+  if ( bitness == 1 )
+  {
+    ptrsz = 4;
+    DeRef = get_wide_dword;
+  }
+  else if ( bitness == 2 )
+  {
+    ptrsz = 8;
+    DeRef = get_qword;
+  }
+  else
+  {
+    warning(&quot;Unsupported segment bitness!&quot;);
+    return;
+  }
+
+  while ( ea1 &lt; ea2 )
+  {
+    name = Name(DeRef(ea1));
+    idx = strstr(name, &quot;_&quot;);
+    dllname = substr(name, 0, idx);
+
+    // Most likely the dll name is ws2_32
+    if ( dllname == &quot;ws2&quot; )
+      idx = idx + 3;
+
+    // Extract the function name
+    name = substr(name, idx+1, -1);
+    if ( !set_name(ea1, name, SN_CHECK|SN_NOWARN) )
+    {
+      // failed to give a name - it could be that the name has already been
+      // used in the program. add a suffix
+      for ( idx=0; idx &lt; 99; idx++ )
+      {
+        if ( set_name(ea1, name + &quot;_&quot; + ltoa(idx, 10), SN_CHECK|SN_NOWARN) )
+          break;
+      }
+    }
+    ea1 = ea1 + ptrsz;
+  }
+}
+</code></pre></div>
+
+<h2 id="resource">resource</h2>
+<p>Sample that demonstrates how new executable format can be analyzed.</p>
+<div class="codehilite"><pre><span></span><code>//
+//      This is an example how New Executable Format resources can be
+//      analyzed. In this example we analyze Version Information resource
+//      type only.
+//      It is possible to write functions to analyze other types too.
+//
+//
+
+#include &lt;idc.idc&gt;
+//-------------------------------------------------------------------
+static nextResource(ea) {       // find next resource
+  auto next;
+  auto name;
+
+  next = ea;
+  while ( (next=get_next_seg(next)) != -1 ) {
+    name = get_segm_name(next);
+    if ( substr(name,0,3) == &quot;res&quot; ) break;     // Yes, this is a resource
+  }
+  return next;
+}
+
+//-------------------------------------------------------------------
+static getResourceType(cmt) {
+  auto i;
+  i = strstr(cmt,&quot;(&quot;);
+  if ( i != -1 ) {
+    i = i + 1;
+    return xtol(substr(cmt,i,i+4));     // get type of the resource
+  }
+  return 0;                             // couldn&#39;t determine rsc type
+}
+
+//-------------------------------------------------------------------
+static getResourceID(cmt) {
+  auto i;
+  i = strstr(cmt,&quot;:&quot;);
+  if ( i != -1 ) {
+    i = i + 1;
+    return long(substr(cmt,i,-1));      // get ID of the resource
+  }
+  return 0;                             // couldn&#39;t determine rsc ID
+}
+
+//-------------------------------------------------------------------
+static ResourceCursor(ea,id) {
+  msg(&quot;Cursor, id: %ld\n&quot;,id);
+}
+
+//-------------------------------------------------------------------
+static ResourceBitmap(ea,id) {
+  msg(&quot;Bitmap, id: %ld\n&quot;,id);
+}
+
+//-------------------------------------------------------------------
+static ResourceIcon(ea,id) {
+  msg(&quot;Icon, id: %ld\n&quot;,id);
+}
+
+//-------------------------------------------------------------------
+static ResourceMenu(ea,id) {
+  msg(&quot;Menu, id: %ld\n&quot;,id);
+}
+
+//-------------------------------------------------------------------
+static ResourceDbox(ea,id) {
+  msg(&quot;Dbox, id: %ld\n&quot;,id);
+}
+
+//-------------------------------------------------------------------
+static ResourceStrT(ea,id) {
+  msg(&quot;String Table, id: %ld\n&quot;,id);
+}
+
+//-------------------------------------------------------------------
+static ResourceFontDir(ea,id) {
+  msg(&quot;FontDir, id: %ld\n&quot;,id);
+}
+
+//-------------------------------------------------------------------
+static ResourceFont(ea,id) {
+  msg(&quot;Font, id: %ld\n&quot;,id);
+}
+
+//-------------------------------------------------------------------
+static ResourceAccl(ea,id) {
+  msg(&quot;Accelerator, id: %ld\n&quot;,id);
+}
+
+//-------------------------------------------------------------------
+static ResourceData(ea,id) {
+  msg(&quot;Resource Data, id: %ld\n&quot;,id);
+}
+
+//-------------------------------------------------------------------
+static ResourceCurDir(ea,id) {
+  msg(&quot;Cursor Dir, id: %ld\n&quot;,id);
+}
+
+//-------------------------------------------------------------------
+static ResourceIconDir(ea,id) {
+  msg(&quot;Icon Dir, id: %ld\n&quot;,id);
+}
+
+//-------------------------------------------------------------------
+static ResourceName(ea,id) {
+  msg(&quot;Cursor, id: %ld\n&quot;,id);
+}
+
+//-------------------------------------------------------------------
+static ResourceVersion(ea,id) {
+
+  msg(&quot;Version info, id: %ld\n&quot;,id);
+
+  ea = AnalyzeVBlock(ea,0);
+}
+
+//-------------------------------------------------------------------
+static ConvertToStr(vea,len) {
+  auto ea;
+  auto slen;
+  ea = vea;
+  for ( ea=vea; len &gt; 0; vea = ea ) {
+    while ( get_wide_byte(ea) != 0 ) ea = ea + 1;
+    ea = ea + 1;
+    slen = ea - vea;
+    create_strlit(vea,slen);
+    len = len - slen;
+  }
+}
+
+//-------------------------------------------------------------------
+static Pad32(ea) {
+  auto vea;
+  vea = (ea + 3) &amp; ~3;                  // align to 32-bit boundary
+  if ( vea != ea ) {                    // extra bytes found
+    make_array(ea,vea-ea);
+    set_cmt(ea, &quot;Padding bytes&quot;, 0);
+  }
+  return vea;
+}
+
+//-------------------------------------------------------------------
+static AnalyzeVBlock(ea,blnum) {
+  auto key,block,vsize,x,vea,keyea;
+  auto blstart,blend;
+
+  blstart = ea;                         // save block start
+
+  block = get_wide_word(ea);
+  set_name(ea, sprintf(&quot;rscVinfoBlSize_%ld&quot;, blnum));
+  create_word(ea);
+  op_num(ea,0);
+
+  ea = ea + 2;
+  vsize = get_wide_word(ea);
+  set_name(ea, sprintf(&quot;rscVinfoValSize_%ld&quot;, blnum));
+  create_word(ea);
+  op_num(ea,0);
+
+  ea = ea + 2;
+  keyea = ea;
+  set_name(key, sprintf(&quot;rscVinfoKey_%ld&quot;, blnum));
+  key = &quot;&quot;;
+  while ( get_wide_byte(ea) != 0 ) {
+    key = key + char(get_wide_byte(ea));
+    ea = ea + 1;
+  }
+  ea = ea + 1;
+  create_strlit(keyea,ea-keyea);
+
+  vea = Pad32(ea);
+
+  set_name(vea, sprintf(&quot;rscVinfoValue_%ld&quot;, blnum));
+
+  blend = vea + vsize;                  // find block end
+
+//  msg(&quot;At %lX key is: %s\n&quot;,keyea,key);
+
+  if      ( key == &quot;VS_VERSION_INFO&quot; ) {
+
+        ;       // nothing to do
+
+  } else if ( key == &quot;VarFileInfo&quot;     ) {
+
+        ;       // nothing to do
+
+  } else if ( key == &quot;Translation&quot;     ) {
+
+    for ( ea=vea; ea &lt; blend; ea=ea+4 ) {
+      auto lang,charset;
+
+      lang = get_wide_word(ea);
+      charset = get_wide_word(ea+2);
+
+        if      ( lang == 0x0401 ) lang = &quot;Arabic&quot;;
+        else if ( lang == 0x0402 ) lang = &quot;Bulgarian&quot;;
+        else if ( lang == 0x0403 ) lang = &quot;Catalan&quot;;
+        else if ( lang == 0x0404 ) lang = &quot;Traditional Chinese&quot;;
+        else if ( lang == 0x0405 ) lang = &quot;Czech&quot;;
+        else if ( lang == 0x0406 ) lang = &quot;Danish&quot;;
+        else if ( lang == 0x0407 ) lang = &quot;German&quot;;
+        else if ( lang == 0x0408 ) lang = &quot;Greek&quot;;
+        else if ( lang == 0x0409 ) lang = &quot;U.S. English&quot;;
+        else if ( lang == 0x040A ) lang = &quot;Castilian Spanish&quot;;
+        else if ( lang == 0x040B ) lang = &quot;Finnish&quot;;
+        else if ( lang == 0x040C ) lang = &quot;French&quot;;
+        else if ( lang == 0x040D ) lang = &quot;Hebrew&quot;;
+        else if ( lang == 0x040E ) lang = &quot;Hungarian&quot;;
+        else if ( lang == 0x040F ) lang = &quot;Icelandic&quot;;
+        else if ( lang == 0x0410 ) lang = &quot;Italian&quot;;
+        else if ( lang == 0x0411 ) lang = &quot;Japanese&quot;;
+        else if ( lang == 0x0412 ) lang = &quot;Korean&quot;;
+        else if ( lang == 0x0413 ) lang = &quot;Dutch&quot;;
+        else if ( lang == 0x0414 ) lang = &quot;Norwegian - Bokmal&quot;;
+        else if ( lang == 0x0415 ) lang = &quot;Polish&quot;;
+        else if ( lang == 0x0416 ) lang = &quot;Brazilian Portuguese&quot;;
+        else if ( lang == 0x0417 ) lang = &quot;Rhaeto-Romanic&quot;;
+        else if ( lang == 0x0418 ) lang = &quot;Romanian&quot;;
+        else if ( lang == 0x0419 ) lang = &quot;Russian&quot;;
+        else if ( lang == 0x041A ) lang = &quot;Croato-Serbian (Latin)&quot;;
+        else if ( lang == 0x041B ) lang = &quot;Slovak&quot;;
+        else if ( lang == 0x041C ) lang = &quot;Albanian&quot;;
+        else if ( lang == 0x041D ) lang = &quot;Swedish&quot;;
+        else if ( lang == 0x041E ) lang = &quot;Thai&quot;;
+        else if ( lang == 0x041F ) lang = &quot;Turkish&quot;;
+        else if ( lang == 0x0420 ) lang = &quot;Urdu&quot;;
+        else if ( lang == 0x0421 ) lang = &quot;Bahasa&quot;;
+        else if ( lang == 0x0804 ) lang = &quot;Simplified Chinese&quot;;
+        else if ( lang == 0x0807 ) lang = &quot;Swiss German&quot;;
+        else if ( lang == 0x0809 ) lang = &quot;U.K. English&quot;;
+        else if ( lang == 0x080A ) lang = &quot;Mexican Spanish&quot;;
+        else if ( lang == 0x080C ) lang = &quot;Belgian French&quot;;
+        else if ( lang == 0x0810 ) lang = &quot;Swiss Italian&quot;;
+        else if ( lang == 0x0813 ) lang = &quot;Belgian Dutch&quot;;
+        else if ( lang == 0x0814 ) lang = &quot;Norwegian - Nynorsk&quot;;
+        else if ( lang == 0x0816 ) lang = &quot;Portuguese&quot;;
+        else if ( lang == 0x081A ) lang = &quot;Serbo-Croatian (Cyrillic)&quot;;
+        else if ( lang == 0x0C0C ) lang = &quot;Canadian French&quot;;
+        else if ( lang == 0x100C ) lang = &quot;Swiss French&quot;;
+
+        if      ( charset == 0    ) charset = &quot;7-bit ASCII&quot;;
+        else if ( charset == 932  ) charset = &quot;Windows, Japan (Shift - JIS X-0208)&quot;;
+        else if ( charset == 949  ) charset = &quot;Windows, Korea (Shift - KSC 5601)&quot;;
+        else if ( charset == 950  ) charset = &quot;Windows, Taiwan (GB5)&quot;;
+        else if ( charset == 1200 ) charset = &quot;Unicode&quot;;
+        else if ( charset == 1250 ) charset = &quot;Windows, Latin-2 (Eastern European)&quot;;
+        else if ( charset == 1251 ) charset = &quot;Windows, Cyrillic&quot;;
+        else if ( charset == 1252 ) charset = &quot;Windows, Multilingual&quot;;
+        else if ( charset == 1253 ) charset = &quot;Windows, Greek&quot;;
+        else if ( charset == 1254 ) charset = &quot;Windows, Turkish&quot;;
+        else if ( charset == 1255 ) charset = &quot;Windows, Hebrew&quot;;
+        else if ( charset == 1256 ) charset = &quot;Windows, Arabic&quot;;
+
+        set_cmt(ea, &quot;Language: &quot; + lang, 0);
+        create_word(ea);
+        op_num(ea,0);
+        set_cmt(ea+2, &quot;Character set: &quot; + charset, 0);
+        create_word(ea+2);
+        op_num(ea+2,0);
+
+    }
+  } else if ( key == &quot;StringFileInfo&quot;  ) {
+
+        ConvertToStr(vea,vsize);
+
+  } else {
+        ConvertToStr(vea,vsize);
+  }
+
+  blend = Pad32(blend);
+  update_extra_cmt(blend,E_NEXT + 0,&quot;;------------------------------------------------------&quot;);
+  blnum = (blnum+1) * 10;               // nested block number
+  while ( (blend-blstart) &lt; block ) {   // nested block exist
+    msg(&quot;Nested block at %lX\n&quot;,blend);
+    set_cmt(blend, sprintf(&quot;Nested block...%ld&quot;,blnum), 0);
+    blend = AnalyzeVBlock(blend,blnum);
+    blnum = blnum + 1;
+  }
+  return blend;
+}
+
+//-------------------------------------------------------------------
+static main(void) {
+  auto ea;
+  auto type,id;
+
+  msg(&quot;Searching for resources...\n&quot;);
+  ea = get_first_seg();
+  while ( (ea=nextResource(ea)) != -1 ) {
+    msg(&quot;Found a resource at %08lX, name: %s\n&quot;,ea,get_segm_name(ea));
+    type = getResourceType(get_extra_cmt(ea,E_PREV + 0));        // get rsc type
+    id   = getResourceID(get_extra_cmt(ea,E_PREV + 3));          // get rsc id
+    if      ( type == 0x8001 )  ResourceCursor(ea,id);
+    else if ( type == 0x8002 )  ResourceBitmap(ea,id);
+    else if ( type == 0x8003 )  ResourceIcon(ea,id);
+    else if ( type == 0x8004 )  ResourceMenu(ea,id);
+    else if ( type == 0x8005 )  ResourceDbox(ea,id);
+    else if ( type == 0x8006 )  ResourceStrT(ea,id);
+    else if ( type == 0x8007 )  ResourceFontDir(ea,id);
+    else if ( type == 0x8008 )  ResourceFont(ea,id);
+    else if ( type == 0x8009 )  ResourceAccl(ea,id);
+    else if ( type == 0x800A )  ResourceData(ea,id);
+
+    else if ( type == 0x800C )  ResourceCurDir(ea,id);
+
+    else if ( type == 0x800E )  ResourceIconDir(ea,id);
+    else if ( type == 0x800F )  ResourceName(ea,id);
+    else if ( type == 0x8010 )  ResourceVersion(ea,id);
+    else msg(&quot;Unknown resource type %04lX\n&quot;,type);
+  }
+  msg(&quot;Done.\n&quot;);
+}
+</code></pre></div>
+
+<h2 id="struct2">struct2</h2>
+<p>Sample that demonstrates structure manipulation functions.</p>
+<div class="codehilite"><pre><span></span><code>//
+//      This example shows how to use structure manipulation functions.
+//
+
+#include &lt;idc.idc&gt;
+
+#define MAXSTRUCT       200
+
+// Create MAXSTRUT structures.
+// Each structure will have 3 fields:
+//      - a byte array field
+//      - a word field
+//      - a structure field
+
+static main()
+{
+  auto i, idx, name, id2;
+
+  for ( i=0; i &lt; MAXSTRUCT; i++ )
+  {
+    name = sprintf(&quot;str_%03d&quot;, i);
+    idx = add_struc(-1, name, 0);               // create a structure
+    if ( idx == -1 )                            // if not ok
+    {
+      warning(&quot;Can&#39;t create structure %s, giving up&quot;,name);
+      break;
+    }
+    else
+    {
+      add_struc_member(idx,
+                     &quot;bytemem&quot;,
+                     get_struc_size(idx),
+                     FF_DATA|FF_BYTE,
+                     -1,
+                     5*1);                      // char[5]
+      add_struc_member(idx,
+                     &quot;wordmem&quot;,
+                     get_struc_size(idx),
+                     FF_DATA|FF_WORD,
+                     -1,
+                     1*2);                      // short
+      id2 = get_struc_id(sprintf(&quot;str_%03d&quot;,i-1));
+      if ( i != 0 ) add_struc_member(idx,
+                     &quot;inner&quot;,
+                     get_struc_size(idx),
+                     FF_DATA|FF_STRUCT,
+                     id2,
+                     get_struc_size(id2));        // sizeof(str_...)
+      msg(&quot;Structure %s is successfully created, idx=%08lX, prev=%08lX\n&quot;,
+                                                        name, idx, id2);
+    }
+  }
+  msg(&quot;Done, total number of structures: %d\n&quot;,get_struc_qty());
+}
+</code></pre></div>
+
+<h2 id="structst">structst</h2>
+<p>Sample that demonstrates structure access functions.</p>
+<div class="codehilite"><pre><span></span><code>//
+//      This example shows how to use structure access functions.
+//
+
+#include &lt;idc.idc&gt;
+
+// Create a simple structure
+// dump layout of all structures (including the created one)
+// dump current function&#39;s frame (if it exists)
+
+
+static dump_struct(id)
+{
+  auto m;
+  msg(&quot;Structure %s (id 0x%X):\n&quot;,get_struc_name(id), id);
+  msg(&quot;  Regular    comment: %s\n&quot;,get_struc_cmt(id,0));
+  msg(&quot;  Repeatable comment: %s\n&quot;,get_struc_cmt(id,1));
+  msg(&quot;  Size              : %d\n&quot;,get_struc_size(id));
+  msg(&quot;  Number of members : %d\n&quot;,get_member_qty(id));
+  for ( m = 0;
+        m != get_struc_size(id);
+        m = get_next_offset(id,m) ) 
+  {
+    auto mname;
+    mname = get_member_name(id,m);
+    if ( mname == &quot;&quot; ) 
+    {
+      msg(&quot;  Hole (%d bytes)\n&quot;,get_next_offset(id,m)-m);
+    } 
+    else 
+    {
+      auto type;
+      msg(&quot;  Member name   : %s\n&quot;,get_member_name(id,m));
+      msg(&quot;    Regular cmt : %s\n&quot;,get_member_cmt(id,m,0));
+      msg(&quot;    Rept.   cmt : %s\n&quot;,get_member_cmt(id,m,1));
+      msg(&quot;    Member size : %d\n&quot;,get_member_size(id,m));
+      type = get_member_flag(id,m) &amp; DT_TYPE;
+           if ( type == FF_BYTE     ) type = &quot;Byte&quot;;
+      else if ( type == FF_WORD     ) type = &quot;Word&quot;;
+      else if ( type == FF_DWORD    ) type = &quot;Double word&quot;;
+      else if ( type == FF_QWORD    ) type = &quot;Quadro word&quot;;
+      else if ( type == FF_TBYTE    ) type = &quot;Ten bytes&quot;;
+      else if ( type == FF_STRLIT   ) type = &quot;ASCII string&quot;;
+      else if ( type == FF_STRUCT   ) type = sprintf(&quot;Structure &#39;%s&#39;&quot;,get_struc_name(get_member_strid(id,m)));
+      else if ( type == FF_FLOAT    ) type = &quot;Float&quot;;
+      else if ( type == FF_DOUBLE   ) type = &quot;Double&quot;;
+      else if ( type == FF_PACKREAL ) type = &quot;Packed Real&quot;;
+      else                            type = sprintf(&quot;Unknown type %08X&quot;,type);
+      msg(&quot;    Member type : %s&quot;,type);
+      type = get_member_flag(id,m);
+           if ( is_off0(type)  ) msg(&quot; Offset&quot;);
+      else if ( is_char0(type) ) msg(&quot; Character&quot;);
+      else if ( is_seg0(type)  ) msg(&quot; Segment&quot;);
+      else if ( is_dec0(type)  ) msg(&quot; Decimal&quot;);
+      else if ( is_hex0(type)  ) msg(&quot; Hex&quot;);
+      else if ( is_oct0(type)  ) msg(&quot; Octal&quot;);
+      else if ( is_bin0(type)  ) msg(&quot; Binary&quot;);
+      msg(&quot;\n&quot;);
+    }
+  }
+}
+
+static main() {
+  auto idx,code;
+
+  idx = add_struc(-1, &quot;str1_t&quot;, 0);     // create a structure
+  if ( idx != -1 ) {                    // if ok
+    auto id2;
+        // add member: offset from struct start 0, type - byte, 5 elements
+    add_struc_member(idx,&quot;bytemem&quot;,0,FF_DATA|FF_BYTE,-1,5*1);
+    add_struc_member(idx,&quot;wordmem&quot;,5,FF_DATA|FF_WORD,-1,1*2);
+    set_member_cmt(idx,0,&quot;This is 5 element byte array&quot;,0);
+    set_member_cmt(idx,5,&quot;This is 1 word&quot;,0);
+    id2 = add_struc(-1, &quot;str2_t&quot;, 0); // create another structure
+    add_struc_member(id2,&quot;first&quot;, 0,FF_DATA|FF_BYTE,-1,1*1);
+    add_struc_member(id2,&quot;strmem&quot;,1,FF_DATA|FF_STRUCT,idx,get_struc_size(idx));
+    set_member_cmt(id2,1,&quot;This is structure member&quot;,0);
+  }
+
+  msg(&quot;Total number of structures: %d\n&quot;,get_struc_qty());
+  auto id;
+  for ( idx=get_first_struc_idx(); idx != -1; idx=get_next_struc_idx(idx) ) {
+    id = get_struc_by_idx(idx);
+    if ( id == -1 ) error(&quot;Internal IDA error, get_struc_by_idx returned -1!&quot;);
+    dump_struct(id);
+  }
+  // dump current function&#39;s stack frame
+  id = get_func_attr(here, FUNCATTR_FRAME);
+  if ( id != -1 )
+  {
+    msg(&quot;current function frame layout:\n&quot;);
+    dump_struct(id);
+  }
+}
+</code></pre></div>
+
+<h2 id="tpdll">tpdll</h2>
+<p>Example executed when IDA detects Turbo Pascal DLL.</p>
+<div class="codehilite"><pre><span></span><code>//
+// This file is executed when IDA detects Turbo Pascal DLL
+//
+
+#include &lt;idc.idc&gt;
+
+static main()
+{
+  // Set pascal type strings. Just in case
+  set_inf_attr(INF_STRTYPE, STRTYPE_PASCAL);
+
+  // System unit used protected commands so
+  // set protected mode processor
+  set_processor_type(&quot;80386p&quot;, SETPROC_USER);
+
+  auto start = get_inf_attr(INF_START_EA);
+
+  // Give pascal style name to the entry point
+  // and delete the bogus one-instruction function
+  // which was created by the startup signature
+  set_name(start, &quot;LIBRARY&quot;);
+  del_func(start);
+
+  // Plan to create a good PROGRAM function instead of
+  // the deleted one
+  auto_mark_range(start, start+1, AU_PROC);
+
+  // Get address of the initialization subrountine
+  auto init = get_first_fcref_from(start+5);
+  set_name(init, &quot;@__SystemInit$qv&quot;);
+
+  // Delete the bogus function which was created by the secondary
+  // startup signature.
+  del_func(init);
+
+  // Create a good initialization function
+  add_func(init);
+  set_func_flags(init, FUNC_LIB|get_func_flags(init));
+
+  // Check for presence of LibExit() function
+  auto exit = get_name_ea_simple(&quot;@__LibExit$qv&quot;);
+
+  // If we have found function then define it
+  // with FUNC_NORET attribute
+  if ( exit != BADADDR )
+  {
+    add_func(exit);
+    set_func_flags(exit, FUNC_NORET|FUNC_LIB|get_func_flags(exit));
+  }
+}
+</code></pre></div>
+
+<h2 id="tpdos">tpdos</h2>
+<p>Example executed when IDA detects Turbo Pascal DOS app.</p>
+<div class="codehilite"><pre><span></span><code>//
+// This file is executed when IDA detects Turbo Pascal DOS application.
+//
+
+#include &lt;idc.idc&gt;
+
+static main()
+{
+  // Set pascal type strings. Just in case
+  set_inf_attr(INF_STRTYPE, STRTYPE_PASCAL);
+
+  auto start = get_inf_attr(INF_START_EA);
+
+  // Give pascal style name to the entry point
+  // and delete the bogus one-instruction function
+  // which was created by the startup signature
+  set_name(start,&quot;PROGRAM&quot;);
+  del_func(start);
+
+  // Plan to create a good PROGRAM function instead of
+  // the deleted one
+  auto_mark_range(start, start+1, AU_PROC);
+
+  // Get address of the initialization subrountine
+  auto init = get_first_fcref_from(start);
+  set_name(init, &quot;@__SystemInit$qv&quot;);
+
+  // Delete the bogus function which was created by the secondary
+  // startup signature.
+  del_func(init);
+
+  // Create a good initialization function
+  add_func(init);
+  set_func_flags(init, FUNC_LIB|get_func_flags(init));
+
+  // find sequence of
+  //      xor     cx, cx
+  //      xor     bx, bx
+  // usually Halt() starts with these instructions
+
+  auto halt = find_binary(init,1,&quot;33 c9 33 db&quot;);
+
+  // If we have found the sequence then define Halt() function
+  // with FUNC_NORET attribute
+  if ( halt != BADADDR )
+  {
+    set_name(halt, &quot;@Halt$q4Word&quot;);
+    add_func(halt);
+    set_func_flags(halt, FUNC_NORET|FUNC_LIB|get_func_flags(halt));
+  }
+}
+</code></pre></div>
+
+<h2 id="tpne">tpne</h2>
+<p>Example executed when IDA detects Windows or DPMI app.</p>
+<div class="codehilite"><pre><span></span><code>//
+// This file is executed when IDA detects Turbo Pascal Windows
+// or DPMI application.
+//
+
+#include &lt;idc.idc&gt;
+
+static main()
+{
+  // Set pascal type strings. Just in case
+  set_inf_attr(INF_STRTYPE, STRTYPE_PASCAL);
+
+  // System unit used protected commands so
+  // set protected mode processor
+  set_processor_type(&quot;80386p&quot;, SETPROC_USER);
+
+  auto start = get_inf_attr(INF_START_EA);
+
+  // Give pascal style name to the entry point
+  // and delete the bogus one-instruction function
+  // which was created by the startup signature
+  set_name(start, &quot;PROGRAM&quot;);
+  del_func(start);
+
+  // Plan to create a good PROGRAM function instead of
+  // the deleted one
+  auto_mark_range(start, start+1, AU_PROC);
+
+  // Get address of the initialization subrountine
+  auto init = get_first_fcref_from(start+5);
+  set_name(init, &quot;@__SystemInit$qv&quot;);
+
+  // Delete the bogus function which was created by the secondary
+  // startup signature.
+  del_func(init);
+
+  // find sequence of
+  //      xor     cx, cx
+  //      xor     bx, bx
+  // usually Halt() starts with these instructions
+
+  auto halt = find_binary(init, 1, &quot;33 c9 33 db&quot;);
+
+  // If we have found the sequence then define Halt() function
+  // with FUNC_NORET attribute
+  if ( halt != BADADDR )
+  {
+    set_name(halt, &quot;@Halt$q4Word&quot;);
+    add_func(halt);
+    set_func_flags(halt, FUNC_NORET|FUNC_LIB|get_func_flags(halt));
+  }
+
+  // Create a good initialization function
+  add_func(init);
+  set_func_flags(init, FUNC_LIB|get_func_flags(init));
+}
+</code></pre></div>
+
+<h2 id="xrefs">xrefs</h2>
+<p>Example shows how to use cross-reference related functions.</p>
+<div class="codehilite"><pre><span></span><code>//
+//
+//      This example shows how to use cross-reference related functions.
+//      It displays xrefs to the current location.
+//
+
+#include &lt;idc.idc&gt;
+
+static main() {
+  auto ea,flag,x,y;
+  flag = 1;
+  ea = get_screen_ea();
+
+//  add_dref(ea,ea1,dr_R);         // set data reference (read)
+//  add_cref(ea,ea1,fl_CN);          // set &#39;call near&#39; reference
+//  del_cref(ea,ea1,1);
+
+//
+//      Now show all reference relations between ea &amp; ea1.
+//
+  msg(&quot;\n*** Code references from &quot; + atoa(ea) + &quot;\n&quot;);
+  for ( x=get_first_cref_from(ea); x != BADADDR; x=get_next_cref_from(ea,x) )
+    msg(atoa(ea) + &quot; refers to &quot; + atoa(x) + xrefchar() + &quot;\n&quot;);
+
+  msg(&quot;\n*** Code references to &quot; + atoa(ea) + &quot;\n&quot;);
+  x = ea;
+  for ( y=get_first_cref_to(x); y != BADADDR; y=get_next_cref_to(x,y) )
+    msg(atoa(x) + &quot; is referred from &quot; + atoa(y) + xrefchar() + &quot;\n&quot;);
+
+  msg(&quot;\n*** Code references from &quot; + atoa(ea) + &quot; (only non-trivial refs)\n&quot;);
+  for ( x=get_first_fcref_from(ea); x != BADADDR; x=get_next_fcref_from(ea,x) )
+    msg(atoa(ea) + &quot; refers to &quot; + atoa(x) + xrefchar() + &quot;\n&quot;);
+
+  msg(&quot;\n*** Code references to &quot; + atoa(ea) + &quot; (only non-trivial refs)\n&quot;);
+  x = ea;
+  for ( y=get_first_fcref_to(x); y != BADADDR; y=get_next_fcref_to(x,y) )
+    msg(atoa(x) + &quot; is referred from &quot; + atoa(y) + xrefchar() + &quot;\n&quot;);
+
+  msg(&quot;\n*** Data references from &quot; + atoa(ea) + &quot;\n&quot;);
+  for ( x=get_first_dref_from(ea); x != BADADDR; x=get_next_dref_from(ea,x) )
+    msg(atoa(ea) + &quot; accesses &quot; + atoa(x) + xrefchar() + &quot;\n&quot;);
+
+  msg(&quot;\n*** Data references to &quot; + atoa(ea) + &quot;\n&quot;);
+  x = ea;
+  for ( y=get_first_dref_to(x); y != BADADDR; y=get_next_dref_to(x,y) )
+    msg(atoa(x) + &quot; is accessed from &quot; + atoa(y) + xrefchar() + &quot;\n&quot;);
+
+}
+
+static xrefchar()
+{
+  auto x, is_user;
+  x = get_xref_type();
+
+  is_user = (x &amp; XREF_USER) ? &quot;, user defined)&quot; : &quot;)&quot;;
+
+  if ( x == fl_F )  return &quot; (ordinary flow&quot; + is_user;
+  if ( x == fl_CF ) return &quot; (call far&quot;      + is_user;
+  if ( x == fl_CN ) return &quot; (call near&quot;     + is_user;
+  if ( x == fl_JF ) return &quot; (jump far&quot;      + is_user;
+  if ( x == fl_JN ) return &quot; (jump near&quot;     + is_user;
+  if ( x == dr_O  ) return &quot; (offset&quot;        + is_user;
+  if ( x == dr_W  ) return &quot; (write)&quot;        + is_user;
+  if ( x == dr_R  ) return &quot; (read&quot;          + is_user;
+  if ( x == dr_T  ) return &quot; (textual&quot;       + is_user;
+  return &quot;(?)&quot;;
+}
+</code></pre></div>
+
+<h1 id="other-sample-scripts">Other sample scripts</h1>
+<h2 id="batch-analysis">Batch analysis</h2>
+<p>This program forces the IDA Disassembler in “batch” analysis mode if it is started in the following way : ida -Sanalysis.idc file.</p>
+<div class="codehilite"><pre><span></span><code>static main() {
+  auto x,y;
+
+  Message(&quot;Waiting for the end of auto analys...\n&quot;);
+  Wait();
+
+  x = SegStart(BeginEA());
+  y = SegEnd(BeginEA());
+  Message(&quot;Analysing area %08X - %08X...\n&quot;,x,y);
+  AnalyseArea(x,y);
+  Wait();       // wait for code segment analysis to finish
+
+  Message(&quot;\n\n------ Creating output file.... --------\n&quot;);
+  WriteTxt(&quot;ida.out&quot;,0,0xFFFFFFFF);
+  Message(&quot;All done, exiting...\n&quot;);
+  Exit(0);              // exit to OS, error code 0 - success
+}
+</code></pre></div>
+
+<h2 id="device-driver-analysis">Device driver analysis</h2>
+<p>This program is automatically executed when a new device driver is loaded.</p>
+<div class="codehilite"><pre><span></span><code>//
+//      This file is executed when a new device driver is loaded.
+//              Device drivers have extensions DRV or SYS.
+//
+
+#include &lt;idc.idc&gt;
+
+static main(void) {
+  auto x,i,base;
+  auto intr,strt;
+  auto attr,cmt;
+  auto nextbase;
+  auto DevReq;
+
+  i = 0;
+  x = MinEA();
+  base = (x &gt;&gt; 4);   // The segment base
+
+  while ( 1 ) {
+    Message(&quot;Device driver block at %04X\n&quot;,x);
+
+    MakeName(x,form(&quot;NextDevice_%ld&quot;,i));
+    MakeWord(x);
+    OpNumber(x,0);
+    if ( Word(x) == 0xFFFF ) {
+      MakeComm(x,&quot;The last device&quot;);
+    } else {
+      nextbase = base + Word(x+2);
+      OpOff(x,0,[nextbase,0]);
+      MakeComm(x,&quot;Offset to the next device&quot;);
+    }
+
+    MakeWord(x+2);
+    OpNumber(x+2,0);
+
+    MakeName(x+4,form(&quot;DevAttr_%ld&quot;,i));
+    MakeWord(x+4);
+    OpNumber(x+4,0);
+    attr = Word(x+4);
+    cmt = &quot;&quot;;
+    if ( attr &amp; (132M\n&quot;);
+    if ( attr &amp; (1 Device Request Block&quot;);
+    MakeComm( intr, &quot;Device Request Block:\n&quot;
+          &quot;0 db length\n&quot;
+      &quot;1 db unit number\n&quot;
+      &quot;2 db command code\n&quot;
+      &quot;5 d? reserved\n&quot;
+      &quot;0D d? command specific data&quot;);
+
+    if( Byte( strt )==0x2E &amp;&amp; Word(strt+1)==0x1E89
+     &amp;&amp; Byte(strt+5)==0x2E &amp;&amp; Word(strt+6)==0x068C
+     &amp;&amp; Word(strt+3)==Word(strt+8)-2)
+    {
+     DevReq=Word(strt+3);
+     Message(&quot;DevReq at %x\n&quot;,DevReq);
+     MakeUnkn(x+DevReq,0);MakeUnkn(x+DevReq+2,0);
+     MakeDword(x+DevReq);MakeName(x+DevReq,form(&quot;DevRequest_%ld&quot;,i));
+    }
+
+    if ( Word(x) == 0xFFFF ||
+       ((Byte(x)==0xE9 || Byte(x)==0xEB) &amp;&amp; i==0) ) break;
+    if ( Dword(x) == 0 ) break; // 04.01.96
+    x = [ nextbase, Word(x) ];
+    i = i + 1;
+  }
+}
+</code></pre></div>
+
+<h2 id="new-file-format-definition">New file format definition</h2>
+<div class="codehilite"><pre><span></span><code>//
+//  This is an example how New Executable Format resources can be
+//  analysed. In this example we analyse Version Information resource
+//      type only.
+
+//-------------------------------------------------------------------
+static nextResource(ea) {   // find next resource
+  auto next;
+  auto name;
+
+  next = ea;
+  while ( (next=NextSeg(next)) != -1 ) {
+    name = SegName(next);
+    if ( substr(name,0,3) == &quot;res&quot; ) break; // Yes, this is a resource
+  }
+  return next;
+}
+
+//-------------------------------------------------------------------
+static getResourceType(cmt) {
+  auto i;
+  i = strstr(cmt,&quot;(&quot;);
+  if ( i != -1 ) {
+    i = i + 1;
+    return xtol(substr(cmt,i,i+4)); // get type of the resource
+  }
+  return 0;             // couldn&#39;t determine rsc type
+}
+
+//-------------------------------------------------------------------
+static getResourceID(cmt) {
+  auto i;
+  i = strstr(cmt,&quot;:&quot;);
+  if ( i != -1 ) {
+    i = i + 1;
+    return long(substr(cmt,i,-1));  // get ID of the resource
+  }
+  return 0;             // couldn&#39;t determine rsc ID
+}
+
+//-------------------------------------------------------------------
+static ResourceCursor(ea,id) {
+  Message(form(&quot;Cursor, id: %ld\n&quot;,id));
+}
+
+//-------------------------------------------------------------------
+static ResourceBitmap(ea,id) {
+  Message(form(&quot;Bitmap, id: %ld\n&quot;,id));
+}
+
+//-------------------------------------------------------------------
+static ResourceIcon(ea,id) {
+  Message(form(&quot;Icon, id: %ld\n&quot;,id));
+}
+
+//-------------------------------------------------------------------
+static ResourceMenu(ea,id) {
+  Message(form(&quot;Menu, id: %ld\n&quot;,id));
+}
+
+//-------------------------------------------------------------------
+static ResourceDbox(ea,id) {
+  Message(form(&quot;Dbox, id: %ld\n&quot;,id));
+}
+
+//-------------------------------------------------------------------
+static ResourceStrT(ea,id) {
+  Message(form(&quot;String Table, id: %ld\n&quot;,id));
+}
+
+//-------------------------------------------------------------------
+static ResourceFontDir(ea,id) {
+  Message(form(&quot;FontDir, id: %ld\n&quot;,id));
+}
+
+//-------------------------------------------------------------------
+static ResourceFont(ea,id) {
+  Message(form(&quot;Font, id: %ld\n&quot;,id));
+}
+
+//-------------------------------------------------------------------
+static ResourceAccl(ea,id) {
+  Message(form(&quot;Accelerator, id: %ld\n&quot;,id));
+}
+
+//-------------------------------------------------------------------
+static ResourceData(ea,id) {
+  Message(form(&quot;Resource Data, id: %ld\n&quot;,id));
+}
+
+//-------------------------------------------------------------------
+static ResourceCurDir(ea,id) {
+  Message(form(&quot;Cursor Dir, id: %ld\n&quot;,id));
+}
+
+//-------------------------------------------------------------------
+static ResourceIconDir(ea,id) {
+  Message(form(&quot;Icon Dir, id: %ld\n&quot;,id));
+}
+
+//-------------------------------------------------------------------
+static ResourceName(ea,id) {
+  Message(form(&quot;Cursor, id: %ld\n&quot;,id));
+}
+
+//-------------------------------------------------------------------
+static ResourceVersion(ea,id) {
+
+  Message(form(&quot;Version info, id: %ld\n&quot;,id));
+
+  ea = AnalyseVBlock(ea,0);
+}
+
+//-------------------------------------------------------------------
+static ConvertToStr(vea,len) {
+  auto ea;
+  auto slen;
+  ea = vea;
+  for ( ea=vea; len &gt; 0; vea = ea ) {
+    while ( Byte(ea) != 0 ) ea = ea + 1;
+    ea = ea + 1;
+    slen = ea - vea;
+    MakeStr(vea,slen);
+    len = len - slen;
+  }
+}
+
+//-------------------------------------------------------------------
+static Pad32(ea) {
+  auto vea;
+  vea = (ea + 3) &amp; ~3;          // align to 32-bit boundary
+  if ( vea != ea ) {            // extra bytes found
+    MakeArray(ea,vea-ea);
+    MakeComm(ea,&quot;Padding bytes&quot;);
+  }
+  return vea;
+}
+
+//-------------------------------------------------------------------
+static AnalyseVBlock(ea,blnum) {
+  auto key,block,vsize,x,vea,keyea;
+  auto blstart,blend;
+
+  blstart = ea;             // save block start
+
+  block = Word(ea);
+  MakeName(ea,form(&quot;rscVinfoBlSize_%ld&quot;,blnum));
+  MakeWord(ea);
+  OpNumber(ea,0);
+
+  ea = ea + 2;
+  vsize = Word(ea);
+  MakeName(ea,form(&quot;rscVinfoValSize_%ld&quot;,blnum));
+  MakeWord(ea);
+  OpNumber(ea,0);
+
+  ea = ea + 2;
+  keyea = ea;
+  MakeName(key,form(&quot;rscVinfoKey_%ld&quot;,blnum));
+  key = &quot;&quot;;
+  while ( Byte(ea) != 0 ) {
+    key = key + char(Byte(ea));
+    ea = ea + 1;
+  }
+  ea = ea + 1;
+  MakeStr(keyea,ea-keyea);
+
+  vea = Pad32(ea);
+
+  MakeName(vea, form(&quot;rscVinfoValue_%ld&quot;,blnum));
+
+  blend = vea + vsize;          // find block end
+
+//  Message(form(&quot;At %lX key is: &quot;,keyea) + key + &quot;\n&quot;);
+
+  if      ( key == &quot;VS_VERSION_INFO&quot; ) {
+
+    ;   // nothing to do
+
+  } else if ( key == &quot;VarFileInfo&quot;     ) {
+
+    ;   // nothing to do
+
+  } else if ( key == &quot;Translation&quot;     ) {
+
+    for ( ea=vea; ea 
+</code></pre></div>
+
+<h2 id="structures-manipulation">Structures manipulation</h2>
+<p>This program demonstrates basic structure manipulation.</p>
+<div class="codehilite"><pre><span></span><code>#include &lt;idc.idc&gt;
+
+static main() {
+  auto idx;
+
+  for ( idx=GetFirstStrucIdx(); idx != -1; idx=GetNextStrucIdx(idx) ) {
+    auto id,m;
+    id = GetStrucId(idx);
+    if ( id == -1 ) Fatal(&quot;Internal IDA error, GetStrucId returned -1!&quot;);
+    Message(&quot;Structure %s:\n&quot;,GetStrucName(id));
+    Message(&quot;  Regular    comment: %s\n&quot;,GetStrucComment(id,0));
+    Message(&quot;  Repeatable comment: %s\n&quot;,GetStrucComment(id,1));
+    Message(&quot;  Size              : %d\n&quot;,GetStrucSize(id));
+    Message(&quot;  Number of members : %d\n&quot;,GetMemberQty(id));
+    for ( m = 0;
+      m != GetStrucSize(id);
+      m = GetStrucNextOff(id,m) ) {
+      auto mname;
+      mname = GetMemberName(id,m);
+      if ( mname == &quot;&quot; ) {
+        Message(&quot;  Hole (%d bytes)\n&quot;,GetStrucNextOff(id,m)-m);
+      } else {
+        auto type;
+        Message(&quot;  Member name   : %s\n&quot;,GetMemberName(id,m));
+        Message(&quot;    Regular cmt : %s\n&quot;,GetMemberComment(id,m,0));
+        Message(&quot;    Rept.   cmt : %s\n&quot;,GetMemberComment(id,m,1));
+        Message(&quot;    Member size : %d\n&quot;,GetMemberSize(id,m));
+    type = GetMemberFlag(id,m) &amp; DT_TYPE;
+         if ( type == FF_BYTE     ) type = &quot;Byte&quot;;
+    else if ( type == FF_WORD     ) type = &quot;Word&quot;;
+    else if ( type == FF_DWRD     ) type = &quot;Double word&quot;;
+    else if ( type == FF_QWRD     ) type = &quot;Quadro word&quot;;
+    else if ( type == FF_TBYT     ) type = &quot;Ten bytes&quot;;
+    else if ( type == FF_ASCI     ) type = &quot;ASCII string&quot;;
+    else if ( type == FF_STRU     ) type = form(&quot;Structure &#39;%s&#39;&quot;,GetStrucName(GetMemberStrId(id,m)));
+    else if ( type == FF_XTRN     ) type = &quot;Unknown external?!&quot;; // should not happen
+    else if ( type == FF_FLOAT    ) type = &quot;Float&quot;;
+    else if ( type == FF_DOUBLE   ) type = &quot;Double&quot;;
+    else if ( type == FF_PACKREAL ) type = &quot;Packed Real&quot;;
+    else                type = form(&quot;Unknown type %08X&quot;,type);
+    Message(&quot;    Member type : %s&quot;,type);
+    type = GetMemberFlag(id,m);
+         if ( isOff0(type)  ) Message(&quot; Offset&quot;);
+    else if ( isChar0(type) ) Message(&quot; Character&quot;);
+    else if ( isSeg0(type)  ) Message(&quot; Segment&quot;);
+    else if ( isDec0(type)  ) Message(&quot; Decimal&quot;);
+    else if ( isHex0(type)  ) Message(&quot; Hex&quot;);
+    else if ( isOct0(type)  ) Message(&quot; Octal&quot;);
+    else if ( isBin0(type)  ) Message(&quot; Binary&quot;);
+    Message(&quot;\n&quot;);
+      }
+    }
+  }
+  Message(&quot;Total number of structures: %d\n&quot;,GetStrucQty());
+}
+</code></pre></div>
+
+<h2 id="vxd-analysis">VxD analysis</h2>
+<p>This program is automatically executed when a new VxD is loaded.</p>
+<div class="codehilite"><pre><span></span><code>static Describe(ddb,i) {
+  auto next,x,y;
+
+  x = ddb;
+  MakeDword(x);
+  MakeComm (x,form(&quot;Next_%ld&quot;,i));
+  next = Dword(x);
+  if ( next != 0 ) OpOffset(x,0);
+  x = x + 4;
+
+  MakeWord(x);
+  MakeName(x,form(&quot;SDK_Version_%ld&quot;,i));
+  OpNum   (x);
+  x = x + 2;
+
+  MakeWord(x);
+  MakeName(x,form(&quot;Req_Device_Number_%ld&quot;,i));
+  OpNum   (x);
+  x = x + 2;
+
+  MakeByte(x);
+  MakeName(x,form(&quot;Dev_Major_Version_%ld&quot;,i));
+  OpNum(x);
+  MakeComm(x,&quot;Major device number&quot;);
+  x = x + 1;
+
+  MakeByte(x);
+  MakeName(x,form(&quot;Dev_Minor_Version_%ld&quot;,i));
+  OpNum   (x);
+  MakeComm(x,&quot;Minor device number&quot;);
+  x = x + 1;
+
+  MakeWord(x);
+  MakeName(x,form(&quot;Flags_%ld&quot;,i));
+  OpNum   (x);
+  MakeComm(x,&quot;Flags for init calls complete&quot;);
+  x = x + 2;
+
+  MakeStr (x,8);
+  MakeName(x,form(&quot;Name_%ld&quot;,i));
+  MakeComm(x,&quot;Device name&quot;);
+  x = x + 8;
+
+  MakeDword(x);
+  MakeName(x,form(&quot;Init_Order_%ld&quot;,i));
+  OpNum   (x);
+  MakeComm(x,&quot;Initialization Order&quot;);
+  x = x + 4;
+
+  MakeDword(x);
+  MakeName(x,form(&quot;Control_Proc_%ld&quot;,i));
+  OpOffset(x,0);
+  MakeComm(x,&quot;Offset of control procedure&quot;);
+  MakeCode( Dword(x) );
+  MakeName( Dword(x), form(&quot;Control_%ld&quot;,i) );
+  x = x + 4;
+
+  MakeDword(x);
+  MakeName(x,form(&quot;V86_API_Proc_%ld&quot;,i));
+  MakeComm(x,&quot;Offset of API procedure (or 0)&quot;);
+  y = Dword(x);
+  if ( y != 0 ) {
+    OpOffset(x,0);
+    MakeCode( y );
+    MakeName( y, form(&quot;V86_%ld&quot;,i) );
+  }
+  x = x + 4;
+
+  MakeDword(x);
+  MakeName(x,form(&quot;PM_API_Proc_%ld&quot;,i));
+  MakeComm(x,&quot;Offset of API procedure (or 0)&quot;);
+  y = Dword(x);
+  if ( y != 0 ) {
+    OpOffset(x,0);
+    MakeCode( y );
+    MakeName( y, form(&quot;PM_%ld&quot;,i) );
+  }
+  x = x + 4;
+
+  MakeDword(x);
+  MakeName(x,form(&quot;V86_API_CSIP_%ld&quot;,i));
+  MakeComm(x,&quot;CS:IP of API entry point&quot;);
+  x = x + 4;
+
+  MakeDword(x);
+  MakeName(x,form(&quot;PM_API_CSIP_%ld&quot;,i));
+  MakeComm(x,&quot;CS:IP of API entry point&quot;);
+  x = x + 4;
+
+  MakeDword(x);
+  MakeName(x,form(&quot;Reference_Data_%ld&quot;,i));
+  MakeComm(x,&quot;Reference data from real mode&quot;);
+  x = x + 4;
+
+  MakeDword(x);
+  MakeName(x,form(&quot;Service_Table_Ptr_%ld&quot;,i));
+  MakeComm(x,&quot;Pointer to service table&quot;);
+  y = Dword(x);
+  if ( y != 0 ) {
+    OpOffset(x,0);
+    MakeName( y, form(&quot;Service_Table_%ld&quot;,i) );
+    MakeDword(y);
+    MakeArray( y, Dword(x+4) );
+  }
+  x = x + 4;
+
+  MakeDword(x);
+  MakeName(x,form(&quot;Service_Size_%ld&quot;,i));
+  MakeComm(x,&quot;Number of services&quot;);
+  x = x + 4;
+
+  return next;
+}
+
+//-----------------------------------------------------------------------
+static main() {
+  auto ea;
+  auto i;
+
+  i  = 0;
+  ea = ScreenEA();
+  while ( GetFlags(ea) != 0 ) { // While ea points to valid address
+    ea = Describe(ea,i);
+    if ( ea == 0 ) break;
+    i = i + 1;
+  }
+}
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../developer/idc/core-concepts/slices.html"><span>Previous</span>Slices</a><a class="pager-next" href="../../developer/idc/idc-examples/analyzing-encrypted-code.html"><span>Next</span>Analyzing encrypted code</a></nav>
+</main>
+<script>var DOCROOT="../../";var PAGE="developer/idc/idc-examples.html";</script>
+<script src="../../_assets/nav.js"></script>
+</body>
+</html>

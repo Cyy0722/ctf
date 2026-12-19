@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitfields tutorial · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="bitfields-tutorial">Bitfields tutorial</h1>
+<p>In this tutorial, you will learn how to enhance disassembly output by using bitfields.</p>
+<p>Suppose the source code looked like this:</p>
+<div class="codehilite"><pre><span></span><code>// &#39;flags&#39; parameter is combination of the following bits:
+// (don&#39;t use OOF_SIGNMASK and OOF_WIDTHMASK, they are for the kernel)
+
+#define OOF_SIGNMASK    0x0003      // sign output:
+#define   OOFS_IFSIGN   0x0000      //   output sign if needed
+#define   OOFS_NOSIGN   0x0001      //   should not out sign     ()
+#define   OOFS_NEEDSIGN 0x0002      //   always out sign         (+-)
+#define OOF_SIGNED      0x0004      // output as signed if 
+
+
+int m65_opflags(const op_t &amp;x)
+{
+  switch ( x.type )
+  {
+    case o_displ:
+      return OOF_ADDR|OOFS_NOSIGN|OOFW_16;
+    case o_near:
+    case o_mem:
+      return OOF_ADDR|OOF_NUMBER|OOFS_NOSIGN|OOFW_16|OOF_ZSTROFF;
+    default:
+      return 0;
+  }
+}
+</code></pre></div>
+
+<p>We have a disassembly that looks like this:</p>
+<p>Let’s improve it by using bitfields.</p>
+<ol>
+<li>We first define a bitfield type by going to the Local types window (menu Open subviews -&gt; Local types). We press <kbd>Ins</kbd> to add a new enum and make it a bitfield. The name given to the bitfield does not matter much.</li>
+</ol>
+<p><img alt="" src="../../../gitbook/assets/CreateBitfieldenum.gif" /></p>
+<p>Note that <strong>Bitmask</strong> has been checked. Click OK.</p>
+<ol start="2">
+<li>Then we edit the enum and update it using the C syntax tab as shown in the screenshot below.</li>
+</ol>
+<p><img alt="" src="../../../gitbook/assets/Define1.gif" /></p>
+<p>Click OK.</p>
+<p>The first bitfield mask is 3 (or 2 bits). The name of the mask is not used by IDA, it is intended as a memory helper. The enum definition becomes:</p>
+<p><img alt="" src="../../../gitbook/assets/Defined.gif" /></p>
+<ol start="3">
+<li>We finally switch to the disassembly window. Through the Edit -&gt; Operand types -&gt; Enum member menu (or by pressing <kbd>M</kbd> on the second operand at addresses 0x130003E39 and 0x130003E40) we select the enum type we just defined and get this result…</li>
+</ol>
+<p><img alt="" src="../../../gitbook/assets/after-1.gif" /></p>
+<p>That’s all folks!</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/how-tos/index.html"><span>Previous</span>How-tos</a><a class="pager-next" href="../../../core/disassembler/how-tos/structures-tutorial.html"><span>Next</span>Structures tutorial</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/how-tos/bitfields-tutorial.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

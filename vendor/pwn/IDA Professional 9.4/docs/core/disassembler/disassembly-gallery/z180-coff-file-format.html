@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Z180 COFF File Format · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="z180-coff-file-format">Z180 COFF File Format</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>seg000:000E                 dec     bc
+seg000:000F                 inc     c
+seg000:0010
+seg000:0010 loc_10:                                 ; CODE XREF: seg000:010F↓p
+seg000:0010                 dec     c
+seg000:0011                 ld      c, 88h ; &#39;ˆ&#39;
+seg000:0013                 rrca
+seg000:0014                 djnz    sub_0
+seg000:0016                 djnz    loc_1B
+seg000:0018
+seg000:0018 loc_18:                                 ; CODE XREF: seg000:011C↓p
+seg000:0018                 ld      de, 9876h
+seg000:001B
+seg000:001B loc_1B:                                 ; CODE XREF: sub_0+16↑j
+seg000:001B                 ld      (de), a
+seg000:001C                 inc     de
+seg000:001D                 inc     d
+seg000:001E                 dec     d
+seg000:001F
+seg000:001F loc_1F:                                 ; CODE XREF: seg000:0129↓p
+seg000:001F                 ld      d, 88h ; &#39;ˆ&#39;
+seg000:0021                 rla
+seg000:0022                 jp      loc_88
+seg000:0025 ; ---------------------------------------------------------------------------
+seg000:0025                 add     hl, de
+seg000:0026                 ld      a, (de)
+seg000:0027                 dec     de
+seg000:0028
+seg000:0028 loc_28:                                 ; CODE XREF: seg000:0135↓p
+seg000:0028                 inc     e
+seg000:0029                 dec     e
+seg000:002A                 ld      e, 88h ; &#39;ˆ&#39;
+seg000:002C                 rra
+seg000:002D                 jp      nz, loc_88
+seg000:0030
+seg000:0030 loc_30:                                 ; CODE XREF: seg000:0142↓p
+seg000:0030                 ld      hl, 9876h
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/nec-v850.html"><span>Previous</span>NEC V850</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/z380-coff-file-format.html"><span>Next</span>Z380 COFF File Format</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/z180-coff-file-format.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

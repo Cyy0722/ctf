@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace Replayer and managing traces · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="trace-replayer-and-managing-traces">Trace Replayer and managing traces</h1>
+<p>This tutorial covers using the trace replayer debugger and working with traces in IDA.</p>
+<h2 id="introduction">Introduction</h2>
+<h3 id="quick-overview">Quick Overview</h3>
+<p>The trace replayer is an IDA pseudo-debugger plugin that appeared first in IDA 6.3. This plugin can replay execution traces recorded with any debugger backend in IDA, such as local Win32 or Linux debuggers, WinDbg, remote GDB debugger, etc.</p>
+<h3 id="following-this-tutorial">Following this tutorial</h3>
+<p>This tutorial was created using the Linux version of IDA and a Linux binary as target. However, it can be followed on any supported platform (MS Windows, Mac OS X and Linux) by setting up remote debugging. Please refer to the <a href="../../index.html">debugger</a> section of the docs for more information regarding <a href="../../concepts/remote-debugging/index.html">remote debugging</a>.</p>
+<h3 id="supplied-files">Supplied files</h3>
+<p>Along with the tutorial the following files are also provided:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>File name</td>
+<td>Description</td>
+</tr>
+<tr>
+<td>intoverflow.c</td>
+<td>Program's source code.</td>
+</tr>
+<tr>
+<td>intoverflow.elf</td>
+<td>Linux ELF32 program.</td>
+</tr>
+<tr>
+<td>no_args.trc</td>
+<td>IDA binary trace file version 1</td>
+</tr>
+<tr>
+<td>second_run.trc</td>
+<td>IDA binary trace file version 1</td>
+</tr>
+<tr>
+<td>crash.trc</td>
+<td>IDA binary trace file version 1</td>
+</tr>
+</tbody>
+</table>
+<div class="file-download"><a href="../../../../gitbook/assets/trace_replayer.zip" download>📎 trace_replayer.zip</a></div>
+<h2 id="replaying-and-managing-traces">Replaying and managing traces</h2>
+<h3 id="recording-traces">Recording traces</h3>
+<p>Before using the trace replayer plugin we will need to record an execution trace of a program. We will use the following toy vulnerable program as an example:</p>
+<div class="codehilite"><pre><span></span><code>#include &lt;stdio.h&gt; 
+#include &lt;stdlib.h&gt; 
+#include &lt;string.h&gt; 
+
+int foo(char *arg, int size) 
+{ 
+    char *buf; 
+
+    if ( strlen(arg) &gt; size ) 
+    { 
+        printf(&quot;Too big!\n&quot;); 
+        return 1; 
+    } 
+
+    buf = malloc(size); 
+    strcpy(buf, arg); 
+    printf(&quot;Buffer is %s\n&quot;, buf); 
+    free(buf); 
+    return 0; 
+} 
+
+int main(int argc, char **argv) 
+{ 
+    if ( argc != 3 ) 
+    { 
+        printf(&quot;Invalid number of arguments!\n&quot;); 
+        return 2; 
+    } 
+
+    return foo(argv[1], atoi(argv[2])); 
+} 
+</code></pre></div>
+
+<p>Please compile this sample program (in this example, we used the GCC compiler for Linux x86-64) or use the supplied ELF binary, open the binary in IDA and wait until the initial analysis completes. When done, select a suitable debugger from the drop down list (“Local Linux debugger”, or “Remote Linux debugger” if you're following this tutorial from another platform):</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-1.png" /></p>
+<p>We have two ways of telling IDA to record a trace:</p>
+<ol>
+<li>Break on process entry point and manually enable tracing at this point.</li>
+<li>Or put a trace breakpoint at the very first instruction of the program.</li>
+</ol>
+<p>In the case we prefer the first approach, we will need to click on the menu “Debugger → Debugger Options” and then mark the check box “Suspend on process entry point” as shown below:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-2%20(2).png" /></p>
+<p>After checking this option, press OK and run the program pressing F9. When the entry point is reached, we can select from the menu “Debugger → Tracing” one of the following three options:</p>
+<ol>
+<li>Instruction tracing: All instructions executed will be recorded.</li>
+<li>Function tracing: Only function calls and returns will be recorded.</li>
+<li>Basic block tracing: Similar to instruction tracing but, instead of single stepping instruction by instruction, IDA will set temporary breakpoints in the end of every known basic block, as well as on function calls.</li>
+</ol>
+<p>For this example we will select “Instruction tracing”. Check this option and let the program continue by pressing F9. The program will resume execution and finish quickly. Now, we have a recorded trace! To see it, select “Debugger → Tracing → Trace Window”. A new tab will open with a content similar to the following:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-3%20(2).png" /></p>
+<p>As previously stated, there are two ways to record traces: enabling it manually, or using an “Enable tracing” breakpoint. To set such a breakpoint we will go to the program's entry point (Ctrl+E) and put a breakpoint (F2) in the very first instruction. Then right click on the new breakpoint and select “Edit breakpoint”. In the dialog check the option “Enable tracing” and then select the desired “Tracing type” (for this example, we'll use “Instructions”):</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-4%20(2).png" /></p>
+<p>Remove the “Suspend on process entry point” option we set in the prior example and press F9 to run the program.</p>
+<p>This way is more convenient than the first because the tracing is turned on automatically and does not need manual intervention.</p>
+<h3 id="working-with-traces">Working with traces</h3>
+<p>Now we have a new recorded trace, no matter which method we used. What can we do with it? First, we can check which instructions were executed, as they are highlighted in the disassembly, like in the screenshot below:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-5%20(2).png" /></p>
+<p>(the highlight color can be changed in “Debugger → Tracing → Tracing Options”)</p>
+<p>Highlighting makes it clear which instructions have been executed.</p>
+<p>We can also check what functions have been executed (instead of instructions) by opening the “Trace Window” via “Debugger → Tracing → Trace Window”, right clicking on the list and then selecting “Show trace call graph”:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-6%20(2).png" /></p>
+<p>Now let's inspect the register values in order to understand why the check at 0x0848566 doesn't pass. Please select “Debugger → Switch debugger” and in the dialog box click on the “Trace replayer” radio button:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-7.png" /></p>
+<p>Click OK and press F4 in the first instruction of the “main” function.</p>
+<p>The trace replayer will suspend execution at the “main” function and display the register values that were recorded when the program was executed:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-8%20(2).png" /></p>
+<p>We can single step by pressing F7, as usual. Let us keep pressing F7 until the “jz” instruction is reached:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-9%20(2).png" /></p>
+<p>The comparison “cmp [rbp+var_4], 3” was not successful (ZF=0) so the check does not pass. We need to give to the program two arguments to pass this check and record a new trace.</p>
+<h3 id="loading-an-overlay-and-viewing-differences-in-flow">Loading an overlay and viewing differences in flow</h3>
+<p>Before doing another run, let's save the first trace to a file. Select “Debugger → Tracing → Trace Window”, right click in the middle of the newly opened tab, and select “Save trace” from the popup menu:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-10%20(2).png" /></p>
+<p>Then save the file:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-11.png" /></p>
+<p>You will also be offered a chance to give the trace a description:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-12.png" /></p>
+<p>Now let's record a new trace but this time we will pass two command line arguments to the program. Select “Debugger → Process Options” and set “AAAA 4” as the arguments:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-13.png" /></p>
+<p>Close the dialog, revert to the “Local Linux debugger”, and press F9. A new trace will be recorded. If we check the “main” function we will see that different instructions have been executed this time:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-14%20(2).png" /></p>
+<p>Let's check which instructions are different between the first and the second run.</p>
+<p>First, we will need to load the previous trace as “overlay”:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-15%20(2).png" /></p>
+<p>Select the trace we saved:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-16.png" /></p>
+<p>Note that we have now other options in the 'Overlay' submenu, now that there is an overlay present:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-17%20(2).png" /></p>
+<p>Now go back to the disassembly view and check how the disassembly code is highlighted in three different colors:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-18%20(2).png" /></p>
+<p>The code highlighted in yellow is the code executed in the current trace (the one listed in the “Trace Window”). The pink code was executed only in the overlay trace. And the code in orange is the code common to both traces. We can immediately see that there is some new code that have been executed, like the calls to <strong>atoi</strong> and <strong>foo</strong>.</p>
+<p>Let's go to the “foo” function and see what happened here:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-19%20(2).png" /></p>
+<p>The code in yellow tells us that the check for the size at 0x0000555555555231 passed and the calls to <strong>malloc</strong>, <strong>strcpy</strong> and <strong>printf</strong> were executed. Let's save this trace for later analysis and comparison with the future runs. As before, go to the trace window, right click on the list and select “Save trace”. Set the trace's description to 'Correct execution'.</p>
+<p>It's time to record another trace with different arguments to see what happens. For this new execution, we will use longer command line arguments (eight “A” characters instead of four). Let's change the arguments in “Debugger → Process Options”, switch back to the “Local Linux debugger”, and run it. We have a new trace. Let's compare it against the previously recorded one. As we did before, go to the “Trace Window”, right click on the list, select “Overlay”, then “Load overlay”, and select the trace with description “Correct execution”.</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-20%20(2).png" /></p>
+<p>As we see, the code that alerts us about a too big string was executed (it's highlighted in yellow). Let's save this recorded trace with the “String too big” description. Now we will record one more trace but this time we will use the number “-1” as the second command line argument.</p>
+<p>Change the arguments in “Debugger → Process Options” as shown below:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-21.png" /></p>
+<p>Then switch back again, to the “Local Linux debugger” (or to “Remote Linux debugger” if needed) and run it by pressing F9. The process will crash somewhere in the call to <strong>strcpy</strong>:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-22%20(2).png" /></p>
+<p>Suspend the debugger and save this trace (let's call it “Crash”). Then diff this trace against the “Correct execution” trace.</p>
+<p>We will see the following in the disassembly view:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-23%20(2).png" /></p>
+<p>As we see, pretty much the same code as in the previous run was executed until the call to <strong>strcpy</strong>. It's time to replay this last execution and see what happened.</p>
+<h3 id="diffing-traces">Diffing traces</h3>
+<p>When both a “main trace” and an “overlay trace” are present, the context menu item “Overlay → Subtract overlay” becomes available.</p>
+<p>This allows one to subtract the list of events (e.g., instructions) that are present in the overlay, from the main trace:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-24%20(2).png" /></p>
+<p>Will give the following results:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-25%20(2).png" /></p>
+<p>As you can see, many events that were present in both the overlay &amp; the main trace have been removed. Only those that were only present in the main trace remain.</p>
+<h3 id="reverting-the-diff">Reverting the diff</h3>
+<p>The diffing operation is reversible:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-26%20(2).png" /></p>
+<p>This will restore the main trace as it were, before the contents of the overlay were removed from it.</p>
+<h3 id="replaying-traces">Replaying traces</h3>
+<p>We know that the program is crashing somewhere in the call to <strong>strcpy</strong> but we don't know why the check at 0x0000555555555231 passes since -1 is smaller than the size of the string (8 bytes). Let's put a breakpoint at the call to <strong>strlen</strong> at 0x0000555555555223, switch to the “Trace replayer” debugger, and "run" the program by pressing F9. Please note that we do not really run the program, we are merely replaying a previously recorded trace.</p>
+<p>The debugger will stop at the <strong>strlen</strong> call:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-27%20(2).png" /></p>
+<p>In the trace replayer we can use all usual debugging commands like “run to cursor” (F4), “single step” (F7), or “step over” (F8). Let's press F8 to step over the <strong>strlen</strong> call and check the result:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-28%20(2).png" /></p>
+<p>It returns 8 as expected. Now move to the address 0x0000555555555231 and press F4 or right click on this address, select “Set IP”, and press F7 (we need to inform the replayer plugin that we changed the current execution instruction in order to refresh all the register values). The difference between “Run to” (F4) and “Set IP” is that “Run to” will replay all events happened until that point, but “Set IP” will directly move to the nearest trace event happened at this address (if it's in the recorded trace, of course).</p>
+<p>Regardless of how we moved to this point, IDA will display the following:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-29%20(2).png" /></p>
+<p>As we see, the jump was taken regardless of SF=1 (the instruction JNB is unaffected by the SF flag) set by the previous instruction (“cmp rdx, rax”). Let's step back to this instruction to see what values were compared. Select “Debugger → Step back” from the menu:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-30%20(2).png" /></p>
+<p>The SF flag is reset to 0 and we can see that RDX (0xFFFFFFFFFFFFFFFF) and RAX (8) are compared. Press F7 to step one instruction again and you will notice SF changes to 1 again. The instruction JNB is unaffected by the SF flag (signed), it checks the CF flag instead after the cmp instruction, which performed an unsigned comparison between 8 and 0xFFFFFFFFFFFFFFFF and, as 8 &lt;= 0xFFFFFFFFFFFFFFFF, the check passes. We just discovered the cause of the bug.</p>
+<p>Let's continue analyzing it a bit more. Scroll down until the call to malloc at 0x0000555555555251, right click, choose “Set IP”, and press F7 (or simply press F4). As we see, the argument given to malloc is 0xFFFFFFFFFFFFFFFF (more than 18 EB, exabytes).</p>
+<p>Press F8 to step over the function call:</p>
+<p><img alt="" src="../../../../gitbook/assets/replayer-31%20(2).png" /></p>
+<p>Obviously, <strong>malloc</strong> can not allocate so much memory and returns NULL. However, the program does not check for this possibility and tries to copy the contents of the given buffer to the address 0, resulting in a crash.</p>
+<h2 id="summary">Summary</h2>
+<p>In this tutorial we showed you the basics of trace management and the trace replayer module in IDA. We hope you enjoy this feature. Happy debugging!</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/tutorials/qemu_debugger_primer/primer.html"><span>Previous</span>Debugging code snippets with QEMU debugger (a la IDA Bochs debugger)</a><a class="pager-next" href="../../../../core/debugger/tutorials/appcall_primer/appcall_primer.html"><span>Next</span>Appcall</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/tutorials/trace_replayer/trace_replayer.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

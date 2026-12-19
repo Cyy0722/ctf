@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porting Guide from IDA 9.x to 9.4 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="ida-c-sdk-porting-guide-from-9x-to-94">IDA C++ SDK Porting Guide from 9.x to 9.4</h1>
+<h2 id="introduction">Introduction</h2>
+<p>This Porting Guide covers the new address-based (<code>ea_t</code>) and copy-based APIs introduced in IDA 9.4 across the C++ SDK, and shows how to migrate from the older pointer-based equivalents (<code>segment_t*</code>, <code>func_t*</code>, and similar).</p>
+<div class="hint hint-info"><p>The legacy APIs are <strong>deprecated but not yet removed</strong>.
+Existing plugins and scripts continue to compile and run without changes in IDA 9.4.</p></div>
+<p>Migrating now ensures your code stays compatible when these APIs are eventually removed.</p>
+<h2 id="segment-api-segmenthpp-segregshpp">Segment API (segment.hpp, segregs.hpp)</h2>
+<p>The new API replaces <code>segment_t*</code> pointer-based functions with <code>ea_t</code>-based
+(address-based) functions and <code>segment_info_t</code> copy-based access. This avoids
+pointer lifetime issues: the new functions use a segment's <code>start_ea</code> as a
+stable handle instead of a raw pointer that can be invalidated.</p>
+<h3 id="new-types">New types</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>segment_info_t</code></td>
+<td>Copy-based segment descriptor (replaces <code>segment_t*</code>). Use <code>get_segment_info()</code> to fill it, modify via setters, then call <code>set_segment_info()</code> to apply changes.</td>
+</tr>
+<tr>
+<td><code>lock_segment_ea</code></td>
+<td>RAII helper to lock a segment by address (replaces <code>lock_segment</code>).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="segment-lookup-and-iteration">Segment lookup and iteration</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>getseg(ea)</code></td>
+<td><code>get_segment_info(&amp;si, ea)</code></td>
+</tr>
+<tr>
+<td><code>getnseg(n)</code></td>
+<td><code>get_segment_info_by_num(&amp;si, n)</code></td>
+</tr>
+<tr>
+<td><code>get_first_seg()</code></td>
+<td><code>get_first_segment_ea()</code></td>
+</tr>
+<tr>
+<td><code>get_last_seg()</code></td>
+<td><code>get_last_segment_ea()</code></td>
+</tr>
+<tr>
+<td><code>get_next_seg(ea)</code></td>
+<td><code>get_next_segment_ea(ea)</code></td>
+</tr>
+<tr>
+<td><code>get_prev_seg(ea)</code></td>
+<td><code>get_prev_segment_ea(ea)</code></td>
+</tr>
+<tr>
+<td><code>get_segm_by_name(name)</code></td>
+<td><code>get_segment_ea_by_name(name)</code></td>
+</tr>
+<tr>
+<td><code>get_segm_by_sel(sel)</code></td>
+<td><code>get_segment_ea_by_sel(sel)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="segment-creation">Segment creation</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (segment_info_t-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add_segm_ex(segment_t*, name, sclass, flags)</code></td>
+<td><code>add_segment_ex(segment_info_t*, flags)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="segment-names">Segment names</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_segm_name(&amp;buf, s, flags)</code></td>
+<td><code>get_segment_name(&amp;buf, ea, flags)</code></td>
+</tr>
+<tr>
+<td><code>get_visible_segm_name(&amp;buf, s)</code></td>
+<td><code>get_segment_name(&amp;buf, ea, GN_VISIBLE)</code></td>
+</tr>
+<tr>
+<td><code>set_segm_name(s, name, flags)</code></td>
+<td><code>set_segment_name(ea, name, flags)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="segment-class-and-type">Segment class and type</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_segm_class(&amp;buf, s)</code></td>
+<td><code>get_segment_class(&amp;buf, ea)</code></td>
+</tr>
+<tr>
+<td><code>set_segm_class(s, sclass, flags)</code></td>
+<td><code>set_segment_class(ea, sclass, flags)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="segment-comments">Segment comments</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_segment_cmt(&amp;buf, s, repeatable)</code></td>
+<td><code>get_segment_cmt_by_ea(&amp;buf, ea, repeatable)</code></td>
+</tr>
+<tr>
+<td><code>set_segment_cmt(s, cmt, repeatable)</code></td>
+<td><code>set_segment_cmt_by_ea(ea, cmt, repeatable)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="segment-addressing-and-base">Segment addressing and base</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_segm_para(s)</code></td>
+<td><code>get_segment_para(ea)</code></td>
+</tr>
+<tr>
+<td><code>get_segm_base(s)</code></td>
+<td><code>get_segment_base(ea)</code></td>
+</tr>
+<tr>
+<td><code>set_segm_base(s, newbase)</code></td>
+<td><code>set_segment_base_ea(ea, newbase)</code></td>
+</tr>
+<tr>
+<td><code>set_segm_addressing(s, bitness)</code></td>
+<td><code>set_segment_addressing(ea, bitness)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="segment-movement-and-status">Segment movement and status</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>move_segm(s, to, flags)</code></td>
+<td><code>move_segment(ea, to, flags)</code></td>
+</tr>
+<tr>
+<td><code>change_segment_status(s, is_deb_segm)</code></td>
+<td><code>change_segment_status_by_ea(ea, is_deb_segm)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="segment-visibility">Segment visibility</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>set_visible_segm(s, visible)</code></td>
+<td><code>set_visible_segment(ea, visible)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="segment-locking">Segment locking</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lock_segm(segm, lock)</code></td>
+<td><code>lock_segment_by_ea(ea, lock)</code></td>
+</tr>
+<tr>
+<td><code>lock_segment</code> (RAII class)</td>
+<td><code>lock_segment_ea</code> (RAII class)</td>
+</tr>
+<tr>
+<td><code>is_segm_locked(segm)</code></td>
+<td><code>is_segment_locked(ea)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="address-adjustment">Address adjustment</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>segm_adjust_diff(s, delta)</code></td>
+<td><code>adjust_segment_diff(ea, delta)</code></td>
+</tr>
+<tr>
+<td><code>segm_adjust_ea(s, ea)</code></td>
+<td><code>adjust_segment_ea(seg_ea, ea)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="output-helpers">Output helpers</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>std_out_segm_footer(ctx, seg)</code></td>
+<td><code>std_out_segment_footer(ctx, seg_ea)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="segment-registers-segregshpp">Segment registers (segregs.hpp)</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>set_default_sreg_value(sg, rg, value)</code></td>
+<td><code>set_default_sreg_value_ea(seg_ea, rg, value)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="migration-example">Migration example</h3>
+<p>Before (deprecated):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">segment_t</span><span class="w"> </span><span class="o">*</span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getseg</span><span class="p">(</span><span class="n">ea</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="w"> </span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">qstring</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="n">get_segm_name</span><span class="p">(</span><span class="o">&amp;</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">);</span>
+<span class="w">  </span><span class="n">msg</span><span class="p">(</span><span class="s">&quot;segment: %s, bitness: %d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="n">c_str</span><span class="p">(),</span><span class="w"> </span><span class="n">s</span><span class="o">-&gt;</span><span class="n">bitness</span><span class="p">);</span>
+<span class="w">  </span><span class="n">set_segm_addressing</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>After (new API):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">segment_info_t</span><span class="w"> </span><span class="n">si</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">get_segment_info</span><span class="p">(</span><span class="o">&amp;</span><span class="n">si</span><span class="p">,</span><span class="w"> </span><span class="n">ea</span><span class="p">,</span><span class="w"> </span><span class="n">GSI_NAME</span><span class="p">)</span><span class="w"> </span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">msg</span><span class="p">(</span><span class="s">&quot;segment: %s, bitness: %d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">si</span><span class="p">.</span><span class="n">get_name</span><span class="p">(),</span><span class="w"> </span><span class="n">si</span><span class="p">.</span><span class="n">get_bitness</span><span class="p">());</span>
+<span class="w">  </span><span class="n">set_segment_addressing</span><span class="p">(</span><span class="n">ea</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="source-file-api-lineshpp">Source file API (lines.hpp)</h2>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (safe)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_sourcefile(ea, bounds)</code></td>
+<td><code>get_sourcefile_by_ea(&amp;filename, ea, bounds)</code></td>
+<td>Returns <code>bool</code>; copies filename into <code>qstring*</code> instead of returning an internal <code>const char*</code> pointer with lifetime issues</td>
+</tr>
+</tbody>
+</table>
+<h2 id="hidden-range-api-byteshpp">Hidden range API (bytes.hpp)</h2>
+<p>The new API replaces <code>hidden_range_t*</code> pointer-based functions with
+<code>ea_t</code>-based (address-based) functions and <code>hidden_range_info_t</code> copy-based
+access. This avoids pointer lifetime issues: the new functions use a range's
+<code>start_ea</code> as a stable handle instead of a raw pointer that can be invalidated.</p>
+<h3 id="new-types_1">New types</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hidden_range_info_t</code></td>
+<td>Copy-based hidden range descriptor (replaces <code>hidden_range_t*</code>). Use <code>get_hidden_range_info()</code> to fill it, modify via setters, then call <code>update_hidden_range_info()</code> to apply changes.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="lookup-and-iteration">Lookup and iteration</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based / copy-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_hidden_range(ea)</code></td>
+<td><code>get_hidden_range_info(&amp;hri, ea)</code></td>
+</tr>
+<tr>
+<td><code>getn_hidden_range(n)</code></td>
+<td><code>get_hidden_range_info_by_num(&amp;hri, n)</code></td>
+</tr>
+<tr>
+<td><code>get_first_hidden_range()</code></td>
+<td><code>get_first_hidden_range_ea()</code></td>
+</tr>
+<tr>
+<td><code>get_last_hidden_range()</code></td>
+<td><code>get_last_hidden_range_ea()</code></td>
+</tr>
+<tr>
+<td><code>get_next_hidden_range(ea)</code></td>
+<td><code>get_next_hidden_range_ea(ea)</code></td>
+</tr>
+<tr>
+<td><code>get_prev_hidden_range(ea)</code></td>
+<td><code>get_prev_hidden_range_ea(ea)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="update">Update</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (copy-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>update_hidden_range(hidden_range_t*)</code></td>
+<td><code>update_hidden_range_info(&amp;hri)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="migration-example_1">Migration example</h3>
+<p>Before (deprecated):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">hidden_range_t</span><span class="w"> </span><span class="o">*</span><span class="n">hr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_hidden_range</span><span class="p">(</span><span class="n">ea</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">hr</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="w"> </span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">msg</span><span class="p">(</span><span class="s">&quot;hidden: %s, visible: %d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">hr</span><span class="o">-&gt;</span><span class="n">description</span><span class="p">,</span><span class="w"> </span><span class="n">hr</span><span class="o">-&gt;</span><span class="n">visible</span><span class="p">);</span>
+<span class="w">  </span><span class="n">hr</span><span class="o">-&gt;</span><span class="n">visible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="w">  </span><span class="n">update_hidden_range</span><span class="p">(</span><span class="n">hr</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>After (new API):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">hidden_range_info_t</span><span class="w"> </span><span class="n">hri</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">get_hidden_range_info</span><span class="p">(</span><span class="o">&amp;</span><span class="n">hri</span><span class="p">,</span><span class="w"> </span><span class="n">ea</span><span class="p">)</span><span class="w"> </span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">msg</span><span class="p">(</span><span class="s">&quot;hidden: %s, visible: %d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">hri</span><span class="p">.</span><span class="n">get_description</span><span class="p">(),</span><span class="w"> </span><span class="n">hri</span><span class="p">.</span><span class="n">get_visible</span><span class="p">());</span>
+<span class="w">  </span><span class="n">hri</span><span class="p">.</span><span class="n">set_visible</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span>
+<span class="w">  </span><span class="n">update_hidden_range_info</span><span class="p">(</span><span class="o">&amp;</span><span class="n">hri</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="output-context-api-uahpp">Output context API (ua.hpp)</h2>
+<h3 id="outctx_t-virtual-methods">outctx_t virtual methods</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>outctx_t::gen_func_header(func_t*)</code></td>
+<td><code>outctx_t::gen_function_header(ea_t)</code></td>
+</tr>
+<tr>
+<td><code>outctx_t::gen_func_footer(const func_t*)</code></td>
+<td><code>outctx_t::gen_function_footer(ea_t)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="function-api-funcshpp">Function API (funcs.hpp)</h2>
+<p>The new API replaces <code>func_t*</code> pointer-based functions with <code>ea_t</code>-based
+(address-based) functions and copy-based info types. This avoids pointer
+lifetime issues: <code>func_t*</code> can be invalidated by <code>del_func()</code>, <code>add_func()</code>,
+<code>set_func_start/end()</code>, undo operations, and recursive IDB event callbacks.</p>
+<p>Because <code>func_t</code> is a union (entry chunks and tail chunks share the same C++
+type but use different fields), the new API provides two distinct copy types:
+<code>func_entry_info_t</code> for function entries and <code>func_tail_info_t</code> for tails.</p>
+<h3 id="new-types_2">New types</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fchunk_info_t</code></td>
+<td>Lightweight chunk descriptor (range + flags) for entry or tail chunks. Base class for <code>func_entry_info_t</code> and <code>func_tail_info_t</code>. Use <code>get_fchunk_info()</code> to fill.</td>
+</tr>
+<tr>
+<td><code>func_entry_info_t</code></td>
+<td>Copy-based function entry descriptor (extends <code>fchunk_info_t</code>). Use <code>get_func_entry_info()</code> to fill, modify via setters, then call <code>set_func_entry_info()</code> to apply changes. Controlled by <code>GFI_*</code> fill flags.</td>
+</tr>
+<tr>
+<td><code>func_tail_info_t</code></td>
+<td>Copy-based function tail descriptor (extends <code>fchunk_info_t</code>). Use <code>get_func_tail_info()</code> to fill. Exposes owner, flags, referer count. Use <code>func_parent_iterator_t</code> for full referer enumeration.</td>
+</tr>
+<tr>
+<td><code>function_tail_iterator_t</code></td>
+<td>ea-based function tail iterator. Replaces <code>func_tail_iterator_t(pfn, ea)</code> with <code>function_tail_iterator_t(func_ea, ea)</code>.</td>
+</tr>
+<tr>
+<td><code>function_parent_iterator_t</code></td>
+<td>ea-based function parent iterator. Replaces <code>func_parent_iterator_t(fnt)</code> with <code>function_parent_iterator_t(tail_ea)</code>.</td>
+</tr>
+<tr>
+<td><code>function_item_iterator_t</code></td>
+<td>ea-based function item iterator. Replaces <code>func_item_iterator_t(pfn, ea)</code> with <code>function_item_iterator_t(func_ea, ea)</code>.</td>
+</tr>
+<tr>
+<td><code>func_chunk_visitor_t</code></td>
+<td><code>std::function&lt;void(ea_t chunk_start, ea_t chunk_end)&gt;</code> callback type for <code>iterate_func_chunks_ea()</code>.</td>
+</tr>
+<tr>
+<td><code>lock_func_ea</code></td>
+<td>RAII helper to lock a function by address (replaces <code>lock_func</code>).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="fill-flags-for-get_func_entry_info">Fill flags for get_func_entry_info()</h3>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GFI_NAME</code></td>
+<td>Populate the function name</td>
+</tr>
+<tr>
+<td><code>GFI_CMT</code></td>
+<td>Populate the regular comment</td>
+</tr>
+<tr>
+<td><code>GFI_CMT_RPT</code></td>
+<td>Populate the repeatable comment</td>
+</tr>
+<tr>
+<td><code>GFI_COMMENTS</code></td>
+<td><code>GFI_CMT \| GFI_CMT_RPT</code></td>
+</tr>
+<tr>
+<td><code>GFI_ALL</code></td>
+<td><code>GFI_NAME \| GFI_COMMENTS</code></td>
+</tr>
+</tbody>
+</table>
+<p>Numeric fields (flags, frsize, frregs, argsize, fpd, color, frame_id) are
+always populated. String fields (name, comments) are only populated when
+the corresponding <code>GFI_*</code> flag is passed, to avoid unnecessary work.</p>
+<h3 id="function-lookup-and-navigation">Function lookup and navigation</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_func(ea)</code></td>
+<td><code>get_func_start(ea)</code> or <code>get_func_entry_info(&amp;fi, ea)</code></td>
+</tr>
+<tr>
+<td><code>getn_func(n)</code></td>
+<td><code>get_func_ea_by_num(n)</code> or <code>get_func_entry_info_by_num(&amp;fi, n)</code></td>
+</tr>
+<tr>
+<td><code>get_prev_func(ea)</code></td>
+<td><code>get_prev_func_ea(ea)</code></td>
+</tr>
+<tr>
+<td><code>get_next_func(ea)</code></td>
+<td><code>get_next_func_ea(ea)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="function-chunk-lookup-and-navigation">Function chunk lookup and navigation</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_fchunk(ea)</code></td>
+<td><code>get_fchunk_start(ea)</code>, <code>get_fchunk_info(&amp;fci, ea)</code>, or <code>get_func_tail_info(&amp;ti, ea)</code></td>
+</tr>
+<tr>
+<td><code>getn_fchunk(n)</code></td>
+<td><code>get_fchunk_ea_by_num(n)</code></td>
+</tr>
+<tr>
+<td><code>get_prev_fchunk(ea)</code></td>
+<td><code>get_prev_fchunk_info(&amp;fci, ea)</code> or <code>get_prev_fchunk_ea(ea)</code></td>
+</tr>
+<tr>
+<td><code>get_next_fchunk(ea)</code></td>
+<td><code>get_next_fchunk_info(&amp;fci, ea)</code> or <code>get_next_fchunk_ea(ea)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="function-creation">Function creation</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add_func_ex(pfn)</code> / <code>add_func(ea1, ea2)</code></td>
+<td><code>add_function_ex(&amp;fi)</code></td>
+</tr>
+<tr>
+<td><code>find_func_bounds(nfn, flags)</code></td>
+<td><code>find_function_bounds(&amp;fi, flags)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="function-properties">Function properties</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pfn-&gt;flags</code></td>
+<td><code>get_func_flags(ea)</code> / <code>set_func_flags(ea, flags)</code> / <code>set_func_flag(ea, flag, on_off)</code></td>
+</tr>
+<tr>
+<td><code>is_func_entry(pfn)</code></td>
+<td><code>is_function_entry(ea)</code></td>
+</tr>
+<tr>
+<td><code>is_func_tail(pfn)</code></td>
+<td><code>is_function_tail(ea)</code></td>
+</tr>
+<tr>
+<td><code>pfn-&gt;owner</code> (tail chunk)</td>
+<td><code>get_tail_owner(tail_ea)</code></td>
+</tr>
+<tr>
+<td><code>get_func_bitness(pfn)</code></td>
+<td><code>get_func_bitness_ea(ea)</code></td>
+</tr>
+<tr>
+<td><code>get_func_bits(pfn)</code></td>
+<td><code>get_func_bitness_ea(ea)</code></td>
+</tr>
+<tr>
+<td><code>get_func_bytes(pfn)</code></td>
+<td><code>get_func_bitness_ea(ea)</code></td>
+</tr>
+<tr>
+<td><code>calc_func_size(pfn)</code></td>
+<td><code>calc_func_size_ea(ea)</code></td>
+</tr>
+<tr>
+<td><code>get_func_ranges(ranges, pfn)</code></td>
+<td><code>get_func_ranges_ea(ranges, ea)</code></td>
+</tr>
+<tr>
+<td><code>update_func(pfn)</code></td>
+<td><code>set_func_entry_info(&amp;fi)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="function-comments">Function comments</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_func_cmt(&amp;buf, pfn, rpt)</code></td>
+<td><code>get_func_cmt_ea(&amp;buf, ea, rpt)</code></td>
+</tr>
+<tr>
+<td><code>set_func_cmt(pfn, cmt, rpt)</code></td>
+<td><code>set_func_cmt_ea(ea, cmt, rpt)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="function-visibility">Function visibility</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>is_visible_func(pfn)</code></td>
+<td><code>(get_func_flags(ea) &amp; FUNC_HIDDEN) == 0</code></td>
+</tr>
+<tr>
+<td><code>is_finally_visible_func(pfn)</code></td>
+<td>check <code>SCF_SHHID_FUNC</code> flag + <code>get_func_flags(ea)</code></td>
+</tr>
+<tr>
+<td><code>set_visible_func(pfn, vis)</code></td>
+<td><code>set_visible_func_ea(ea, vis)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="function-chunk-manipulation">Function chunk manipulation</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_func_chunknum(pfn, ea)</code></td>
+<td><code>get_func_chunknum_ea(func_ea, ea)</code></td>
+</tr>
+<tr>
+<td><code>func_contains(pfn, ea)</code></td>
+<td><code>function_contains(func_ea, ea)</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>is_same_fchunk(ea1, ea2)</code></td>
+</tr>
+<tr>
+<td><code>append_func_tail(pfn, ea1, ea2)</code></td>
+<td><code>append_func_tail_ea(func_ea, ea1, ea2)</code></td>
+</tr>
+<tr>
+<td><code>remove_func_tail(pfn, tail_ea)</code></td>
+<td><code>remove_func_tail_ea(func_ea, tail_ea)</code></td>
+</tr>
+<tr>
+<td><code>set_tail_owner(fnt, new_owner)</code></td>
+<td><code>set_tail_owner_ea(tail_ea, new_owner)</code></td>
+</tr>
+<tr>
+<td><code>iterate_func_chunks(pfn, cb, ud)</code></td>
+<td><code>iterate_func_chunks_ea(func_ea, visitor)</code></td>
+</tr>
+<tr>
+<td><code>calc_thunk_func_target(pfn, fptr)</code></td>
+<td><code>calc_thunk_function_target(fi, fptr)</code></td>
+</tr>
+<tr>
+<td><code>set_func_name_if_jumpfunc(pfn, old)</code></td>
+<td><code>set_function_name_if_jumpfunc(func_ea, old)</code></td>
+</tr>
+<tr>
+<td><code>reanalyze_function(pfn, ea1, ea2)</code></td>
+<td><code>reanalyze_function_ea(func_ea, ea1, ea2)</code></td>
+</tr>
+<tr>
+<td><code>pfn-&gt;tailqty</code></td>
+<td><code>get_func_tail_qty(func_ea)</code></td>
+</tr>
+<tr>
+<td><code>pfn-&gt;tailqty</code> / <code>pfn-&gt;tails[i]</code></td>
+<td><code>get_func_tails(&amp;out, func_ea)</code></td>
+</tr>
+<tr>
+<td><code>get_prev_func_addr(pfn, ea)</code></td>
+<td><code>get_prev_function_addr(func_ea, ea)</code></td>
+</tr>
+<tr>
+<td><code>get_next_func_addr(pfn, ea)</code></td>
+<td><code>get_next_function_addr(func_ea, ea)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="register-arguments">Register arguments</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add_regarg(pfn, reg, tif, name)</code></td>
+<td><code>add_func_regarg(func_ea, reg, tif, name)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="function-locking">Function locking</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lock_func_range(pfn, lk)</code></td>
+<td><code>lock_func_range_ea(ea, lk)</code></td>
+</tr>
+<tr>
+<td><code>lock_func</code> (RAII class)</td>
+<td><code>lock_func_ea</code> (RAII class)</td>
+</tr>
+<tr>
+<td><code>is_func_locked(pfn)</code></td>
+<td><code>is_func_locked_ea(ea)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="migration-examples">Migration examples</h3>
+<p><strong>Simple case — check if address is in a function:</strong></p>
+<p>Before (deprecated):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">func_t</span><span class="w"> </span><span class="o">*</span><span class="n">pfn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_func</span><span class="p">(</span><span class="n">ea</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">pfn</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="w"> </span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">qstring</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="n">get_func_name</span><span class="p">(</span><span class="o">&amp;</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">pfn</span><span class="o">-&gt;</span><span class="n">start_ea</span><span class="p">);</span>
+<span class="w">  </span><span class="n">msg</span><span class="p">(</span><span class="s">&quot;func: %s, flags: 0x%x</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="n">c_str</span><span class="p">(),</span><span class="w"> </span><span class="n">pfn</span><span class="o">-&gt;</span><span class="n">flags</span><span class="p">);</span>
+<span class="w">  </span><span class="n">pfn</span><span class="o">-&gt;</span><span class="n">flags</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">FUNC_NORET</span><span class="p">;</span>
+<span class="w">  </span><span class="n">update_func</span><span class="p">(</span><span class="n">pfn</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>After (new API):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">ea_t</span><span class="w"> </span><span class="n">func_ea</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_func_start</span><span class="p">(</span><span class="n">ea</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">func_ea</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">BADADDR</span><span class="w"> </span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">qstring</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="n">get_func_name</span><span class="p">(</span><span class="o">&amp;</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">func_ea</span><span class="p">);</span>
+<span class="w">  </span><span class="n">msg</span><span class="p">(</span><span class="s">&quot;func: %s, flags: 0x%x</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="n">c_str</span><span class="p">(),</span><span class="w"> </span><span class="n">get_func_flags</span><span class="p">(</span><span class="n">func_ea</span><span class="p">));</span>
+<span class="w">  </span><span class="n">set_func_flag</span><span class="p">(</span><span class="n">func_ea</span><span class="p">,</span><span class="w"> </span><span class="n">FUNC_NORET</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Multi-field access — using func_entry_info_t:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">func_entry_info_t</span><span class="w"> </span><span class="n">fi</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">get_func_entry_info</span><span class="p">(</span><span class="o">&amp;</span><span class="n">fi</span><span class="p">,</span><span class="w"> </span><span class="n">ea</span><span class="p">,</span><span class="w"> </span><span class="n">GFI_NAME</span><span class="p">)</span><span class="w"> </span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">msg</span><span class="p">(</span><span class="s">&quot;func: %s, flags: 0x%x, frsize: %d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="n">fi</span><span class="p">.</span><span class="n">get_name</span><span class="p">(),</span><span class="w"> </span><span class="n">fi</span><span class="p">.</span><span class="n">get_flags</span><span class="p">(),</span><span class="w"> </span><span class="n">fi</span><span class="p">.</span><span class="n">get_frsize</span><span class="p">());</span>
+<span class="w">  </span><span class="n">fi</span><span class="p">.</span><span class="n">set_flags</span><span class="p">(</span><span class="n">fi</span><span class="p">.</span><span class="n">get_flags</span><span class="p">()</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">FUNC_NORET</span><span class="p">);</span>
+<span class="w">  </span><span class="n">set_func_entry_info</span><span class="p">(</span><span class="o">&amp;</span><span class="n">fi</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Tail chunk handling:</strong></p>
+<p>Before (deprecated):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">func_t</span><span class="w"> </span><span class="o">*</span><span class="n">fch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_fchunk</span><span class="p">(</span><span class="n">ea</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">is_func_tail</span><span class="p">(</span><span class="n">fch</span><span class="p">)</span><span class="w"> </span><span class="p">)</span>
+<span class="w">  </span><span class="n">pfn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_func</span><span class="p">(</span><span class="n">fch</span><span class="o">-&gt;</span><span class="n">owner</span><span class="p">);</span>
+</code></pre></div>
+
+<p>After (new API):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">ea_t</span><span class="w"> </span><span class="n">owner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_tail_owner</span><span class="p">(</span><span class="n">ea</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">owner</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">BADADDR</span><span class="w"> </span><span class="p">)</span>
+<span class="w">  </span><span class="p">...</span><span class="w">  </span><span class="c1">// use owner directly as ea_t</span>
+</code></pre></div>
+
+<p><strong>Iterating function chunks:</strong></p>
+<p>Before (deprecated):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">iterate_func_chunks</span><span class="p">(</span><span class="n">pfn</span><span class="p">,</span>
+<span class="w">    </span><span class="p">[](</span><span class="n">ea_t</span><span class="w"> </span><span class="n">ea1</span><span class="p">,</span><span class="w"> </span><span class="n">ea_t</span><span class="w"> </span><span class="n">ea2</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">ud</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">msg</span><span class="p">(</span><span class="s">&quot;%a-%a</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ea1</span><span class="p">,</span><span class="w"> </span><span class="n">ea2</span><span class="p">);</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nb">nullptr</span><span class="p">);</span>
+</code></pre></div>
+
+<p>After (new API):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">iterate_func_chunks_ea</span><span class="p">(</span><span class="n">func_ea</span><span class="p">,</span>
+<span class="w">    </span><span class="p">[](</span><span class="n">ea_t</span><span class="w"> </span><span class="n">chunk_start</span><span class="p">,</span><span class="w"> </span><span class="n">ea_t</span><span class="w"> </span><span class="n">chunk_end</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">msg</span><span class="p">(</span><span class="s">&quot;%a-%a</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">chunk_start</span><span class="p">,</span><span class="w"> </span><span class="n">chunk_end</span><span class="p">);</span><span class="w"> </span><span class="p">});</span>
+</code></pre></div>
+
+<h2 id="frame-api-framehpp">Frame API (frame.hpp)</h2>
+<p>The new API replaces <code>func_t*</code> pointer-based frame functions with <code>ea_t</code>-based
+equivalents. Using <code>ea_t</code> (the function's start address) as a stable handle
+avoids pointer lifetime issues.</p>
+<h3 id="frame-manipulation">Frame manipulation</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add_frame(pfn, frsize, frregs, argsize)</code></td>
+<td><code>add_frame_ea(func_ea, frsize, frregs, argsize)</code></td>
+</tr>
+<tr>
+<td><code>del_frame(pfn)</code></td>
+<td><code>del_frame_ea(func_ea)</code></td>
+</tr>
+<tr>
+<td><code>set_frame_size(pfn, frsize, frregs, arg)</code></td>
+<td><code>set_frame_size_ea(func_ea, frsize, frregs, arg)</code></td>
+</tr>
+<tr>
+<td><code>get_frame_size(pfn)</code></td>
+<td><code>get_frame_size_ea(func_ea)</code></td>
+</tr>
+<tr>
+<td><code>get_frame_retsize(pfn)</code></td>
+<td><code>get_frame_retsize_ea(func_ea)</code></td>
+</tr>
+<tr>
+<td><code>get_frame_part(&amp;range, pfn, part)</code></td>
+<td><code>get_frame_part_ea(&amp;range, func_ea, part)</code></td>
+</tr>
+<tr>
+<td><code>frame_off_args(pfn)</code></td>
+<td><code>frame_off_args_ea(func_ea)</code></td>
+</tr>
+<tr>
+<td><code>frame_off_retaddr(pfn)</code></td>
+<td><code>frame_off_retaddr_ea(func_ea)</code></td>
+</tr>
+<tr>
+<td><code>frame_off_savregs(pfn)</code></td>
+<td><code>frame_off_savregs_ea(func_ea)</code></td>
+</tr>
+<tr>
+<td><code>frame_off_lvars(pfn)</code></td>
+<td><code>frame_off_lvars_ea(func_ea)</code></td>
+</tr>
+<tr>
+<td><code>get_func_frame(&amp;tif, pfn)</code></td>
+<td><code>get_func_frame_ea(&amp;tif, func_ea)</code></td>
+</tr>
+<tr>
+<td><code>tinfo_t::get_func_frame(pfn)</code></td>
+<td><code>tinfo_t::get_function_frame(func_ea)</code></td>
+</tr>
+<tr>
+<td><code>soff_to_fpoff(pfn, soff)</code></td>
+<td><code>soff_to_fpoff_ea(func_ea, soff)</code></td>
+</tr>
+<tr>
+<td><code>update_fpd(pfn, fpd)</code></td>
+<td><code>update_fpd_ea(func_ea, fpd)</code></td>
+</tr>
+<tr>
+<td><code>processor_t::is_funcarg_off(pfn, off)</code></td>
+<td><code>processor_t::is_funcarg_off_ea(func_ea, off)</code></td>
+</tr>
+<tr>
+<td><code>processor_t::lvar_off(pfn, off)</code></td>
+<td><code>processor_t::lvar_off_ea(func_ea, off)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Note: <code>get_frame_part_ea()</code> returns <code>bool</code> (false if no function at func_ea),
+improving on the old <code>void</code> return type that would crash on nullptr.</p>
+<h3 id="stack-variables">Stack variables</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>define_stkvar(pfn, name, off, tif, repr)</code></td>
+<td><code>define_stkvar_ea(func_ea, name, off, tif, repr)</code></td>
+</tr>
+<tr>
+<td><code>add_frame_member(pfn, name, off, tif, repr, fl)</code></td>
+<td><code>add_frame_member_ea(func_ea, name, off, tif, repr, fl)</code></td>
+</tr>
+<tr>
+<td><code>set_frame_member_type(pfn, off, tif, repr, fl)</code></td>
+<td><code>set_frame_member_type_ea(func_ea, off, tif, repr, fl)</code></td>
+</tr>
+<tr>
+<td><code>delete_frame_members(pfn, soff, eoff)</code></td>
+<td><code>delete_frame_members_ea(func_ea, soff, eoff)</code></td>
+</tr>
+<tr>
+<td><code>build_stkvar_name(&amp;buf, pfn, v)</code></td>
+<td><code>build_stkvar_name_ea(&amp;buf, func_ea, v)</code></td>
+</tr>
+<tr>
+<td><code>calc_stkvar_struc_offset(pfn, insn, n)</code></td>
+<td><code>calc_stkvar_struc_offset_ea(func_ea, insn, n)</code></td>
+</tr>
+<tr>
+<td><code>calc_frame_offset(pfn, off, insn, op)</code></td>
+<td><code>calc_frame_offset_ea(func_ea, off, insn, op)</code></td>
+</tr>
+<tr>
+<td><code>delete_wrong_frame_info(pfn, cb)</code></td>
+<td><code>delete_wrong_frame_info_ea(func_ea, cb)</code></td>
+</tr>
+<tr>
+<td><code>build_stkvar_xrefs(&amp;out, pfn, soff, eoff)</code></td>
+<td><code>build_stkvar_xrefs_ea(&amp;out, func_ea, soff, eoff)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="register-variables">Register variables</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add_regvar(pfn, ea1, ea2, canon, user, cmt)</code></td>
+<td><code>add_func_regvar(func_ea, ea1, ea2, canon, user, cmt)</code></td>
+</tr>
+<tr>
+<td><code>find_regvar(pfn, ea1, ea2, canon, user)</code></td>
+<td><code>find_func_regvar(&amp;rv, func_ea, ea1, ea2, canon, user)</code></td>
+</tr>
+<tr>
+<td><code>find_regvar(pfn, ea, canon)</code></td>
+<td><code>find_func_regvar(&amp;rv, func_ea, ea, canon)</code></td>
+</tr>
+<tr>
+<td><code>has_regvar(pfn, ea)</code></td>
+<td><code>has_func_regvar(func_ea, ea)</code></td>
+</tr>
+<tr>
+<td><code>rename_regvar(pfn, v, user)</code></td>
+<td><code>rename_func_regvar(func_ea, index, user)</code></td>
+</tr>
+<tr>
+<td><code>set_regvar_cmt(pfn, v, cmt)</code></td>
+<td><code>set_func_regvar_cmt(func_ea, index, cmt)</code></td>
+</tr>
+<tr>
+<td><code>del_regvar(pfn, ea1, ea2, canon)</code></td>
+<td><code>del_func_regvar(func_ea, ea1, ea2, canon)</code></td>
+</tr>
+<tr>
+<td><code>pfn-&gt;regvarqty</code> / <code>pfn-&gt;regvars[i]</code></td>
+<td><code>get_func_regvars(&amp;out, func_ea)</code></td>
+</tr>
+<tr>
+<td><code>pfn-&gt;regvars[i]</code> (by index)</td>
+<td><code>get_func_regvar(&amp;rv, func_ea, index)</code></td>
+</tr>
+<tr>
+<td><code>pfn-&gt;regvars[i].start_ea/end_ea = ...</code></td>
+<td><code>set_func_regvar_range(func_ea, index, range)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Unlike the deprecated <code>find_regvar()</code>, which returned an unsafe <code>regvar_t*</code>
+pointing into kernel data, <code>find_func_regvar()</code> returns the <strong>index</strong> of the
+register variable (or <code>-1</code> if not found) and, when <code>rv</code> is not <code>nullptr</code>, copies
+the found regvar into <code>*rv</code>. <code>rename_func_regvar()</code> / <code>set_func_regvar_cmt()</code> take
+that index. To change a regvar's address range, use
+<code>set_func_regvar_range()</code> (the new range must be well-formed and must keep
+the variables sorted by <code>start_ea</code>):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">regvar_t</span><span class="w"> </span><span class="n">rv</span><span class="p">;</span>
+<span class="kt">ssize_t</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">find_func_regvar</span><span class="p">(</span><span class="o">&amp;</span><span class="n">rv</span><span class="p">,</span><span class="w"> </span><span class="n">func_ea</span><span class="p">,</span><span class="w"> </span><span class="n">ea</span><span class="p">,</span><span class="w"> </span><span class="n">ea</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;ebx&quot;</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">-1</span><span class="w"> </span><span class="p">)</span>
+<span class="w">  </span><span class="n">set_func_regvar_range</span><span class="p">(</span><span class="n">func_ea</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">,</span><span class="w"> </span><span class="n">range_t</span><span class="p">(</span><span class="n">rv</span><span class="p">.</span><span class="n">start_ea</span><span class="p">,</span><span class="w"> </span><span class="n">new_end</span><span class="p">));</span>
+</code></pre></div>
+
+<h3 id="register-arguments_1">Register arguments</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pfn-&gt;regargqty</code></td>
+<td><code>get_func_regarg_qty(func_ea)</code></td>
+</tr>
+<tr>
+<td><code>pfn-&gt;regargs[i]</code></td>
+<td><code>get_func_regarg(&amp;out, func_ea, n)</code></td>
+</tr>
+<tr>
+<td><code>pfn-&gt;regargqty</code> / <code>pfn-&gt;regargs[i]</code></td>
+<td><code>get_func_regargs(&amp;out, func_ea)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="tail-referers">Tail referers</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pfn-&gt;refqty</code></td>
+<td><code>get_tail_referer_qty(tail_ea)</code></td>
+</tr>
+<tr>
+<td><code>pfn-&gt;refqty</code> / <code>pfn-&gt;referers[i]</code></td>
+<td><code>get_tail_referer(tail_ea, n)</code></td>
+</tr>
+<tr>
+<td><code>pfn-&gt;refqty</code> / <code>pfn-&gt;referers[i]</code></td>
+<td><code>get_tail_referers(&amp;out, tail_ea)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="sp-change-points">SP change points</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add_auto_stkpnt(pfn, ea, delta)</code></td>
+<td><code>add_func_auto_stkpnt(func_ea, ea, delta)</code></td>
+</tr>
+<tr>
+<td><code>del_stkpnt(pfn, ea)</code></td>
+<td><code>del_func_stkpnt(func_ea, ea)</code></td>
+</tr>
+<tr>
+<td><code>get_spd(pfn, ea)</code></td>
+<td><code>get_func_spd(func_ea, ea)</code></td>
+</tr>
+<tr>
+<td><code>get_effective_spd(pfn, ea)</code></td>
+<td><code>get_func_effective_spd(func_ea, ea)</code></td>
+</tr>
+<tr>
+<td><code>get_sp_delta(pfn, ea)</code></td>
+<td><code>get_func_sp_delta(func_ea, ea)</code></td>
+</tr>
+<tr>
+<td><code>set_auto_spd(pfn, ea, new_spd)</code></td>
+<td><code>set_func_auto_spd(func_ea, ea, new_spd)</code></td>
+</tr>
+<tr>
+<td><code>recalc_spd_for_basic_block(pfn, cur_ea)</code></td>
+<td><code>recalc_func_spd_for_basic_block(func_ea, cur_ea)</code></td>
+</tr>
+<tr>
+<td><code>pfn-&gt;pntqty</code></td>
+<td><code>get_func_stkpnt_qty(func_ea)</code></td>
+</tr>
+<tr>
+<td><code>pfn-&gt;pntqty</code> / <code>pfn-&gt;points[i]</code></td>
+<td><code>get_func_stkpnts(&amp;out, func_ea)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="local-labels">Local labels</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pfn-&gt;llabelqty</code></td>
+<td><code>get_func_llabel_qty(func_ea)</code></td>
+</tr>
+<tr>
+<td><code>pfn-&gt;llabelqty</code> / <code>pfn-&gt;llabels[i]</code></td>
+<td><code>get_func_llabels(&amp;out, func_ea)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Note: For SP change point functions, <code>func_ea</code> may be <code>BADADDR</code> to auto-resolve
+the function from the instruction address (matching old nullptr behavior).</p>
+<p><strong>NOT deprecated</strong> (already ea-based or no func_t*): <code>add_stkvar</code>, <code>set_purged</code>,
+<code>add_user_stkpnt</code>, <code>recalc_spd</code>, <code>is_special_frame_member</code>,
+<code>is_anonymous_member_name</code>, <code>is_dummy_member_name</code>, <code>free_regvar</code>.</p>
+<h3 id="migration-example_2">Migration example</h3>
+<p>Before (deprecated):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">func_t</span><span class="w"> </span><span class="o">*</span><span class="n">pfn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_func</span><span class="p">(</span><span class="n">ea</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">pfn</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="w"> </span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">add_frame</span><span class="p">(</span><span class="n">pfn</span><span class="p">,</span><span class="w"> </span><span class="mh">0x100</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">  </span><span class="n">define_stkvar</span><span class="p">(</span><span class="n">pfn</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;my_var&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">-4</span><span class="p">,</span><span class="w"> </span><span class="n">tif</span><span class="p">);</span>
+<span class="w">  </span><span class="n">sval_t</span><span class="w"> </span><span class="n">spd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_spd</span><span class="p">(</span><span class="n">pfn</span><span class="p">,</span><span class="w"> </span><span class="n">insn</span><span class="p">.</span><span class="n">ea</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>After (new API):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">ea_t</span><span class="w"> </span><span class="n">func_ea</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_func_start</span><span class="p">(</span><span class="n">ea</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">func_ea</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">BADADDR</span><span class="w"> </span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">add_frame_ea</span><span class="p">(</span><span class="n">func_ea</span><span class="p">,</span><span class="w"> </span><span class="mh">0x100</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">  </span><span class="n">define_stkvar_ea</span><span class="p">(</span><span class="n">func_ea</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;my_var&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">-4</span><span class="p">,</span><span class="w"> </span><span class="n">tif</span><span class="p">);</span>
+<span class="w">  </span><span class="n">sval_t</span><span class="w"> </span><span class="n">spd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_func_spd</span><span class="p">(</span><span class="n">func_ea</span><span class="p">,</span><span class="w"> </span><span class="n">insn</span><span class="p">.</span><span class="n">ea</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="processor-events-processor_tevent_t">Processor events (processor_t::event_t)</h2>
+<h3 id="function-events">Function events</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated</th>
+<th>New</th>
+<th>Parameter change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ev_is_jump_func</code></td>
+<td><code>ev_is_jump_function</code></td>
+<td><code>func_t*</code> -&gt; <code>func_entry_info_t *</code></td>
+</tr>
+<tr>
+<td><code>ev_func_bounds</code></td>
+<td><code>ev_function_bounds</code></td>
+<td><code>func_t*</code> -&gt; <code>fchunk_info_t *</code></td>
+</tr>
+<tr>
+<td><code>ev_verify_sp</code></td>
+<td><code>ev_verify_function_sp</code></td>
+<td><code>func_t*</code> -&gt; <code>ea_t func_ea</code></td>
+</tr>
+<tr>
+<td><code>ev_verify_noreturn</code></td>
+<td><code>ev_verify_function_noreturn</code></td>
+<td><code>func_t*</code> -&gt; <code>ea_t func_ea</code></td>
+</tr>
+<tr>
+<td><code>ev_create_func_frame</code></td>
+<td><code>ev_create_function_frame</code></td>
+<td><code>func_t*</code> -&gt; <code>ea_t func_ea</code></td>
+</tr>
+<tr>
+<td><code>ev_get_frame_retsize</code></td>
+<td><code>ev_get_function_retsize</code></td>
+<td><code>func_t*</code> -&gt; <code>ea_t func_ea</code></td>
+</tr>
+</tbody>
+</table>
+<p>The following events replace <code>asm_t</code> callback function pointers:</p>
+<table>
+<thead>
+<tr>
+<th>Deprecated (<code>asm_t</code> callback)</th>
+<th>New (event)</th>
+<th>Parameter change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>asm_t::out_func_header(outctx_t&amp;, func_t*)</code></td>
+<td><code>ev_out_function_header</code></td>
+<td><code>func_t*</code> -&gt; <code>ea_t func_ea</code></td>
+</tr>
+<tr>
+<td><code>asm_t::out_func_footer(outctx_t&amp;, func_t*)</code></td>
+<td><code>ev_out_function_footer</code></td>
+<td><code>func_t*</code> -&gt; <code>ea_t func_ea</code></td>
+</tr>
+</tbody>
+</table>
+<p>Inline wrappers (<code>processor_t::</code> static methods):</p>
+<table>
+<thead>
+<tr>
+<th>Deprecated</th>
+<th>New</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>is_jump_func(func_t*, ...)</code></td>
+<td><code>is_jump_function(func_entry_info_t*, ...)</code></td>
+</tr>
+<tr>
+<td><code>func_bounds(int*, func_t*, ea_t)</code></td>
+<td><code>function_bounds(int*, ea_t func_ea, ea_t)</code></td>
+</tr>
+<tr>
+<td><code>verify_sp(func_t*)</code></td>
+<td><code>verify_function_sp(ea_t func_ea)</code></td>
+</tr>
+<tr>
+<td><code>verify_noreturn(func_t*)</code></td>
+<td><code>verify_function_noreturn(ea_t func_ea)</code></td>
+</tr>
+<tr>
+<td><code>create_func_frame(func_t*)</code></td>
+<td><code>create_function_frame(ea_t func_ea)</code></td>
+</tr>
+<tr>
+<td><code>get_frame_retsize(int*, const func_t*)</code></td>
+<td><code>get_function_retsize(int*, ea_t func_ea)</code></td>
+</tr>
+<tr>
+<td><em>(asm_t callback)</em></td>
+<td><code>out_function_header(outctx_t&amp;, ea_t func_ea)</code></td>
+</tr>
+<tr>
+<td><em>(asm_t callback)</em></td>
+<td><code>out_function_footer(outctx_t&amp;, ea_t func_ea)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="segment-events">Segment events</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated</th>
+<th>New</th>
+<th>Parameter change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ev_out_segstart</code></td>
+<td><code>ev_out_segment_start</code></td>
+<td><code>segment_t*</code> -&gt; <code>ea_t seg_start_ea</code></td>
+</tr>
+<tr>
+<td><code>ev_out_segend</code></td>
+<td><code>ev_out_segment_end</code></td>
+<td><code>segment_t*</code> -&gt; <code>ea_t seg_start_ea</code></td>
+</tr>
+<tr>
+<td><code>ev_creating_segm</code></td>
+<td><code>ev_creating_segment</code></td>
+<td><code>segment_t*</code> -&gt; <code>segment_info_t*</code></td>
+</tr>
+<tr>
+<td><code>ev_moving_segm</code></td>
+<td><code>ev_moving_segment</code></td>
+<td><code>segment_t*</code> -&gt; <code>ea_t seg_start_ea</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="idb-events-idb_eventevent_code_t">IDB events (idb_event::event_code_t)</h2>
+<h3 id="segment-events_1">Segment events</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated</th>
+<th>New</th>
+<th>Parameter change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>segm_added</code></td>
+<td><code>segment_added</code></td>
+<td><code>segment_t*</code> -&gt; <code>ea_t seg_start_ea</code></td>
+</tr>
+<tr>
+<td><code>changing_segm_start</code></td>
+<td><code>changing_segment_start</code></td>
+<td><code>segment_t*</code> -&gt; <code>ea_t seg_start_ea</code></td>
+</tr>
+<tr>
+<td><code>segm_start_changed</code></td>
+<td><code>segment_start_changed</code></td>
+<td><code>segment_t*</code> -&gt; <code>ea_t seg_start_ea</code></td>
+</tr>
+<tr>
+<td><code>changing_segm_end</code></td>
+<td><code>changing_segment_end</code></td>
+<td><code>segment_t*</code> -&gt; <code>ea_t seg_start_ea</code></td>
+</tr>
+<tr>
+<td><code>segm_end_changed</code></td>
+<td><code>segment_end_changed</code></td>
+<td><code>segment_t*</code> -&gt; <code>ea_t seg_start_ea</code></td>
+</tr>
+<tr>
+<td><code>changing_segm_name</code></td>
+<td><code>changing_segment_name</code></td>
+<td><code>segment_t*</code> -&gt; <code>ea_t seg_start_ea</code></td>
+</tr>
+<tr>
+<td><code>segm_name_changed</code></td>
+<td><code>segment_name_changed</code></td>
+<td><code>segment_t*</code> -&gt; <code>ea_t seg_start_ea</code></td>
+</tr>
+<tr>
+<td><code>changing_segm_class</code></td>
+<td><code>changing_segment_class</code></td>
+<td><code>segment_t*</code> -&gt; <code>ea_t seg_start_ea</code></td>
+</tr>
+<tr>
+<td><code>segm_class_changed</code></td>
+<td><code>segment_class_changed</code></td>
+<td><code>segment_t*</code> -&gt; <code>ea_t seg_start_ea</code></td>
+</tr>
+<tr>
+<td><code>segm_attrs_updated</code></td>
+<td><code>segment_attrs_updated</code></td>
+<td><code>segment_t*</code> -&gt; <code>ea_t seg_start_ea</code></td>
+</tr>
+<tr>
+<td><code>adding_segm</code></td>
+<td><em>(dropped)</em></td>
+<td>no replacement</td>
+</tr>
+</tbody>
+</table>
+<h3 id="function-events_1">Function events</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated</th>
+<th>New</th>
+<th>Parameter change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>func_added(func_t*)</code></td>
+<td><code>function_added(ea_t)</code></td>
+<td><code>func_t*</code> -&gt; <code>ea_t func_ea</code></td>
+</tr>
+<tr>
+<td><code>func_updated(func_t*)</code></td>
+<td><code>function_updated(ea_t)</code></td>
+<td><code>func_t*</code> -&gt; <code>ea_t func_ea</code></td>
+</tr>
+<tr>
+<td><code>set_func_start(func_t*, ea_t)</code></td>
+<td><code>set_function_start(fchunk_info_t*, ea_t)</code></td>
+<td><code>func_t*</code> -&gt; <code>fchunk_info_t *fchunk</code></td>
+</tr>
+<tr>
+<td><code>set_func_end(func_t*, ea_t)</code></td>
+<td><code>set_function_end(fchunk_info_t*, ea_t)</code></td>
+<td><code>func_t*</code> -&gt; <code>fchunk_info_t *fchunk</code></td>
+</tr>
+<tr>
+<td><code>deleting_func(func_t*)</code></td>
+<td><code>deleting_function(ea_t)</code></td>
+<td><code>func_t*</code> -&gt; <code>ea_t func_ea</code></td>
+</tr>
+<tr>
+<td><code>func_tail_appended(func_t*, func_t*)</code></td>
+<td><code>function_tail_appended(ea_t, func_tail_info_t*)</code></td>
+<td><code>func_t*</code> -&gt; <code>ea_t func_ea</code>, <code>func_t*</code> -&gt; <code>func_tail_info_t*</code></td>
+</tr>
+<tr>
+<td><code>deleting_func_tail(func_t*, range_t*)</code></td>
+<td><code>deleting_function_tail(ea_t, const range_t*)</code></td>
+<td><code>func_t*</code> -&gt; <code>ea_t func_ea</code></td>
+</tr>
+<tr>
+<td><code>func_tail_deleted(func_t*, ea_t)</code></td>
+<td><code>function_tail_deleted(ea_t, ea_t)</code></td>
+<td><code>func_t*</code> -&gt; <code>ea_t func_ea</code></td>
+</tr>
+<tr>
+<td><code>tail_owner_changed(func_t*, ea_t, ea_t)</code></td>
+<td><code>function_tail_owner_changed(func_tail_info_t*, ea_t, ea_t)</code></td>
+<td><code>func_t*</code> -&gt; <code>func_tail_info_t*</code></td>
+</tr>
+<tr>
+<td><code>func_noret_changed(func_t*)</code></td>
+<td><code>function_noret_changed(ea_t)</code></td>
+<td><code>func_t*</code> -&gt; <code>ea_t func_ea</code></td>
+</tr>
+<tr>
+<td><code>stkpnts_changed(func_t*)</code></td>
+<td><code>function_stkpnts_changed(ea_t)</code></td>
+<td><code>func_t*</code> -&gt; <code>ea_t func_ea</code></td>
+</tr>
+<tr>
+<td><code>thunk_func_created(func_t*)</code></td>
+<td><code>thunk_function_created(ea_t)</code></td>
+<td><code>func_t*</code> -&gt; <code>ea_t func_ea</code></td>
+</tr>
+<tr>
+<td><code>frame_deleted(func_t*)</code></td>
+<td><code>function_frame_deleted(ea_t)</code></td>
+<td><code>func_t*</code> -&gt; <code>ea_t func_ea</code></td>
+</tr>
+</tbody>
+</table>
+<p>Note: <code>func_deleted(ea_t)</code> already uses <code>ea_t</code> — no change needed.</p>
+<h2 id="flow-chart-api-gdlhpp">Flow chart API (gdl.hpp)</h2>
+<p>The new API replaces <code>qflow_chart_t</code> (which stores a <code>func_t*</code> pointer) with
+<code>qflow_chart_ea_t</code> (which stores an <code>ea_t</code> function address). This avoids
+pointer lifetime issues: the function's <code>start_ea</code> is used as a stable handle
+instead of a raw <code>func_t*</code> that can be invalidated.</p>
+<h3 id="new-types_3">New types</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>qflow_chart_ea_t</code></td>
+<td>ea-based flow chart (replaces <code>qflow_chart_t</code>). Stores <code>ea_t func_ea</code> instead of <code>func_t *pfn</code>. Same graph interface.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="flow-chart-construction">Flow chart construction</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>qflow_chart_t(title, pfn, ea1, ea2, flags)</code></td>
+<td><code>qflow_chart_ea_t(title, func_ea, ea1, ea2, flags)</code></td>
+</tr>
+<tr>
+<td><code>qflow_chart_t::create(title, pfn, ea1, ea2, flags)</code></td>
+<td><code>qflow_chart_ea_t::create(title, func_ea, ea1, ea2, flags)</code></td>
+</tr>
+<tr>
+<td><code>create_qflow_chart(qflow_chart_t&amp;)</code></td>
+<td><code>create_func_flow_chart(qflow_chart_ea_t&amp;)</code></td>
+</tr>
+<tr>
+<td><code>append_to_flowchart(qflow_chart_t&amp;, ea1, ea2)</code></td>
+<td><code>append_to_func_flow_chart(qflow_chart_ea_t&amp;, ea1, ea2)</code></td>
+</tr>
+<tr>
+<td><code>fc_calc_block_type(qflow_chart_t&amp;, blknum)</code></td>
+<td><code>fc_calc_func_block_type(qflow_chart_ea_t&amp;, blknum)</code></td>
+</tr>
+<tr>
+<td><code>create_multirange_qflow_chart(qflow_chart_t&amp;, ranges)</code></td>
+<td><code>create_multirange_func_flow_chart(qflow_chart_ea_t&amp;, ranges)</code></td>
+</tr>
+<tr>
+<td><code>gen_flow_graph(file, title, pfn, ea1, ea2, flags)</code></td>
+<td><code>gen_flow_graph_ea(file, title, func_ea, ea1, ea2, flags)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="migration-example_3">Migration example</h3>
+<p>Before (deprecated):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">func_t</span><span class="w"> </span><span class="o">*</span><span class="n">pfn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_func</span><span class="p">(</span><span class="n">ea</span><span class="p">);</span>
+<span class="n">qflow_chart_t</span><span class="w"> </span><span class="n">fc</span><span class="p">(</span><span class="s">&quot;&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">pfn</span><span class="p">,</span><span class="w"> </span><span class="n">pfn</span><span class="o">-&gt;</span><span class="n">start_ea</span><span class="p">,</span><span class="w"> </span><span class="n">pfn</span><span class="o">-&gt;</span><span class="n">end_ea</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">fc</span><span class="p">.</span><span class="n">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="w"> </span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">fc_block_type_t</span><span class="w"> </span><span class="n">bt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fc</span><span class="p">.</span><span class="n">calc_block_type</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">  </span><span class="n">msg</span><span class="p">(</span><span class="s">&quot;block %d: %a-%a type=%d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">fc</span><span class="p">.</span><span class="n">blocks</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">start_ea</span><span class="p">,</span><span class="w"> </span><span class="n">fc</span><span class="p">.</span><span class="n">blocks</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">end_ea</span><span class="p">,</span><span class="w"> </span><span class="n">bt</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>After (new API):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">ea_t</span><span class="w"> </span><span class="n">func_ea</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_func_start</span><span class="p">(</span><span class="n">ea</span><span class="p">);</span>
+<span class="n">qflow_chart_ea_t</span><span class="w"> </span><span class="n">fc</span><span class="p">(</span><span class="s">&quot;&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">func_ea</span><span class="p">,</span><span class="w"> </span><span class="n">BADADDR</span><span class="p">,</span><span class="w"> </span><span class="n">BADADDR</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">fc</span><span class="p">.</span><span class="n">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="w"> </span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">fc_block_type_t</span><span class="w"> </span><span class="n">bt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fc</span><span class="p">.</span><span class="n">calc_block_type</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">  </span><span class="n">msg</span><span class="p">(</span><span class="s">&quot;block %d: %a-%a type=%d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">fc</span><span class="p">.</span><span class="n">blocks</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">start_ea</span><span class="p">,</span><span class="w"> </span><span class="n">fc</span><span class="p">.</span><span class="n">blocks</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">end_ea</span><span class="p">,</span><span class="w"> </span><span class="n">bt</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="cross-reference-api-xrefhpp">Cross-reference API (xref.hpp)</h2>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>has_external_refs(pfn, ea)</code></td>
+<td><code>has_external_refs_ea(func_ea, ea)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="name-api-namehpp">Name API (name.hpp)</h2>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>is_name_defined_locally(pfn, name, ignore, ea1, ea2)</code></td>
+<td><code>is_name_defined_locally_ea(func_ea, name, ignore, ea1, ea2)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="lumina-api-luminahpp">Lumina API (lumina.hpp)</h2>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>calc_func_metadata(hash, fi, pfn, append_metadata)</code></td>
+<td><code>calc_function_metadata(hash, fi, func_ea, append_metadata)</code></td>
+</tr>
+<tr>
+<td><code>metadata_appender_t(mcr, pfn)</code></td>
+<td><code>metadata_appender_ea_t(mcr, func_ea)</code></td>
+</tr>
+<tr>
+<td><code>lumina_client_t::push_md(..., metadata_appender_t*)</code></td>
+<td><code>lumina_client_t::push_md(..., metadata_appender_ea_t*)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The old <code>lumina_client_t::push_md()</code> virtual method is renamed to
+<code>obsolete_push_md()</code> (preserving its vtable slot). The new <code>push_md()</code> virtual
+method uses <code>metadata_appender_ea_t*</code> and is added after <code>del_history()</code>.</p>
+<h2 id="decompiler-api-microhpp-chpp">Decompiler API (micro.hpp, c.hpp)</h2>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mba_t::get_curfunc()</code></td>
+<td><code>mba_t::get_curfunc_ea()</code></td>
+</tr>
+<tr>
+<td><code>cfunc_t::get_curfunc()</code></td>
+<td><code>cfunc_t::get_curfunc_ea()</code></td>
+</tr>
+<tr>
+<td><code>mba_t::inline_func(cdg, blknum, mba_ranges_t &amp;, ...)</code></td>
+<td><code>mba_t::inline_function(cdg, blknum, decomp_ranges_t &amp;, ...)</code></td>
+</tr>
+<tr>
+<td><code>decompile(const mba_ranges_t &amp;, ...)</code></td>
+<td><code>decompile(const decomp_ranges_t &amp;, ...)</code></td>
+</tr>
+<tr>
+<td><code>decompile_func(func_t *pfn, ...)</code></td>
+<td><code>decompile_function(ea_t func_ea, ...)</code></td>
+</tr>
+<tr>
+<td><code>gen_microcode(const mba_ranges_t &amp;, ...)</code></td>
+<td><code>gen_microcode(const decomp_ranges_t &amp;, ...)</code></td>
+</tr>
+<tr>
+<td><code>create_empty_mba(const mba_ranges_t &amp;, ...)</code></td>
+<td><code>create_empty_mba(const decomp_ranges_t &amp;, ...)</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>inline_func()</code> is retained as a thin wrapper that converts its
+<code>mba_ranges_t</code> argument into a <code>decomp_ranges_t</code> and delegates to
+<code>inline_function()</code>; new code should call <code>inline_function()</code> directly.</p>
+<p><code>decompile(const mba_ranges_t &amp;, ...)</code> is retained as a thin wrapper that
+converts via <code>set_from_mbr()</code> and forwards to the new
+<code>decompile(const decomp_ranges_t &amp;, ...)</code> overload; new code should call the
+ea-based overload directly.</p>
+<p><code>decompile_snippet(const rangevec_t &amp;, ...)</code> keeps its name and signature
+but now builds a <code>decomp_ranges_t</code> and calls the new <code>decompile()</code> overload,
+so existing callers do not need to change.</p>
+<p><code>gen_microcode(const mba_ranges_t &amp;, ...)</code> is retained as a thin wrapper
+marked <code>DEPRECATED</code>; it converts via <code>set_from_mbr()</code> and forwards to the
+new <code>gen_microcode(const decomp_ranges_t &amp;, ...)</code> overload. Similarly,
+<code>create_empty_mba(const mba_ranges_t &amp;, ...)</code> is <code>DEPRECATED</code>; use the
+new <code>create_empty_mba(const decomp_ranges_t &amp;, ...)</code> overload instead.</p>
+<h3 id="migration-examples_1">Migration examples</h3>
+<p>Before (deprecated):</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Decompile a function by pointer</span>
+<span class="n">func_t</span><span class="w"> </span><span class="o">*</span><span class="n">pfn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_func</span><span class="p">(</span><span class="n">ea</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">pfn</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="w"> </span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">hexrays_failure_t</span><span class="w"> </span><span class="n">hf</span><span class="p">;</span>
+<span class="w">  </span><span class="n">cfuncptr_t</span><span class="w"> </span><span class="n">func</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">decompile</span><span class="p">(</span><span class="n">pfn</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">hf</span><span class="p">);</span><span class="w">  </span><span class="c1">// decompile_func() under the hood</span>
+<span class="w">  </span><span class="p">...</span>
+<span class="p">}</span>
+
+<span class="c1">// Decompile an explicit range set</span>
+<span class="n">mba_ranges_t</span><span class="w"> </span><span class="n">mbr</span><span class="p">(</span><span class="n">ranges</span><span class="p">);</span>
+<span class="n">cfuncptr_t</span><span class="w"> </span><span class="n">func</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">decompile</span><span class="p">(</span><span class="n">mbr</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">hf</span><span class="p">);</span>
+</code></pre></div>
+
+<p>After (new API):</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Decompile a function by address</span>
+<span class="n">cfuncptr_t</span><span class="w"> </span><span class="n">func</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">decompile_function</span><span class="p">(</span><span class="n">ea</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">hf</span><span class="p">);</span>
+
+<span class="c1">// Or via decomp_ranges_t:</span>
+<span class="n">decomp_ranges_t</span><span class="w"> </span><span class="nf">dcr</span><span class="p">(</span><span class="n">ea</span><span class="p">);</span>
+<span class="n">cfuncptr_t</span><span class="w"> </span><span class="n">func</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">decompile</span><span class="p">(</span><span class="n">dcr</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">hf</span><span class="p">);</span>
+
+<span class="c1">// Decompile an explicit range set — decompile_snippet() still works, and</span>
+<span class="c1">// new code can also construct decomp_ranges_t explicitly:</span>
+<span class="n">decomp_ranges_t</span><span class="w"> </span><span class="nf">dcr</span><span class="p">(</span><span class="n">ranges</span><span class="p">);</span>
+<span class="n">cfuncptr_t</span><span class="w"> </span><span class="n">func</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">decompile</span><span class="p">(</span><span class="n">dcr</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">hf</span><span class="p">);</span>
+</code></pre></div>
+
+<h3 id="flow-chart-type-in-decompiler-internals">Flow chart type in decompiler internals</h3>
+<p>The internal decompiler code (<code>codegen_t::analyze_prolog</code>, <code>mba_t</code> flow-chart
+helpers, processor-module codegen overrides) has been switched from the
+pointer-based <code>qflow_chart_t</code> to the ea-based <code>qflow_chart_ea_t</code> (see the
+Flow chart section above). Plugins that override <code>codegen_t::analyze_prolog</code>
+must update their signature.</p>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>codegen_t::analyze_prolog(const qflow_chart_t &amp;, ...)</code></td>
+<td><code>codegen_t::analyze_prolog(const qflow_chart_ea_t &amp;, ...)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="decompiler-events-hexrays_event_t">Decompiler events (hexrays_event_t)</h3>
+<p>Two new events carry a <code>qflow_chart_ea_t*</code> instead of the legacy
+<code>qflow_chart_t*</code>. The decompiler fires the deprecated event first, then the
+new one, so plugins can migrate at their own pace — existing hooks keep
+working, and new code should subscribe to the <code>_ea</code> variant.</p>
+<table>
+<thead>
+<tr>
+<th>Deprecated</th>
+<th>New</th>
+<th>Parameter change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hxe_flowchart</code></td>
+<td><code>hxe_flowchart_ea</code></td>
+<td><code>qflow_chart_t*</code> -&gt; <code>qflow_chart_ea_t*</code></td>
+</tr>
+<tr>
+<td><code>hxe_prolog</code></td>
+<td><code>hxe_prolog_ea</code></td>
+<td><code>qflow_chart_t*</code> -&gt; <code>qflow_chart_ea_t*</code></td>
+</tr>
+<tr>
+<td><code>hxe_inlining_func</code></td>
+<td><code>hxe_inlining_function</code></td>
+<td><code>mba_ranges_t*</code> -&gt; <code>decomp_ranges_t*</code></td>
+</tr>
+<tr>
+<td><code>hxe_inlined_func</code></td>
+<td><code>hxe_inlined_function</code></td>
+<td><code>mba_ranges_t*</code> -&gt; <code>decomp_ranges_t*</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="migration-example-event-handler">Migration example (event handler)</h3>
+<p>Before (deprecated):</p>
+<div class="codehilite"><pre><span></span><code><span class="k">case</span><span class="w"> </span><span class="no">hxe_flowchart</span><span class="p">:</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">qflow_chart_t</span><span class="w"> </span><span class="o">*</span><span class="n">fc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">va_arg</span><span class="p">(</span><span class="n">va</span><span class="p">,</span><span class="w"> </span><span class="n">qflow_chart_t</span><span class="w"> </span><span class="o">*</span><span class="p">);</span>
+<span class="w">    </span><span class="n">mba_t</span><span class="w"> </span><span class="o">*</span><span class="n">mba</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">va_arg</span><span class="p">(</span><span class="n">va</span><span class="p">,</span><span class="w"> </span><span class="n">mba_t</span><span class="w"> </span><span class="o">*</span><span class="p">);</span>
+<span class="w">    </span><span class="n">bitset_t</span><span class="w"> </span><span class="o">*</span><span class="n">reachable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">va_arg</span><span class="p">(</span><span class="n">va</span><span class="p">,</span><span class="w"> </span><span class="n">bitset_t</span><span class="w"> </span><span class="o">*</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">decomp_flags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">va_argi</span><span class="p">(</span><span class="n">va</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="p">);</span>
+<span class="w">    </span><span class="c1">// use fc-&gt;pfn, fc-&gt;blocks, etc.</span>
+<span class="w">  </span><span class="p">}</span>
+</code></pre></div>
+
+<p>After (new API):</p>
+<div class="codehilite"><pre><span></span><code><span class="k">case</span><span class="w"> </span><span class="no">hxe_flowchart_ea</span><span class="p">:</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">qflow_chart_ea_t</span><span class="w"> </span><span class="o">*</span><span class="n">fc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">va_arg</span><span class="p">(</span><span class="n">va</span><span class="p">,</span><span class="w"> </span><span class="n">qflow_chart_ea_t</span><span class="w"> </span><span class="o">*</span><span class="p">);</span>
+<span class="w">    </span><span class="n">mba_t</span><span class="w"> </span><span class="o">*</span><span class="n">mba</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">va_arg</span><span class="p">(</span><span class="n">va</span><span class="p">,</span><span class="w"> </span><span class="n">mba_t</span><span class="w"> </span><span class="o">*</span><span class="p">);</span>
+<span class="w">    </span><span class="n">bitset_t</span><span class="w"> </span><span class="o">*</span><span class="n">reachable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">va_arg</span><span class="p">(</span><span class="n">va</span><span class="p">,</span><span class="w"> </span><span class="n">bitset_t</span><span class="w"> </span><span class="o">*</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">decomp_flags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">va_argi</span><span class="p">(</span><span class="n">va</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="p">);</span>
+<span class="w">    </span><span class="c1">// use fc-&gt;func_ea, fc-&gt;blocks, etc.</span>
+<span class="w">  </span><span class="p">}</span>
+</code></pre></div>
+
+<h3 id="decompilation-ranges">Decompilation ranges</h3>
+<p>The new API replaces <code>mba_ranges_t</code> (which stores a <code>func_t*</code> pointer) with
+<code>decomp_ranges_t</code> (which stores an <code>ea_t</code> function address). The associated
+iterators are also replaced.</p>
+<h4 id="new-types_4">New types</h4>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mba_ranges_t</code></td>
+<td><code>decomp_ranges_t</code></td>
+<td>Ranges to decompile (function or snippet mode)</td>
+</tr>
+<tr>
+<td><code>mba_item_iterator_t</code></td>
+<td><code>decomp_item_iterator_t</code></td>
+<td>Item iterator over decompilation ranges</td>
+</tr>
+<tr>
+<td><code>mba_range_iterator_t</code></td>
+<td><code>decomp_range_iterator_t</code></td>
+<td>Chunk iterator over decompilation ranges</td>
+</tr>
+</tbody>
+</table>
+<p>Key differences in <code>decomp_ranges_t</code> vs <code>mba_ranges_t</code>:
+- <code>func_t *pfn</code> → <code>ea_t func_ea</code> (BADADDR when not in function mode)
+- Uses <code>function_item_iterator_t</code> / <code>function_tail_iterator_t</code> instead of
+  <code>func_item_iterator_t</code> / <code>func_tail_iterator_t</code>
+- Uses <code>function_contains()</code> and <code>get_func_tail_qty()</code> instead of
+  <code>func_contains()</code> and <code>pfn-&gt;tailqty</code></p>
+<h4 id="migration-example_4">Migration example</h4>
+<p>Before (deprecated):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">mba_ranges_t</span><span class="w"> </span><span class="nf">mbr</span><span class="p">(</span><span class="n">pfn</span><span class="p">);</span>
+<span class="n">mba_item_iterator_t</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">set</span><span class="p">(</span><span class="n">mbr</span><span class="p">)</span><span class="w"> </span><span class="p">)</span>
+<span class="w">  </span><span class="k">do</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">ea_t</span><span class="w"> </span><span class="n">ea</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">current</span><span class="p">();</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">next_code</span><span class="p">()</span><span class="w"> </span><span class="p">);</span>
+
+<span class="n">mba_range_iterator_t</span><span class="w"> </span><span class="n">ri</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">ri</span><span class="p">.</span><span class="n">set</span><span class="p">(</span><span class="n">mbr</span><span class="p">)</span><span class="w"> </span><span class="p">)</span>
+<span class="w">  </span><span class="k">do</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">range_t</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ri</span><span class="p">.</span><span class="n">chunk</span><span class="p">();</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">ri</span><span class="p">.</span><span class="n">next</span><span class="p">()</span><span class="w"> </span><span class="p">);</span>
+</code></pre></div>
+
+<p>After (new API):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">decomp_ranges_t</span><span class="w"> </span><span class="nf">mbr</span><span class="p">(</span><span class="n">func_ea</span><span class="p">);</span>
+<span class="n">decomp_item_iterator_t</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">set</span><span class="p">(</span><span class="n">mbr</span><span class="p">)</span><span class="w"> </span><span class="p">)</span>
+<span class="w">  </span><span class="k">do</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">ea_t</span><span class="w"> </span><span class="n">ea</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">current</span><span class="p">();</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">next_code</span><span class="p">()</span><span class="w"> </span><span class="p">);</span>
+
+<span class="n">decomp_range_iterator_t</span><span class="w"> </span><span class="n">ri</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">ri</span><span class="p">.</span><span class="n">set</span><span class="p">(</span><span class="n">mbr</span><span class="p">)</span><span class="w"> </span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">range_t</span><span class="w"> </span><span class="n">r</span><span class="p">;</span>
+<span class="w">  </span><span class="k">do</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">ri</span><span class="p">.</span><span class="n">chunk</span><span class="p">(</span><span class="o">&amp;</span><span class="n">r</span><span class="p">);</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">ri</span><span class="p">.</span><span class="n">next</span><span class="p">()</span><span class="w"> </span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="chooser-api-kernwinhpp">Chooser API (kernwin.hpp)</h2>
+<p>The new API adds ea-based chooser types and inline functions that avoid
+passing <code>func_t*</code> pointers through the <code>callui()</code> variadic interface.</p>
+<h3 id="new-chooser-types">New chooser types</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated</th>
+<th>New</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chtype_stkvar_xref</code></td>
+<td><code>chtype_stkvar_xref_ea</code></td>
+</tr>
+<tr>
+<td><code>chtype_func</code></td>
+<td><code>chtype_func_ea</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="new-chooser-functions">New chooser functions</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>choose_stkvar_xref(pfn, stkvar_tid)</code></td>
+<td><code>choose_stkvar_xref_ea(func_ea, stkvar_tid)</code></td>
+</tr>
+<tr>
+<td><code>choose_func(title, default_ea)</code></td>
+<td><code>choose_func_ea(title, default_ea)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Note: <code>choose_func()</code> returns <code>func_t*</code>, <code>choose_func_ea()</code> returns <code>ea_t</code>.</p>
+<h3 id="migration-example_5">Migration example</h3>
+<p>Before (deprecated):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">func_t</span><span class="w"> </span><span class="o">*</span><span class="n">pfn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">choose_func</span><span class="p">(</span><span class="s">&quot;Select function&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">screen_ea</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">pfn</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="w"> </span><span class="p">)</span>
+<span class="w">  </span><span class="n">msg</span><span class="p">(</span><span class="s">&quot;selected: %a</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">pfn</span><span class="o">-&gt;</span><span class="n">start_ea</span><span class="p">);</span>
+</code></pre></div>
+
+<p>After (new API):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">ea_t</span><span class="w"> </span><span class="n">func_ea</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">choose_func_ea</span><span class="p">(</span><span class="s">&quot;Select function&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">screen_ea</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">func_ea</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">BADADDR</span><span class="w"> </span><span class="p">)</span>
+<span class="w">  </span><span class="n">msg</span><span class="p">(</span><span class="s">&quot;selected: %a</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">func_ea</span><span class="p">);</span>
+</code></pre></div>
+
+<h2 id="built-in-window-api-kernwinhpp">Built-in window API (kernwin.hpp)</h2>
+<h3 id="frame-window">Frame window</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated (pointer-based)</th>
+<th>New (ea-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>open_frame_window(pfn, offset)</code></td>
+<td><code>open_frame_window_ea(func_ea, offset)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The new function uses <code>ui_open_builtin2</code> instead of <code>ui_open_builtin</code>.</p>
+<h2 id="ui-events-kernwinhpp">UI events (kernwin.hpp)</h2>
+<h3 id="function-prototype-editor">Function prototype editor</h3>
+<table>
+<thead>
+<tr>
+<th>Deprecated</th>
+<th>New</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ui_prompt_function_prototype_ex</code> / <code>prompt_function_prototype_ex()</code></td>
+<td><code>ui_prompt_function_prototype</code> / <code>prompt_function_prototype()</code></td>
+</tr>
+</tbody>
+</table>
+<p>The new event and inline function take <code>ea_t func_ea</code> instead of <code>func_t *pfn</code>.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../developer/cpp-sdk/how-tos/how-to-create-a-plugin.html"><span>Previous</span>How to create a plugin?</a><a class="pager-next" href="../../../developer/cpp-sdk/how-tos/cpp-sdk-porting-guide-ida-9.html"><span>Next</span>Porting Guide from IDA 8.x to 9.0</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="developer/cpp-sdk/how-tos/cpp-sdk-porting-guide-ida-94.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

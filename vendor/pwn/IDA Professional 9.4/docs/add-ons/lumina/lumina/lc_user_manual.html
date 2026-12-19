@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lc Command Reference · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="lc-command-reference">lc Command Reference</h1>
+<h2 id="introduction">Introduction</h2>
+<p>The lc executable provides a command-line interface to interact with a Lumina server and its contents.</p>
+<div class="hint hint-info"><p>Virtually, all the commands described in this document require administrator rights; "regular" users will typically not have the necessary privileges.</p></div>
+<h2 id="command-line-options">Command-line options</h2>
+<p><strong>-h, --host</strong> HOSTNAME[:PORT]\
+Lumina host name and port (if port is omitted, it defaults to 443)</p>
+<p><strong>-u</strong> USERNAME\
+specify username</p>
+<p><strong>-p</strong> PASSWORD\
+specify password</p>
+<p><strong>-v, --verbose</strong>\
+verbose output</p>
+<p>In order to connect to a Lumina server, lc must at least be provided with a hostname and a valid user-password pair.</p>
+<p>In order to keep the various commands' syntax as clear as possible, we will omit the login options from commands for the rest of this manual.</p>
+<p>Other options exists, specific to each lc command (see <a href="lc_user_manual.html#commands">Commands</a>).</p>
+<h2 id="commands">Commands</h2>
+<p>The following commands are accepted by lc:</p>
+<h3 id="operating-with-metadata">Operating with metadata</h3>
+<p>Commands in this section let users view metadata stored in the Lumina server and their history.</p>
+<h4 id="hist-show"><code>hist show</code></h4>
+<p><strong>hist show [OPTION]</strong></p>
+<p>Queries history of changes for function(s).</p>
+<p>The following informations will be displayed for each change:</p>
+<ul>
+<li>The ID of the change</li>
+<li>The timestamp of the change</li>
+<li>The ID of the push that contains the change</li>
+<li>The name of the function at that change (+ <code>(*)</code> if it has been modified past this change)</li>
+<li>optional: The username of the user that pushed this change</li>
+<li>optional: The name of the license associated with the push for this change</li>
+<li>optional: The email of the license associated with the push for this change</li>
+<li>optional: The ID of the license associated with the push for this change</li>
+<li>optional: The ID of the function</li>
+<li>optional: The effective address (EA) of the function in the input file for the change</li>
+<li>optional: The hash of the function</li>
+<li>optional: The path of the idb file where the change came from</li>
+<li>optional: The hash of the file where the change came from</li>
+<li>optional: The path of the file where the change came from</li>
+</ul>
+<p>TIP: Wildcards can be used to facilitate the usage of options that take strings as input. See the <a href="lc_user_manual.html#string-patterns">appendix</a>.</p>
+<p><strong>Options:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Short form</th>
+<th>Long form</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-a</code></td>
+<td><code>--additional-fields LIST</code></td>
+<td>Comma-delimited list of additional info to display (<code>username</code>, <code>license_name</code>, <code>license_email</code>, <code>license_id</code>, <code>func_id</code>, <code>func_ea</code>, <code>calcrel_hash</code>, <code>idb_path</code>, <code>input_hash</code>, <code>input_path</code>, <code>all</code>)</td>
+</tr>
+<tr>
+<td><code>-d</code></td>
+<td><code>--details</code></td>
+<td>Show details (diff-like) for each change</td>
+</tr>
+<tr>
+<td><code>None</code></td>
+<td><code>--chronological</code></td>
+<td>Display entries in chronological order (defaults to reverse-chronological).</td>
+</tr>
+<tr>
+<td><code>-m</code></td>
+<td><code>--max-entries NUMBER</code></td>
+<td>maximum number of entries to fetch (defaults to 100)</td>
+</tr>
+<tr>
+<td><code>-l</code></td>
+<td><code>--license-id LICENSE</code></td>
+<td>license ID (XX-XXXX-XXXX-XX format) to operate on</td>
+</tr>
+<tr>
+<td><code>-r</code></td>
+<td><code>--history-id-range RANGE</code></td>
+<td>history ID range(s) to operate on (<code>start0..end0 [...]</code>)</td>
+</tr>
+<tr>
+<td><code>-t</code></td>
+<td><code>--time-range RANGE</code></td>
+<td>time range to operate on (<code>start..end</code>) see the <a href="lc_user_manual.html#timerange-formats">appendix</a></td>
+</tr>
+<tr>
+<td><code>-i</code></td>
+<td><code>--idb IDB</code></td>
+<td>IDB name(s) to operate on</td>
+</tr>
+<tr>
+<td><code>-f</code></td>
+<td><code>--input FILE</code></td>
+<td>input file(s) to operate on</td>
+</tr>
+<tr>
+<td><code>-u</code></td>
+<td><code>--username USERNAME</code></td>
+<td>username(s) to operate on</td>
+</tr>
+<tr>
+<td><code>-n</code></td>
+<td><code>--func NAME</code></td>
+<td>function name(s) to operate on</td>
+</tr>
+<tr>
+<td><code>-h</code></td>
+<td><code>--input-hash HASH</code></td>
+<td>input file hash(es) to operate on</td>
+</tr>
+<tr>
+<td><code>-p</code></td>
+<td><code>--pushes-id-range RANGE</code></td>
+<td>Pushes ID range(s) to operate on (<code>start0..end0 [...]</code>)</td>
+</tr>
+<tr>
+<td><code>-c</code></td>
+<td><code>--calcrel-hash HASH</code></td>
+<td>function hash(es) to operate on</td>
+</tr>
+<tr>
+<td><code>None</code></td>
+<td><code>--last-change</code></td>
+<td>Select only the last change for a function (which <a href="lc_user_manual.html#speed-of-retrieving-changes">speeds up execution</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: List the last 8 changes (&quot;-m 8&quot; specifies the number of changes to show; the default order is reverse-chronological)</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>show<span class="w"> </span>-m<span class="w"> </span><span class="m">8</span>
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">                  </span>
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>---------------------------
+<span class="w">    </span><span class="m">507</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:18<span class="w"> </span><span class="m">5</span><span class="w">    </span>math_things<span class="w">                </span>
+<span class="w">    </span><span class="m">506</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>calc_things<span class="w"> </span><span class="o">(</span>*<span class="o">)</span><span class="w">            </span>
+<span class="w">    </span><span class="m">505</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>start<span class="w">                      </span>
+<span class="w">    </span><span class="m">504</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span><span class="m">3</span><span class="w">    </span>keygen_window_dialog_proc_a
+<span class="w">    </span><span class="m">503</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span><span class="m">3</span><span class="w">    </span>display_keygen_window<span class="w">      </span>
+<span class="w">    </span><span class="m">502</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:15<span class="w"> </span><span class="m">2</span><span class="w">    </span>fstat<span class="w">                      </span>
+<span class="w">    </span><span class="m">501</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:15<span class="w"> </span><span class="m">2</span><span class="w">    </span>__umoddi3<span class="w">                  </span>
+<span class="w">    </span><span class="m">500</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:15<span class="w"> </span><span class="m">2</span><span class="w">    </span>__udivdi3<span class="w">                  </span>
+<span class="w">    </span><span class="c1"># Shown 8 results (more are available...)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: List changes from id 9 up to (but excluding) id 14</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>show<span class="w"> </span>-r9..14
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">            </span>
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>---------------------
+<span class="w">    </span><span class="m">13</span><span class="w">     </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:05<span class="w"> </span><span class="m">2</span><span class="w">    </span>AllocateBucketGroup<span class="w">  </span>
+<span class="w">    </span><span class="m">12</span><span class="w">     </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:05<span class="w"> </span><span class="m">2</span><span class="w">    </span>addr_map_find<span class="w">        </span>
+<span class="w">    </span><span class="m">11</span><span class="w">     </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:05<span class="w"> </span><span class="m">2</span><span class="w">    </span>addr_map_insert<span class="w">      </span>
+<span class="w">    </span><span class="m">10</span><span class="w">     </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:05<span class="w"> </span><span class="m">2</span><span class="w">    </span>addr_map_compare_func
+<span class="w">    </span><span class="m">9</span><span class="w">      </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:05<span class="w"> </span><span class="m">2</span><span class="w">    </span>addr_map_free_func<span class="w">   </span>
+<span class="w">    </span><span class="c1"># Shown 5 results</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: List changes using multiple ranges (9..14,505..515; in this case, there were no changes after 507 in the database)</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>show<span class="w"> </span>-r9..14,505..515
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">            </span>
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>---------------------
+<span class="w">    </span><span class="m">507</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:18<span class="w"> </span><span class="m">5</span><span class="w">    </span>math_things<span class="w">          </span>
+<span class="w">    </span><span class="m">506</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>calc_things<span class="w"> </span><span class="o">(</span>*<span class="o">)</span><span class="w">      </span>
+<span class="w">    </span><span class="m">505</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>start<span class="w">                </span>
+<span class="w">    </span><span class="m">13</span><span class="w">     </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:05<span class="w"> </span><span class="m">2</span><span class="w">    </span>AllocateBucketGroup<span class="w">  </span>
+<span class="w">    </span><span class="m">12</span><span class="w">     </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:05<span class="w"> </span><span class="m">2</span><span class="w">    </span>addr_map_find<span class="w">        </span>
+<span class="w">    </span><span class="m">11</span><span class="w">     </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:05<span class="w"> </span><span class="m">2</span><span class="w">    </span>addr_map_insert<span class="w">      </span>
+<span class="w">    </span><span class="m">10</span><span class="w">     </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:05<span class="w"> </span><span class="m">2</span><span class="w">    </span>addr_map_compare_func
+<span class="w">    </span><span class="m">9</span><span class="w">      </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:05<span class="w"> </span><span class="m">2</span><span class="w">    </span>addr_map_free_func<span class="w">   </span>
+<span class="w">    </span><span class="c1"># Shown 8 results</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Find changes from a specific idb file (&quot;-i&quot;), showing the function hash and ea (&quot;-a&quot; adds additional columns to the output)</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>show<span class="w"> </span>-i<span class="w"> </span>C:<span class="se">\m</span>alware<span class="se">\a</span>pts<span class="se">\p</span>c_keygenme_3.pe.idb<span class="w"> </span>-a<span class="w"> </span>calcrel_hash,func_ea
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">                   </span>Func<span class="w"> </span>EA<span class="w"> </span>Func<span class="w"> </span><span class="nb">hash</span><span class="w">                       </span>
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>---------------------------<span class="w"> </span>-------<span class="w"> </span>--------------------------------
+<span class="w">    </span><span class="m">504</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span><span class="m">3</span><span class="w">    </span>keygen_window_dialog_proc_a<span class="w"> </span>4011e2<span class="w">  </span>420A0485EDB7C6774E1822953FB785D4
+<span class="w">    </span><span class="m">503</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span><span class="m">3</span><span class="w">    </span>display_keygen_window<span class="w">       </span><span class="m">401099</span><span class="w">  </span>ACA673D198FBC0DF24C20A15FF7F25CE
+<span class="w">    </span><span class="c1"># Shown 2 results</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Show the first 4 changes (&quot;-m4&quot;) with their input file(s) (in &quot;--chronological&quot; order; &quot;-a&quot; adds an additional column)</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>show<span class="w"> </span>--chronological<span class="w"> </span>-m<span class="w"> </span><span class="m">4</span><span class="w"> </span>-a<span class="w"> </span>input_path
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">             </span>Input<span class="w"> </span>path<span class="w">                          </span>
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>---------------------<span class="w"> </span>------------------------------------
+<span class="w">    </span><span class="m">1</span><span class="w">      </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:47:44<span class="w"> </span><span class="m">1</span><span class="w">    </span>.init_proc<span class="w">            </span>/home/alice/work/pc_dwarf_arrays.elf
+<span class="w">    </span><span class="m">2</span><span class="w">      </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:47:44<span class="w"> </span><span class="m">1</span><span class="w">    </span>_start<span class="w">                </span>/home/alice/work/pc_dwarf_arrays.elf
+<span class="w">    </span><span class="m">3</span><span class="w">      </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:47:44<span class="w"> </span><span class="m">1</span><span class="w">    </span>__do_global_dtors_aux<span class="w"> </span>/home/alice/work/pc_dwarf_arrays.elf
+<span class="w">    </span><span class="m">4</span><span class="w">      </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:47:44<span class="w"> </span><span class="m">1</span><span class="w">    </span>frame_dummy<span class="w">           </span>/home/alice/work/pc_dwarf_arrays.elf
+<span class="w">    </span><span class="c1"># Shown 4 results (more are available...)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Show the last change by a user (&quot;-u&quot; indicates the user, &quot;-m1&quot; means show 1 change only, &quot;-a&quot; adds an additional column)</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>show<span class="w"> </span>-ubob<span class="w"> </span>-m1<span class="w"> </span>-a<span class="w"> </span>username
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w"> </span>Username
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>---------<span class="w"> </span>--------
+<span class="w">    </span><span class="m">502</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:15<span class="w"> </span><span class="m">2</span><span class="w">    </span>fstat<span class="w">     </span>bob<span class="w">     </span>
+<span class="w">    </span><span class="c1"># Shown 1 results (more are available...)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Show up to 4 changes (&quot;-m4&quot;) between two dates (&quot;-t&quot; indicates a range of &quot;YYYY-MM-DD&quot; dates)</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>show<span class="w"> </span>-m4<span class="w"> </span>-t2022-09-02..2022-12-03
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">                  </span>
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>---------------------------
+<span class="w">    </span><span class="m">507</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:18<span class="w"> </span><span class="m">5</span><span class="w">    </span>math_things<span class="w">                </span>
+<span class="w">    </span><span class="m">506</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>calc_things<span class="w"> </span><span class="o">(</span>*<span class="o">)</span><span class="w">            </span>
+<span class="w">    </span><span class="m">505</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>start<span class="w">                      </span>
+<span class="w">    </span><span class="m">504</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span><span class="m">3</span><span class="w">    </span>keygen_window_dialog_proc_a
+<span class="w">    </span><span class="c1"># Shown 4 results (more are available...)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Show up to 4 changes (&quot;-m4&quot;) between two &quot;now&quot;-relative dates (&quot;-t&quot;, from 2 weeks ago to 5 minutes ago) (&quot;-a&quot; adds an additional column)</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>show<span class="w"> </span>-m4<span class="w"> </span>-t-2w..-5M<span class="w"> </span>-a<span class="w"> </span>func_id
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">                   </span>Func<span class="w"> </span>ID
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>---------------------------<span class="w"> </span>-------
+<span class="w">    </span><span class="m">507</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:18<span class="w"> </span><span class="m">5</span><span class="w">    </span>math_things<span class="w">                 </span><span class="m">506</span><span class="w">    </span>
+<span class="w">    </span><span class="m">506</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>calc_things<span class="w"> </span><span class="o">(</span>*<span class="o">)</span><span class="w">             </span><span class="m">506</span><span class="w">    </span>
+<span class="w">    </span><span class="m">505</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>start<span class="w">                       </span><span class="m">505</span><span class="w">    </span>
+<span class="w">    </span><span class="m">504</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span><span class="m">3</span><span class="w">    </span>keygen_window_dialog_proc_a<span class="w"> </span><span class="m">504</span><span class="w">    </span>
+<span class="w">    </span><span class="c1"># Shown 4 results (more are available...)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Show up to 4 changes (&quot;-m4&quot;) between two &quot;now&quot;-relative dates (&quot;-t&quot;, from 2 weeks ago to 5 minutes ago) (&quot;-a&quot; adds an additional column), only select the last change for each function</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>show<span class="w"> </span>-m4<span class="w"> </span>-t-2w..-5M<span class="w"> </span>-a<span class="w"> </span>func_id<span class="w"> </span>--last-change
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">                   </span>Func<span class="w"> </span>ID
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>---------------------------<span class="w"> </span>-------
+<span class="w">    </span><span class="m">507</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:18<span class="w"> </span><span class="m">5</span><span class="w">    </span>math_things<span class="w">                 </span><span class="m">506</span><span class="w">    </span>
+<span class="w">    </span><span class="m">505</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>start<span class="w">                       </span><span class="m">505</span><span class="w">    </span>
+<span class="w">    </span><span class="m">504</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span><span class="m">3</span><span class="w">    </span>keygen_window_dialog_proc_a<span class="w"> </span><span class="m">504</span><span class="w">    </span>
+<span class="w">    </span><span class="m">503</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span><span class="m">3</span><span class="w">    </span>display_keygen_window<span class="w">       </span><span class="m">503</span><span class="w">    </span>
+<span class="w">    </span><span class="c1"># Shown 4 results (more are available...)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Show up to 4 changes (&quot;-m4&quot;), occurring after a &quot;now&quot;-relative date (&quot;-t&quot;, from 6 hours ago up to now)</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>show<span class="w"> </span>-m4<span class="w"> </span>-t-6H
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">                  </span>
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>---------------------------
+<span class="w">    </span><span class="m">507</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:18<span class="w"> </span><span class="m">5</span><span class="w">    </span>math_things<span class="w">                </span>
+<span class="w">    </span><span class="m">506</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>calc_things<span class="w"> </span><span class="o">(</span>*<span class="o">)</span><span class="w">            </span>
+<span class="w">    </span><span class="m">505</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>start<span class="w">                      </span>
+<span class="w">    </span><span class="m">504</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span><span class="m">3</span><span class="w">    </span>keygen_window_dialog_proc_a
+<span class="w">    </span><span class="c1"># Shown 4 results (more are available...)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Show changes about a specific function name (&quot;-n&quot;)</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>show<span class="w"> </span>-n<span class="w"> </span>print_relocinfo
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">      </span>
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>---------------
+<span class="w">    </span><span class="m">175</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:08<span class="w"> </span><span class="m">2</span><span class="w">    </span>print_relocinfo
+<span class="w">    </span><span class="c1"># Shown 1 results</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Show changes about a function name (&quot;-n&quot;) searched by wildcard (&quot;like:...&quot;)</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>show<span class="w"> </span>-n<span class="w"> </span><span class="s2">&quot;like:%reloc%info%&quot;</span>
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">                 </span>
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>--------------------------
+<span class="w">    </span><span class="m">179</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:08<span class="w"> </span><span class="m">2</span><span class="w">    </span>print_reloc_information_32
+<span class="w">    </span><span class="m">178</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:08<span class="w"> </span><span class="m">2</span><span class="w">    </span>print_reloc_information_64
+<span class="w">    </span><span class="m">177</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:08<span class="w"> </span><span class="m">2</span><span class="w">    </span>print_relocinfo_32<span class="w">        </span>
+<span class="w">    </span><span class="m">176</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:08<span class="w"> </span><span class="m">2</span><span class="w">    </span>print_relocinfo_64<span class="w">        </span>
+<span class="w">    </span><span class="m">175</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:08<span class="w"> </span><span class="m">2</span><span class="w">    </span>print_relocinfo<span class="w">           </span>
+<span class="w">    </span><span class="c1"># Shown 5 results</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Show metadata details (&quot;--details&quot;) in changes for a function (&quot;-n&quot;); this particular change added a new function</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>show<span class="w"> </span>-n<span class="w"> </span>is_location_form<span class="w"> </span>--details
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">       </span>
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>----------------
+<span class="w">    </span><span class="m">126</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:07<span class="w"> </span><span class="m">2</span><span class="w">    </span>is_location_form
+<span class="w">          </span>&gt;&gt;<span class="w"> </span>Score
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>-<span class="w"> </span><span class="m">0</span>
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>+<span class="w"> </span><span class="m">1445</span>
+<span class="w">          </span>&gt;&gt;<span class="w"> </span>Name
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>-<span class="w"> </span>None
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>+<span class="w"> </span>is_location_form
+<span class="w">          </span>&gt;&gt;<span class="w"> </span>Prototype
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>-<span class="w"> </span>
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>+<span class="w"> </span>0C303D08626F6F6C65616E0207
+<span class="w">          </span>&gt;&gt;<span class="w"> </span>Member<span class="w"> </span>@<span class="w"> </span>0x8
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>.type
+<span class="w">          </span>&gt;&gt;<span class="w">         </span>-<span class="w"> </span>None
+<span class="w">          </span>&gt;&gt;<span class="w">         </span>+<span class="w"> </span><span class="m">07</span>
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>.cmt
+<span class="w">          </span>&gt;&gt;<span class="w">         </span>-<span class="w"> </span>None
+<span class="w">          </span>&gt;&gt;<span class="w">         </span>+<span class="w"> </span>
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>.rptcmt
+<span class="w">          </span>&gt;&gt;<span class="w">         </span>-<span class="w"> </span>None
+<span class="w">          </span>&gt;&gt;<span class="w">         </span>+<span class="w"> </span>
+<span class="w">          </span>&gt;&gt;<span class="w"> </span>Insn<span class="w"> </span>operands<span class="w"> </span>@<span class="w"> </span><span class="m">0</span>+0x3
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>-<span class="w"> </span><span class="o">[</span>&lt;no<span class="w"> </span>ops<span class="w"> </span>repr&gt;<span class="o">]</span>
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>+<span class="w"> </span><span class="o">[</span><span class="nv">op0</span><span class="o">=</span>0xb,<span class="w"> </span><span class="nv">op1</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op2</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op3</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op4</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op5</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op6</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op7</span><span class="o">=</span>0x0<span class="o">]</span>
+<span class="w">          </span>&gt;&gt;<span class="w"> </span>Insn<span class="w"> </span>operands<span class="w"> </span>@<span class="w"> </span><span class="m">0</span>+0x9
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>-<span class="w"> </span><span class="o">[</span>&lt;no<span class="w"> </span>ops<span class="w"> </span>repr&gt;<span class="o">]</span>
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>+<span class="w"> </span><span class="o">[</span><span class="nv">op0</span><span class="o">=</span>0xb,<span class="w"> </span><span class="nv">op1</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op2</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op3</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op4</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op5</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op6</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op7</span><span class="o">=</span>0x0<span class="o">]</span>
+<span class="w">          </span>&gt;&gt;<span class="w"> </span>Insn<span class="w"> </span>operands<span class="w"> </span>@<span class="w"> </span><span class="m">0</span>+0xf
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>-<span class="w"> </span><span class="o">[</span>&lt;no<span class="w"> </span>ops<span class="w"> </span>repr&gt;<span class="o">]</span>
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>+<span class="w"> </span><span class="o">[</span><span class="nv">op0</span><span class="o">=</span>0xb,<span class="w"> </span><span class="nv">op1</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op2</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op3</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op4</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op5</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op6</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op7</span><span class="o">=</span>0x0<span class="o">]</span>
+<span class="w">          </span>&gt;&gt;<span class="w"> </span>Insn<span class="w"> </span>operands<span class="w"> </span>@<span class="w"> </span><span class="m">0</span>+0x15
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>-<span class="w"> </span><span class="o">[</span>&lt;no<span class="w"> </span>ops<span class="w"> </span>repr&gt;<span class="o">]</span>
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>+<span class="w"> </span><span class="o">[</span><span class="nv">op0</span><span class="o">=</span>0xb,<span class="w"> </span><span class="nv">op1</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op2</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op3</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op4</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op5</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op6</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op7</span><span class="o">=</span>0x0<span class="o">]</span>
+<span class="w">          </span>&gt;&gt;<span class="w"> </span>Insn<span class="w"> </span>operands<span class="w"> </span>@<span class="w"> </span><span class="m">0</span>+0x1b
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>-<span class="w"> </span><span class="o">[</span>&lt;no<span class="w"> </span>ops<span class="w"> </span>repr&gt;<span class="o">]</span>
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>+<span class="w"> </span><span class="o">[</span><span class="nv">op0</span><span class="o">=</span>0xb,<span class="w"> </span><span class="nv">op1</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op2</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op3</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op4</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op5</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op6</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op7</span><span class="o">=</span>0x0<span class="o">]</span>
+<span class="w">          </span>&gt;&gt;<span class="w"> </span>Insn<span class="w"> </span>operands<span class="w"> </span>@<span class="w"> </span><span class="m">0</span>+0x21
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>-<span class="w"> </span><span class="o">[</span>&lt;no<span class="w"> </span>ops<span class="w"> </span>repr&gt;<span class="o">]</span>
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>+<span class="w"> </span><span class="o">[</span><span class="nv">op0</span><span class="o">=</span>0xb,<span class="w"> </span><span class="nv">op1</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op2</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op3</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op4</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op5</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op6</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op7</span><span class="o">=</span>0x0<span class="o">]</span>
+<span class="w">          </span>&gt;&gt;<span class="w"> </span>Insn<span class="w"> </span>operands<span class="w"> </span>@<span class="w"> </span><span class="m">0</span>+0x27
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>-<span class="w"> </span><span class="o">[</span>&lt;no<span class="w"> </span>ops<span class="w"> </span>repr&gt;<span class="o">]</span>
+<span class="w">          </span>&gt;&gt;<span class="w">     </span>+<span class="w"> </span><span class="o">[</span><span class="nv">op0</span><span class="o">=</span>0xb,<span class="w"> </span><span class="nv">op1</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op2</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op3</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op4</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op5</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op6</span><span class="o">=</span>0x0,<span class="w"> </span><span class="nv">op7</span><span class="o">=</span>0x0<span class="o">]</span>
+<span class="w">    </span><span class="c1"># Shown 1 results</span>
+</code></pre></div>
+
+<hr />
+<h4 id="hist-pushes"><code>hist pushes</code></h4>
+<p><strong>hist pushes [OPTION]</strong></p>
+<p>Shows pushes to the Lumina server.</p>
+<p><strong>Options:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Short form</th>
+<th>Long form</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-a</code></td>
+<td><code>--additional-fields LIST</code></td>
+<td>Comma-delimited list of additional info to display (<code>license_name</code>, <code>license_email</code>, <code>license_id</code>, <code>all</code>)</td>
+</tr>
+<tr>
+<td><code>-t</code></td>
+<td><code>--time-range TIMESTAMP</code></td>
+<td>timestamp</td>
+</tr>
+<tr>
+<td><code>-u</code></td>
+<td><code>--username USERNAME</code></td>
+<td>username(s) to operate on</td>
+</tr>
+<tr>
+<td><code>-l</code></td>
+<td><code>--license-id LICENSE</code></td>
+<td>license ID (XX-XXXX-XXXX-XX format) to operate on</td>
+</tr>
+<tr>
+<td><code>-m</code></td>
+<td><code>--max-entries NUMBER</code></td>
+<td>maximum number of entries to operate on (defaults to 100)</td>
+</tr>
+<tr>
+<td><code>None</code></td>
+<td><code>--chronological</code></td>
+<td>Display entries in chronological order (defaults to reverse-chronological).</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>pushes<span class="w"> </span>
+<span class="w">    </span>Push<span class="w"> </span>ID<span class="w"> </span>Time<span class="w">                </span>User<span class="w"> </span>name<span class="w"> </span>IDB<span class="w"> </span>path<span class="w">                                </span>
+<span class="w">    </span>-------<span class="w"> </span>-------------------<span class="w"> </span>---------<span class="w"> </span>----------------------------------------
+<span class="w">    </span><span class="m">5</span><span class="w">       </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:18<span class="w"> </span>alice<span class="w">     </span>/home/alice/work/pc_math_b_64.elf.i64<span class="w">   </span>
+<span class="w">    </span><span class="m">4</span><span class="w">       </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span>alice<span class="w">     </span>/home/alice/work/pc_math_a_64.elf.i64<span class="w">   </span>
+<span class="w">    </span><span class="m">3</span><span class="w">       </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span>damian<span class="w">    </span>C:<span class="se">\m</span>alware<span class="se">\a</span>pts<span class="se">\p</span>c_keygenme_3.pe.idb<span class="w">    </span>
+<span class="w">    </span><span class="m">2</span><span class="w">       </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:05<span class="w"> </span>bob<span class="w">       </span>/Users/bob/idbs/pc_dwarfdump.elf.idb<span class="w">    </span>
+<span class="w">    </span><span class="m">1</span><span class="w">       </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:47:44<span class="w"> </span>alice<span class="w">     </span>/home/alice/work/pc_dwarf_arrays.elf.idb
+<span class="w">    </span><span class="c1"># Shown 5 results</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: List all pushes from a specific license ID</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>pushes<span class="w"> </span>-l<span class="w"> </span>BB-0B0B-AC8E-01<span class="w"> </span>-a<span class="w"> </span>license_email
+<span class="w">    </span>Push<span class="w"> </span>ID<span class="w"> </span>Time<span class="w">                </span>User<span class="w"> </span>name<span class="w"> </span>License<span class="w"> </span>email<span class="w"> </span>IDB<span class="w"> </span>path<span class="w">                            </span>
+<span class="w">    </span>-------<span class="w"> </span>-------------------<span class="w"> </span>---------<span class="w"> </span>-------------<span class="w"> </span>------------------------------------
+<span class="w">    </span><span class="m">2</span><span class="w">       </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:05<span class="w"> </span>bob<span class="w">       </span>bob@acme.com<span class="w">  </span>/Users/bob/idbs/pc_dwarfdump.elf.idb
+<span class="w">    </span><span class="c1"># Shown 1 results</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: List all pushes from licenses with IDs matching a pattern (&quot;-a&quot; adds an additional column)</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>pushes<span class="w"> </span>-l<span class="w"> </span>like:AA-%<span class="w"> </span>-a<span class="w"> </span>license_id
+<span class="w">    </span>Push<span class="w"> </span>ID<span class="w"> </span>Time<span class="w">                </span>User<span class="w"> </span>name<span class="w"> </span>License<span class="w"> </span>ID<span class="w">      </span>IDB<span class="w"> </span>path<span class="w">                                </span>
+<span class="w">    </span>-------<span class="w"> </span>-------------------<span class="w"> </span>---------<span class="w"> </span>---------------<span class="w"> </span>----------------------------------------
+<span class="w">    </span><span class="m">5</span><span class="w">       </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:18<span class="w"> </span>alice<span class="w">     </span>AA-A11C-AC8E-01<span class="w"> </span>/home/alice/work/pc_math_b_64.elf.i64<span class="w">   </span>
+<span class="w">    </span><span class="m">4</span><span class="w">       </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span>alice<span class="w">     </span>AA-A11C-AC8E-01<span class="w"> </span>/home/alice/work/pc_math_a_64.elf.i64<span class="w">   </span>
+<span class="w">    </span><span class="m">1</span><span class="w">       </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:47:44<span class="w"> </span>alice<span class="w">     </span>AA-A11C-AC8E-01<span class="w"> </span>/home/alice/work/pc_dwarf_arrays.elf.idb
+<span class="w">    </span><span class="c1"># Shown 3 results</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Show the first push</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>pushes<span class="w"> </span>--chronological<span class="w"> </span>-m<span class="w"> </span><span class="m">1</span>
+<span class="w">    </span>Push<span class="w"> </span>ID<span class="w"> </span>Time<span class="w">                </span>User<span class="w"> </span>name<span class="w"> </span>IDB<span class="w"> </span>path<span class="w">                                </span>
+<span class="w">    </span>-------<span class="w"> </span>-------------------<span class="w"> </span>---------<span class="w"> </span>----------------------------------------
+<span class="w">    </span><span class="m">1</span><span class="w">       </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:47:44<span class="w"> </span>alice<span class="w">     </span>/home/alice/work/pc_dwarf_arrays.elf.idb
+<span class="w">    </span><span class="c1"># Shown 1 results (more are available...)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: List all pushes between two timestamps</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>pushes<span class="w"> </span>-t<span class="s2">&quot;2022-09-07 10:20:00..2022-12-31&quot;</span>
+<span class="w">    </span>Push<span class="w"> </span>ID<span class="w"> </span>Time<span class="w">                </span>User<span class="w"> </span>name<span class="w"> </span>IDB<span class="w"> </span>path<span class="w">                                </span>
+<span class="w">    </span>-------<span class="w"> </span>-------------------<span class="w"> </span>---------<span class="w"> </span>----------------------------------------
+<span class="w">    </span><span class="m">5</span><span class="w">       </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:18<span class="w"> </span>alice<span class="w">     </span>/home/alice/work/pc_math_b_64.elf.i64<span class="w">   </span>
+<span class="w">    </span><span class="m">4</span><span class="w">       </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span>alice<span class="w">     </span>/home/alice/work/pc_math_a_64.elf.i64<span class="w">   </span>
+<span class="w">    </span><span class="m">3</span><span class="w">       </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span>damian<span class="w">    </span>C:<span class="se">\m</span>alware<span class="se">\a</span>pts<span class="se">\p</span>c_keygenme_3.pe.idb<span class="w">    </span>
+<span class="w">    </span><span class="m">2</span><span class="w">       </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:05<span class="w"> </span>bob<span class="w">       </span>/Users/bob/idbs/pc_dwarfdump.elf.idb<span class="w">    </span>
+<span class="w">    </span><span class="m">1</span><span class="w">       </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:47:44<span class="w"> </span>alice<span class="w">     </span>/home/alice/work/pc_dwarf_arrays.elf.idb
+<span class="w">    </span><span class="c1"># Shown 5 results</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: List all pushes from two users (&quot;-a&quot; adds an additional column)</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>pushes<span class="w"> </span>-u<span class="s2">&quot;bob damian&quot;</span><span class="w"> </span>-a<span class="s2">&quot;license_name license_id&quot;</span>
+<span class="w">    </span>Push<span class="w"> </span>ID<span class="w"> </span>Time<span class="w">                </span>User<span class="w"> </span>name<span class="w"> </span>License<span class="w"> </span>name<span class="w"> </span>License<span class="w"> </span>ID<span class="w">      </span>IDB<span class="w"> </span>path<span class="w">                            </span>
+<span class="w">    </span>-------<span class="w"> </span>-------------------<span class="w"> </span>---------<span class="w"> </span>------------<span class="w"> </span>---------------<span class="w"> </span>------------------------------------
+<span class="w">    </span><span class="m">3</span><span class="w">       </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span>damian<span class="w">    </span>Damian<span class="w">       </span>DD-DA81-A000-01<span class="w"> </span>C:<span class="se">\m</span>alware<span class="se">\a</span>pts<span class="se">\p</span>c_keygenme_3.pe.idb
+<span class="w">    </span><span class="m">2</span><span class="w">       </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:05<span class="w"> </span>bob<span class="w">       </span>Bob<span class="w">          </span>BB-0B0B-AC8E-01<span class="w"> </span>/Users/bob/idbs/pc_dwarfdump.elf.idb
+<span class="w">    </span><span class="c1"># Shown 2 results</span>
+</code></pre></div>
+
+<hr />
+<h4 id="hist-del"><code>hist del</code></h4>
+<p><strong>hist del [OPTION]</strong></p>
+<p>Deletes history and metadata for functions.</p>
+<p><strong>Options:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Short form</th>
+<th>Long form</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-s</code></td>
+<td><code>--silent</code></td>
+<td>Do not ask for confirmation before deleting history</td>
+</tr>
+<tr>
+<td><code>-l</code></td>
+<td><code>--license-id LICENSE</code></td>
+<td>license ID (XX-XXXX-XXXX-XX format) to operate on</td>
+</tr>
+<tr>
+<td><code>-r</code></td>
+<td><code>--history-id-range RANGE</code></td>
+<td>history ID range(s) to operate on (<code>start0..end0 [...]</code>)</td>
+</tr>
+<tr>
+<td><code>-t</code></td>
+<td><code>--time-range RANGE</code></td>
+<td>time range to operate on (<code>start..end</code>) see the <a href="lc_user_manual.html#timerange-formats">appendix</a></td>
+</tr>
+<tr>
+<td><code>-i</code></td>
+<td><code>--idb IDB</code></td>
+<td>IDB name(s) to operate on</td>
+</tr>
+<tr>
+<td><code>-f</code></td>
+<td><code>--input FILE</code></td>
+<td>input file(s) to operate on</td>
+</tr>
+<tr>
+<td><code>-u</code></td>
+<td><code>--username USERNAME</code></td>
+<td>username(s) to operate on</td>
+</tr>
+<tr>
+<td><code>-n</code></td>
+<td><code>--func NAME</code></td>
+<td>function name(s) to operate on</td>
+</tr>
+<tr>
+<td><code>-h</code></td>
+<td><code>--input-hash HASH</code></td>
+<td>input file hash(es) to operate on</td>
+</tr>
+<tr>
+<td><code>-p</code></td>
+<td><code>--pushes-id-range RANGE</code></td>
+<td>Pushes ID range(s) to operate on (<code>start0..end0 [...]</code>)</td>
+</tr>
+<tr>
+<td><code>-c</code></td>
+<td><code>--calcrel-hash HASH</code></td>
+<td>function hash(es) to operate on</td>
+</tr>
+<tr>
+<td><code>None</code></td>
+<td><code>--last-change</code></td>
+<td>Select only the last change for a function (which <a href="lc_user_manual.html#speed-of-retrieving-changes">speeds up execution</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Display the last 10 changes, with their input file(s) and function ID(s)</span>
+alice@alice_PC$<span class="w"> </span>show<span class="w"> </span>-m10<span class="w"> </span>-a<span class="w"> </span>input_path
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">                   </span>Func<span class="w"> </span>ID<span class="w"> </span>Input<span class="w"> </span>path<span class="w">                       </span>
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>---------------------------<span class="w"> </span>-------<span class="w"> </span>---------------------------------
+<span class="w">    </span><span class="m">507</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:18<span class="w"> </span><span class="m">5</span><span class="w">    </span>math_things<span class="w">                 </span><span class="m">506</span><span class="w">     </span>/home/alice/work/pc_math_b_64.elf
+<span class="w">    </span><span class="m">506</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>calc_things<span class="w"> </span><span class="o">(</span>*<span class="o">)</span><span class="w">             </span><span class="m">506</span><span class="w">     </span>/home/alice/work/pc_math_a_64.elf
+<span class="w">    </span><span class="m">505</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>start<span class="w">                       </span><span class="m">505</span><span class="w">     </span>/home/alice/work/pc_math_a_64.elf
+<span class="w">    </span><span class="m">504</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span><span class="m">3</span><span class="w">    </span>keygen_window_dialog_proc_a<span class="w"> </span><span class="m">504</span><span class="w">     </span>C:<span class="se">\m</span>alware<span class="se">\a</span>pts<span class="se">\p</span>c_keygenme_3.pe<span class="w"> </span>
+<span class="w">    </span><span class="m">503</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span><span class="m">3</span><span class="w">    </span>display_keygen_window<span class="w">       </span><span class="m">503</span><span class="w">     </span>C:<span class="se">\m</span>alware<span class="se">\a</span>pts<span class="se">\p</span>c_keygenme_3.pe<span class="w"> </span>
+<span class="w">    </span><span class="m">502</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:15<span class="w"> </span><span class="m">2</span><span class="w">    </span>fstat<span class="w">                       </span><span class="m">502</span><span class="w">     </span>/Users/bob/idbs/pc_dwarfdump.elf<span class="w"> </span>
+<span class="w">    </span><span class="m">501</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:15<span class="w"> </span><span class="m">2</span><span class="w">    </span>__umoddi3<span class="w">                   </span><span class="m">501</span><span class="w">     </span>/Users/bob/idbs/pc_dwarfdump.elf<span class="w"> </span>
+<span class="w">    </span><span class="m">500</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:15<span class="w"> </span><span class="m">2</span><span class="w">    </span>__udivdi3<span class="w">                   </span><span class="m">500</span><span class="w">     </span>/Users/bob/idbs/pc_dwarfdump.elf<span class="w"> </span>
+<span class="w">    </span><span class="m">499</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:14<span class="w"> </span><span class="m">2</span><span class="w">    </span>dwarf_get_ADDR_name<span class="w">         </span><span class="m">499</span><span class="w">     </span>/Users/bob/idbs/pc_dwarfdump.elf<span class="w"> </span>
+<span class="w">    </span><span class="m">498</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:14<span class="w"> </span><span class="m">2</span><span class="w">    </span>dwarf_get_FRAME_name<span class="w">        </span><span class="m">498</span><span class="w">     </span>/Users/bob/idbs/pc_dwarfdump.elf<span class="w"> </span>
+<span class="w">    </span><span class="c1"># Shown 10 results (more are available...)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Delete all changes for functions matching a pattern</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>del<span class="w"> </span>-s<span class="w"> </span>-n<span class="w"> </span>like:%dwarf%
+<span class="w">    </span><span class="m">267</span><span class="w"> </span>entries<span class="w"> </span>deleted<span class="w"> </span>from<span class="w"> </span><span class="nb">history</span>
+
+alice@alice_PC$<span class="w"> </span>hist<span class="w"> </span>show<span class="w"> </span>-m10<span class="w"> </span>-a<span class="w"> </span>input_path,func_id
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">                   </span>Func<span class="w"> </span>ID<span class="w"> </span>Input<span class="w"> </span>path<span class="w">                       </span>
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>---------------------------<span class="w"> </span>-------<span class="w"> </span>---------------------------------
+<span class="w">    </span><span class="m">507</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:18<span class="w"> </span><span class="m">5</span><span class="w">    </span>math_things<span class="w">                 </span><span class="m">506</span><span class="w">     </span>/home/alice/work/pc_math_b_64.elf
+<span class="w">    </span><span class="m">506</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>calc_things<span class="w"> </span><span class="o">(</span>*<span class="o">)</span><span class="w">             </span><span class="m">506</span><span class="w">     </span>/home/alice/work/pc_math_a_64.elf
+<span class="w">    </span><span class="m">505</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>start<span class="w">                       </span><span class="m">505</span><span class="w">     </span>/home/alice/work/pc_math_a_64.elf
+<span class="w">    </span><span class="m">504</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span><span class="m">3</span><span class="w">    </span>keygen_window_dialog_proc_a<span class="w"> </span><span class="m">504</span><span class="w">     </span>C:<span class="se">\m</span>alware<span class="se">\a</span>pts<span class="se">\p</span>c_keygenme_3.pe<span class="w"> </span>
+<span class="w">    </span><span class="m">503</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span><span class="m">3</span><span class="w">    </span>display_keygen_window<span class="w">       </span><span class="m">503</span><span class="w">     </span>C:<span class="se">\m</span>alware<span class="se">\a</span>pts<span class="se">\p</span>c_keygenme_3.pe<span class="w"> </span>
+<span class="w">    </span><span class="m">502</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:15<span class="w"> </span><span class="m">2</span><span class="w">    </span>fstat<span class="w">                       </span><span class="m">502</span><span class="w">     </span>/Users/bob/idbs/pc_dwarfdump.elf<span class="w"> </span>
+<span class="w">    </span><span class="m">501</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:15<span class="w"> </span><span class="m">2</span><span class="w">    </span>__umoddi3<span class="w">                   </span><span class="m">501</span><span class="w">     </span>/Users/bob/idbs/pc_dwarfdump.elf<span class="w"> </span>
+<span class="w">    </span><span class="m">500</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:15<span class="w"> </span><span class="m">2</span><span class="w">    </span>__udivdi3<span class="w">                   </span><span class="m">500</span><span class="w">     </span>/Users/bob/idbs/pc_dwarfdump.elf<span class="w"> </span>
+<span class="w">    </span><span class="m">474</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:14<span class="w"> </span><span class="m">2</span><span class="w">    </span>free_macro_stack<span class="w">            </span><span class="m">474</span><span class="w">     </span>/Users/bob/idbs/pc_dwarfdump.elf<span class="w"> </span>
+<span class="w">    </span><span class="m">468</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:14<span class="w"> </span><span class="m">2</span><span class="w">    </span>print_line_detail<span class="w">           </span><span class="m">468</span><span class="w">     </span>/Users/bob/idbs/pc_dwarfdump.elf<span class="w"> </span>
+<span class="w">    </span><span class="c1"># Shown 10 results (more are available...)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Delete all changes stemming from a specific file</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>del<span class="w"> </span>-s<span class="w"> </span>-f/Users/bob/idbs/pc_dwarfdump.elf
+<span class="w">    </span><span class="m">228</span><span class="w"> </span>entries<span class="w"> </span>deleted<span class="w"> </span>from<span class="w"> </span><span class="nb">history</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: List the changes from pushes 1 to 5 (not included), showing their input file(s)</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>show<span class="w"> </span>-p1..5<span class="w"> </span>-a<span class="w"> </span>input_path
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">                   </span>Input<span class="w"> </span>path<span class="w">                          </span>
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>---------------------------<span class="w"> </span>------------------------------------
+<span class="w">    </span><span class="m">506</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>math_things<span class="w">                 </span>/home/alice/work/pc_math_a_64.elf<span class="w">   </span>
+<span class="w">    </span><span class="m">505</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>start<span class="w">                       </span>/home/alice/work/pc_math_a_64.elf<span class="w">   </span>
+<span class="w">    </span><span class="m">504</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span><span class="m">3</span><span class="w">    </span>keygen_window_dialog_proc_a<span class="w"> </span>C:<span class="se">\m</span>alware<span class="se">\a</span>pts<span class="se">\p</span>c_keygenme_3.pe<span class="w">    </span>
+<span class="w">    </span><span class="m">503</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span><span class="m">3</span><span class="w">    </span>display_keygen_window<span class="w">       </span>C:<span class="se">\m</span>alware<span class="se">\a</span>pts<span class="se">\p</span>c_keygenme_3.pe<span class="w">    </span>
+<span class="w">    </span><span class="m">7</span><span class="w">      </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:47:44<span class="w"> </span><span class="m">1</span><span class="w">    </span>__do_global_ctors_aux<span class="w">       </span>/home/alice/work/pc_dwarf_arrays.elf
+<span class="w">    </span><span class="m">6</span><span class="w">      </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:47:44<span class="w"> </span><span class="m">1</span><span class="w">    </span>__libc_csu_init<span class="w">             </span>/home/alice/work/pc_dwarf_arrays.elf
+<span class="w">    </span><span class="m">5</span><span class="w">      </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:47:44<span class="w"> </span><span class="m">1</span><span class="w">    </span>main<span class="w">                        </span>/home/alice/work/pc_dwarf_arrays.elf
+<span class="w">    </span><span class="m">4</span><span class="w">      </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:47:44<span class="w"> </span><span class="m">1</span><span class="w">    </span>frame_dummy<span class="w">                 </span>/home/alice/work/pc_dwarf_arrays.elf
+<span class="w">    </span><span class="m">3</span><span class="w">      </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:47:44<span class="w"> </span><span class="m">1</span><span class="w">    </span>__do_global_dtors_aux<span class="w">       </span>/home/alice/work/pc_dwarf_arrays.elf
+<span class="w">    </span><span class="m">2</span><span class="w">      </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:47:44<span class="w"> </span><span class="m">1</span><span class="w">    </span>_start<span class="w">                      </span>/home/alice/work/pc_dwarf_arrays.elf
+<span class="w">    </span><span class="m">1</span><span class="w">      </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:47:44<span class="w"> </span><span class="m">1</span><span class="w">    </span>.init_proc<span class="w">                  </span>/home/alice/work/pc_dwarf_arrays.elf
+<span class="w">    </span><span class="c1"># Shown 11 results</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Delete one single change</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>del<span class="w"> </span>-s<span class="w"> </span>-r505..506
+<span class="w">    </span><span class="m">1</span><span class="w"> </span>entries<span class="w"> </span>deleted<span class="w"> </span>from<span class="w"> </span><span class="nb">history</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Delete all the changes from push 1</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>del<span class="w"> </span>-s<span class="w"> </span>-p<span class="w"> </span><span class="m">1</span>..2
+<span class="w">    </span><span class="m">7</span><span class="w"> </span>entries<span class="w"> </span>deleted<span class="w"> </span>from<span class="w"> </span><span class="nb">history</span>
+
+alice@alice_PC$<span class="w"> </span>hist<span class="w"> </span>show<span class="w"> </span>-a<span class="w"> </span>username
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">                   </span>Username
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>---------------------------<span class="w"> </span>--------
+<span class="w">    </span><span class="m">507</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:18<span class="w"> </span><span class="m">5</span><span class="w">    </span>math_things<span class="w">                 </span>alice<span class="w">   </span>
+<span class="w">    </span><span class="m">506</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>calc_things<span class="w"> </span><span class="o">(</span>*<span class="o">)</span><span class="w">             </span>alice<span class="w">   </span>
+<span class="w">    </span><span class="m">504</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span><span class="m">3</span><span class="w">    </span>keygen_window_dialog_proc_a<span class="w"> </span>damian<span class="w">  </span>
+<span class="w">    </span><span class="m">503</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:16<span class="w"> </span><span class="m">3</span><span class="w">    </span>display_keygen_window<span class="w">       </span>damian<span class="w">  </span>
+<span class="w">    </span><span class="c1"># Shown 4 results</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Delete all changes by a user</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>del<span class="w"> </span>-s<span class="w"> </span>-udamian
+<span class="w">    </span><span class="m">2</span><span class="w"> </span>entries<span class="w"> </span>deleted<span class="w"> </span>from<span class="w"> </span><span class="nb">history</span>
+
+alice@alice_PC$<span class="w"> </span>hist<span class="w"> </span>show<span class="w"> </span>-a<span class="w"> </span>func_id
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">       </span>Func<span class="w"> </span>ID
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>---------------<span class="w"> </span>-------
+<span class="w">    </span><span class="m">507</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:18<span class="w"> </span><span class="m">5</span><span class="w">    </span>math_things<span class="w">     </span><span class="m">506</span><span class="w">    </span>
+<span class="w">    </span><span class="m">506</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>calc_things<span class="w"> </span><span class="o">(</span>*<span class="o">)</span><span class="w"> </span><span class="m">506</span><span class="w">    </span>
+<span class="w">    </span><span class="c1"># Shown 2 results</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Delete the last change for a function</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>del<span class="w"> </span>-s<span class="w"> </span>--func<span class="w"> </span>math_things<span class="w"> </span>--last-change
+<span class="w">    </span><span class="m">1</span><span class="w"> </span>entries<span class="w"> </span>deleted<span class="w"> </span>from<span class="w"> </span><span class="nb">history</span>
+
+alice@alice_PC$<span class="w"> </span>hist<span class="w"> </span>show<span class="w"> </span>-a<span class="w"> </span>func_id
+<span class="w">    </span>Change<span class="w"> </span>Time<span class="w">                </span>Push<span class="w"> </span>Func<span class="w"> </span>name<span class="w">   </span>Func<span class="w"> </span>ID
+<span class="w">    </span>------<span class="w"> </span>-------------------<span class="w"> </span>----<span class="w"> </span>-----------<span class="w"> </span>-------
+<span class="w">    </span><span class="m">506</span><span class="w">    </span><span class="m">2022</span>-09-15<span class="w"> </span><span class="m">14</span>:48:17<span class="w"> </span><span class="m">4</span><span class="w">    </span>calc_things<span class="w"> </span><span class="m">506</span><span class="w">    </span>
+<span class="w">    </span><span class="c1"># Shown 1 results</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Delete all remaining changes for a function by name</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>hist<span class="w"> </span>del<span class="w"> </span>-s<span class="w"> </span>--func<span class="w"> </span>calc_things
+<span class="w">    </span><span class="m">1</span><span class="w"> </span>entries<span class="w"> </span>deleted<span class="w"> </span>from<span class="w"> </span><span class="nb">history</span>
+
+alice@alice_PC$<span class="w"> </span>hist<span class="w"> </span>show
+<span class="w">    </span><span class="c1"># Shown 0 results</span>
+</code></pre></div>
+
+<hr />
+<h3 id="various-information">Various information</h3>
+<h4 id="info"><code>info</code></h4>
+<p><strong>info</strong></p>
+<p>Shows Lumina connection information.</p>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>info<span class="w"> </span>
+Hex-Rays<span class="w"> </span>Lumina<span class="w"> </span>Server<span class="w"> </span>v8.0
+Lumina<span class="w"> </span>time:<span class="w"> </span><span class="m">2022</span>-08-29<span class="w"> </span><span class="m">10</span>:13:37,<span class="w"> </span>up<span class="w"> </span>since<span class="w"> </span><span class="m">2022</span>-08-21<span class="w"> </span><span class="m">21</span>:00:05
+MAC<span class="w"> </span>address:<span class="w"> </span>FF:32:67:FF:D3:00
+Client<span class="w"> </span>name:<span class="w"> </span>alice<span class="w"> </span>*ADMIN*
+Client<span class="w"> </span>host:<span class="w"> </span><span class="m">127</span>.0.0.1
+</code></pre></div>
+
+<hr />
+<h4 id="users"><code>users</code></h4>
+<p><strong>users</strong></p>
+<p>Shows users.</p>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>users<span class="w"> </span>
+LastActive<span class="w"> </span>Adm<span class="w"> </span>Login<span class="w">  </span>License<span class="w">         </span>User<span class="w"> </span>name<span class="w">                   </span>Email<span class="w">             </span>
+----------<span class="w"> </span>---<span class="w"> </span>------<span class="w"> </span>---------------<span class="w"> </span>---------------------------<span class="w"> </span>------------------
+<span class="m">2022</span>-08-29<span class="w"> </span>*<span class="w">   </span>bob<span class="w">    </span>XX-XXXX-XXXX-XX<span class="w"> </span>bob<span class="w">                         </span>bob@acme.com
+<span class="m">2022</span>-08-29<span class="w"> </span>*<span class="w">   </span>alice<span class="w">  </span>XX-XXXX-XXXX-XX<span class="w"> </span>alice<span class="w">                       </span>alice@acme.com
+<span class="m">2022</span>-08-27<span class="w">     </span>damian<span class="w"> </span>XX-XXXX-XXXX-XX<span class="w"> </span>damian<span class="w">                      </span>damian@acme.com
+</code></pre></div>
+
+<hr />
+<h4 id="stats"><code>stats</code></h4>
+<p><strong>stats [OPTION]</strong></p>
+<p>Shows the numbers of functions, pushes, history records, IDBs and input files stored in the Lumina server database.</p>
+<p><strong>Options:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Short form</th>
+<th>Long form</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-u</code></td>
+<td><code>--username USERNAME</code></td>
+<td>username(s) to operate on</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>stats<span class="w"> </span>
+<span class="w">    </span>Consolidated<span class="w"> </span>statistics<span class="w"> </span>from<span class="w"> </span>lumina_server:
+<span class="w">    </span>Number<span class="w"> </span>of<span class="w"> </span>functions:<span class="w"> </span><span class="m">4</span>
+<span class="w">    </span>Number<span class="w"> </span>of<span class="w"> </span>pushes:<span class="w"> </span><span class="m">5</span>
+<span class="w">    </span>Number<span class="w"> </span>of<span class="w"> </span><span class="nb">history</span><span class="w"> </span>records:<span class="w"> </span><span class="m">6</span>
+<span class="w">    </span>Number<span class="w"> </span>of<span class="w"> </span>IDBs:<span class="w"> </span><span class="m">3</span>
+<span class="w">    </span>Number<span class="w"> </span>of<span class="w"> </span>input<span class="w"> </span>files:<span class="w"> </span><span class="m">3</span>
+<span class="w">    </span>---------------------------------------------
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Retrieve the statistics for a list of users</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>stats<span class="w"> </span>-ualice,bob,russ
+<span class="w">    </span>Statistics<span class="w"> </span><span class="k">for</span><span class="w"> </span>alice:
+<span class="w">    </span>Number<span class="w"> </span>of<span class="w"> </span>functions:<span class="w"> </span><span class="m">2</span>
+<span class="w">    </span>Number<span class="w"> </span>of<span class="w"> </span>pushes:<span class="w"> </span><span class="m">3</span>
+<span class="w">    </span>Number<span class="w"> </span>of<span class="w"> </span><span class="nb">history</span><span class="w"> </span>records:<span class="w"> </span><span class="m">4</span>
+<span class="w">    </span>Number<span class="w"> </span>of<span class="w"> </span>IDBs:<span class="w"> </span><span class="m">1</span>
+<span class="w">    </span>Number<span class="w"> </span>of<span class="w"> </span>input<span class="w"> </span>files:<span class="w"> </span><span class="m">1</span>
+<span class="w">    </span>---------------------------------------------
+<span class="w">    </span>Statistics<span class="w"> </span><span class="k">for</span><span class="w"> </span>bob:
+<span class="w">    </span>Number<span class="w"> </span>of<span class="w"> </span>functions:<span class="w"> </span><span class="m">1</span>
+<span class="w">    </span>Number<span class="w"> </span>of<span class="w"> </span>pushes:<span class="w"> </span><span class="m">1</span>
+<span class="w">    </span>Number<span class="w"> </span>of<span class="w"> </span><span class="nb">history</span><span class="w"> </span>records:<span class="w"> </span><span class="m">1</span>
+<span class="w">    </span>Number<span class="w"> </span>of<span class="w"> </span>IDBs:<span class="w"> </span><span class="m">1</span>
+<span class="w">    </span>Number<span class="w"> </span>of<span class="w"> </span>input<span class="w"> </span>files:<span class="w"> </span><span class="m">1</span>
+<span class="w">    </span>---------------------------------------------
+</code></pre></div>
+
+<hr />
+<h3 id="administrative-commands">Administrative commands</h3>
+<p>These commands require that the user executing them has admin privileges.</p>
+<h4 id="managing-users">Managing users</h4>
+<p>User management will depend whether the Lumina server is configured to work with its own set of users, or <a href="../admin/lumina-server/#installation-in-a-teams-setup">delegating user management to the Teams server</a>.</p>
+<p>In the latter case, you should use <a href="../../teams/reference/hv-commands.html#managing-users">the <code>hv</code> command-line tool</a> to administer the Teams server.</p>
+<p><strong>Locally managing users</strong></p>
+<p>The following commands allow the administrator to manipulate users known to the Lumina server (provided of course the Lumina server doesn't delegate users management to the Teams server)</p>
+<p><strong><code>user add</code></strong></p>
+<p><strong>user add USERNAME EMAIL IS_ADMIN LICENSE_ID</strong></p>
+<p>Adds a user.</p>
+<p>The <code>passwd</code> command must be used after creating a user; otherwise the new user will not be able to login to the Lumina server and use it.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>USERNAME</code></td>
+<td>The username of the user.</td>
+</tr>
+<tr>
+<td><code>EMAIL</code></td>
+<td>The email address of the user.</td>
+</tr>
+<tr>
+<td><code>IS_ADMIN</code></td>
+<td>Should be 1 if the user is admin, otherwise 0.</td>
+</tr>
+<tr>
+<td><code>LICENSE_ID</code></td>
+<td>The license of the user.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>user<span class="w"> </span>add<span class="w"> </span>damiank<span class="w"> </span>damian@acme.com<span class="w"> </span><span class="m">0</span><span class="w"> </span>XX-XXXX-XXXX-XX
+</code></pre></div>
+
+<hr />
+<p><strong><code>user edit</code></strong></p>
+<p><strong>user edit USERNAME EMAIL IS_ADMIN LICENSE_ID</strong></p>
+<p>Edits a user definition.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>USERNAME</code></td>
+<td>The username of the user to modify.</td>
+</tr>
+<tr>
+<td><code>EMAIL</code></td>
+<td>The email address of the user.</td>
+</tr>
+<tr>
+<td><code>IS_ADMIN</code></td>
+<td>Should be 1 if the user is admin, otherwise 0.</td>
+</tr>
+<tr>
+<td><code>LICENSE_ID</code></td>
+<td>The license of the user.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: For the given username, set the email, admin flag and license ID</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>user<span class="w"> </span>edit<span class="w"> </span>damiank<span class="w"> </span>damiank@acme.com<span class="w"> </span><span class="m">0</span><span class="w"> </span>XX-XXXX-XXXX-XX
+</code></pre></div>
+
+<hr />
+<p><strong><code>user del</code></strong></p>
+<p><strong>user del USERNAME EMAIL LICENSE_ID</strong></p>
+<p>Deletes a user.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>USERNAME</code></td>
+<td>The name of the user to delete.</td>
+</tr>
+<tr>
+<td><code>EMAIL</code></td>
+<td>The email address of the user.</td>
+</tr>
+<tr>
+<td><code>LICENSE_ID</code></td>
+<td>The license of the user.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>user<span class="w"> </span>del<span class="w"> </span>damiank<span class="w"> </span>damiank@acme.com<span class="w"> </span>XX-XXXX-XXXX-XX
+</code></pre></div>
+
+<hr />
+<p><strong><code>passwd</code></strong></p>
+<p><strong>passwd PASS USER</strong></p>
+<p>Modifies the password for a user.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PASS</code></td>
+<td>The new password.</td>
+</tr>
+<tr>
+<td><code>USER</code></td>
+<td>The username whose password should be changed Only admins can change other users' passwords.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>passwd<span class="w"> </span>secret_password<span class="w"> </span>john
+</code></pre></div>
+
+<hr />
+<h4 id="managing-sessions">Managing sessions</h4>
+<p><strong><code>session list</code></strong></p>
+<p><strong>session list</strong></p>
+<p>Lists the current connections to the Lumina server. For each connection, the currently executed query (if any) is shown. For each connection, the currently executed query (if any) is shown.</p>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>session<span class="w"> </span>list<span class="w"> </span>
+<span class="nv">id</span><span class="o">=</span><span class="m">1642</span><span class="w"> </span><span class="nv">peer</span><span class="o">=</span><span class="s2">&quot;127.0.0.1&quot;</span>,<span class="w"> </span><span class="nv">user</span><span class="o">=</span><span class="s2">&quot;...&quot;</span>,<span class="w"> </span><span class="nv">license</span><span class="o">=</span><span class="s2">&quot;...&quot;</span>,<span class="w"> </span>e-mail<span class="o">=</span><span class="s2">&quot;...&quot;</span>,<span class="w"> </span><span class="nv">established</span><span class="o">=</span><span class="s2">&quot;2022-08-16 17:13:21&quot;</span>
+<span class="nv">current_query</span><span class="o">=</span><span class="s2">&quot;INSERT INTO pushes (fk_idb, fk_user) VALUES (?, ?)&quot;</span><span class="w"> </span><span class="o">(</span>0msec<span class="o">)</span>
+</code></pre></div>
+
+<hr />
+<p><strong><code>session kill</code></strong></p>
+<p><strong>session kill ID</strong></p>
+<p>Kills an existing connection to the Lumina server.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ID</code></td>
+<td>The connection to kill, as shown by the &lt;\<cmd\_session-list>&gt; command</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="codehilite"><pre><span></span><code>alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>session<span class="w"> </span>list
+<span class="nv">id</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">peer</span><span class="o">=</span><span class="s2">&quot;127.0.0.1&quot;</span>,<span class="w"> </span><span class="nv">user</span><span class="o">=</span><span class="s2">&quot;...&quot;</span>,<span class="w"> </span><span class="nv">license</span><span class="o">=</span><span class="s2">&quot;...&quot;</span>,<span class="w"> </span>e-mail<span class="o">=</span><span class="s2">&quot;...&quot;</span>,<span class="w"> </span><span class="nv">established</span><span class="o">=</span><span class="s2">&quot;2022-09-20 16:47:07&quot;</span><span class="w"> </span><span class="nv">current_query</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="w"> </span><span class="o">(</span>0msec<span class="o">)</span>
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>session<span class="w"> </span><span class="nb">kill</span><span class="w"> </span><span class="m">1</span>
+Connection<span class="w"> </span>killed
+alice@alice_PC$<span class="w"> </span>lc<span class="w"> </span>session<span class="w"> </span>list
+No<span class="w"> </span>connections.
+</code></pre></div>
+
+<hr />
+<h2 id="commands_1">Commands</h2>
+<h3 id="string-patterns">String patterns</h3>
+<p>Options that take strings as inputs can be enhanced through wildcards. The following wildcards are available:</p>
+<p><code>%</code>\
+represents zero, one or multiple characters.</p>
+<p><code>_</code>\
+represents one character.</p>
+<p>To use wildcards in a string, it must be prefixed with <code>like:</code> e.g. <code>-n like:%main%</code>.</p>
+<h3 id="timerange-formats">Timerange formats</h3>
+<p>For timeranges, the following syntaxes are supported:</p>
+<ul>
+<li><code>&lt;ts&gt;..&lt;ts&gt;</code> (from timestamp to (but not including) timestamp)</li>
+<li><code>&lt;ts&gt;</code> (only one timestamp)</li>
+</ul>
+<p>Where <code>&lt;ts&gt;</code> can be of the form:</p>
+<ul>
+<li><code>yyyy-mm-dd HH:MM:SS</code>: e.g., <code>2022-09-12 11:38:22</code></li>
+<li><code>yyyy-mm-dd</code>: e.g., <code>2020-03-12</code></li>
+<li><code>+|-&lt;count&gt;&lt;unit&gt;</code>: this is a "now-relative" timestamp, where <code>&lt;unit&gt;</code> must be one of <code>w</code>, <code>d</code>, <code>H</code>, <code>M</code>, <code>S</code> for weeks, days, hours, minutes or seconds respectively. E.g., <code>-4d</code>, <code>+5w</code>, <code>-8H</code>, <code>+1H</code>, …​</li>
+</ul>
+<p>when using the <code>&lt;ts&gt;</code> syntax (i.e., only 1 timestamp is provided, not an actual range), the final range will be either "from now to \<ts>", or "from \<ts> to now", depending on whether <code>&lt;ts&gt;</code> is before, or after, the present time.</p>
+<h3 id="speed-of-retrieving-changes">Speed of retrieving changes</h3>
+<p>Although it may seem like a simple operation, <code>lc hist show</code> is actually a very demanding one: by default it will have to fetch bits of information from multiple tables (e.g., in order to provide information about which change was superseded by a later one.)</p>
+<p>This can be significantly sped up through the use of <code>--last-change</code>: this option lets the server issue a much simpler query, resulting in significantly reduced processing time.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../add-ons/lumina/lumina/index.html"><span>Previous</span>Reference</a><a class="pager-next" href="../../../add-ons/plugins/index.html"><span>Next</span>Plugins</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="add-ons/lumina/lumina/lc_user_manual.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

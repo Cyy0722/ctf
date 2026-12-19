@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using the Bochs debugger plugin in Linux · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="using-the-bochs-debugger-plugin-in-linux">Using the Bochs debugger plugin in Linux</h1>
+<h2 id="introduction">Introduction</h2>
+<p>This guide illustrates how to configure the Bochs debugger plugin under Linux/MacOS. Downloading and compiling Bochs Please download the Bochs source code tarball and extract it.</p>
+<div class="codehilite"><pre><span></span><code>tar zxf bochs-2.5.1.tar.gz
+</code></pre></div>
+
+<p>Run the 'configure' script (it is possible to pass other switches) and make sure that the switches marked in bold are present:</p>
+<div class="codehilite"><pre><span></span><code>./configure --enable-sb16 --enable-ne2000 --enable-all-optimizations \ --enable-cpu-level=6 --enable-x86-64 --enable-pci \ --enable-clgd54xx --enable-usb --enable-usb-ohci \ --enable-show-ips --with-all-libs \ --enable-debugger --disable-readline
+</code></pre></div>
+
+<p>Note: under MacOS Lion 10.7.3 use the following switches:</p>
+<div class="codehilite"><pre><span></span><code>./configure --enable-cpu-level=6 --with-nogui --enable-debugger --enable-disasm --enable-x86-debugger --enable-x86-64 --disable-readline --enable-all-optimizations --enable-sb16 --enable-ne2000 --enable-pci --enable-acpi --enable-clgd54xx --enable-usb --enable-usb-ohci --enable-show-ips
+</code></pre></div>
+
+<p>For a complete installation guide please check: http://bochs.sourceforge.net/doc/docbook/user/compiling.html. Now run "make" and "make install". Then type "whereis bochs" to get something like:</p>
+<div class="codehilite"><pre><span></span><code>lallous@ubuntu:~/dev/bochs-2.5.1$ whereis bochsbochs: /usr/local/bin/bochs /usr/local/lib/bochs
+</code></pre></div>
+
+<h2 id="configuring-ida-and-the-bochs-debugger-plugin">Configuring IDA and the Bochs debugger plugin</h2>
+<h3 id="opening-a-database-and-selecting-the-bochs-debugger">Opening a database and selecting the Bochs debugger</h3>
+<p>After installing Bochs, run IDA Pro and open a Windows PE file and select 'Debugger -&gt; switch debugger' and select "Local Bochs Debugger":</p>
+<p><img alt="" src="../../../../gitbook/assets/bochs-linux-1.png" /></p>
+<p>If a PE file was loaded, then the Bochs debugger plugin will operate in "PE mode":</p>
+<p><img alt="" src="../../../../gitbook/assets/bochs-linux-2.png" /></p>
+<p>In case the other two modes (IDB or Disk Image mode) are used then there is no need to specify any additional configurations options, otherwise please continue reading this guide. Before launching the debugger with F9, the Bochs debugger plugin needs to know where to find the MS Windows DLLs and which environment variables to use. Attempting to run the debugger without configuring it may result in errors like this:</p>
+<p><img alt="" src="../../../../gitbook/assets/bochs-linux-3.png" /> <img alt="" src="../../../../gitbook/assets/bochs-linux-4.png" /></p>
+<p>Here is a basic list of DLLs that are needed by most programs:</p>
+<ul>
+<li>advapi32.dll</li>
+<li>comctl32.dll</li>
+<li>comdlg32.dll</li>
+<li>gdi32.dll</li>
+<li>kernel32.dll</li>
+<li>msvcrt.dll</li>
+<li>mswsock.dll</li>
+<li>ntdll.dll</li>
+<li>ntoskrnl.exe</li>
+<li>shell32.dll</li>
+<li>shlwapi.dll</li>
+<li>urlmon.dll</li>
+<li>user32.dll</li>
+<li>wininet.dll</li>
+<li>ws2_32.dll</li>
+<li>wsock32.dll</li>
+</ul>
+<p>Let us create a directory in $HOME/bochs_windir/ and place those DLLs there. Specifying the Windows DLL path and environment variables using the startup file The startup file is a script file found in idadir\plugins\bochs directory. If IDC was the currently active language then startup.idc is used, otherwise startup.ext (where ext is the extension used by the currently selected extlang). In this tutorial we will be working with IDC, so we will edit the startup.idc file. (Please note that changes to this file will affect all databases. For local changes (database specific configuration) take a copy of the startup script file and place it in the same directory as the database then modify it). It is possible to specify a path map for a complete directory, for example:</p>
+<div class="codehilite"><pre><span></span><code>/// path /home/lallous/bochs_windir/=c:\windows\system32
+</code></pre></div>
+
+<p>This line means that /home/lallous/bochs_windir/* will be visible to the debugged program as c:\windows\system32* (for example /home/lallous/bochs_windir/ntdll.dll will be visible as c:\windows\system32\ntdll.dll)</p>
+<p>If all DLLs referenced by the program are in the bochs_windir directory, then running the process again should work:</p>
+<p><img alt="" src="../../../../gitbook/assets/bochs-linux-5.png" /></p>
+<p>(Bochs has already started and IDA switched to debugging mode.) There are two things that should be configured. Press “.” to switch to the output window (or use the Debugger / Modules list window to inspect the modules list):</p>
+<p><img alt="" src="../../../../gitbook/assets/bochs-linux-6.png" /></p>
+<div class="codehilite"><pre><span></span><code>1.  The path to bochsys.dll is still not properly mapped. In our case, we need to add the following line to the startup file: 
+```
+/// map /Users/elias/idasrc/current/bin/idaq.app/Contents/MacOS/plugins/bochs/bochsys.dll=c:\windows\system32\bochsys.dll
+```
+(As opposed to the path keyword that maps complete directories, the map keyword to map individual files).
+
+To hide the presence of bochsys.dll, simply map it to another name: 
+```
+/// map /Users/elias/idasrc/current/bin/idaq.app/Contents/MacOS/plugins/bochs/bochsys.dll=c:\windows\system32\kvm.dll
+```
+6.  The executable&#39;s path: we also need to add a map for the executable itself or a path entry for the whole folder: 
+```
+/// path /Users/elias/idasrc/current/bin/=c:\malware
+```
+</code></pre></div>
+
+<p>Now, after we run the program again we should get a more correct module list:</p>
+<p><img alt="" src="../../../../gitbook/assets/bochs-linux-7.png" /></p>
+<p>It is equally important to specify some environment variables. We will use the env keyword to define all the environment variables:</p>
+<div class="codehilite"><pre><span></span><code>/// env PATH=c:\windows;c:\tools/// env USERPROFILE=C:\Users\Guest
+</code></pre></div>
+
+<p>Specifying the Windows DLL path and environment variables using environment variables An alternative way of configuring the DLLs path and environment variables is to use the IDABXPATHMAP and the IDABXENVMAP environment variables. To specify the path map, export the following environment variable:</p>
+<div class="codehilite"><pre><span></span><code>$ export IDABXPATHMAP=/home/lallous/bochs_windir/=c:/windows/system32;\         /home/lallous/dev/idaadv/plugins/bochs/=c:/windows/system32;\         /home/lallous/temp=c:/malware
+</code></pre></div>
+
+<p>(Please note that the forward slash (/) will be replaced with a backslash automatically by the plugin) Similarly, specify the environment variables with the IDABXENVMAP environment variable:</p>
+<div class="codehilite"><pre><span></span><code>$ export IDABXENVMAP=&quot;USERPROFILE=c:/Users/Guest++PATH=c:/windows;c:\tools&quot;
+</code></pre></div>
+
+<p>(Please note that we used the ++ to separate between multiple variables)</p>
+<p>In case you require to do specific changes (per database) to the startup file then please take a copy of it and place it in the same directory as the database. Refer to the IDA Pro help file for more information.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../core/debugger/tutorials/windbg_debugger_primer/windbg_tut.html"><span>Previous</span>Debugging Windows Applications with IDA WinDbg Plugin</a><a class="pager-next" href="../../../../core/debugger/tutorials/debugger_windbg_kernel/debugger_windbg_kernel.html"><span>Next</span>Debugging Windows Kernel with VMWare and IDA WinDbg Plugin</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="core/debugger/tutorials/bochs_linux_primer/bochs_linux_primer.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

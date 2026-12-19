@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>80×86 Architecture: Netware NLM · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="8086-architecture-netware-nlm">80×86 Architecture: Netware NLM</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.bss:000000CA
+.bss:000000CA loc_CA:                                 ; CODE XREF: nlm_start+33↑j
+.bss:000000CA                                         ; nlm_start+A1↑j ...
+.bss:000000CA                 mov     dword_E150, edi
+.bss:000000D0                 push    54524C41h
+.bss:000000D5                 push    offset aAllocMemory ; &quot;Alloc Memory&quot;
+.bss:000000DA                 push    edi
+.bss:000000DB                 call    AllocateResourceTag
+.bss:000000E0                 mov     dword_E018, eax
+.bss:000000E5                 push    544D4E43h
+.bss:000000EA                 push    offset aNonMovableMemo ; &quot;Non Movable Memory&quot;
+.bss:000000EF                 push    edi
+.bss:000000F0                 call    AllocateResourceTag
+.bss:000000F5                 mov     dword_E020, eax
+.bss:000000FA                 push    53435250h
+.bss:000000FF                 push    offset aProcesses ; &quot;Processes&quot;
+.bss:00000104                 push    edi
+.bss:00000105                 call    AllocateResourceTag
+.bss:0000010A                 mov     dword_E15C, eax
+.bss:0000010F                 push    4C4B5344h
+.bss:00000114                 push    offset aDiskLocks ; &quot;Disk Locks&quot;
+.bss:00000119                 push    edi
+.bss:0000011A                 call    AllocateResourceTag
+.bss:0000011F                 mov     dword_E01C, eax
+.bss:00000124                 push    4E524353h
+.bss:00000129                 push    offset aScreens ; &quot;Screens&quot;
+.bss:0000012E                 push    edi
+.bss:0000012F                 call    AllocateResourceTag
+.bss:00000134                 add     esp, 3Ch
+.bss:00000137                 mov     dword_E158, eax
+.bss:0000013C                 push    504D4553h
+.bss:00000141                 push    offset aSemaphores ; &quot;Semaphores&quot;
+.bss:00000146                 push    edi
+.bss:00000147                 call    AllocateResourceTag
+.bss:0000014C                 mov     dword_E160, eax
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/80-86-architecture-os-2-linear-executable-format.html"><span>Previous</span>80×86 Architecture: OS/2 Linear Executable Format</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/80-86-architecture-qnx-executable.html"><span>Next</span>80×86 Architecture: QNX Executable</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/80-86-architecture-netware-nlm.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

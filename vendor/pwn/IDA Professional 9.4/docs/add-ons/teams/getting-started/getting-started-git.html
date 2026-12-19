@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="git">Git</h1>
+<p>Since IDA 9.4, Teams includes Git integration, bringing familiar version control workflows to collaborative reverse engineering. <strong>Git-based repositories are recommended for new Teams projects.</strong></p>
+<div class="hint hint-success"><p>Using Vault already? See the <a href="../how-tos/migrating-from-vault-to-git.html">Vault to Git Migration</a> tutorial to get started.</p></div>
+<p>The Git backend removes the need for a dedicated Teams server (previously known as the <em>Hex-Rays Vault</em> server). If your team already has a Git provider account, such as GitHub, GitLab, or any self-hosted instance, that's all you need: no dedicated Teams server installation, no admin provisioning, and no additional credential management. Every user authenticates with their own Git account, points IDA at a repository, and starts collaborating immediately.</p>
+<p><img alt="Teams menu with Git backend" src="../../../gitbook/assets/IDA_Teams_Git_menu.png" /></p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>IDA Pro 9.4 installed and an active IDA license with Teams add-on</li>
+</ul>
+<h2 id="setup">Setup</h2>
+<p>Before using the Git backend commands under the <strong>Teams</strong> menu, complete the following steps:</p>
+<ol>
+<li><strong>Install Git.</strong> IDA ships with <code>git-ida</code>, a small helper for storing and reconstructing IDA databases in Git. It is picked up automatically from <code>tools/teams</code>. You only need a system-wide Git installation. If Git is missing, IDA will tell you when you trigger a Git action.</li>
+<li><strong>Set up a repository</strong> for the IDB you want to work with:
+   * <strong>Teams → Create Repository</strong> — turns the directory containing the current IDB into a new Git repository. Optionally, link it to an empty remote URL at this step.
+   * <strong>Teams → Clone Repository</strong> — downloads an existing shared repository to a folder of your choice.</li>
+<li><strong>Set your Git identity</strong> (user name + email). On your first commit, IDA opens the <em>Repository Settings</em> dialog so you can set them. If you already have a global <code>user.name</code> / <code>user.email</code> configured, IDA picks them up automatically.</li>
+</ol>
+<div class="hint hint-info"><p>For HTTPS remotes, IDA will prompt you for credentials the first time they are needed and store them securely in the OS keychain.</p></div>
+<h2 id="whats-next">What's Next?</h2>
+<p>You're ready to collaborate on your IDB. See <a href="../how-tos/working-with-git.html">Working with Git</a> for day-to-day operations: committing, pushing, pulling, viewing history, and resolving conflicts.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../add-ons/teams/getting-started/index.html"><span>Previous</span>Getting Started</a><a class="pager-next" href="../../../add-ons/teams/getting-started/getting-started-vault/index.html"><span>Next</span>Vault</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="add-ons/teams/getting-started/getting-started-git.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

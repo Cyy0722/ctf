@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generate FLIRT signatures from libraries · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="generate-flirt-signatures-from-libraries">Generate FLIRT signatures from libraries</h1>
+<div class="codehilite"><pre><span></span><code> Action    name: makesig:create_signature
+</code></pre></div>
+
+<p>This command generates a FLIRT signature file. A function is eligible when the name doesn't start with "sub_".</p>
+<div class="codehilite"><pre><span></span><code> File: Pathname for the signature file
+ Library name: identifier, shown in the description of Signature
+
+ Collect functions
+  - All: Generate signature for all functions in the idb that are eligible
+  - Selected: Generate a signature only for the selection in Functions
+
+ Collisions
+  - Ignore: don&#39;t add collision FLIRT signature
+            will delete the Exclusion file if it exists
+  - Deal with manually: if there is collisions, a window will open to manage
+                        the collisions
+</code></pre></div>
+
+<p>Two or three files are generated:</p>
+<div class="codehilite"><pre><span></span><code> - Signature file: The output file
+ - Pattern file:   Filename is Signature filename with extension replaced
+                   with &quot;pat&quot;
+ - Exclusion File: Filename with extension replaced by &quot;exc&quot;
+                   Only present if you want to deal with collision and there
+                   is any.
+</code></pre></div>
+
+<p>The last two files can be deleted once the signature file is generated.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/flirt/how-tos/makesig.html"><span>Previous</span>Generate FILRT signatures from analyzed binaries (Makesig)</a><a class="pager-next" href="../../../core/flirt/how-tos/apply-signatures-using-ida-feeds.html"><span>Next</span>Apply signatures using IDA Feeds</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/flirt/how-tos/generate-flirt-signatures-from-libraries.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

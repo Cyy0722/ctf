@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hexagon support · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="hexagon-support">Hexagon support</h1>
+<p>IDA disassembles and analyzes Qualcomm Hexagon (QDSP6) code: the VLIW DSP found in Snapdragon modem, audio, sensor, compute, and NPU subsystems. The processor module covers the scalar ISA from V4 through V79, the HVX vector extension (V60 and later), and the HMX matrix extension. "Hexagon" is a property of the code, not of a file format: it is decoded by the processor module once a loader has placed the bytes in the database. The <a href="#loading-hexagon-code">loading section</a> covers how that happens.</p>
+<div class="hint hint-info"><p>Hexagon support is new and still settling. IDA 9.4 ships the disassembler and the analysis layer: cross-references, stack frames, calling-convention support, and switch recovery. The Hexagon decompiler is not part of IDA 9.4.</p></div>
+<p>Hexagon is unlike most architectures IDA targets, so this page starts with the one idea that the rest depends on: the instruction packet. The later sections cover registers, memory addressing, and the display options that control how all of this appears in the listing.</p>
+<h2 id="the-packet-model">The packet model</h2>
+<p>Hexagon does not execute one instruction at a time. It executes a <em>packet</em>: a group of one to four 32-bit instructions that issue together. Every instruction in a packet reads its source registers at the same instant, the instructions execute in parallel, and their results are written at the end of the packet. Branch decisions are also taken at packet end. One instruction's result is not visible to another instruction in the same packet, with one exception covered below (<code>.new</code> values).</p>
+<p>This changes what a single line of disassembly means. On a sequential machine, the instruction above you has already run. In a Hexagon packet, the instruction above you runs at the same time as the one you are reading. IDA shows packets explicitly so that this is never ambiguous.</p>
+<p>The packet boundary is encoded in two bits of every instruction word, bits 15:14, called the parse bits:</p>
+<table>
+<thead>
+<tr>
+<th>Parse bits</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01</code></td>
+<td>Not the last instruction; the packet continues</td>
+</tr>
+<tr>
+<td><code>11</code></td>
+<td>Last instruction of the packet</td>
+</tr>
+<tr>
+<td><code>10</code></td>
+<td>A hardware-loop-end marker. It does not end the packet: it sits on the first instruction (inner loop, <code>:endloop0</code>) and/or the second (outer loop, <code>:endloop1</code>), and the packet still ends on a later <code>11</code> or <code>00</code>.</td>
+</tr>
+<tr>
+<td><code>00</code></td>
+<td>A constant extender (when the instruction class is 0) or a duplex (otherwise); a duplex ends the packet</td>
+</tr>
+</tbody>
+</table>
+<p>IDA reads these bits during analysis, marks the first and last instruction of each packet, resolves <code>.new</code> references, and records the loop-end markers. A packet is at most 16 bytes, so the boundary is always found within four words.</p>
+<h3 id="how-packets-appear-in-the-listing">How packets appear in the listing</h3>
+<p>A packet is wrapped in braces. With the default options, each brace sits on its own line and the instructions are indented beneath it:</p>
+<div class="codehilite"><pre><span></span><code>{
+    r5 = add(r5, #1)
+    r6 = memw(r5 + #0xc)
+}
+</code></pre></div>
+
+<p>Single-instruction packets are braced the same way, which keeps the packet structure uniform down the whole listing:</p>
+<div class="codehilite"><pre><span></span><code>{
+    jumpr r31
+}
+</code></pre></div>
+
+<p>Brace placement is configurable. You can put the opening brace inline with the first instruction, drop the braces around single-instruction packets, or prefix continuation lines with a pipe instead of spaces. See <a href="#display-and-annotation-options">display and annotation options</a>.</p>
+<h3 id="parallel-execution-and-new-values">Parallel execution and .new values</h3>
+<p>Because a packet's writes land together at the end, an instruction normally reads the <em>old</em> value of any register that another instruction in the same packet is writing. The <code>.new</code> qualifier is the exception: it lets an instruction read a value produced earlier in the same packet, before that value reaches the register file.</p>
+<div class="codehilite"><pre><span></span><code>{
+    p0 = cmp.eq(r6, r6)
+    if (p0.new) r5:4 = combine(r6, r7)
+}
+</code></pre></div>
+
+<p>Here the compare produces <code>p0</code> and the conditional move consumes <code>p0.new</code> from the same packet. The same applies to register producers feeding a new-value store, such as <code>memw(r0) = r2.new</code>. IDA resolves the producer during analysis and, by default, marks it. The related qualifiers <code>.cur</code> and <code>.tmp</code> (used by HVX loads) are rendered the same way, as register postfixes.</p>
+<h3 id="duplex-instructions">Duplex instructions</h3>
+<p>For code density, two sub-instructions can be packed into a single 32-bit word, called a duplex. A duplex is always the last word of its packet. The two halves are drawn from a restricted set of operations (small loads, small stores, and common ALU operations) and use a compressed register encoding that reaches a subset of the general registers.</p>
+<p>By default IDA shows the two sub-instructions on separate lines, so a duplex reads like any other two-instruction packet:</p>
+<div class="codehilite"><pre><span></span><code>{
+    r21 = add(r21, #1)
+    jumpr r31
+}
+</code></pre></div>
+
+<p>If you prefer the assembler's single-line form, turn off the duplex line break and the two halves are joined with a semicolon: <code>r21 = add(r21, #1); jumpr r31</code>.</p>
+<h3 id="constant-extenders">Constant extenders</h3>
+<p>Hexagon immediates are narrow. To carry a full 32-bit constant, an instruction is preceded by a constant extender word (<code>immext</code>) that supplies the high bits. The extender is not a real operation; it only widens the immediate of the instruction that follows it.</p>
+<p>IDA folds the extender into the instruction it extends and shows the resulting 32-bit constant with a doubled hash:</p>
+<div class="codehilite"><pre><span></span><code>{
+    r6 = ##0x11223344
+}
+</code></pre></div>
+
+<p>The single <code>#</code> marks an ordinary immediate; the doubled <code>##</code> marks one that was extended. The extender word does not get its own line.</p>
+<h3 id="hardware-loops">Hardware loops</h3>
+<p>Hexagon has zero-overhead hardware loops, set up with <code>loop0</code>/<code>loop1</code> and bounded by a packet whose parse bits mark a loop end instead of a branch. There are two loop levels, controlled by the <code>sa0</code>/<code>lc0</code> and <code>sa1</code>/<code>lc1</code> control registers. IDA marks the loop-end packet with a suffix on the closing brace:</p>
+<div class="codehilite"><pre><span></span><code>{
+    r0 = add(r0, #0x2b)
+    r6 = memub(r21 + #0xe)
+} :endloop1
+</code></pre></div>
+
+<p>The marker is <code>:endloop0</code> for the inner loop, <code>:endloop1</code> for the outer loop, and <code>:endloop01</code> when both end on the same packet.</p>
+<h3 id="parallel-branches">Parallel branches</h3>
+<p>A packet can contain more than one branch. All of the branch predicates are evaluated at packet start, in parallel. If several would be taken, the branch in the lower slot wins and the others are discarded by the hardware; a single target is selected.</p>
+<p>Treating such a packet as a sequence of separate conditional branches misrepresents it. A sequential reading implies that the second branch is reached only when the first one falls through, and it attaches a path predicate to each branch that does not match the hardware. The module instead models the packet as one multiway split. It orders the branches by slot priority and derives a path predicate for each edge that accounts for the higher-priority branches: the edge taken at slot 1 carries <code>!pred(slot0) &amp;&amp; pred(slot1)</code>, and the fall-through edge is the conjunction of every branch's negation. Code references are attached at the packet's start address, not at the individual branch instructions, so the control-flow graph shows one packet-level set of successors.</p>
+<p>By default IDA flags these packets visually. The braces are doubled, each instruction can carry its execution slot, and the resolved path predicates are shown as a comment on the closing brace:</p>
+<div class="codehilite"><pre><span></span><code>{{
+    [S0] if (p0) jump:t branch_a
+    [S1] if (!p1) jump:t branch_b
+    [S2] r20 = add(r20, #1)
+}} /* p0-&gt;branch_a, !p0 &amp;&amp; !p1-&gt;branch_b */
+</code></pre></div>
+
+<p>The double braces and slot labels are controlled by separate options. The packet-aware control-flow graph (the part that changes how successors and cross-references are computed, not how the packet is drawn) is a distinct option that is off by default; enable <em>use packet-aware parallel branch analysis</em> to turn it on.</p>
+<p>The slot shown in the listing is derived from each instruction's position in the packet, not from a full slot-assignment scheduler, so treat it as an approximation of the architectural slot.</p>
+<h2 id="registers">Registers</h2>
+<p>Hexagon register names are written in lowercase in the listing. The module models the full register file:</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Registers</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>General purpose</td>
+<td><code>r0</code>–<code>r31</code></td>
+<td><code>sp</code> is <code>r29</code>, <code>fp</code> is <code>r30</code>, <code>lr</code> is <code>r31</code>. 64-bit values use even/odd pairs written <code>r1:0</code> through <code>r31:30</code>.</td>
+</tr>
+<tr>
+<td>Scalar predicate</td>
+<td><code>p0</code>–<code>p3</code></td>
+<td>Conditional execution and compare results. The four predicates are also accessible as the predicate-pair control register, shown as <code>p3:0</code>.</td>
+</tr>
+<tr>
+<td>Control</td>
+<td><code>c0</code>–<code>c31</code></td>
+<td>Hardware-loop registers <code>sa0</code>/<code>lc0</code>/<code>sa1</code>/<code>lc1</code>, addressing modifiers <code>m0</code>/<code>m1</code>, the global pointer <code>gp</code>, the program counter <code>pc</code>, and the user status register <code>usr</code>.</td>
+</tr>
+<tr>
+<td>HVX vector</td>
+<td><code>v0</code>–<code>v31</code></td>
+<td>128-byte vectors. Pairs are written <code>v1:0</code>, quads <code>v3:0</code>. Element types are postfixes: <code>.b</code>, <code>.h</code>, <code>.w</code>, the unsigned forms, and the float forms <code>.sf</code>/<code>.hf</code>/<code>.bf</code>.</td>
+</tr>
+<tr>
+<td>HVX predicate</td>
+<td><code>q0</code>–<code>q3</code></td>
+<td>Vector masks produced by vector compares.</td>
+</tr>
+<tr>
+<td>System and guest</td>
+<td><code>s0</code>–<code>s127</code>, <code>g0</code>–<code>g31</code></td>
+<td>Privileged (monitor) and virtualization state.</td>
+</tr>
+</tbody>
+</table>
+<p>A leading <code>!</code> negates a predicate (<code>if (!p0) ...</code>); a trailing <code>++</code> marks a post-incremented address register.</p>
+<h2 id="memory-addressing-modes">Memory addressing modes</h2>
+<p>Hexagon has a wide set of addressing modes. The access size is part of the mnemonic: <code>memb</code>/<code>memub</code> for signed and unsigned bytes, <code>memh</code>/<code>memuh</code> for half-words, <code>memw</code> for words, <code>memd</code> for double-words, and <code>vmem</code>/<code>vmemu</code> for aligned and unaligned HVX vectors. The addressing form is shown inside the parentheses:</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Absolute</td>
+<td><code>memw(##0x1000)</code></td>
+</tr>
+<tr>
+<td>Absolute with register set</td>
+<td><code>memw(r1 = ##0x1000)</code></td>
+</tr>
+<tr>
+<td>Base + offset</td>
+<td><code>memw(r1 + #8)</code></td>
+</tr>
+<tr>
+<td>Base + scaled index</td>
+<td><code>memw(r1 + r2&lt;&lt;#2)</code></td>
+</tr>
+<tr>
+<td>GP-relative</td>
+<td><code>memw(gp + #0x100)</code></td>
+</tr>
+<tr>
+<td>Post-increment by immediate</td>
+<td><code>memw(r1++ #4)</code></td>
+</tr>
+<tr>
+<td>Post-increment by modifier</td>
+<td><code>memw(r1++ m0)</code></td>
+</tr>
+<tr>
+<td>Circular</td>
+<td><code>memw(r1++ #4:circ(m0))</code>, <code>memw(r1++ I:circ(m0))</code></td>
+</tr>
+<tr>
+<td>Bit-reversed</td>
+<td><code>memw(r1++ m0:brev)</code></td>
+</tr>
+<tr>
+<td>Locked (atomic)</td>
+<td><code>memw_locked(r1)</code>, <code>memd_locked(r1, p0)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Circular and bit-reversed modes use the <code>m0</code>/<code>m1</code> modifier registers, which is why those addressing forms reference a control register. Acquire/release and non-temporal accesses carry an infix or suffix on the mnemonic, such as <code>memw_aq</code> or <code>:nt</code>.</p>
+<h2 id="display-and-annotation-options">Display and annotation options</h2>
+<p>The Hexagon module exposes two groups of options in its processor options dialog (<strong>Options → General… → Analysis → Processor specific analysis options</strong>). The display options control packet layout; the annotation options control the extra information the module derives and shows. The tables below give each option, its default, and what it does.</p>
+<p>Display options:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open brace on its own line</td>
+<td>on</td>
+<td>Places the opening packet brace <code>{</code> on its own line instead of inline with the first instruction.</td>
+</tr>
+<tr>
+<td>Close brace on its own line</td>
+<td>on</td>
+<td>Places the closing brace <code>}</code> on its own line.</td>
+</tr>
+<tr>
+<td>Braces for single-instruction packets</td>
+<td>on</td>
+<td>Shows braces even when a packet holds one instruction.</td>
+</tr>
+<tr>
+<td>Duplex sub-instructions on separate lines</td>
+<td>on</td>
+<td>Splits a duplex onto two lines; when off, the halves are joined with <code>;</code>.</td>
+</tr>
+<tr>
+<td>Pipe prefix for continuation lines</td>
+<td>off</td>
+<td>Prefixes continuation lines with <code>|</code> instead of spaces.</td>
+</tr>
+</tbody>
+</table>
+<p>Annotation options:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mark <code>.new</code> producers</td>
+<td>on</td>
+<td>Marks the instruction that produces a <code>.new</code> value consumed in the same packet.</td>
+</tr>
+<tr>
+<td>Mark extender usage</td>
+<td>on</td>
+<td>Shows that an immediate was widened by a constant extender.</td>
+</tr>
+<tr>
+<td>Show hardware loop markers</td>
+<td>on</td>
+<td>Shows <code>loop</code>/<code>endloop</code> structure.</td>
+</tr>
+<tr>
+<td>Stack argument comments</td>
+<td>on</td>
+<td>Simplifies redundant stack-variable displacements and annotates stack arguments.</td>
+</tr>
+<tr>
+<td>Show slot assignment labels</td>
+<td>on</td>
+<td>Shows <code>[S0]</code>–<code>[S3]</code> slot labels on instructions in parallel-branch packets.</td>
+</tr>
+<tr>
+<td>Use double braces for parallel-branch packets</td>
+<td>on</td>
+<td>Draws <code>{{ }}</code> around packets that contain parallel branches.</td>
+</tr>
+<tr>
+<td>Show resolved path predicates</td>
+<td>on</td>
+<td>Shows the per-edge path predicates for parallel-branch packets.</td>
+</tr>
+<tr>
+<td>Show <code>:mem_noshuf</code> inference</td>
+<td>off</td>
+<td>Shows the inferred no-shuffle suffix on vector accesses.</td>
+</tr>
+<tr>
+<td>Show predicate <code>.new</code> timing</td>
+<td>off</td>
+<td>Annotates predicates generated and consumed within one packet.</td>
+</tr>
+<tr>
+<td>Show memory ordering</td>
+<td>off</td>
+<td>Comments acquire, release, locked, and non-temporal semantics.</td>
+</tr>
+<tr>
+<td>Resolve PC-relative targets</td>
+<td>off</td>
+<td>Shows the absolute address of a PC-relative operand.</td>
+</tr>
+<tr>
+<td>Validate packet structure</td>
+<td>off</td>
+<td>Checks packet legality and flags problems.</td>
+</tr>
+<tr>
+<td>Explain branch hints</td>
+<td>off</td>
+<td>Comments the meaning of the <code>:t</code> and <code>:nt</code> branch hints.</td>
+</tr>
+<tr>
+<td>Use packet-aware parallel branch analysis</td>
+<td>off</td>
+<td>Builds packet-level multiway control flow for parallel-branch packets.</td>
+</tr>
+<tr>
+<td>Log decompiler callback decisions</td>
+<td>off</td>
+<td>Writes diagnostic callback decisions to the Output window.</td>
+</tr>
+</tbody>
+</table>
+<p>The display defaults follow the layout used by the LLVM Hexagon assembler: braces on their own lines, braces around every packet, and duplex halves split across lines.</p>
+<h2 id="loading-hexagon-code">Loading Hexagon code</h2>
+<p>A Hexagon ELF identifies itself with the machine type <code>EM_QDSP6</code> (164). IDA reads this from the ELF header and selects the QDSP6 processor and the Hexagon relocation handler with no manual choice. The ISA version is taken from the ELF flags and shown at load time, so you can see whether a binary targets, say, V66 or V73.</p>
+<p>Hexagon code also arrives embedded in Qualcomm MBN firmware. MBN is a container format, not a Hexagon one: the same loader extracts ARM and AArch64 images as readily as Hexagon ones, and a single container can hold several. For the container format and the loading procedure, see <a href="../how-tos/loading-qualcomm-mbn.html">Loading Qualcomm MBN containers</a>.</p>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="../how-tos/loading-qualcomm-mbn.html">Loading Qualcomm MBN containers</a></li>
+<li><a href="../specification/supported-processors.html">Supported processors</a></li>
+<li><a href="segment-address-space.html">Segment address space</a></li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/concepts/windmp-file-loader.html"><span>Previous</span>Windmp file loader</a><a class="pager-next" href="../../../core/disassembler/concepts/dsc/dsc-workflow.html"><span>Next</span>Dyld Shared Cache</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/concepts/hexagon.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

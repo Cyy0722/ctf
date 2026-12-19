@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bochs debugger · IDA Help</title>
+<link rel="stylesheet" href="../../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="bochs-debugger">Bochs debugger</h1>
+<p>The Bochs debugger plugin uses the Bochs internal command line debugger. For more about the internal debugger: <a href="http://bochs.sourceforge.net/doc/docbook/user/internal-debugger.html">http://bochs.sourceforge.net/doc/docbook/user/internal-debugger.html</a></p>
+<p>To use the Bochs debugger plugin, the following steps must be carried out:</p>
+<ul>
+<li>
+<p>Download and install Bochs v2.6.x from: <a href="http://bochs.sourceforge.net/getcurrent.html">http://bochs.sourceforge.net/getcurrent.html</a> For Mac OS or Linux, please refer to the following guide: <a href="../../../tutorials/bochs_linux_primer/bochs_linux_primer.html">bochs_linux_primer</a></p>
+<p>```
+- Open or create an IDB file in IDA and select the Bochs debugger</p>
+<ul>
+<li>Configure the debugger specific options in
+      Debugger Options, Set specific options.
+  One of three possible modes of operation can be selected: image, idb, or pe.
+```</li>
+</ul>
+</li>
+</ul>
+<p>Because the debugger plugin uses the Bochs command line debugger, it has the following limitations:</p>
+<div class="codehilite"><pre><span></span><code>  - Breakpoints: the Bochs debugger has the limit of 10 physical, 10
+    virtual, and 10 linear breakpoints. Since IDA uses some breakpoints
+    for its own purposes, only 20 breakpoints can be set by the user
+
+  - Watchpoints: the Bochs debugger has the limit of 16 read and 16 write
+    watchpoints
+
+  - FPU registers, MMX, XMM, control, task and segment registers cannot be modified
+</code></pre></div>
+
+<p>There are ways to overcome some of the limitations mentioned above by downloading Bochs source code and modifying it. For example, the number of allowed breakpoints can be increased.</p>
+<p>The Bochs debugger configuration dialog box has the following entries:</p>
+<div class="codehilite"><pre><span></span><code>  BOCHSRC
+    This is the path to the Bochs configuration file template. It contains
+    special variables prefixed with &quot;$&quot;. These variables should not be
+    modified or changed by the user, as they are automatically filled by the
+    plugin. Other entries can be modified as needed.
+</code></pre></div>
+
+<p>Operation mode The user can choose between <a href="bochs-disk-image-operation-mode.html">Disk Image</a>, <a href="bochs-idb-operation-mode.html">IDB</a> and <a href="bochs-pe-operation-mode.html">PE</a> operation modes.</p>
+<div class="codehilite"><pre><span></span><code>  Delete image files upon session end
+    If enabled, IDA will automatically delete the Bochs disk images used for
+    the debugging session (this option only applies to IDB and PE operation modes).
+    If the plugin (in IDB operation mode) finds a previously created image, it verifies that it
+    corresponds to the database and uses it as is. Unchecking this option
+    for the IDB operation mode will speed up launching the debugger.
+
+  64-bit emulation
+    This options enables 64bit emulation. It is only present in the 64-bit version of IDA.
+    By default, the Bochs plugin will try to detect whether to choose 32 or 64-bit emulation.
+</code></pre></div>
+
+<p>Default configuration parameters are taken from ida\cfg\dbg_bochs.cfg.</p>
+<p>The Bochs debugger module adds a new menu item: Debugger, Bochs Command. It can be used to send arbitrary commands to Bochs. The command output is displayed in the message window (there is also an IDC counterpart of this function, please refer to "startup.idc" file). This command is very useful but may interfere with IDA, especially if the user modifies breakpoints or resume execution outside IDA.</p>
+<p>See also:</p>
+<ul>
+<li><a href="bochs-disk-image-operation-mode.html">Disk Image operation mode</a></li>
+<li><a href="bochs-idb-operation-mode.html">Bochs IDB operation mode</a></li>
+<li><a href="bochs-pe-operation-mode.html">Bochs PE operation mode</a></li>
+<li><a href="bochs-debugger-faq.html">Bochs plugin operation mode FAQ</a></li>
+</ul>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../../core/debugger/concepts/remote-debugging/replayer-debugger.html"><span>Previous</span>Replayer debugger</a><a class="pager-next" href="../../../../../core/debugger/concepts/remote-debugging/bochs-debugger/bochs-disk-image-operation-mode.html"><span>Next</span>Bochs Disk Image operation mode</a></nav>
+</main>
+<script>var DOCROOT="../../../../../";var PAGE="core/debugger/concepts/remote-debugging/bochs-debugger/index.html";</script>
+<script src="../../../../../_assets/nav.js"></script>
+</body>
+</html>

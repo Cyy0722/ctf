@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust plugin · IDA Help</title>
+<link rel="stylesheet" href="../../../../_assets/style.css">
+<link rel="stylesheet" href="../../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="rust-plugin">Rust plugin</h1>
+<p>The binaries produced by the Rust compiler have some peculiarities which make them difficult to analyze, such as:</p>
+<div class="codehilite"><pre><span></span><code>  - non-standard calling conventions
+  - non-terminated string literals
+  - unusual name mangling scheme
+</code></pre></div>
+
+<p>By default, Rust plugin is enabled if one of the following condition is true</p>
+<div class="codehilite"><pre><span></span><code>  - one address is named &#39;rust_begin_unwind&#39;
+  - the string &#39;rustc-&#39; can be found somewhere in the program
+    If the segment &#39;.rodata&#39; exists, the search is limited to this segment
+</code></pre></div>
+
+<h2 id="string-literal-analysis">String literal analysis</h2>
+<p>Rust plugin walks to all addresses in segment with name ending in "__const", ".rodata" or ".rdata" and creates string literals on xref</p>
+<div class="codehilite"><pre><span></span><code>  - on dref, the string literal is set up to the next dref
+  - on cref, Rust tries to retrieve length from nearby instructions
+    Arm, Risc-V and pc proc module benefit from this
+</code></pre></div>
+
+<p>To force the string literal detection:</p>
+<div class="codehilite"><pre><span></span><code>  idaapi.load_and_run_plugin(&quot;rust&quot;, 1)
+</code></pre></div>
+
+<h2 id="demangling-name">Demangling name</h2>
+<p>Rust plugin also offers the possibility to configure a demangler library for rust. By default the plugin will use the librustdemangle library that is shipped with IDA. You can disable this feature in 'Edit&gt;Plugin&gt;Rust language helper' or specify another library to use.</p>
+<p>See cfg/rust.cfg for the possible options</p>
+<h2 id="list-of--orust-options">List of '-Orust' options</h2>
+<div class="codehilite"><pre><span></span><code>  - on  : enable rust plugin for this session of IDA
+  - off : disable rust plugin for this session of IDA
+</code></pre></div>
+
+<h2 id="example">Example</h2>
+<div class="codehilite"><pre><span></span><code>  -Orust:off
+</code></pre></div>
+
+<p>This disable the plugin for this session of IDA.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../../add-ons/plugins/concepts/plugins-shipped-with-ida/golang-plugin.html"><span>Previous</span>Golang plugin</a><a class="pager-next" href="../../../../add-ons/plugins/concepts/plugins-shipped-with-ida/picture_search.html"><span>Next</span>picture\_search</a></nav>
+</main>
+<script>var DOCROOT="../../../../";var PAGE="add-ons/plugins/concepts/plugins-shipped-with-ida/rust-plugin.html";</script>
+<script src="../../../../_assets/nav.js"></script>
+</body>
+</html>

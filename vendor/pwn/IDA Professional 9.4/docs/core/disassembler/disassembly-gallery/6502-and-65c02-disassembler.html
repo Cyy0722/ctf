@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6502 and 65C02 Disassembler · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="6502-and-65c02-disassembler">6502 and 65C02 Disassembler</h1>
+<p>IDA is the most powerful existing 6502 disassembler. Companies such as Commodore, Atari and Apple have used the 6502 and 65c02 design. If you are looking for additional information or even less powerful disassemblers, we recommend <a href="http://www.6502.org/">www.6502.org</a>, a very useful 6502 resource center.</p>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>seg000:0065 ; ---------------------------------------------------------------------------
+seg000:0065                 CMP     $3E8
+seg000:0068                 CMP     $3E8,X
+seg000:006B                 CMP     $3E8,Y
+seg000:006E                 CMP     0,X
+seg000:0071                 CMP     $FF,X
+seg000:0073                 CPX     #0
+seg000:0075                 CPX     #$FF
+seg000:0077                 CPX     byte_64
+seg000:0079                 CPX     $3E8
+seg000:007C                 CPY     #0
+seg000:007E                 CPY     #$FF
+seg000:0080                 CPY     byte_64
+seg000:0082                 CPY     $3E8
+seg000:0085                 DEC     byte_64
+seg000:0087                 DEC     $3E8
+seg000:008A                 DEC     $3E8,X
+seg000:008D                 DEC     0,X
+seg000:0090                 DEC     $FF,X
+seg000:0092                 DEX
+seg000:0093                 DEY
+seg000:0094                 EOR     #0
+seg000:0096                 EOR     #$FF
+seg000:0098                 EOR     ($64),Y
+seg000:009A                 EOR     ($64,X)
+seg000:009C                 EOR     byte_64
+seg000:009E                 EOR     $3E8
+seg000:00A1                 EOR     $3E8,X
+seg000:00A4                 EOR     $3E8,Y
+seg000:00A7                 EOR     0,X
+seg000:00AA                 EOR     $FF,X
+seg000:00AC                 INC     byte_64
+seg000:00AE                 INC     $3E8
+seg000:00B1                 INC     $3E8,X
+seg000:00B4                 INC     0,X
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/philips-51xa-g3.html"><span>Previous</span>Philips 51XA-G3</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/6301-6303-6800-6801-and-6803-disassembler.html"><span>Next</span>6301, 6303, 6800, 6801 and 6803 Disassembler</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/6502-and-65c02-disassembler.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

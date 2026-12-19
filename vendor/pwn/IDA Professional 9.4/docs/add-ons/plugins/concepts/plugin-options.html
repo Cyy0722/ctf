@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plugin options · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="plugin-options">Plugin options</h1>
+<p>The -O command line switch allows the user to pass options to the plugins. A plugin which uses options should call the get_plugin_options() function to get them.</p>
+<p>Since there may be many plugins written by independent programmers, each options will have a prefix -O in front of the plugin name.</p>
+<p>For example, a plugin named "decomp" should expect its parameters to be in the following format:</p>
+<div class="codehilite"><pre><span></span><code>        -Odecomp:option1:option2:option3
+</code></pre></div>
+
+<p>In this case, get_plugin_options("decomp") will return the "option1:option2:option3" part of the options string.</p>
+<p>If there are several -O options in the command line, they will be concatenated with ':' between them.</p>
+<p>List of plugins recognizing '-O' switch</p>
+<ul>
+<li><a href="#" class="unavailable" title="Not included in this offline build">Conversion option</a></li>
+<li><a href="plugins-shipped-with-ida/objective-c-analysis-plugin.html">Objective-C</a></li>
+<li>Lumina</li>
+<li><a href="../../../ida-actions/LicenseManager.html">License Manager</a></li>
+<li><a href="../../../ida-actions/LoadPdbFile.html">Pdb</a></li>
+<li><a href="plugins-shipped-with-ida/rust-plugin.html">Rust</a></li>
+<li><a href="plugins-shipped-with-ida/golang-plugin.html">Golang</a></li>
+<li><a href="plugins-shipped-with-ida/swift-plugin.html">Swift</a></li>
+<li><a href="../../../core/decompiler/how-tos/running-in-batch-mode.html">Hex-Rays decompiler</a></li>
+</ul>
+<p>This switch is not available in the IDA Home edition.</p>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../add-ons/plugins/concepts/index.html"><span>Previous</span>Concepts</a><a class="pager-next" href="../../../add-ons/plugins/concepts/plugins-shipped-with-ida/index.html"><span>Next</span>Plugins shipped with IDA</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="add-ons/plugins/concepts/plugin-options.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

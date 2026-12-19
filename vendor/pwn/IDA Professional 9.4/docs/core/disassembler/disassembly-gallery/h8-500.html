@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H8 500 · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="h8-500">H8 500</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>ROM:1082
+ROM:1082 ! =============== S U B R O U T I N E =======================================
+ROM:1082
+ROM:1082
+ROM:1082 sub_1082: ! near
+ROM:1082                 mov:g.w @(0xC:8,r3), r0
+ROM:1085                 mov:g.w @(0xA:8,r3), r2
+ROM:1088                 bra     loc_109D:8
+ROM:108A ! ---------------------------------------------------------------------------
+ROM:108A
+ROM:108A loc_108A:                               ! CODE XREF: sub_1082:loc_109D↓j
+ROM:108A                 mov:g.w @r0+, r4
+ROM:108C                 mov:g.w @r0+, r1
+ROM:108E                 shlr.w  r1
+ROM:1090                 sub.w   #1:16, r1
+ROM:1094
+ROM:1094 loc_1094:                               ! CODE XREF: sub_1082+14↓j
+ROM:1094                 clr.w   @r4+
+ROM:1096                 scb/f   r1, loc_1094:8
+ROM:1099                 sub.w   #1:16, r2
+ROM:109D
+ROM:109D loc_109D:                               ! CODE XREF: sub_1082+6↑j
+ROM:109D                 bne     loc_108A:8
+ROM:109F                 mov:g.w @(0x10:8,r3), r4
+ROM:10A2
+ROM:10A2 loc_10A2:                               ! CODE XREF: sub_1082+34↓j
+ROM:10A2                 mov:g.w @r4+, r0
+ROM:10A4                 beq     loc_10B8:8
+ROM:10A6                 mov:g.w @r4+, r1
+ROM:10A8
+ROM:10A8 loc_10A8:                               ! CODE XREF: sub_1082+2C↓j
+ROM:10A8                 mov:g.b @r4+, r2
+ROM:10AA                 mov:g.b r2, @r1+
+ROM:10AC                 add:q.w #-1, r0
+ROM:10AE                 bne     loc_10A8:8
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/h8-300s-coff-file-format.html"><span>Previous</span>H8 300s: COFF FILE Format</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/hppa-risc-processor-hp-ux-som.html"><span>Next</span>HPPA Risc Processor: HP-UX SOM</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/h8-500.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>

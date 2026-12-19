@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fujitsu FR (.elf) · IDA Help</title>
+<link rel="stylesheet" href="../../../_assets/style.css">
+<link rel="stylesheet" href="../../../_assets/pygments.css">
+</head>
+<body>
+<button id="menu-toggle" aria-label="Toggle navigation">☰</button>
+<nav id="sidebar"></nav>
+<main>
+<article class="content">
+<h1 id="fujitsu-fr-elf">Fujitsu FR (.elf)</h1>
+<p>Assembler code</p>
+<div class="codehilite"><pre><span></span><code>.text:00000114
+.text:00000114 ; =============== S U B R O U T I N E =======================================
+.text:00000114
+.text:00000114 ; Attributes: bp-based frame
+.text:00000114
+.text:00000114                 .globl main
+.text:00000114                 .type main, @function
+.text:00000114 main:
+.text:00000114
+.text:00000114 var_4           = -4
+.text:00000114
+.text:00000114                 st      rp, @-r15
+.text:00000116                 enter   #8
+.text:00000118                 ldi:32  #0x170, r4
+.text:0000011E                 ldi:32  #printf, r1
+.text:00000124                 call    @r1
+.text:00000126                 ldi:8   #1, r4
+.text:00000128                 ldi:8   #2, r5
+.text:0000012A                 ldi:8   #3, r6
+.text:0000012C                 ldi:32  #plok1, r1
+.text:00000132                 call    @r1
+.text:00000134                 mov     r4, r2
+.text:00000136                 ldi:8   #var_4, r1
+.text:00000138                 extsb   r1
+.text:0000013A                 addn    r14, r1
+.text:0000013C                 st      r2, @r1
+.text:0000013E                 ldi:8   #var_4, r1
+.text:00000140                 extsb   r1
+.text:00000142                 addn    r14, r1
+.text:00000144                 ld      @r1, r4
+.text:00000146                 ldi:32  #plok2, r1
+.text:0000014C                 call    @r1
+.text:0000014E                 ldi:8   #0x61, r4 ; &#39;a&#39;
+.text:00000150                 ldi:32  #plok3, r1
+.text:00000156                 call    @r1
+</code></pre></div>
+</article>
+<nav class="pager"><a class="pager-prev" href="../../../core/disassembler/disassembly-gallery/dsp56k.html"><span>Previous</span>DSP56K</a><a class="pager-next" href="../../../core/disassembler/disassembly-gallery/gameboy.html"><span>Next</span>Gameboy</a></nav>
+</main>
+<script>var DOCROOT="../../../";var PAGE="core/disassembler/disassembly-gallery/fujitsu-fr-.elf.html";</script>
+<script src="../../../_assets/nav.js"></script>
+</body>
+</html>
