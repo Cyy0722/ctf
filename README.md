@@ -8,7 +8,7 @@
 | 分支 | 内容 | 说明 |
 |---|---|---|
 | `main` | 总目录 | 只有这份索引（+ 图片等共享资源） |
-| `pwnkit` | pwn 工具集 | 证据层 `brief` + 执行层 gdb / pwntools / ROPgadget / one_gadget / libc-db / IDA / seccomp + 本地 JSON API；含 `vendor/pwn` 工具本体与嵌入式 Python，整包可搬走 |
+| `pwnkit` | pwn 工具集 | 证据层 `brief` + 执行层 gdb / pwntools / ROPgadget / one_gadget / libc-db / IDA / seccomp + 本地 JSON API。**完全自包含**：`vendor/pwn` 自带全部工具本体（GDB 17.1 / IDA 9.4 / pwntools / ROPgadget / one_gadget / libc-database / seccomp-tools，含自带 ruby+gem）+ 嵌入式 Python；脚本全部按自身位置相对寻址，不依赖 `D:\pwn` 或系统 gem，克隆即用 |
 
 ## 怎么加一个新项目
 
@@ -35,6 +35,20 @@ git commit -am "index: 新增 <项目名>" && git push
 git clone -b pwnkit --single-branch https://github.com/Cyy0722/ctf.git pwnkit
 # 或者已经有仓库：
 git fetch origin pwnkit:pwnkit && git checkout pwnkit
+```
+
+## pwnkit 克隆后直接可用（不依赖 D:\pwn）
+
+```bash
+git clone -b pwnkit --single-branch https://github.com/Cyy0722/ctf.git pwnkit
+cd pwnkit
+
+python3 -m pwnkit doctor                 # 10/10 通过（Linux 下 IDA 标 SKIP）
+python3 -m pwnkit brief -b samples/vn2022/vn_pwn
+
+# 让工具命令直接可用（gdb / pwn / checksec / ropgadget / one_gadget / libcdb / seccomp-tools / pwnkit）
+source vendor/pwn/env.sh
+# 或者把 vendor/pwn/bin 加进 PATH
 ```
 
 ## 约定
