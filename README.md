@@ -343,7 +343,7 @@ python3 -m pwnkit ui --safe          # 收紧：禁掉 gdb:batch / pwntools:scri
 
 | 字段 | 干什么 |
 |---|---|
-| 附件 + 「上传」 | 题目附件路径；也可以点「上传」选文件（POST `/upload` → 存到 `uploads/<sha8>_<名字>`，自动采证据） |
+| 附件 + 「上传」 | 题目附件路径；也可以点「上传」选文件（POST `/upload` → 存到 `uploads/<sha8>_<名字>`，自动采证据）。**上传 .zip 会自动安全解压**（按 ELF 头/SONAME 认出 binary / libc / ld，自动填入两个输入框并采证据） |
 | libc + 「上传」 | 配套 libc（可空：自动找同目录）；同样可以上传 |
 | 远程 + 「探测」 | 题目给的 nc 地址（`host:port` 或 `nc host port`），POST `/probe` → TCP 连通性 + 耗时 + 读 banner |
 
@@ -351,7 +351,7 @@ python3 -m pwnkit ui --safe          # 收紧：禁掉 gdb:batch / pwntools:scri
 |---|---|
 | 首页 | 从附件/远程「从这里开工」：采证据、checksec、libc 换算、tcache 规划、探测远程、生成 exp 骨架；保护措施 chip、假设数、下一步命令（一键复制）；模块卡片 |
 | 证据 brief | 事实表（实测/推导徽章）、未知项（带补法）、入口/目标/风险三轴假设、下一步；可一键复制 JSON |
-| **exp 草稿** | 基于「附件 + 远程地址 + evidence」自动生成 `exp.py` 骨架（HOST/PORT/ELF/LIBC、保护注释、假设列表、`start()` 模板）→ 在线编辑 → 「保存并运行」（POST `/exp` 落 `work/drafts/`，再走 `pwntools:script`）；结果显示 stdout/stderr/退出码 |
+| **exp 草稿** | 基于「附件 + 远程地址 + evidence」自动生成 `exp.py` 骨架（HOST/PORT/ELF/LIBC、保护注释、假设列表、`start()` 模板）→ 在线编辑 → 勾「远程模式（`-- REMOTE`）」→「保存并运行」（POST `/exp` 落 `work/drafts/`，再走 `pwntools:script`）；结果显示 stdout/stderr/退出码 |
 | 动作调用 | 7 个模块 41 个动作的参数表单 + 额外参数（`--` 透传）+ 运行；结果分 stdout / stderr / 命令；危险/交互/写动作有徽章与网关拦截提示 |
 | 工具箱 | 19 个预置调用（libc 识别/泄漏换算/tcache 规划、checksec、cyclic、asm、ROPgadget、one_gadget、seccomp…），点开即带好参数 |
 | 历史 | 最近 60 次运行（localStorage），可回看 / 复制命令 |

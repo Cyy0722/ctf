@@ -327,6 +327,17 @@ class Handler(BaseHTTPRequestHandler):
         digest = _h.sha256(data).hexdigest()
         up_dir = _P(self.cfg.project_root) / UPLOAD_DIR_NAME
         up_dir.mkdir(parents=True, exist_ok=True)
+
+        # 平台附件常常是 zip（里面是 chal / libc.so.6 / ld-linux）：安全解压并挑候选
+        if name.lower().endswith(".zip") or data[:4] == b"PK\x03\x04":
+            res = self._extract_zip_upload(data, digest[:8], name, up_dir)
+            if res is None:
+                self._error(400, "zip 解析失败或不安全（路径穿越 / 过大）")
+                return
+            self._send(200, {"ok": True, "kind": "zip", "name": name, "size": len(data),
+                             "sha256": digest, **res})
+            return
+
         dest = up_dir / f"{digest[:8]}_{name}"
         try:
             dest.write_bytes(data)
@@ -339,6 +350,76 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._send(200, {"ok": True, "path": str(dest), "name": name,
                          "size": len(data), "sha256": digest})
+
+    @staticmethod
+    def _classify_upload_file(path) -> str:
+        """粗分类：binary（可执行 PIE/EXEC）/ libc（SONAME 或名字带 libc）/ ld / elf / other"""
+        try:
+            from .evidence import elfread
+            e = elfread.load(path)
+        except Exception:  # noqa: BLE001
+            return "other"
+        base = path.name.lower()
+        if e.soname.startswith("libc") or (base.startswith("libc") and e.etype == 3):
+            return "libc"
+        if base.startswith("ld-") or base.startswith("ld-linux") or base.startswith("ld.so"):
+            return "ld"
+        if e.etype in (2, 3) and e.has_interp and not e.soname:
+            return "binary"
+        if e.etype == 2:
+            return "binary"
+        return "elf"
+
+    def _extract_zip_upload(self, data: bytes, tag: str, zip_name: str, up_dir) -> dict | None:
+        import io as _io
+        import zipfile as _zip
+        from pathlib import Path as _P
+        MAX_TOTAL = 256 * 1024 * 1024
+        MAX_ENTRIES = 400
+        stem = _P(zip_name).stem or "attach"
+        stem = self._safe_name(stem, "attach", 48)
+        out_dir = up_dir / f"{tag}_{stem}"
+        files: list[dict] = []
+        total = 0
+        try:
+            zf = _zip.ZipFile(_io.BytesIO(data))
+        except Exception:  # noqa: BLE001
+            return None
+        base = out_dir.resolve()
+        with zf:
+            infos = [i for i in zf.infolist() if not i.is_dir()]
+            if len(infos) > MAX_ENTRIES:
+                return None
+            for info in infos:
+                nm = info.filename.replace("\\", "/")
+                if nm.startswith("/") or ".." in nm.split("/") or nm.startswith("__MACOSX/"):
+                    continue
+                target = (out_dir / nm).resolve()
+                if base != target and base not in target.parents:
+                    return None
+                if info.file_size > 64 * 1024 * 1024:
+                    continue
+                total += info.file_size
+                if total > MAX_TOTAL:
+                    return None
+                try:
+                    blob = zf.read(info)
+                except Exception:  # noqa: BLE001
+                    continue
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(blob)
+                try:
+                    target.chmod(target.stat().st_mode | 0o111)
+                except OSError:
+                    pass
+                kind = self._classify_upload_file(target)
+                files.append({"name": nm, "path": str(target), "size": len(blob), "kind": kind})
+        if not files:
+            return None
+        binary = next((f["path"] for f in files if f["kind"] == "binary"), None)
+        libc = next((f["path"] for f in files if f["kind"] == "libc"), None)
+        ld = next((f["path"] for f in files if f["kind"] == "ld"), None)
+        return {"dir": str(out_dir), "files": files, "binary": binary, "libc": libc, "ld": ld}
 
     def _do_probe(self, body: dict[str, Any]) -> None:
         """POST /probe {address} -> 解析 host:port（也接受 "nc host port" / "host port"），

@@ -11,7 +11,7 @@ const BOOT = window.__PWNKIT_BOOT__ || {
 const LS = {
   binary: 'pwnkit.binary', libc: 'pwnkit.libc', theme: 'pwnkit.theme',
   history: 'pwnkit.history', module: 'pwnkit.module', raw: 'pwnkit.raw',
-  remote: 'pwnkit.remote', exp: 'pwnkit.exp',
+  remote: 'pwnkit.remote', exp: 'pwnkit.exp', expRemote: 'pwnkit.expRemote',
 };
 const lsGet = (k, d = '') => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
@@ -28,6 +28,8 @@ const state = {
   exp: (() => { try { return JSON.parse(lsGet(LS.exp, 'null')) || null; } catch { return null; } })(),
   expBusy: false,
   expResult: null,
+  expRemote: lsGet('pwnkit.expRemote') === '1',
+  zipInfo: null,
   brief: null,
   briefBusy: false,
   briefError: '',
@@ -192,6 +194,17 @@ async function uploadFile(file, kind) {
   catch (e) { toast('上传失败：' + (e && e.message ? e.message : e), 'err'); return; }
   let data; try { data = await resp.json(); } catch { data = { ok: false, error: 'HTTP ' + resp.status }; }
   if (!data.ok) { toast('上传失败：' + (data.error || resp.status), 'err'); return; }
+  if (data.kind === 'zip') {
+    state.zipInfo = data;
+    const picked = [];
+    if (data.binary) { state.binary = data.binary; lsSet(LS.binary, state.binary); picked.push('binary=' + data.binary.split('/').pop()); }
+    if (data.libc) { state.libc = data.libc; lsSet(LS.libc, state.libc); picked.push('libc=' + data.libc.split('/').pop()); }
+    const names = (data.files || []).map((f) => f.name.split('/').pop() + '[' + f.kind + ']').join(', ');
+    toast(`zip 解压 ${(data.files || []).length} 个文件：${names.slice(0, 100)}${picked.length ? '；自动选 ' + picked.join(' / ') : ''}`, 'ok');
+    render();
+    if (state.binary) runBrief();
+    return;
+  }
   if (kind === 'libc') { state.libc = data.path; lsSet(LS.libc, state.libc); }
   else { state.binary = data.path; lsSet(LS.binary, state.binary); }
   toast(`已上传 ${data.name}（${fmtBytes(data.size)}）→ ${data.path}`, 'ok');
@@ -282,9 +295,9 @@ function buildExpSkeleton() {
   lines.push("if __name__ == '__main__':");
   lines.push('    if args.REMOTE and not PORT:');
   lines.push("        log.error('没填远程地址（PORT=0）：请把 HOST/PORT 填对')");
-  lines.push('        sys.exit(1)');
-  lines.push("    log.info('connected: %s' % (REMOTE if args.REMOTE else BIN,))");
-  lines.push('    io.interactive() if args.INTERACTIVE else io.close()');
+  lines.push('    else:');
+  lines.push("        log.info('connected: %s' % (REMOTE if args.REMOTE else BIN,))");
+  lines.push('        io.interactive()');
   lines.push('');
   const content = lines.join('\n');
   state.exp = { name: (String(bin).split(/[\\/]/).pop() || 'chall').replace(/[^A-Za-z0-9._-]/g, '_') + '_exp.py', content: content };
@@ -555,6 +568,7 @@ function viewHome() {
         : `<span class="badge err">不可连：${esc(String(state.probe.error || '').slice(0, 80))}</span>`) : ''}
     </div>
     <div class="card-sub mt8">当前题目：<span class="inline-code">${esc(state.binary || '（未填）')}</span>${state.libc ? ` · libc <span class="inline-code">${esc(state.libc)}</span>` : ''}${state.remote ? ` · 远程 <span class="inline-code">${esc(state.remote)}</span>` : ''}</div>
+    ${state.zipInfo && state.zipInfo.files ? `<div class="card-sub mt8">附件压缩包解出：${state.zipInfo.files.map((f) => `<span class="badge ${f.kind === 'binary' ? 'ok' : f.kind === 'libc' ? 'info' : 'mute'}" style="margin-right:3px">${esc(f.name.split('/').pop())} · ${esc(f.kind)} · ${fmtBytes(f.size)}</span>`).join('')}</div>` : ''}
   </div>`;
 
   if (state.briefError) {
@@ -937,7 +951,13 @@ function viewExp() {
     </div>
     <div class="field"><label>文件名 <span class="hint">存到 work/drafts/ 下；自动补 .py</span></label>
       <input class="input" id="exp-name" value="${esc(exp.name || 'exp.py')}" spellcheck="false"></div>
-    <div class="field mt8"><label>内容 <span class="hint">Ctrl / ⌘ + Enter 保存并运行</span></label>
+    <div class="row wrap mt8">
+      <label class="switch" title="运行 exp 时加 -- REMOTE：骨架里 args.REMOTE 为真，走 remote(HOST, PORT)">
+        <input type="checkbox" id="chk-exp-remote" ${state.expRemote ? 'checked' : ''}><span class="track"></span>
+        <span>远程模式（跑 exp 时加 <span class="inline-code">-- REMOTE</span>，用上面的 HOST:PORT）</span></label>
+      ${hp.port ? `<span class="badge ${state.probe && state.probe.reachable ? 'ok' : 'warn'}">${esc(hp.host)}:${hp.port}</span>` : '<span class="badge err">没填远程地址</span>'}
+    </div>
+    <div class="field mt8"><label>内容 <span class="hint">Ctrl / ⌘ + Enter 保存并运行；可用 args.REMOTE（pwntools）</span></label>
       <textarea class="textarea exp-editor" id="exp-content" spellcheck="false">${esc(exp.content || '')}</textarea></div>
     ${exp.path ? `<div class="card-sub mono mt8">上次保存：${esc(exp.path)}</div>` : ''}
     ${state.probe && state.probe.reachable && state.probe.banner ? `<div class="card-sub mono mt8">远程 banner：<span class="inline-code">${esc(state.probe.banner.slice(0, 200))}</span></div>` : ''}
@@ -967,6 +987,7 @@ async function runExp() {
   state.expBusy = true; state.view = 'exp'; render();
   const started = performance.now();
   const body = { module: 'pwntools', action: 'script', params: { script: path } };
+  if (state.expRemote) body.args = ['REMOTE'];
   const r = await api('/run', 'POST', body);
   const elapsed = Math.round(performance.now() - started);
   state.expBusy = false;
@@ -1204,6 +1225,8 @@ function bindMain() {
     if (!state.exp) state.exp = { name: 'exp.py', content: '' };
     state.exp.name = expName.value;
   });
+  const chkExpRemote = $('#chk-exp-remote', main);
+  if (chkExpRemote) chkExpRemote.addEventListener('change', () => { state.expRemote = chkExpRemote.checked; lsSet('pwnkit.expRemote', state.expRemote ? '1' : '0'); });
 
   // 工具箱卡片
   const flatTools = TOOLS.flatMap((g) => g.items);
