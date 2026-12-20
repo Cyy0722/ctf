@@ -11,6 +11,7 @@ const BOOT = window.__PWNKIT_BOOT__ || {
 const LS = {
   binary: 'pwnkit.binary', libc: 'pwnkit.libc', theme: 'pwnkit.theme',
   history: 'pwnkit.history', module: 'pwnkit.module', raw: 'pwnkit.raw',
+  remote: 'pwnkit.remote', exp: 'pwnkit.exp',
 };
 const lsGet = (k, d = '') => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
@@ -21,6 +22,12 @@ const state = {
   view: 'home',
   binary: lsGet(LS.binary) || BOOT.default_binary || '',
   libc: lsGet(LS.libc) || '',
+  remote: lsGet(LS.remote) || '',
+  probe: null,
+  probeBusy: false,
+  exp: (() => { try { return JSON.parse(lsGet(LS.exp, 'null')) || null; } catch { return null; } })(),
+  expBusy: false,
+  expResult: null,
   brief: null,
   briefBusy: false,
   briefError: '',
@@ -160,6 +167,132 @@ function briefChips() {
   push('堆特性', v('env.heap_features'));
   push('stripped', v('elf.stripped'));
   return chips.join('');
+}
+
+// --------------------------------------------------------------------------
+// 附件上传 / 远程探测 / exp 草稿
+// --------------------------------------------------------------------------
+function parseRemote(str) {
+  const t = String(str || '').trim().replace(/^nc\s+/i, '').replace(/,/g, ' ');
+  let m = t.match(/^\[?([^\]\s]+)\]?:(\d{1,5})$/);
+  if (m) return { host: m[1], port: Number(m[2]) };
+  const parts = t.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2 && /^\d{1,5}$/.test(parts[1])) {
+    return { host: parts[0].replace(/^\[|\]$/g, ''), port: Number(parts[1]) };
+  }
+  return null;
+}
+
+async function uploadFile(file, kind) {
+  if (!file) return;
+  toast(`正在上传 ${file.name}（${fmtBytes(file.size)}）…`);
+  const headers = { 'X-PwnKit-Token': BOOT.token, 'X-PwnKit-Filename': encodeURIComponent(file.name) };
+  let resp;
+  try { resp = await fetch('/upload', { method: 'POST', headers, body: file }); }
+  catch (e) { toast('上传失败：' + (e && e.message ? e.message : e), 'err'); return; }
+  let data; try { data = await resp.json(); } catch { data = { ok: false, error: 'HTTP ' + resp.status }; }
+  if (!data.ok) { toast('上传失败：' + (data.error || resp.status), 'err'); return; }
+  if (kind === 'libc') { state.libc = data.path; lsSet(LS.libc, state.libc); }
+  else { state.binary = data.path; lsSet(LS.binary, state.binary); }
+  toast(`已上传 ${data.name}（${fmtBytes(data.size)}）→ ${data.path}`, 'ok');
+  render();
+  if (kind !== 'libc') runBrief();
+}
+
+async function doProbe() {
+  const addr = (state.remote || '').trim();
+  if (!addr) { toast('先在顶栏填远程地址（host:port 或 nc host port）', 'err'); return; }
+  if (state.probeBusy) return;
+  state.probeBusy = true; state.probe = null;
+  render();
+  const r = await api('/probe', 'POST', { address: addr, timeout: 3 });
+  state.probeBusy = false;
+  if (r.status === 200 && r.data && r.data.ok) {
+    state.probe = r.data;
+    if (r.data.reachable) toast(`远程可连：${r.data.host}:${r.data.port}（${r.data.connect_ms} ms）`, 'ok');
+    else toast('远程不可连：' + (r.data.error || ''), 'err');
+  } else {
+    state.probe = { reachable: false, error: (r.data && r.data.error) || ('HTTP ' + r.status) };
+    toast('探测失败：' + state.probe.error, 'err');
+  }
+  render();
+}
+
+function hostPortForExp() {
+  if (state.probe && state.probe.port) return { host: state.probe.host || '', port: state.probe.port, ip: state.probe.ip || '' };
+  const hp = parseRemote(state.remote);
+  return hp ? { host: hp.host, port: hp.port, ip: '' } : { host: '127.0.0.1', port: 0, ip: '' };
+}
+
+function buildExpSkeleton() {
+  const fm = briefFactMap();
+  const v = (k, d = '') => (fm[k] ? fm[k].value : d);
+  const b = state.brief;
+  const hp = hostPortForExp();
+  const arch = String(v('elf.machine', 'x86-64')) === 'i386' ? 'i386' : String(v('elf.machine', 'amd64')).includes('arm') ? 'aarch64' : 'amd64';
+  const bin = state.binary || 'chall';
+  const libcPath = state.libc || '';
+  const lines = [];
+  lines.push('#!/usr/bin/env python3');
+  lines.push('# pwnkit 自动生成的 exp 骨架：附件 + 远程地址 → 可直接改');
+  lines.push('# 用法: pwnkit run pwntools:script -p script=<本文件>   （本工作台「运行」按钮即如此）');
+  lines.push('#       pwnkit run pwntools:script -p script=<本文件> -- REMOTE   （连远程）');
+  lines.push('from pwn import *');
+  lines.push('');
+  lines.push("context.log_level = 'info'");
+  lines.push(`context.arch = '${arch}'`);
+  lines.push('');
+  lines.push(`BIN = ${JSON.stringify(bin)}`);
+  lines.push(libcPath ? `LIBC = ${JSON.stringify(libcPath)}` : 'LIBC = None');
+  lines.push(`HOST = ${JSON.stringify(hp.host || '127.0.0.1')}`);
+  lines.push(`PORT = ${hp.port || 0}`);
+  lines.push(`REMOTE = (HOST, PORT)`);
+  lines.push('');
+  lines.push('elf = ELF(BIN, checksec=False)');
+  lines.push('libc = ELF(LIBC, checksec=False) if LIBC else None');
+  lines.push('');
+  lines.push('# ==== 证据（来自 brief，静态） ====');
+  lines.push(`# ${v('elf.class')} ${v('elf.machine')}  kind=${v('elf.kind')}  stripped=${v('elf.stripped')}`);
+  lines.push(`# PIE=${v('prot.pie')}  NX=${v('prot.nx')}  Canary=${v('prot.canary')}  RELRO=${v('prot.relro')}  CET=${v('prot.cet')}`);
+  lines.push(`# glibc: ${v('env.libc_era')}  堆特性: ${v('env.heap_features')}`);
+  const impW = v('imports.write'); if (impW) lines.push(`# 写入原语: ${Array.isArray(impW) ? impW.join(', ') : impW}`);
+  const impO = v('imports.out'); if (impO) lines.push(`# 输出函数: ${Array.isArray(impO) ? impO.join(', ') : impO}`);
+  const impH = v('imports.heap'); if (impH) lines.push(`# 堆函数: ${Array.isArray(impH) ? impH.join(', ') : impH}`);
+  const bs = v('strings.binsh'); if (bs) lines.push(`# /bin/sh @ ${bs}`);
+  const sysP = v('plt.system'); if (sysP) lines.push(`# system@plt = ${sysP}`);
+  const sus = v('func.suspicious'); if (sus && sus.length) lines.push(`# 可疑符号: ${sus.join(', ')}`);
+  if (b && b.hypotheses && b.hypotheses.length) {
+    lines.push('# 假设:');
+    for (const h of b.hypotheses) lines.push(`#   [${h.axis}] ${String(h.kind).split(':').slice(1).join(':')} (${h.confidence})`);
+  }
+  lines.push('');
+  lines.push('def start():');
+  lines.push("    if args.REMOTE:");
+  lines.push('        return remote(HOST, PORT)');
+  lines.push('    return process(BIN)');
+  lines.push('');
+  lines.push('io = start()');
+  lines.push('');
+  lines.push('# ==== 泄漏 / 交互占位 ====');
+  lines.push('def menu(x):');
+  lines.push('    # 按题目实际菜单改（见 brief 的 strings.menu）');
+  lines.push("    io.sendlineafter(b'choice', str(x).encode())");
+  lines.push('');
+  lines.push('');
+  lines.push("if __name__ == '__main__':");
+  lines.push('    if args.REMOTE and not PORT:');
+  lines.push("        log.error('没填远程地址（PORT=0）：请把 HOST/PORT 填对')");
+  lines.push('        sys.exit(1)');
+  lines.push("    log.info('connected: %s' % (REMOTE if args.REMOTE else BIN,))");
+  lines.push('    io.interactive() if args.INTERACTIVE else io.close()');
+  lines.push('');
+  const content = lines.join('\n');
+  state.exp = { name: (String(bin).split(/[\\/]/).pop() || 'chall').replace(/[^A-Za-z0-9._-]/g, '_') + '_exp.py', content: content };
+  lsSet(LS.exp, JSON.stringify(state.exp));
+  state.view = 'exp';
+  state.expResult = null;
+  render();
+  toast('已生成 exp 骨架，可直接改再点「运行」', 'ok');
 }
 
 // --------------------------------------------------------------------------
@@ -330,6 +463,7 @@ const ICONS = {
   history: '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.2 1.5"/></svg>',
   settings: '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></svg>',
   python: '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2C5.5 2 5 3 5 4.2V5.5h3.2v.8H4C2.7 6.3 2 7.3 2 8.8s.7 2.4 2 2.4h1.2V9.6c0-1.2.8-1.8 2-1.8h3c1 0 1.8-.8 1.8-1.8V4.2C12 3 11.5 2 9.4 2H8z"/></svg>',
+  code: '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5M9 3l-2 10"/></svg>',
 };
 
 const NAV = [
@@ -340,6 +474,7 @@ const NAV = [
   { group: '调用', items: [
     { view: 'actions', label: '动作调用', icon: ICONS.actions },
     { view: 'tools', label: '工具箱', icon: ICONS.tools },
+    { view: 'exp', label: 'exp 草稿', icon: ICONS.code },
   ] },
   { group: '记录', items: [
     { view: 'history', label: '历史', icon: ICONS.history },
@@ -412,7 +547,14 @@ function viewHome() {
       <button class="btn" data-quick="one_gadget:list">one_gadget</button>
       <button class="btn" data-quick="seccomp:static">seccomp 静态解码</button>
     </div>
-    <div class="card-sub mt8">当前题目：<span class="inline-code">${esc(state.binary || '（未填）')}</span>${state.libc ? ` · libc <span class="inline-code">${esc(state.libc)}</span>` : ''}</div>
+    <div class="row wrap mt12">
+      <button class="btn" data-act="do-probe">探测远程 ${state.remote ? '（' + esc(state.remote) + '）' : '（先在顶栏填 host:port）'}</button>
+      <button class="btn" data-act="exp-gen">${state.remote ? '生成 exp 骨架（含远程）' : '生成 exp 骨架'}</button>
+      ${state.probe ? (state.probe.reachable
+        ? `<span class="badge ok">可连 ${esc(state.probe.host)}:${state.probe.port}${state.probe.ip ? ' (' + esc(state.probe.ip) + ')' : ''} · ${state.probe.connect_ms}ms</span>${state.probe.banner ? `<span class="card-sub mono">banner: ${esc(state.probe.banner.slice(0, 80))}</span>` : ''}`
+        : `<span class="badge err">不可连：${esc(String(state.probe.error || '').slice(0, 80))}</span>`) : ''}
+    </div>
+    <div class="card-sub mt8">当前题目：<span class="inline-code">${esc(state.binary || '（未填）')}</span>${state.libc ? ` · libc <span class="inline-code">${esc(state.libc)}</span>` : ''}${state.remote ? ` · 远程 <span class="inline-code">${esc(state.remote)}</span>` : ''}</div>
   </div>`;
 
   if (state.briefError) {
@@ -776,6 +918,72 @@ function viewTools() {
 }
 
 // --------------------------------------------------------------------------
+// 视图：exp 草稿（附件 + 远程地址 → 骨架 → 跑）
+// --------------------------------------------------------------------------
+function viewExp() {
+  const exp = state.exp || { name: 'exp.py', content: '' };
+  const hp = hostPortForExp();
+  let html = `<div class="page-head"><div><h1 class="page-title">exp 草稿</h1>
+    <p class="page-desc">基于「附件 + 远程地址」生成 exp 骨架，改完直接点运行（走 pwntools:script，cwd 是 work/drafts/）。</p></div>
+    <span class="spacer"></span>
+    <button class="btn" data-act="exp-gen">生成 / 重置骨架</button>
+    <button class="btn" data-act="exp-save">只保存</button>
+    <button class="btn primary" data-act="exp-run">${state.expBusy ? '运行中…' : '保存并运行 ▶'}</button></div>`;
+  html += `<div class="card"><div class="row wrap mb8">
+      <span class="pill">附件: <b>${esc(state.binary || '（未填）')}</b></span>
+      <span class="pill">远程: <b>${esc(state.remote || '（未填）')}</b>${hp.port ? ` → ${esc(hp.host)}:${hp.port}${hp.ip ? '（' + esc(hp.ip) + '）' : ''}` : ''}</span>
+      ${state.libc ? `<span class="pill">libc: <b>${esc(state.libc)}</b></span>` : ''}
+      ${state.probe ? `<span class="badge ${state.probe.reachable ? 'ok' : 'err'}">${state.probe.reachable ? '远程可连 ' + state.probe.connect_ms + 'ms' : '远程不可连'}</span>` : ''}
+    </div>
+    <div class="field"><label>文件名 <span class="hint">存到 work/drafts/ 下；自动补 .py</span></label>
+      <input class="input" id="exp-name" value="${esc(exp.name || 'exp.py')}" spellcheck="false"></div>
+    <div class="field mt8"><label>内容 <span class="hint">Ctrl / ⌘ + Enter 保存并运行</span></label>
+      <textarea class="textarea exp-editor" id="exp-content" spellcheck="false">${esc(exp.content || '')}</textarea></div>
+    ${exp.path ? `<div class="card-sub mono mt8">上次保存：${esc(exp.path)}</div>` : ''}
+    ${state.probe && state.probe.reachable && state.probe.banner ? `<div class="card-sub mono mt8">远程 banner：<span class="inline-code">${esc(state.probe.banner.slice(0, 200))}</span></div>` : ''}
+  </div>`;
+  if (state.expBusy) html += `<div class="card"><div class="empty"><div class="spinner"></div><p>正在运行 exp…</p></div></div>`;
+  else if (state.expResult) html += renderResult(state.expResult);
+  return html;
+}
+
+async function saveExp() {
+  const nameEl = $('#exp-name'), conEl = $('#exp-content');
+  const name = ((nameEl ? nameEl.value : (state.exp && state.exp.name)) || 'exp.py').trim() || 'exp.py';
+  const content = conEl ? conEl.value : ((state.exp && state.exp.content) || '');
+  state.exp = { ...(state.exp || {}), name, content };
+  lsSet(LS.exp, JSON.stringify(state.exp));
+  const r = await api('/exp', 'POST', { name, content });
+  if (!r.data || !r.data.ok) { toast('保存失败：' + ((r.data && r.data.error) || r.status), 'err'); return null; }
+  state.exp.path = r.data.path;
+  lsSet(LS.exp, JSON.stringify(state.exp));
+  return r.data.path;
+}
+
+async function runExp() {
+  if (state.expBusy) return;
+  const path = await saveExp();
+  if (!path) return;
+  state.expBusy = true; state.view = 'exp'; render();
+  const started = performance.now();
+  const body = { module: 'pwntools', action: 'script', params: { script: path } };
+  const r = await api('/run', 'POST', body);
+  const elapsed = Math.round(performance.now() - started);
+  state.expBusy = false;
+  state.lastDuration = elapsed;
+  const d = r.data || {};
+  let ok = false, cmd = '', stdout = '', stderr = '', exitCode = null, duration = elapsed;
+  if (d.plan) { ok = !!d.ok; cmd = (d.plan.argv || []).join(' '); stdout = d.stdout || ''; stderr = d.stderr || ''; exitCode = d.exit_code; duration = d.duration != null ? Math.round(d.duration * 1000) : elapsed; }
+  state.expResult = { time: nowStr(), mod: 'pwntools', act: 'script', status: r.status, ok, error: d.error || '', hint: d.hint || '', cmd, stdout, stderr, exitCode, duration, body, raw: d };
+  state.result = state.expResult;
+  state.history.unshift({ t: Date.now(), mod: 'pwntools', act: 'script', ok, status: r.status, exit: exitCode, duration, cmd, stdout: stdout.slice(0, 4000), stderr: stderr.slice(0, 2000), error: d.error || '', hint: d.hint || '', body });
+  state.history = state.history.slice(0, 60);
+  saveHistory();
+  render();
+  if (!ok && d.error) toast(d.error, 'err');
+}
+
+// --------------------------------------------------------------------------
 // 视图：历史
 // --------------------------------------------------------------------------
 function viewHistory() {
@@ -870,7 +1078,7 @@ function viewSettings() {
   </div>`;
 }
 
-const VIEWS = { home: viewHome, brief: viewBrief, actions: viewActions, tools: viewTools, history: viewHistory, settings: viewSettings };
+const VIEWS = { home: viewHome, brief: viewBrief, actions: viewActions, tools: viewTools, exp: viewExp, history: viewHistory, settings: viewSettings };
 
 // --------------------------------------------------------------------------
 // 状态栏 & 顶栏
@@ -882,7 +1090,12 @@ function renderStatus() {
     left.innerHTML = `<span class="dot ${dot}"></span>${state.connected ? '已连接 pwnkit api' : '未连接'} · root ${esc(BOOT.root || '?')} · v${esc(BOOT.version || '?')}`;
   }
   const mid = $('#sb-mid');
-  if (mid) mid.textContent = state.binary ? '题目 ' + state.binary : '';
+  if (mid) {
+    const parts = [];
+    if (state.binary) parts.push('附件 ' + state.binary);
+    if (state.remote) parts.push('远程 ' + state.remote + (state.probe ? (state.probe.reachable ? ' ●可连' : ' ●不可连') : ''));
+    mid.textContent = parts.join(' · ');
+  }
   const right = $('#sb-right');
   if (right) {
     const parts = [`模块 ${state.modules.length}`, `动作 ${allActions().length}`];
@@ -890,9 +1103,10 @@ function renderStatus() {
     if (state.brief) parts.push(`假设 ${(state.brief.hypotheses || []).length}`);
     right.textContent = parts.join(' · ');
   }
-  const tbBin = $('#tb-binary'), tbLibc = $('#tb-libc');
+  const tbBin = $('#tb-binary'), tbLibc = $('#tb-libc'), tbRemote = $('#tb-remote');
   if (tbBin && tbBin.value !== state.binary) tbBin.value = state.binary;
   if (tbLibc && tbLibc.value !== state.libc) tbLibc.value = state.libc;
+  if (tbRemote && tbRemote.value !== state.remote) tbRemote.value = state.remote;
 }
 
 function syncTitlebar() {
@@ -946,7 +1160,11 @@ function bindMain() {
         for (const k of Object.keys(state.form)) if (k.startsWith(state.activeModule + ':' + state.activeAction + ':')) delete state.form[k];
         state.args = ''; state.result = null; render(); return;
       }
-      if (act === 'clear-result') { state.result = null; render(); return; }
+      if (act === 'clear-result') { state.result = null; state.expResult = null; render(); return; }
+      if (act === 'do-probe') { doProbe(); return; }
+      if (act === 'exp-gen') { buildExpSkeleton(); return; }
+      if (act === 'exp-save') { saveExp().then((p) => { if (p) { toast('已保存：' + p, 'ok'); render(); } }); return; }
+      if (act === 'exp-run') { runExp(); return; }
       if (act === 'clear-history') { state.history = []; saveHistory(); historyEntryIdx = -1; render(); toast('历史已清空', 'ok'); return; }
       if (act === 'clear-local') {
         try { Object.values(LS).forEach((k) => localStorage.removeItem(k)); } catch { /* */ }
@@ -977,6 +1195,15 @@ function bindMain() {
   if (chkW) chkW.addEventListener('change', () => { state.allowWrite = chkW.checked; });
   const inpT = $('#inp-timeout', main);
   if (inpT) inpT.addEventListener('input', () => { state.timeout = inpT.value; });
+  const expCon = $('#exp-content', main), expName = $('#exp-name', main);
+  if (expCon) expCon.addEventListener('input', () => {
+    if (!state.exp) state.exp = { name: 'exp.py', content: '' };
+    state.exp.content = expCon.value;
+  });
+  if (expName) expName.addEventListener('input', () => {
+    if (!state.exp) state.exp = { name: 'exp.py', content: '' };
+    state.exp.name = expName.value;
+  });
 
   // 工具箱卡片
   const flatTools = TOOLS.flatMap((g) => g.items);
@@ -1015,12 +1242,19 @@ function bindMain() {
 }
 
 function bindTitlebar() {
-  const tbBin = $('#tb-binary'), tbLibc = $('#tb-libc');
+  const tbBin = $('#tb-binary'), tbLibc = $('#tb-libc'), tbRemote = $('#tb-remote');
   tbBin.addEventListener('input', () => { state.binary = tbBin.value; lsSet(LS.binary, state.binary); renderStatus(); });
   tbBin.addEventListener('keydown', (e) => { if (e.key === 'Enter') runBrief(); });
   tbLibc.addEventListener('input', () => { state.libc = tbLibc.value; lsSet(LS.libc, state.libc); });
   tbLibc.addEventListener('keydown', (e) => { if (e.key === 'Enter') runBrief(); });
+  tbRemote.addEventListener('input', () => { state.remote = tbRemote.value; lsSet(LS.remote, state.remote); state.probe = null; renderStatus(); });
+  tbRemote.addEventListener('keydown', (e) => { if (e.key === 'Enter') doProbe(); });
+  $('#tb-probe').onclick = () => doProbe();
   $('#tb-brief').onclick = () => runBrief();
+  $('#tb-upload').onclick = () => $('#file-binary').click();
+  $('#tb-upload-libc').onclick = () => $('#file-libc').click();
+  $('#file-binary').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) uploadFile(f, 'binary'); e.target.value = ''; });
+  $('#file-libc').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) uploadFile(f, 'libc'); e.target.value = ''; });
   $('#btn-theme').onclick = () => {
     state.theme = state.theme === 'midnight' ? 'light' : 'midnight';
     applyTheme(); render();
@@ -1029,12 +1263,13 @@ function bindTitlebar() {
 
 function bindKeys() {
   window.addEventListener('keydown', (e) => {
-    if (e.altKey && !e.ctrlKey && !e.metaKey && /^[1-6]$/.test(e.key)) {
-      const v = ['home', 'brief', 'actions', 'tools', 'history', 'settings'][Number(e.key) - 1];
+    if (e.altKey && !e.ctrlKey && !e.metaKey && /^[1-7]$/.test(e.key)) {
+      const v = ['home', 'brief', 'actions', 'tools', 'exp', 'history', 'settings'][Number(e.key) - 1];
       state.view = v; render(); e.preventDefault(); return;
     }
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       if (state.view === 'actions' && state.activeAction) { runAction(state.activeModule, state.activeAction); e.preventDefault(); }
+      else if (state.view === 'exp') { runExp(); e.preventDefault(); }
     }
   });
 }

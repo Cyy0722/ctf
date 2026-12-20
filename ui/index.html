@@ -21,15 +21,24 @@
         <span class="brand-sub">pwn 做题工作台</span>
       </div>
       <div class="titlebar-target">
-        <label class="target-field" title="目标二进制（绝对路径优先；相对路径相对 pwnkit 根目录）">
-          <span class="target-tag">题目</span>
+        <label class="target-field" title="题目附件（绝对路径优先；相对路径相对 pwnkit 根目录）——也可以点右边「传附件」上传">
+          <span class="target-tag">附件</span>
           <input id="tb-binary" class="target-input" spellcheck="false" placeholder="samples/vn2022/vn_pwn" autocomplete="off">
+          <button class="mini-btn" id="tb-upload" title="上传题目附件（ELF）">上传</button>
         </label>
         <label class="target-field" title="配套 libc（可留空，自动找同目录 libc）">
           <span class="target-tag libc">libc</span>
           <input id="tb-libc" class="target-input" spellcheck="false" placeholder="自动" autocomplete="off">
+          <button class="mini-btn" id="tb-upload-libc" title="上传 libc.so.6">上传</button>
+        </label>
+        <label class="target-field remote" title="远程地址：host:port 或 nc host port（题目给的 nc 链接）">
+          <span class="target-tag remote">远程</span>
+          <input id="tb-remote" class="target-input" spellcheck="false" placeholder="host:port / nc host port" autocomplete="off">
+          <button class="mini-btn" id="tb-probe" title="TCP 探测远程是否可连 + 读 banner">探测</button>
         </label>
         <button id="tb-brief" class="btn primary sm" title="采集证据（事实 / 未知 / 假设）">采证据</button>
+        <input type="file" id="file-binary" hidden>
+        <input type="file" id="file-libc" hidden>
       </div>
       <div class="titlebar-right">
         <button id="btn-theme" class="icon-btn" title="切换明暗主题">◐</button>

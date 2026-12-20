@@ -620,11 +620,16 @@ def cmd_ui(args: argparse.Namespace) -> int:
             except Exception:  # noqa: BLE001
                 pass
         threading.Thread(target=_open, daemon=True).start()
+    # 工作台是给操作员本人用的：默认放行"危险动作"（exp 脚本 / gdb:batch 等），
+    # 因为 token 只在同源页面里注入 + Host/Origin 校验；想收紧就加 --safe。
+    allow_danger = bool(getattr(args, "allow_dangerous", False)) or not bool(getattr(args, "safe", False))
     print(f"  [ui] 工作台地址 {url}")
+    if allow_danger:
+        print("  [ui] 危险动作：已放行（exp / gdb:batch / seccomp:dump 等；加 --safe 可收紧）")
     serve(cfg, mods, host, port,
           token=getattr(args, "token", None),
           allow_remote=bool(getattr(args, "allow_remote", False)),
-          allow_dangerous=bool(getattr(args, "allow_dangerous", False)))
+          allow_dangerous=allow_danger)
     return EXIT_OK
 
 
@@ -721,7 +726,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--allow-remote", action="store_true",
                     help="允许非本机 Host/Origin（不建议）")
     sp.add_argument("--allow-dangerous", action="store_true",
-                    help="允许通过工作台触发 gdb:batch / seccomp:dump / pwntools:exec 等危险动作")
+                    help="允许通过工作台触发 gdb:batch / seccomp:dump / pwntools:exec 等危险动作（ui 默认已放行）")
+    sp.add_argument("--safe", action="store_true",
+                    help="收紧：工作台里禁掉危险动作（gdb:batch / pwntools:script / seccomp:dump 等）")
     sp.add_argument("--no-browser", action="store_true", help="只起服务，不自动开浏览器")
     sp.set_defaults(func=cmd_ui)
 

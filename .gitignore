@@ -1,0 +1,10 @@
+# 桌面壳构建产物（源码在 desktop/，可重建；最终 PwnKit.exe 在根目录）
+desktop/bin/
+desktop/obj/
+desktop/publish/
+*.user
+dist/
+
+# 运行时产物（上传的附件 / exp 草稿）
+uploads/
+work/drafts/

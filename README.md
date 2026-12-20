@@ -1,7 +1,8 @@
 # pwnkit
 
 把 `D:\pwn` 里的工具封成配置驱动的模块，并提供一层**可复核的证据采集**。
-三种用法：CLI + 本地 JSON API + 本地前端工作台（`pwnkit ui`，浏览器打开）。
+四种用法：CLI / 本地 JSON API / 前端工作台（`pwnkit ui`，浏览器）/ **桌面版**（根目录 `PwnKit.exe`，WebView2 窗口）。
+典型 pwn 流程：**只拿得到「附件」+「远程地址」** → 上传附件 → 采证据 → 探测远程 → 生成 exp 草稿 → 改 → 跑。
 
 ## 两层能力
 
@@ -310,27 +311,58 @@ python -m pwnkit doctor --json          # 机器可读（含 reason/stderr/cmd�
 | `exit` | 正常启动但退出码非零 | 看工具的原始报错（版本参数、cpp、license） |
 
 
+## 桌面版（`PwnKit.exe`，像 LovelySpark 那样的本地窗口）
+
+```
+D:\pwnkit\PwnKit.exe     ← 双击即可（单文件，53MB，自带 .NET 运行时 + WebView2 壳）
+```
+
+- WinForms + **WebView2**（系统自带内核，和 Tauri/LovelySpark 用同一套渲染）；无浏览器地址栏/标签页
+- 启动时自动用包内 `python\python.exe -m pwnkit api --port <随机空闲端口>` 拉起后端（随机 token 经环境变量传入），
+  等 `/health` 就绪后把窗口指到 `http://127.0.0.1:<port>/`；**关窗时会杀掉后端进程树**
+- 默认放行危险动作（exp 脚本 / gdb:batch / seccomp:dump）——窗口是给操作员本人用的；加 `--safe` 收紧，`--root <目录>` 手动指定 pwnkit 根
+- 源码在 `desktop/`（`Program.cs` / `MainForm.cs` / `PwnKit.Desktop.csproj` / `app.manifest` / `PwnKit.ico`），重新构建：
+
+```powershell
+dotnet publish desktop\PwnKit.Desktop.csproj -c Release -r win-x64 --self-contained true -o desktop\publish
+copy desktop\publish\PwnKit.exe PwnKit.exe
+```
+
+后端日志在 `%LOCALAPPDATA%\pwnkit-desktop\backend.log`；WebView2 数据在 `%LOCALAPPDATA%\pwnkit-desktop\webview2`。
+
 ## 前端工作台（`pwnkit ui`）
 
 ```bash
-python3 -m pwnkit ui                # 起服务（默认 127.0.0.1:8765）并自动打开浏览器
-python3 -m pwnkit ui --allow-dangerous   # 想在工作台里跑 gdb:batch / seccomp:dump / exec 等危险动作
+python3 -m pwnkit ui                 # 起服务（默认 127.0.0.1:8765）并自动打开浏览器；危险动作默认放行
+python3 -m pwnkit ui --safe          # 收紧：禁掉 gdb:batch / pwntools:script / seccomp:dump 等
 ```
 
-工作台是 `ui/` 下的纯静态单页（原生 ESM，无构建、无外链），由 `pwnkit api` 同端口提供：
+工作台是 `ui/` 下的纯静态单页（原生 ESM，无构建、无外链），由 `pwnkit api` 同端口提供。
+
+**顶栏三个输入**（都记在 localStorage 里）：
+
+| 字段 | 干什么 |
+|---|---|
+| 附件 + 「上传」 | 题目附件路径；也可以点「上传」选文件（POST `/upload` → 存到 `uploads/<sha8>_<名字>`，自动采证据） |
+| libc + 「上传」 | 配套 libc（可空：自动找同目录）；同样可以上传 |
+| 远程 + 「探测」 | 题目给的 nc 地址（`host:port` 或 `nc host port`），POST `/probe` → TCP 连通性 + 耗时 + 读 banner |
 
 | 页面 | 做什么 |
 |---|---|
-| 首页 | 顶栏填题目 / libc →「采证据」；保护措施 chip、假设数、下一步命令（一键复制）；模块卡片 |
+| 首页 | 从附件/远程「从这里开工」：采证据、checksec、libc 换算、tcache 规划、探测远程、生成 exp 骨架；保护措施 chip、假设数、下一步命令（一键复制）；模块卡片 |
 | 证据 brief | 事实表（实测/推导徽章）、未知项（带补法）、入口/目标/风险三轴假设、下一步；可一键复制 JSON |
+| **exp 草稿** | 基于「附件 + 远程地址 + evidence」自动生成 `exp.py` 骨架（HOST/PORT/ELF/LIBC、保护注释、假设列表、`start()` 模板）→ 在线编辑 → 「保存并运行」（POST `/exp` 落 `work/drafts/`，再走 `pwntools:script`）；结果显示 stdout/stderr/退出码 |
 | 动作调用 | 7 个模块 41 个动作的参数表单 + 额外参数（`--` 透传）+ 运行；结果分 stdout / stderr / 命令；危险/交互/写动作有徽章与网关拦截提示 |
 | 工具箱 | 19 个预置调用（libc 识别/泄漏换算/tcache 规划、checksec、cyclic、asm、ROPgadget、one_gadget、seccomp…），点开即带好参数 |
 | 历史 | 最近 60 次运行（localStorage），可回看 / 复制命令 |
 | 设置 | 明/暗主题（午夜 / 浅色）、显示原始 JSON、服务器信息、清缓存 |
 
-后端新增两个口子（均为 token 保护）：
-- `GET /` `/ui/*`：前端页面（同一浏览器本机访问，免 token，但仍做 Host/Origin 校验；index.html 里注入一次性 token）
+后端新增的口子（均为 token 保护）：
+- `GET /` `/ui/*`：前端页面（同浏览器本机访问免 token，仍做 Host/Origin 校验；index.html 里注入 token）
 - `POST /brief`：`{binary, libc?, auto_libc?}` → 与 `pwnkit brief --format json` 同结构
+- `POST /upload`：原始字节（≤64MB，头 `X-PwnKit-Filename`）→ 存 `uploads/`，返回 path/sha256（可当 binary/libc 用）
+- `POST /probe`：`{address: "host:port" | "nc host port"}` → TCP 连一下，返回 `{reachable, host, port, ip, connect_ms, banner}`
+- `POST /exp`：`{name, content}` → 写 `work/drafts/<name>.py`（之后用 `pwntools:script` 运行）
 
 布局/主题参考了 LovelySpark（titlebar + 侧栏分组 + 卡片 + 底部 statusbar，`html[data-theme]` 两套 CSS 变量）。
 不包含任何授权/许可功能。
@@ -348,6 +380,9 @@ pwnkit/
 │   ├── cli.py             list / info / run / brief / doctor / paths / api
 │   └── api.py             本地 JSON API + 前端工作台服务端（/ 与 /ui/*）
 ├── ui/                    前端工作台（index.html / style.css / app.js，纯原生 ESM）
+├── desktop/               桌面壳源码（WinForms + WebView2）
+├── PwnKit.exe             桌面版（单文件，双击即用）
+├── uploads/ work/drafts/  运行时：上传的附件 / exp 草稿（已 .gitignore）
 ├── tools/                 辅助脚本（elf_info / libc_resolve / libc_db / tcache_plan / seccomp_static …）
 └── devtools/              题库扫描器与回归产物（corpus.json / brief_report.json）
 ```

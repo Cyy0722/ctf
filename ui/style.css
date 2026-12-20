@@ -421,3 +421,17 @@ pre.out.stderr { color: #fca5a5; }
 .result-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
 .check-item { display: flex; align-items: center; gap: 6px; }
 .hidden { display: none !important; }
+
+/* 顶栏小按钮 / 远程字段 */
+.mini-btn {
+  height: 22px; padding: 0 7px; font-size: 11px; border-radius: 5px;
+  border: 1px solid var(--border-strong); background: var(--bg-tertiary);
+  color: var(--text-secondary); cursor: pointer; flex: 0 0 auto; white-space: nowrap;
+}
+.mini-btn:hover { color: var(--accent-color); border-color: var(--accent-color); }
+.target-tag.remote { color: var(--ok-fg); background: var(--ok-bg); }
+.target-field.remote { flex: 1.1 1 0; }
+.probe-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+.banner.ok { color: var(--ok-fg); background: var(--ok-bg); border-color: var(--ok-border); }
+.exp-editor { width: 100%; min-height: 420px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5; tab-size: 4; }
+@media (max-width: 1180px) { .titlebar-target { flex-wrap: wrap; height: auto; padding: 4px 0; } .titlebar { height: auto; flex-wrap: wrap; } }

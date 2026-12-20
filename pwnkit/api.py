@@ -38,7 +38,10 @@ from .config import ConfigError, GlobalConfig, Module
 from .runner import (DANGEROUS_ACTIONS, GuardError, RunError, action_is_dangerous,
                      build_plan, execute, merge_binary, resolve_params)
 
-MAX_BODY = 256 * 1024          # 请求体上限
+MAX_BODY = 256 * 1024          # JSON 请求体上限
+MAX_UPLOAD = 64 * 1024 * 1024  # 附件上传上限（binary / libc）
+UPLOAD_DIR_NAME = "uploads"    # 上传的附件落到 <project_root>/uploads/
+DRAFT_DIR_NAME = "work/drafts" # exp 草稿落到 <project_root>/work/drafts/
 REQUEST_TIMEOUT = 15           # 连接读写超时（秒），挡半截 body
 MAX_CONCURRENCY = 4            # 同时执行的动作数
 MAX_JOB_TIMEOUT = 600          # 客户端可指定的最大执行时长
@@ -290,6 +293,138 @@ class Handler(BaseHTTPRequestHandler):
                                             "/modules/<id>", "/openapi.json",
                                             "POST /run", "POST /brief"])
 
+    # ---- 附件上传 / 远程探测 / exp 草稿 ----
+    @staticmethod
+    def _safe_name(raw: str, default: str = "upload.bin", max_len: int = 80) -> str:
+        import re as _re
+        name = (raw or "").replace("\\", "/").rsplit("/", 1)[-1].strip()
+        name = _re.sub(r"[^A-Za-z0-9._+-]", "_", name).strip("._") or default
+        return name[:max_len]
+
+    def _do_upload(self) -> None:
+        """POST /upload（原始字节体）: 把浏览器里选的附件存到 <project_root>/uploads/。
+        头：X-PwnKit-Filename: 文件名（可 URL 编码）
+        """
+        from pathlib import Path as _P
+        from urllib.parse import unquote as _unq
+        name = self._safe_name(_unq(self.headers.get("X-PwnKit-Filename") or "upload.bin"))
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            self._error(400, "Content-Length 非法")
+            return
+        if length <= 0:
+            self._error(400, "空文件")
+            return
+        if length > MAX_UPLOAD:
+            self._error(413, f"文件过大（{length} 字节，上限 {MAX_UPLOAD // (1024 * 1024)} MB）")
+            return
+        data = self.rfile.read(length)
+        if len(data) != length:
+            self._error(400, "上传中断")
+            return
+        import hashlib as _h
+        digest = _h.sha256(data).hexdigest()
+        up_dir = _P(self.cfg.project_root) / UPLOAD_DIR_NAME
+        up_dir.mkdir(parents=True, exist_ok=True)
+        dest = up_dir / f"{digest[:8]}_{name}"
+        try:
+            dest.write_bytes(data)
+            try:
+                dest.chmod(dest.stat().st_mode | 0o111)
+            except OSError:
+                pass
+        except OSError as exc:
+            self._error(500, f"写入失败：{exc}")
+            return
+        self._send(200, {"ok": True, "path": str(dest), "name": name,
+                         "size": len(data), "sha256": digest})
+
+    def _do_probe(self, body: dict[str, Any]) -> None:
+        """POST /probe {address} -> 解析 host:port（也接受 "nc host port" / "host port"），
+        TCP 连一下，返回耗时与 banner（前 1KB 可打印字符）。"""
+        import re as _re
+        import socket as _sock
+        import time as _time
+        raw = body.get("address")
+        if not isinstance(raw, str) or not raw.strip():
+            self._error(400, "address 必须是非空字符串，例如 1.2.3.4:9999 或 nc host port")
+            return
+        timeout = body.get("timeout", 3.0)
+        try:
+            timeout = float(timeout)
+        except (TypeError, ValueError):
+            timeout = 3.0
+        timeout = max(0.3, min(timeout, 15.0))
+        text = raw.strip()
+        if text.lower().startswith("nc "):
+            text = text[3:].strip()
+        text = text.replace(",", " ")
+        host = port = ""
+        m = _re.match(r"^\[?([^\]\s]+)\]?:(\d{1,5})$", text)
+        if m:
+            host, port = m.group(1), m.group(2)
+        else:
+            parts = text.split()
+            if len(parts) >= 2:
+                host, port = parts[0], parts[1]
+        try:
+            pnum = int(port)
+            if not (1 <= pnum <= 65535):
+                raise ValueError
+        except ValueError:
+            self._error(400, f"解析不出 host:port（收到 {raw!r}）")
+            return
+        t0 = _time.time()
+        try:
+            info = _sock.getaddrinfo(host, pnum, type=_sock.SOCK_STREAM)[0]
+            ip = info[4][0]
+            sk = _sock.socket(info[0], _sock.SOCK_STREAM)
+            sk.settimeout(timeout)
+            try:
+                sk.connect(info[4])
+                ms = int((_time.time() - t0) * 1000)
+                banner = b""
+                sk.settimeout(min(0.6, timeout))
+                try:
+                    banner = sk.recv(1024)
+                except (TimeoutError, OSError):
+                    banner = b""
+            finally:
+                sk.close()
+            printable = "".join(chr(c) if 32 <= c < 127 else ("\n" if c == 10 else ".") for c in banner)
+            self._send(200, {"ok": True, "host": host, "port": pnum, "ip": ip,
+                             "connect_ms": ms, "banner": printable[:1024], "reachable": True})
+        except _sock.gaierror as exc:
+            self._send(200, {"ok": True, "host": host, "port": pnum, "reachable": False,
+                             "error": f"域名解析失败：{exc}"})
+        except (OSError, TimeoutError) as exc:
+            self._send(200, {"ok": True, "host": host, "port": pnum, "reachable": False,
+                             "error": f"连接失败：{type(exc).__name__}: {exc}"})
+
+    def _do_exp(self, body: dict[str, Any]) -> None:
+        """POST /exp {name, content} -> 把 exp.py 草稿写到 <project_root>/work/drafts/。"""
+        from pathlib import Path as _P
+        content = body.get("content")
+        if not isinstance(content, str):
+            self._error(400, "content 必须是字符串")
+            return
+        if len(content) > 2 * 1024 * 1024:
+            self._error(413, "exp 内容过大")
+            return
+        name = self._safe_name(body.get("name") or "exp.py", default="exp.py")
+        if not name.endswith(".py"):
+            name += ".py"
+        drafts = _P(self.cfg.project_root) / DRAFT_DIR_NAME
+        drafts.mkdir(parents=True, exist_ok=True)
+        dest = drafts / name
+        try:
+            dest.write_text(content, encoding="utf-8")
+        except OSError as exc:
+            self._error(500, f"写入失败：{exc}")
+            return
+        self._send(200, {"ok": True, "path": str(dest), "name": name, "size": len(content)})
+
     def _do_brief(self, body: dict[str, Any]) -> None:
         """证据层：只读解析二进制/libc -> 事实 / 未知 / 假设（纯 Python，不跑外部工具）。"""
         binary = body.get("binary")
@@ -319,13 +454,17 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         path = urlparse(self.path).path.rstrip("/")
-        if path not in {"/run", "/brief"}:
-            self._error(404, "未知路径，支持 POST /run 与 POST /brief")
+        if path not in {"/run", "/brief", "/upload", "/probe", "/exp"}:
+            self._error(404, "未知路径，支持 POST /run /brief /upload /probe /exp")
             return
 
         reason = self._deny_reason(need_token=True)
         if reason:
             self._error(403, reason)
+            return
+
+        if path == "/upload":
+            self._do_upload()
             return
 
         try:
@@ -336,6 +475,12 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/brief":
             self._do_brief(body)
+            return
+        if path == "/probe":
+            self._do_probe(body)
+            return
+        if path == "/exp":
+            self._do_exp(body)
             return
 
         mid, aid = body.get("module"), body.get("action")
@@ -443,6 +588,13 @@ def _openapi(mods: dict[str, Module]) -> dict[str, Any]:
             "POST /brief": {"body": {"binary": "目标 ELF 路径", "libc": "可选 libc 路径",
                                      "auto_libc": "是否自动找同目录 libc（默认 true）"},
                             "desc": "证据层：只读解析出 事实 / 未知 / 假设"},
+            "POST /upload": {"headers": {"X-PwnKit-Filename": "附件文件名"},
+                             "body": "原始字节（上限 64MB）",
+                             "desc": "上传题目附件（binary / libc），存到 uploads/，返回 path"},
+            "POST /probe": {"body": {"address": "host:port 或 nc host port"},
+                            "desc": "TCP 连通性探测 + 读 banner"},
+            "POST /exp": {"body": {"name": "exp.py", "content": "python 源码"},
+                          "desc": "保存 exp 草稿到 work/drafts/，可用 pwntools:script 运行"},
             "POST /run": {
                 "headers": {"X-PwnKit-Token": "启动时打印的令牌",
                             "Content-Type": "application/json"},
