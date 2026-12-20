@@ -1,7 +1,7 @@
 # pwnkit
 
 把 `D:\pwn` 里的工具封成配置驱动的模块，并提供一层**可复核的证据采集**。
-无前端界面：CLI + 本地 JSON API。
+三种用法：CLI + 本地 JSON API + 本地前端工作台（`pwnkit ui`，浏览器打开）。
 
 ## 两层能力
 
@@ -309,6 +309,32 @@ python -m pwnkit doctor --json          # 机器可读（含 reason/stderr/cmd�
 | `pyerror` | 脚本自己抛异常 | 看完整 Traceback，多半是参数/依赖 |
 | `exit` | 正常启动但退出码非零 | 看工具的原始报错（版本参数、cpp、license） |
 
+
+## 前端工作台（`pwnkit ui`）
+
+```bash
+python3 -m pwnkit ui                # 起服务（默认 127.0.0.1:8765）并自动打开浏览器
+python3 -m pwnkit ui --allow-dangerous   # 想在工作台里跑 gdb:batch / seccomp:dump / exec 等危险动作
+```
+
+工作台是 `ui/` 下的纯静态单页（原生 ESM，无构建、无外链），由 `pwnkit api` 同端口提供：
+
+| 页面 | 做什么 |
+|---|---|
+| 首页 | 顶栏填题目 / libc →「采证据」；保护措施 chip、假设数、下一步命令（一键复制）；模块卡片 |
+| 证据 brief | 事实表（实测/推导徽章）、未知项（带补法）、入口/目标/风险三轴假设、下一步；可一键复制 JSON |
+| 动作调用 | 7 个模块 41 个动作的参数表单 + 额外参数（`--` 透传）+ 运行；结果分 stdout / stderr / 命令；危险/交互/写动作有徽章与网关拦截提示 |
+| 工具箱 | 19 个预置调用（libc 识别/泄漏换算/tcache 规划、checksec、cyclic、asm、ROPgadget、one_gadget、seccomp…），点开即带好参数 |
+| 历史 | 最近 60 次运行（localStorage），可回看 / 复制命令 |
+| 设置 | 明/暗主题（午夜 / 浅色）、显示原始 JSON、服务器信息、清缓存 |
+
+后端新增两个口子（均为 token 保护）：
+- `GET /` `/ui/*`：前端页面（同一浏览器本机访问，免 token，但仍做 Host/Origin 校验；index.html 里注入一次性 token）
+- `POST /brief`：`{binary, libc?, auto_libc?}` → 与 `pwnkit brief --format json` 同结构
+
+布局/主题参考了 LovelySpark（titlebar + 侧栏分组 + 卡片 + 底部 statusbar，`html[data-theme]` 两套 CSS 变量）。
+不包含任何授权/许可功能。
+
 ## 目录
 
 ```
@@ -320,7 +346,8 @@ pwnkit/
 │   ├── config.py          配置加载与校验
 │   ├── runner.py          模板渲染 + WSL/原生适配 + 安全闸门
 │   ├── cli.py             list / info / run / brief / doctor / paths / api
-│   └── api.py             本地 JSON API（无页面）
+│   └── api.py             本地 JSON API + 前端工作台服务端（/ 与 /ui/*）
+├── ui/                    前端工作台（index.html / style.css / app.js，纯原生 ESM）
 ├── tools/                 辅助脚本（elf_info / libc_resolve / libc_db / tcache_plan / seccomp_static …）
 └── devtools/              题库扫描器与回归产物（corpus.json / brief_report.json）
 ```

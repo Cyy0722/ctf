@@ -1,4 +1,4 @@
-"""pwnkit 命令行入口（无前端界面，纯 CLI / JSON 输出）。"""
+"""pwnkit 命令行入口（CLI + JSON API + 本地前端工作台）。"""
 from __future__ import annotations
 
 import argparse
@@ -599,13 +599,42 @@ def cmd_api(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_ui(args: argparse.Namespace) -> int:
+    """启动本地工作台（API + 前端页面），并尝试用系统浏览器打开。"""
+    import threading
+    import time as _time
+    import webbrowser
+
+    from .api import serve
+
+    cfg, mods = _load()
+    host = args.host or cfg.api_host
+    port = args.port or cfg.api_port
+    shown_host = "127.0.0.1" if host in ("0.0.0.0", "::", "") else host
+    url = f"http://{shown_host}:{port}/"
+    if not getattr(args, "no_browser", False):
+        def _open() -> None:
+            _time.sleep(0.8)
+            try:
+                webbrowser.open(url)
+            except Exception:  # noqa: BLE001
+                pass
+        threading.Thread(target=_open, daemon=True).start()
+    print(f"  [ui] 工作台地址 {url}")
+    serve(cfg, mods, host, port,
+          token=getattr(args, "token", None),
+          allow_remote=bool(getattr(args, "allow_remote", False)),
+          allow_dangerous=bool(getattr(args, "allow_dangerous", False)))
+    return EXIT_OK
+
+
 # --------------------------------------------------------------------------- #
 # parser
 # --------------------------------------------------------------------------- #
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="pwnkit",
-        description="pwnkit — 把 D:\\pwn 里的工具封成统一模块，用一套 CLI / JSON API 解决问题（无前端界面）",
+        description="pwnkit — pwn 工具集：证据层 brief + 执行层模块 + CLI + 本地 JSON API + 前端工作台（pwnkit ui）",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "示例:\n"
@@ -621,6 +650,7 @@ def build_parser() -> argparse.ArgumentParser:
             "  pwnkit brief -b ./chall --format prompt -o brief.txt\n"
             "  pwnkit brief --corpus D:////ctf////files --limit 50 -o report.json\n"
             "  pwnkit api --port 8765\n"
+            "  pwnkit ui                    # 起服务并打开前端工作台\n"
         ),
     )
     p.add_argument("-v", "--version", action="version", version=f"pwnkit {VERSION}")
@@ -674,7 +704,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--json", action="store_true")
     sp.set_defaults(func=cmd_env)
 
-    sp = sub.add_parser("api", help="启动本地 JSON API（无界面）")
+    sp = sub.add_parser("api", help="启动本地 JSON API + 前端工作台（浏览器访问 http://127.0.0.1:8765/）")
     sp.add_argument("--host", help="默认 127.0.0.1；改成 0.0.0.0 前请先想清楚")
     sp.add_argument("--port", type=int)
     sp.add_argument("--token", help="固定令牌（默认随机生成并存入 ~/.pwnkit/api-token）")
@@ -683,6 +713,17 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--allow-dangerous", action="store_true",
                     help="允许通过 API 触发 exec/script/gdb/ida 等任意代码执行动作")
     sp.set_defaults(func=cmd_api)
+
+    sp = sub.add_parser("ui", help="启动工作台并自动打开浏览器（API + 前端页面，最常用）")
+    sp.add_argument("--host", help="默认 127.0.0.1")
+    sp.add_argument("--port", type=int)
+    sp.add_argument("--token", help="固定令牌（默认用 ~/.pwnkit/api-token）")
+    sp.add_argument("--allow-remote", action="store_true",
+                    help="允许非本机 Host/Origin（不建议）")
+    sp.add_argument("--allow-dangerous", action="store_true",
+                    help="允许通过工作台触发 gdb:batch / seccomp:dump / pwntools:exec 等危险动作")
+    sp.add_argument("--no-browser", action="store_true", help="只起服务，不自动开浏览器")
+    sp.set_defaults(func=cmd_ui)
 
     return p
 

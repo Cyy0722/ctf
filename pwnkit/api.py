@@ -1,9 +1,12 @@
-"""本地 JSON API —— 只有接口，没有页面（符合"不要前端界面"）。
+"""本地 JSON API + 前端工作台（ui/ 目录）。
 
+  GET  /                      前端工作台 index.html（注入 token / root 等启动配置）
+  GET  /ui/<file>             前端静态资源（app.js / style.css）
   GET  /health                健康检查（匿名，但只回最小信息）
   GET  /modules               模块与动作清单（需令牌）
   GET  /modules/<id>          单个模块（需令牌）
   GET  /openapi.json          机器可读描述（需令牌）
+  POST /brief                 证据层：只读解析 -> 事实/未知/假设（需令牌）
   POST /run                   执行动作（需令牌）
 
 安全边界（默认值都是最严的）：
@@ -87,6 +90,8 @@ def _module_payload(mod: Module, cfg: GlobalConfig) -> dict[str, Any]:
                 "mutating": a.mutating,
                 "dangerous": action_is_dangerous(mod.id, a),
                 "timeout": a.timeout,
+                "cwd": a.cwd,
+                "isolate": a.isolate,
                 "params": [
                     {
                         "name": p.name,
@@ -94,6 +99,7 @@ def _module_payload(mod: Module, cfg: GlobalConfig) -> dict[str, Any]:
                         "required": p.required,
                         "default": p.default,
                         "desc": p.desc,
+                        "choices": p.choices,
                     }
                     for p in a.params
                 ],
@@ -110,6 +116,8 @@ class Handler(BaseHTTPRequestHandler):
     token: str = ""
     allow_remote: bool = False
     allow_dangerous: bool = False
+    ui_dir: str = ""
+    boot: dict[str, Any] = {}
     sem: threading.Semaphore = threading.Semaphore(MAX_CONCURRENCY)
 
     # ---- 基础设施 ----
@@ -135,6 +143,51 @@ class Handler(BaseHTTPRequestHandler):
 
     def _error(self, code: int, msg: str, **extra: Any) -> None:
         self._send(code, {"ok": False, "error": msg, **extra})
+
+    def _send_raw(self, code: int, body: bytes, ctype: str) -> None:
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    # ---- 前端（ui/ 目录，纯静态；index.html 注入一次性启动配置）----
+    _STATIC = {
+        ".js": "application/javascript; charset=utf-8",
+        ".css": "text/css; charset=utf-8",
+        ".html": "text/html; charset=utf-8",
+        ".svg": "image/svg+xml",
+        ".png": "image/png",
+        ".ico": "image/x-icon",
+        ".json": "application/json; charset=utf-8",
+        ".map": "application/json; charset=utf-8",
+        ".woff2": "font/woff2",
+    }
+
+    def _serve_ui(self, name: str) -> None:
+        """从 ui_dir 里读文件；index.html 把 boot 配置（token/root 等）注入进去。"""
+        from pathlib import Path as _P
+        base = _P(self.ui_dir).resolve()
+        rel = (name or "index.html").lstrip("/")
+        target = (base / rel).resolve()
+        if base != target and base not in target.parents:
+            self._error(404, "文件不存在")
+            return
+        if not target.is_file():
+            self._error(404, f"前端文件不存在：{rel}")
+            return
+        data = target.read_bytes()
+        if target.name == "index.html" and b"<!--PWNKIT_BOOT-->" in data:
+            boot = ("<script>window.__PWNKIT_BOOT__ = "
+                    + json.dumps(self.boot, ensure_ascii=False) + ";</script>")
+            data = data.replace(b"<!--PWNKIT_BOOT-->", boot.encode("utf-8"))
+        ctype = self._STATIC.get(target.suffix.lower(), "application/octet-stream")
+        self._send_raw(200, data, ctype)
 
     # ---- 访问控制 ----
     def _allowed_origins(self) -> set[str]:
@@ -201,12 +254,24 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"ok": True, "modules": len(self.mods), "time": time.time()})
             return
 
+        # 前端页面 / 静态资源：不要 token（同一浏览器本机访问），但 Host/Origin 照查
+        if path in {"/", "/ui"} or path.startswith("/ui/"):
+            reason = self._deny_reason(need_token=False)
+            if reason:
+                self._error(403, reason)
+                return
+            if not self.ui_dir:
+                self._error(404, "没有配置前端目录（ui/）")
+                return
+            self._serve_ui("index.html" if path in {"/", "/ui"} else path[4:])
+            return
+
         reason = self._deny_reason(need_token=True)
         if reason:
             self._error(403, reason)
             return
 
-        if path in {"/modules", "/"}:
+        if path in {"/modules"}:
             self._send(200, {"ok": True, "modules": [
                 _module_payload(m, self.cfg) for m in self.mods.values()]})
             return
@@ -221,13 +286,41 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/openapi.json":
             self._send(200, _openapi(self.mods))
             return
-        self._error(404, "未知路径", paths=["/health", "/modules", "/modules/<id>",
-                                            "/openapi.json", "POST /run"])
+        self._error(404, "未知路径", paths=["/", "/ui/<file>", "/health", "/modules",
+                                            "/modules/<id>", "/openapi.json",
+                                            "POST /run", "POST /brief"])
+
+    def _do_brief(self, body: dict[str, Any]) -> None:
+        """证据层：只读解析二进制/libc -> 事实 / 未知 / 假设（纯 Python，不跑外部工具）。"""
+        binary = body.get("binary")
+        libc = body.get("libc") or None
+        if not isinstance(binary, str) or not binary.strip():
+            self._error(400, "binary 必须是非空字符串（目标 ELF 路径）")
+            return
+        if libc is not None and not isinstance(libc, str):
+            self._error(400, "libc 必须是字符串（省略或 null 表示不指定）")
+            return
+        auto_libc = body.get("auto_libc", True)
+        if not isinstance(auto_libc, bool):
+            self._error(400, "auto_libc 必须是布尔值")
+            return
+        try:
+            from .evidence import brief as brief_mod
+            b = brief_mod.build(binary, libc or None, auto_libc=auto_libc)
+        except Exception as exc:  # noqa: BLE001
+            self._error(500, f"证据采集失败：{type(exc).__name__}: {exc}")
+            return
+        payload = _redact_obj(b.to_dict(), self.cfg)
+        payload["ok"] = not b.binary.errors
+        payload["errors"] = list(b.binary.errors)
+        if b.libc is not None and b.libc.errors:
+            payload["libc_errors"] = list(b.libc.errors)
+        self._send(200, payload)
 
     def do_POST(self) -> None:  # noqa: N802
         path = urlparse(self.path).path.rstrip("/")
-        if path != "/run":
-            self._error(404, "未知路径，只支持 POST /run")
+        if path not in {"/run", "/brief"}:
+            self._error(404, "未知路径，支持 POST /run 与 POST /brief")
             return
 
         reason = self._deny_reason(need_token=True)
@@ -239,6 +332,10 @@ class Handler(BaseHTTPRequestHandler):
             body = self._read_json()
         except (ValueError, json.JSONDecodeError) as exc:
             self._error(400, f"请求体解析失败: {exc}")
+            return
+
+        if path == "/brief":
+            self._do_brief(body)
             return
 
         mid, aid = body.get("module"), body.get("action")
@@ -336,11 +433,16 @@ def _openapi(mods: dict[str, Module]) -> dict[str, Any]:
     return {
         "name": "pwnkit",
         "version": "1.0",
-        "auth": "所有请求（除 /health）需带 X-PwnKit-Token 头",
+        "auth": "API 请求（除 /health、/、/ui/* 外）需带 X-PwnKit-Token 头；前端页面自带 token",
         "endpoints": {
+            "GET /": "前端工作台（index.html，注入 token）",
+            "GET /ui/{file}": "前端静态资源（app.js / style.css）",
             "GET /health": "健康检查（匿名）",
             "GET /modules": "所有模块与动作",
             "GET /modules/{id}": "单个模块",
+            "POST /brief": {"body": {"binary": "目标 ELF 路径", "libc": "可选 libc 路径",
+                                     "auto_libc": "是否自动找同目录 libc（默认 true）"},
+                            "desc": "证据层：只读解析出 事实 / 未知 / 假设"},
             "POST /run": {
                 "headers": {"X-PwnKit-Token": "启动时打印的令牌",
                             "Content-Type": "application/json"},
@@ -436,13 +538,27 @@ def serve(cfg: GlobalConfig, mods: dict[str, Module], host: str, port: int,
           token: str | None = None, allow_remote: bool = False,
           allow_dangerous: bool = False) -> None:
     token = _load_or_create_token(token)
+    from . import __version__
+    ui_dir = str(Path(cfg.project_root) / "ui")
+    boot = {
+        "version": __version__,
+        "root": cfg.root,
+        "project_root": str(cfg.project_root),
+        "token": token,
+        "host": host, "port": port,
+        "allow_dangerous": allow_dangerous,
+        "allow_remote": allow_remote,
+        "default_binary": "samples/vn2022/vn_pwn",
+    }
     handler = type("BoundHandler", (Handler,), {
         "cfg": cfg, "mods": mods, "token": token,
         "allow_remote": allow_remote, "allow_dangerous": allow_dangerous,
+        "ui_dir": ui_dir, "boot": boot,
         "sem": threading.Semaphore(MAX_CONCURRENCY),
     })
     httpd = BoundedServer((host, port), handler)
     print(f"pwnkit api 已启动  http://{host}:{port}")
+    print(f"  前端工作台  http://{host}:{port}/   （{'ui/ 已找到' if Path(ui_dir).is_dir() else 'ui/ 目录缺失！'}）")
     print(f"  工具根目录 {cfg.root}，模块 {', '.join(mods)}")
     print(f"  并发上限 {MAX_CONNECTIONS} 条连接 / {MAX_CONCURRENCY} 个执行中动作，backlog {BACKLOG}")
     print(f"  令牌  X-PwnKit-Token: {token}")

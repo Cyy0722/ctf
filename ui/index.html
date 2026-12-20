@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="midnight">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pwnkit · 工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M11 7v18M11 16l8-9M11 16l9 9' stroke='%2360a5fa' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/ui/style.css">
+  <!--PWNKIT_BOOT-->
+</head>
+<body>
+  <div id="app">
+    <header class="titlebar">
+      <div class="titlebar-brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="currentColor" opacity=".12"/>
+          <path d="M11 7v18M11 16l8-9M11 16l9 9" stroke="currentColor" stroke-width="3" fill="none"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-word">pwn<b>kit</b></span>
+        <span class="brand-sub">pwn 做题工作台</span>
+      </div>
+      <div class="titlebar-target">
+        <label class="target-field" title="目标二进制（绝对路径优先；相对路径相对 pwnkit 根目录）">
+          <span class="target-tag">题目</span>
+          <input id="tb-binary" class="target-input" spellcheck="false" placeholder="samples/vn2022/vn_pwn" autocomplete="off">
+        </label>
+        <label class="target-field" title="配套 libc（可留空，自动找同目录 libc）">
+          <span class="target-tag libc">libc</span>
+          <input id="tb-libc" class="target-input" spellcheck="false" placeholder="自动" autocomplete="off">
+        </label>
+        <button id="tb-brief" class="btn primary sm" title="采集证据（事实 / 未知 / 假设）">采证据</button>
+      </div>
+      <div class="titlebar-right">
+        <button id="btn-theme" class="icon-btn" title="切换明暗主题">◐</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar" id="sidebar"></aside>
+      <main class="main" id="main">
+        <div class="empty"><div class="spinner"></div><p>正在连接 pwnkit api…</p></div>
+      </main>
+    </div>
+
+    <footer class="statusbar">
+      <span id="sb-left" class="sb-item">连接中…</span>
+      <span class="sb-grow"></span>
+      <span id="sb-mid" class="sb-item"></span>
+      <span id="sb-right" class="sb-item"></span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="/ui/app.js"></script>
+</body>
+</html>
