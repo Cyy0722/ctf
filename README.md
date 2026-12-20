@@ -324,3 +324,22 @@ pwnkit/
 ├── tools/                 辅助脚本（elf_info / libc_resolve / libc_db / tcache_plan / seccomp_static …）
 └── devtools/              题库扫描器与回归产物（corpus.json / brief_report.json）
 ```
+
+## 工具自包含（不需要 `D:\pwn`）
+
+`vendor/pwn/` 是工具本体的完整副本：GDB 17.1（含 pwndbg / gef / peda）+ gdbserver、IDA Professional 9.4、
+pwntools 4.15、ROPgadget 7.7、one_gadget 2.1.1、libc-database（预置 5 个 libc + 已建好的 db 索引）、
+seccomp-tools 1.7.1（自带 ruby 3.3 与所需 gem），外加嵌入式 Python（`python/`）。
+克隆本分支后即可直接使用，不需要另装 `/mnt/d/pwn`、也不依赖系统 gem：
+
+```bash
+python3 -m pwnkit doctor
+python3 -m pwnkit brief -b samples/vn2022/vn_pwn
+source vendor/pwn/env.sh          # 得到 gdb / pwn / checksec / ropgadget / one_gadget / libcdb / seccomp-tools / pwnkit
+export PATH="$PWD/vendor/pwn/bin:$PATH"   # 或者直接把 bin 加进 PATH
+```
+
+所有脚本都按**自身位置**相对寻址（`.sh` 用 `dirname $0`、`.bat` 用 `%~dp0` + `wslpath`），
+`libc search/db/*.info` 里存的是相对库根目录的路径；`config/pwnkit.toml` 的 `root = "auto"`
+会优先选中 `vendor/pwn`，`D:\pwn` 只是找不到 vendor 时的回退。
+外部前提只剩：Linux 侧工具跑在 WSL2 / Linux 上（需要 bash + python3），Windows 原生 IDA 模块在 Windows 侧跑。
