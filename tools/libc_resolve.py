@@ -29,8 +29,18 @@ from pwnkit.evidence import elfread  # noqa: E402
 KEY_SYMBOLS = ("system", "puts", "printf", "read", "write", "execve",
                "__free_hook", "__malloc_hook", "__realloc_hook",
                "_IO_2_1_stdout_", "_IO_list_all", "setcontext")
+def _default_db() -> Path:
+    """默认 libc 库根目录：优先包内 vendor/pwn/libc search（自带），找不到才退回旧路径。"""
+    here = Path(__file__).resolve().parent.parent
+    for cand in (here / "vendor" / "pwn" / "libc search",
+                 Path(r"D:\pwn\libc search") if os.name == "nt" else Path("/mnt/d/pwn/libc search")):
+        if cand.is_dir():
+            return cand
+    return here / "vendor" / "pwn" / "libc search"
+
+
 # 在 WSL 里跑时要用挂载路径；模块配置通常还会用 --db 显式传入库根目录
-DB_DEFAULT = Path(r"D:\pwn\libc search") if os.name == "nt" else Path("/mnt/d/pwn/libc search")
+DB_DEFAULT = _default_db()
 
 
 def norm_path(p: str) -> str:
@@ -183,6 +193,8 @@ def db_find(db_root: Path, sym: str, low12: int) -> list[tuple[str, Path]]:
             continue
         path_part, _, id_part = line.rpartition("(")      # 路径可能含空格，不能用 \S+
         so = Path(path_part.strip())
+        if not so.is_absolute():                          # .info 里存的是相对库根目录的路径
+            so = db_root / so
         db_id = id_part.rstrip(")").strip()
         if so.suffix == ".so" and db_id:
             out.append((db_id, so))

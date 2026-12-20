@@ -1,3 +1,5 @@
 @echo off
-rem ROPgadget (via WSL) - run inside WSL
-wsl bash "/mnt/d/pwn/ROPgadget/ROPgadget.sh" %*
+rem ROPgadget - run inside WSL (路径由 bat 自身位置推导，不依赖 /mnt/d/pwn)
+set "HERE=%~dp0"
+for /f "delims=" %%i in ('wsl wslpath -a "%HERE%ROPgadget.sh"') do set "SH=%%i"
+wsl bash "%SH%" %*

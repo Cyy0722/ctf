@@ -27,7 +27,16 @@ from libc_resolve import (KEY_SYMBOLS, binsh_offset, libc_release, libc_version,
                           norm_path)  # noqa: E402
 from pwnkit.evidence import elfread  # noqa: E402
 
-DB_ROOT = Path(r"D:\pwn\libc search") if os.name == "nt" else Path("/mnt/d/pwn/libc search")
+def _default_db_root() -> Path:
+    here = Path(__file__).resolve().parent.parent
+    for cand in (here / "vendor" / "pwn" / "libc search",
+                 Path(r"D:\pwn\libc search") if os.name == "nt" else Path("/mnt/d/pwn/libc search")):
+        if cand.is_dir():
+            return cand
+    return here / "vendor" / "pwn" / "libc search"
+
+
+DB_ROOT = _default_db_root()
 
 
 def build_id(path: Path) -> str:

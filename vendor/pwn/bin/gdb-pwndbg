@@ -1,0 +1,3 @@
+#!/bin/sh
+B="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+exec "$B/GDB/gdb-pwndbg.sh" "$@"

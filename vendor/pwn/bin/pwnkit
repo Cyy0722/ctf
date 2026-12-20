@@ -1,0 +1,6 @@
+#!/bin/sh
+# 任意目录调用 pwnkit：保留当前工作目录（相对路径参数仍可用），只补 PYTHONPATH
+B="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+R="$B"
+while [ "$R" != "/" ] && [ ! -f "$R/pwnkit/cli.py" ]; do R="$(dirname "$R")"; done
+PYTHONPATH="$R${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m pwnkit "$@"

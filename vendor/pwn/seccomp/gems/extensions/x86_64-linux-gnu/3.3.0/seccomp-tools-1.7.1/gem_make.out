@@ -1,0 +1,18 @@
+current directory: /var/lib/gems/3.3.0/gems/seccomp-tools-1.7.1/ext/ptrace
+/usr/bin/ruby3.3 -I/usr/lib/ruby/vendor_ruby extconf.rb
+creating Makefile
+
+current directory: /var/lib/gems/3.3.0/gems/seccomp-tools-1.7.1/ext/ptrace
+make DESTDIR\= sitearchdir\=./.gem.20261217-1501-w88emy sitelibdir\=./.gem.20261217-1501-w88emy clean
+
+current directory: /var/lib/gems/3.3.0/gems/seccomp-tools-1.7.1/ext/ptrace
+make DESTDIR\= sitearchdir\=./.gem.20261217-1501-w88emy sitelibdir\=./.gem.20261217-1501-w88emy
+compiling ptrace.c
+linking shared-object seccomp-tools/ptrace.so
+
+current directory: /var/lib/gems/3.3.0/gems/seccomp-tools-1.7.1/ext/ptrace
+make DESTDIR\= sitearchdir\=./.gem.20261217-1501-w88emy sitelibdir\=./.gem.20261217-1501-w88emy install
+/usr/bin/install -c -m 0755 ptrace.so ./.gem.20261217-1501-w88emy/seccomp-tools
+
+current directory: /var/lib/gems/3.3.0/gems/seccomp-tools-1.7.1/ext/ptrace
+make DESTDIR\= sitearchdir\=./.gem.20261217-1501-w88emy sitelibdir\=./.gem.20261217-1501-w88emy clean

@@ -577,9 +577,10 @@ def cmd_env(args: argparse.Namespace) -> int:
     for t in tools:
         print(f"  {t:<14} {found.get(t, '缺失')}")
     print("\n使用方式：")
-    env_sh = str(Path(cfg.root).parent / "env.sh")
-    print(f"  source {env_sh}        # 当前 shell 里加别名/函数")
-    print("  或直接用 /usr/local/bin 下的包装（gdb / pwn / checksec / ropgadget / libcdb ...）")
+    env_sh = str(Path(cfg.root) / "env.sh")
+    bin_dir = str(Path(cfg.root) / "bin")
+    print(f"  source '{env_sh}'        # 当前 shell 里加别名/函数（自带，不依赖 /mnt/d/pwn）")
+    print(f"  或把 '{bin_dir}' 加进 PATH（gdb / pwn / checksec / ropgadget / libcdb / one_gadget / seccomp-tools）")
     print("\n性能提示：pwntools:asm 每次约 0.8s（起 as+ld）；批量用 pwntools:asm-batch，"
           "循环里别反复 asm()。")
     return EXIT_OK

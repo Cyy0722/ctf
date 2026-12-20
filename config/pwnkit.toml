@@ -5,9 +5,9 @@
 #   PWNKIT_HOME             覆盖项目根目录（一般不用设）
 
 [paths]
-# D:\pwn 工具包根目录（只读使用，pwnkit 不会往里面写任何东西）
-# 工具包根目录。auto = 优先用包内 vendor/pwn，找不到再退回 D:\pwn
-# 便携包就是把工具复制进 vendor/pwn，整包搬到任何机器都不用改这里
+# 工具根目录（只读使用，pwnkit 不会往里面写任何东西）
+# auto = 优先用包内 vendor/pwn（自带 gdb/pwntools/ROPgadget/one_gadget/libc-db/IDA/seccomp
+#        + 嵌入式 python，整包搬走即可用，不依赖 D:\pwn）；找不到才退回 D:\pwn
 root = "auto"
 # 模块配置目录（相对项目根）
 modules = "modules"
@@ -23,7 +23,7 @@ wsl_distro = ""
 [run]
 # 普通动作的默认超时（秒）
 default_timeout = 180
-# 是否允许执行会写入 D:\pwn 的动作（libcdb 的 add/get）
+# 是否允许执行会写入工具根目录的动作（libcdb 的 add/get）
 # 强烈建议保持 false，用 --allow-write 单次放行
 allow_mutating = false
 
