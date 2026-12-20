@@ -1054,7 +1054,7 @@ function viewSettings() {
     <div class="card-title">外观</div>
     <div class="row wrap mt8">
       <button class="chip ${state.theme === 'light' ? 'active' : ''}" data-theme-set="light">浅色</button>
-      <button class="chip ${state.theme === 'midnight' ? 'active' : ''}" data-theme-set="midnight">午夜（深色）</button>
+      <button class="chip ${state.theme === 'midnight' ? 'active' : ''}" data-theme-set="midnight">暖夜（深色）</button>
     </div>
     <div class="row wrap mt12">
       <label class="switch"><input type="checkbox" id="chk-raw" ${state.showRaw ? 'checked' : ''}><span class="track"></span>
