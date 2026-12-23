@@ -9,6 +9,7 @@
 |---|---|---|
 | `main` | 总目录 | 只有这份索引（+ 图片等共享资源） |
 | `pwnkit` | pwn 工具集 | 证据层 `brief` + 执行层 gdb / pwntools / ROPgadget / one_gadget / libc-db / IDA / seccomp + 本地 JSON API。**完全自包含**：`vendor/pwn` 自带全部工具本体（GDB 17.1 / IDA 9.4 / pwntools / ROPgadget / one_gadget / libc-database / seccomp-tools，含自带 ruby+gem）+ 嵌入式 Python；脚本全部按自身位置相对寻址，不依赖 `D:\pwn` 或系统 gem，克隆即用 |
+| `zc` | pwn 解题 agent | 本地运行的 pwn 解题 agent：看二进制 / 查保护 / 反汇编 / 找 gadget / 写 exploit / WSL 实跑 / 打远程拿 flag。MIT |
 
 ## 怎么加一个新项目
 
