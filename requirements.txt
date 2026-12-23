@@ -1,0 +1,3 @@
+# 依赖以 pyproject.toml 的 [project].dependencies 为准；本文件仅保留给
+# 老式 `pip install -r requirements.txt` / 手工环境使用，改动请两边同步。
+pyyaml>=6.0

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zc"
+dynamic = ["version"]
+description = "Zc — 本地运行的 pwn（二进制漏洞利用）解题 agent"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["pyyaml>=6.0"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+]
+
+[project.scripts]
+zc = "zc.cli.main:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "zc.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["zc*"]
+
+[tool.setuptools.package-data]
+zc = ["runtime/*", "skills_data/*.md"]
